@@ -1,0 +1,556 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Magical WinDbg VOL.1 [Chapter 4: Analyzing Application Crash Dumps] | かえるのひみつきち</title><meta name="description" content="This is the web edition of Magical WinDbg - Enjoying Windows Dump Analysis and Troubleshooting by Feel - VOL.1, distributed at Tech Book Fest 15."><link rel="canonical" href="https://kashiwaba-yuki.com/magical-windbg-vol1-04-en/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/magical-windbg-vol1-04-en/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Magical WinDbg VOL.1 [Chapter 4: Analyzing Application Crash Dumps] | かえるのひみつきち"><meta property="og:description" content="This is the web edition of Magical WinDbg - Enjoying Windows Dump Analysis and Troubleshooting by Feel - VOL.1, distributed at Tech Book Fest 15."><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/magical-windbg-vol1-04-en/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/magical-windbg-vol1.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="Main"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="Search articles" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Search articles</span><kbd>/</kbd></button><a class="language" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>日本語</a><button class="icon-button theme" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> All articles</a><header><h1>Magical WinDbg VOL.1 [Chapter 4: Analyzing Application Crash Dumps]</h1><time datetime="2023-11-15T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2023.11.15</time><div class="chips"><a href="/tag/magical-win-dbg-en/">Magical WinDbg (en)</a><a href="/tag/windows-en/">Windows (en)</a><a href="/tag/win-dbg-en/">WinDbg (en)</a><a href="/tag/english/">English</a></div></header><details class="toc" open><summary>Contents</summary><a href="#table-of-contents">Table of contents</a><a href="#creating-an-application-crash-dump-for-analysis">Creating an application crash dump for analysis</a><a href="#loading-the-application-crash-dump-in-windbg">Loading the application crash dump in WinDbg</a><a href="#analyzing-the-crash-dump-with-the-analyze-extension">Analyzing the crash dump with the !analyze extension</a><a href="#reading-the-instructions-around-the-crash">Reading the instructions around the crash</a><a href="#appendix-analyzing-the-binary-with-ghidra">Appendix: Analyzing the binary with Ghidra</a><a href="#summary-of-chapter-4">Summary of Chapter 4</a><a href="#links-to-each-chapter">Links to each chapter</a><a href="#footnote-label">Footnotes</a></details><div class="prose"><blockquote>
+<p>This page has been machine-translated from the <a href="/magical-windbg-vol1-04">original page</a>.</p>
+</blockquote>
+<p>In this chapter, we will analyze a simple application crash dump with WinDbg.</p>
+<!-- omit in toc -->
+<h2 id="table-of-contents">Table of contents</h2>
+<ul>
+<li><a href="#creating-an-application-crash-dump-for-analysis">Creating an application crash dump for analysis</a></li>
+<li><a href="#loading-the-application-crash-dump-in-windbg">Loading the application crash dump in WinDbg</a></li>
+<li><a href="#analyzing-the-crash-dump-with-the-analyze-extension">Analyzing the crash dump with the !analyze extension</a></li>
+<li><a href="#reading-the-instructions-around-the-crash">Reading the instructions around the crash</a></li>
+<li><a href="#appendix-analyzing-the-binary-with-ghidra">Appendix: Analyzing the binary with Ghidra</a></li>
+<li><a href="#summary-of-chapter-4">Summary of Chapter 4</a></li>
+<li><a href="#links-to-each-chapter">Links to each chapter</a></li>
+</ul>
+<h2 id="creating-an-application-crash-dump-for-analysis">Creating an application crash dump for analysis</h2>
+<p>First, create an application crash dump for analysis.</p>
+<p>Launch <code>D4C.exe</code>, which you downloaded in Chapter 1, select menu item 1, and press Enter. <code>D4C.exe</code> will crash and a user-mode crash dump will be generated.</p>
+<p><img src="/media/MagicalWinDbgv1/app-crash-001.png" alt="Creating an application crash with D4C.exe"></p>
+<p>On modern operating systems such as Windows 10, when a user-mode application crashes, the WER service starts and creates a crash report, and in that process a user-mode crash dump of the application is generated.<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref="" aria-describedby="footnote-label">1</a></sup></p>
+<p>By default, the generated user-mode crash dump is saved in <code>C:\Users\&lt;user name&gt;\AppData\Local\CrashDumps</code>.</p>
+<p>Also, by default, the type of dump file generated when an application crashes is a minidump.</p>
+<p>A minidump captures the crashing thread's register and stack information, together with the memory pages referenced by those registers, at the point when the application crash occurred.<sup><a href="#user-content-fn-2" id="user-content-fnref-2" data-footnote-ref="" aria-describedby="footnote-label">2</a></sup></p>
+<p>The minimum information needed to investigate a crash can be checked even from a minidump, but if you want to perform more detailed troubleshooting, it is preferable to obtain a full dump that captures all user-mode memory regions of the target process.
+(However, as described in Chapter 1, depending on the specified options, a process minidump can sometimes contain more information than a full dump.)</p>
+<p>To change the type of dump generated when an application crash occurs, change the DWORD value <code>DumpType</code> under the registry key <code>HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps</code> to <code>2</code>.</p>
+<p>If your environment has already been configured with <code>D4C.exe</code> to collect full memory dumps, the type of application crash dump generated has already been changed to full dump, so a full dump will also be generated when <code>D4C.exe</code> crashes.</p>
+<br>
+<p>Collecting user-mode dumps:</p>
+<p><a href="https://learn.microsoft.com/ja-jp/windows/win32/wer/collecting-user-mode-dumps">https://learn.microsoft.com/ja-jp/windows/win32/wer/collecting-user-mode-dumps</a></p>
+<br>
+<h2 id="loading-the-application-crash-dump-in-windbg">Loading the application crash dump in WinDbg</h2>
+<p>The application crash dump generated when <code>D4C.exe</code> crashes is saved by default in <code>C:\Users\&lt;user name&gt;\AppData\Local\CrashDumps</code>.</p>
+<p>To analyze it, start the 64-bit version of WinDbg as administrator, press the [Ctrl + D] shortcut key, and load the dump file collected from that folder.</p>
+<p><img src="/media/MagicalWinDbgv1/app-crash-002.png" alt="Loading a user-mode full dump in WinDbg"></p>
+<p>In the Command window immediately after WinDbg starts, information labeled <code>Path validation summary</code> is displayed.</p>
+<p><code>Path validation summary</code> contains useful information for analysis, so let's look at a few items.</p>
+<p>First, in the first part below, you can see the current <code>.sympath</code> information and the OS version.</p>
+<pre><code>Response                         Time (ms)     Location
+Deferred                                       srv*https://msdl.microsoft.com/download/symbols
+Symbol search path is: srv*https://msdl.microsoft.com/download/symbols
+Executable search path is: 
+Windows 10 Version 19045 MP (8 procs) Free x64
+Product: WinNt, suite: SingleUserTS
+Edition build lab: 19041.1.amd64fre.vb_release.191206-1406
+</code></pre>
+<p>Next, in the lines below, <code>Debug session time</code> shows when the process crash occurred, while <code>System Uptime</code> and <code>Process Uptime</code> show the system uptime and process uptime before the application crashed, respectively.</p>
+<pre><code>Debug session time: Wed Sep 13 20:36:00.000 2023 (UTC + 9:00)
+System Uptime: 1 days 20:35:58.000
+Process Uptime: 0 days 0:00:56.000
+</code></pre>
+<p>The following lines also show the exception code that directly caused the application crash.</p>
+<pre><code>This dump file has an exception of interest stored in it.
+The stored exception information can be accessed via .ecxr.
+(2f10.598): Access violation - code c0000005 (first/second chance not available)
+For analysis of this file, run !analyze -v
+ntdll!NtWaitForMultipleObjects+0x14:
+00007fff`35fcd9a4 c3              ret
+</code></pre>
+<p>From the information <code>Access violation - code c0000005 (first/second chance not available)</code> shown here, we can easily determine that the direct cause of the application crash was an access violation.</p>
+<br>
+<p>Access violation C0000005:</p>
+<p><a href="https://learn.microsoft.com/ja-jp/shows/inside/c0000005">https://learn.microsoft.com/ja-jp/shows/inside/c0000005</a></p>
+<br>
+<p>From here, we will identify the specific processing where the problem occurred.</p>
+<h2 id="analyzing-the-crash-dump-with-the-analyze-extension">Analyzing the crash dump with the !analyze extension</h2>
+<p>One of the commands I use most often when analyzing crash dumps in WinDbg is <code>!analyze -v</code>.</p>
+<p>This command uses the <code>!analyze</code> extension to display detailed information about the exception captured in the crash dump.</p>
+<br>
+<p>!analyze (WinDbg):</p>
+<p><a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-analyze">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-analyze</a></p>
+<br>
+<p>Commands beginning with an exclamation mark (<code>!</code>) usually mean commands that call debugger extensions.</p>
+<p>Debugger extensions can be used by loading DLLs prepared as modules separate from the debugger itself into WinDbg.</p>
+<p>WinDbg has several extensions loaded by default, and users can also create their own extensions and load them into the debugger.</p>
+<p>You can retrieve a list of the extensions currently loaded in WinDbg with the <code>.chain</code> command.</p>
+<p>When I actually run <code>.chain</code> in my environment, I get the following result.</p>
+<pre><code>Extension DLL chain:
+
+ext: image 10.0.22621.1778, API 1.0.0, 
+  [path: C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\winext\ext.dll]
+
+ELFBinComposition: image 10.0.22621.1778, API 0.0.0, 
+  [path: C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\winext\ELFBinComposition.dll]
+
+dbghelp: image 10.0.22621.1778, API 10.0.6, 
+  [path: C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\dbghelp.dll]
+
+exts: image 10.0.22621.1778, API 1.0.0, 
+  [path: C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\WINXP\exts.dll]
+
+uext: image 10.0.22621.1778, API 1.0.0, 
+  [path: C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\winext\uext.dll]
+
+ntsdexts: image 10.0.22621.1778, API 1.0.0, 
+  [path: C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\WINXP\ntsdexts.dll]
+</code></pre>
+<p>However, if you look at this list, you can see that there is no extension named <code>analyze</code>.</p>
+<p>This is because, strictly speaking, the <code>!analyze</code> extension is one of the features included in the <code>ext</code> extension that WinDbg loads by default.</p>
+<p>In WinDbg, you can call an extension module by executing either <code>!&lt;alias of extension module&gt;</code> or <code>!&lt;extension name&gt;.&lt;module name of extension module&gt;</code>.</p>
+<p>In other words, executing <code>!ext.analyze</code> gives the same output as executing <code>!analyze</code>.</p>
+<p>As an aside, you can list the modules included in the <code>ext</code> extension with <code>!help</code> or <code>!ext.help</code>.</p>
+<p>As shown below, you can confirm that, besides <code>analyze</code>, it also includes frequently used entries such as <code>address</code>.</p>
+<pre><code>0:000&gt; !ext.help
+analyze [-v][level]        - Analyzes current exception or bugcheck (levels are 0..9)
+owner [symbol!module]      - Displays the Owner for current exception or bugcheck
+comment                    - Displays the Dump's Comment(s)
+
+error [errorcode]          - Displays Win32 or NTSTATUS error string
+gle [-all]                 - Displays the Last Error &amp; Last Status of the current thread
+
+address [address]          - Displays the address space layout
+        [-UsageType]       - Displays the address space regions of the given type
+
+cpuid [processor]          - Displays the CPU information for a specific or all CPUs
+
+exchain                    - Displays exception chain for the current thread
+
+for_each_process &lt;cmd&gt;     - Executes command for each process
+for_each_thread &lt;cmd&gt;      - Executes command for each thread
+for_each_frame &lt;cmd&gt;       - Executes command for each frame in the current thread
+for_each_local &lt;cmd&gt; $$&lt;n&gt; - Executes command for each local variable in the current frame,
+                             substituting the fixed-name alias $u&lt;n&gt; for each occurrence of $$&lt;n&gt;
+
+imggp &lt;imagebase&gt;          - Displays GP directory entry for 64-bit image
+imgreloc &lt;imagebase&gt;       - Relocates modules for an image
+
+str &lt;address&gt;              - Displays ANSI_STRING or OEM_STRING
+ustr &lt;address&gt;             - Displays UNICODE_STRING
+
+list [-? | parameters]     - Displays lists
+
+cppexr &lt;exraddress&gt;        - Displays a C++ EXCEPTION_RECORD
+obja &lt;address&gt;             - Displays OBJECT_ATTRIBUTES[32|64]
+rtlavl &lt;address&gt;           - Displays RTL_AVL_TABLE
+std_map &lt;address&gt;          - Displays a std::map&lt;&gt;
+</code></pre>
+<p>Now that we have confirmed the extensions, let's actually run the <code>!analyze -v</code> command and analyze the dump file.</p>
+<p>The output of <code>!analyze -v</code> is fairly long, so we will review it in parts.</p>
+<p>The first section displays environment information and information about the dump file.</p>
+<pre><code>KEY_VALUES_STRING: 1
+
+  Key  : AV.Dereference
+  Value: NullPtr
+
+  Key  : AV.Fault
+  Value: Write
+
+  Key  : Analysis.CPU.mSec
+  Value: 561
+
+  Key  : Analysis.DebugAnalysisManager
+  Value: Create
+
+  Key  : Analysis.Elapsed.mSec
+  Value: 577
+
+  Key  : Analysis.Init.CPU.mSec
+  Value: 12827
+
+  Key  : Analysis.Init.Elapsed.mSec
+  Value: 85744066
+
+  Key  : Analysis.Memory.CommitPeak.Mb
+  Value: 84
+
+  Key  : Timeline.OS.Boot.DeltaSec
+  Value: 44
+
+  Key  : Timeline.Process.Start.DeltaSec
+  Value: 7
+
+  Key  : WER.OS.Branch
+  Value: vb_release
+
+  Key  : WER.OS.Timestamp
+  Value: 2019-12-06T14:06:00Z
+
+  Key  : WER.OS.Version
+  Value: 10.0.19041.1
+
+FILE_IN_CAB:  D4C.exe.9608.dmp
+
+NTGLOBALFLAG:  0
+
+PROCESS_BAM_CURRENT_THROTTLED: 0
+
+PROCESS_BAM_PREVIOUS_THROTTLED: 0
+
+APPLICATION_VERIFIER_FLAGS:  0
+</code></pre>
+<p>The next section shows the output of the <code>.ecxr</code> command, which displays the Register Context<sup><a href="#user-content-fn-3" id="user-content-fnref-3" data-footnote-ref="" aria-describedby="footnote-label">3</a></sup> associated with the exception that occurred.</p>
+<p>This information does not need to be consulted for dumps collected manually to investigate issues such as memory leaks, but it is extremely important when investigating a crash dump like this one.</p>
+<pre><code>CONTEXT:  (.ecxr)
+rax=0000000000000017 rbx=0000021b6cad2460 rcx=00007ff6abb95300
+rdx=000000bfc50ff948 rsi=00007ff6abb953f8 rdi=0000021b6cad7490
+rip=00007ff6abb91412 rsp=000000bfc50ff910 rbp=0000000000000000
+ r8=000000bfc50fdd28  r9=0000021b6cad9477 r10=0000000000000000
+r11=000000bfc50ff810 r12=0000000000000000 r13=0000000000000000
+r14=0000000000000000 r15=0000000000000000
+iopl=0         nv up ei pl nz na po nc
+cs=0033  ss=002b  ds=002b  es=002b  fs=0053  gs=002b             efl=00010206
+D4C+0x1412:
+00007ff6`abb91412 41c706e8030000  mov     dword ptr [r14],3E8h ds:00000000`00000000=????????
+Resetting default scope
+</code></pre>
+<p>Looking at the <code>.ecxr</code> output above, we can see that the application crashed at the instruction at offset <code>0x1412</code>.</p>
+<p>We can also see that the instruction that caused the crash was <code>mov   dword ptr [r14],3E8h</code>.</p>
+<pre><code>D4C+0x1412:
+00007ff6`abb91412 41c706e8030000  mov     dword ptr [r14],3E8h ds:00000000`00000000=????????
+</code></pre>
+<p>This instruction stores the value <code>0x3E8</code> (<code>1000</code>) into a DWORD (32-bit) region at the pointer address held in the <code>r14</code> register.</p>
+<p>However, as shown by <code>r14=0000000000000000</code>, the <code>r14</code> register does not contain a valid pointer address.</p>
+<p>In other words, we can conclude that the application crashed with an access violation because it tried to store a value to a memory address that does not exist.</p>
+<p>At this point, we have already identified the detailed cause of the application crash, but this time we will continue analyzing the dump file as-is.</p>
+<p>The next section shows output equivalent to running the <code>.exr -1</code> command.</p>
+<p>This command outputs information related to an exception that occurred in the system.</p>
+<p>If you specify <code>-1</code> as the argument, it displays information for the most recent exception.<sup><a href="#user-content-fn-4" id="user-content-fnref-4" data-footnote-ref="" aria-describedby="footnote-label">4</a></sup></p>
+<pre><code>EXCEPTION_RECORD:  (.exr -1)
+ExceptionAddress: 00007ff7f7481412 (D4C+0x0000000000001412)
+   ExceptionCode: c0000005 (Access violation)
+  ExceptionFlags: 00000000
+NumberParameters: 2
+   Parameter[0]: 0000000000000001
+   Parameter[1]: 0000000000000000
+Attempt to write to address 0000000000000000
+</code></pre>
+<p>From the <code>ExceptionAddress</code> in the result above, we can see that the exception was <code>c0000005 (Access violation)</code> and that it occurred at offset <code>0x1412</code> in <code>D4C.exe</code>.</p>
+<p>Also, when the exception is <code>c0000005 (Access violation)</code>, the two parameters displayed by <code>.exr -1</code> have the following meanings.<sup><a href="#user-content-fn-5" id="user-content-fnref-5" data-footnote-ref="" aria-describedby="footnote-label">5</a></sup></p>
+<ul>
+<li><code>Parameter[0]</code>: Type of memory access (read: <code>0</code> / write: <code>1</code> / execute: <code>8</code>)</li>
+<li><code>Parameter[1]</code>: Target memory address</li>
+</ul>
+<p>In other words, from the result above, we can see that the access violation was caused by a write access to address <code>0x0</code>.</p>
+<p>Let's continue to the next section.</p>
+<pre><code>PROCESS_NAME:  D4C.exe
+
+WRITE_ADDRESS:  0000000000000000 
+
+ERROR_CODE: (NTSTATUS) 0xc0000005 - 0x%p ???? 0x%p ???????????????? %s ???????????????
+
+EXCEPTION_CODE_STR:  c0000005
+
+EXCEPTION_PARAMETER1:  0000000000000001
+
+EXCEPTION_PARAMETER2:  0000000000000000
+
+STACK_TEXT:  
+00000065`1e9cf580 00007ff7`f7481a40 : {省略} : D4C+0x1412
+00000065`1e9cf840 00007fff`35e17344 : {省略} : D4C+0x1a40
+00000065`1e9cf880 00007fff`35f826b1 : {省略} : kernel32!BaseThreadInitThunk+0x14
+00000065`1e9cf8b0 00000000`00000000 : {省略} : ntdll!RtlUserThreadStart+0x21
+
+STACK_COMMAND:  ~0s; .ecxr ; kb
+</code></pre>
+<p>The information in the first half, like the output of <code>.exr -1</code>, shows the type of the most recent exception and the parameters at the time the exception occurred.</p>
+<p>The <code>STACK_TEXT</code> in the second half shows the stack backtrace up to the exception.</p>
+<p>This stack backtrace information is equivalent to the information you can obtain with the <code>~0s; .ecxr ; kb</code> command.</p>
+<p>Breaking that command down, <code>~0s</code> and <code>.ecxr</code> obtain the Register Context for the first thread, and then <code>kb</code> outputs a stack backtrace with arguments.</p>
+<p>In other words, for this crash dump, this output is equivalent to extracting from the stack backtrace shown by <code>kb</code> only the information up to just before the exception dispatcher (<code>KiUserExceptionDispatch</code>)<sup><a href="#user-content-fn-6" id="user-content-fnref-6" data-footnote-ref="" aria-describedby="footnote-label">6</a></sup> is called.</p>
+<p>If you actually run the <code>kb</code> command in WinDbg, you can obtain the following information.</p>
+<pre><code>0:000&gt; kb
+# RetAddr               : Args to Child  : Call Site
+00 00007fff`33701be0    : {省略} : ntdll!NtWaitForMultipleObjects+0x14
+01 00007fff`33701ade    : {省略} : KERNELBASE!WaitForMultipleObjectsEx+0xf0
+02 00007fff`35e6f93a    : {省略} : KERNELBASE!WaitForMultipleObjects+0xe
+03 00007fff`35e6f376    : {省略} : kernel32!WerpReportFaultInternal+0x58a
+04 00007fff`337de099    : {省略} : kernel32!WerpReportFault+0xbe
+05 00007fff`35fd5330    : {省略} : KERNELBASE!UnhandledExceptionFilter+0x3d9
+06 00007fff`35fbc876    : {省略} : ntdll!RtlUserThreadStart$filt$0+0xa2
+07 00007fff`35fd221f    : {省略} : ntdll!_C_specific_handler+0x96
+08 00007fff`35f814b4    : {省略} : ntdll!RtlpExecuteHandlerForException+0xf
+09 00007fff`35fd0d2e    : {省略} : ntdll!RtlDispatchException+0x244
+0a 00007ff7`f7481412    : {省略} : ntdll!KiUserExceptionDispatcher+0x2e
+0b 00007ff7`f7481a40    : {省略} : D4C+0x1412
+0c 00007fff`35e17344    : {省略} : D4C+0x1a40
+0d 00007fff`35f826b1    : {省略} : kernel32!BaseThreadInitThunk+0x14
+0e 00000000`00000000    : {省略} : ntdll!RtlUserThreadStart+0x21
+</code></pre>
+<p>If you read the stack backtrace above in order, you can follow the entire flow: execution starts at the <code>RtlUserThreadStart</code> function, which starts a user-mode thread in Windows, then offset <code>0x1412</code> is pushed onto the stack, and then the exception dispatcher and the <code>WerpReportFault</code> function that connects to the WER service are called, leading up to creation of the crash dump.<sup><a href="#user-content-fn-7" id="user-content-fnref-7" data-footnote-ref="" aria-describedby="footnote-label">7</a></sup></p>
+<p>Next, let's look at the last section of <code>!analyze -v</code>.</p>
+<pre><code>SYMBOL_NAME:  D4C+1412
+
+MODULE_NAME: D4C
+
+IMAGE_NAME:  D4C.exe
+
+FAILURE_BUCKET_ID:  NULL_POINTER_WRITE_c0000005_D4C.exe!Unknown
+
+OS_VERSION:  10.0.19041.1
+
+BUILDLAB_STR:  vb_release
+
+OSPLATFORM_TYPE:  x64
+
+OSNAME:  Windows 10
+
+FAILURE_ID_HASH:  {3a8ea6b5-fbef-8da5-2baa-142fae4fc055}
+
+Followup:     MachineOwner
+</code></pre>
+<p><code>FAILURE_BUCKET_ID</code> is one of the most important pieces of information when analyzing a dump file.</p>
+<p>When you load a crash dump file into the debugger, a signature called a BUCKET ID is generated to identify the type of crash.<sup><a href="#user-content-fn-8" id="user-content-fnref-8" data-footnote-ref="" aria-describedby="footnote-label">8</a></sup> <sup><a href="#user-content-fn-9" id="user-content-fnref-9" data-footnote-ref="" aria-describedby="footnote-label">9</a></sup></p>
+<p>In this dump file, <code>FAILURE_BUCKET_ID</code> is displayed as <code>NULL_POINTER_WRITE_c0000005_D4C.exe!Unknown</code>.</p>
+<p>This is another reason we can determine that the cause of the application crash was an access violation caused by writing to a NULL pointer.</p>
+<p>With that, we have now reviewed all output from the <code>!analyze -v</code> command.</p>
+<p>For a simple crash dump like this one, just reading the output of <code>!analyze -v</code> makes it easy to identify the cause of the application crash.</p>
+<h2 id="reading-the-instructions-around-the-crash">Reading the instructions around the crash</h2>
+<p>Although we have already identified the cause of the application crash from the output of <code>!analyze -v</code>, we will continue analyzing the dump file to obtain more detailed information.</p>
+<p>From the output of <code>!analyze -v</code>, we confirmed that the instruction where the application crash occurred was <code>mov   dword ptr [r14],3E8h</code> at offset <code>0x1412</code>.</p>
+<p>In this section, we will trace the processing immediately before the crash occurred.</p>
+<p>First, let's call <code>threads</code>, included in the <code>ext</code> extension, to list the application's threads.</p>
+<p>From the output below, we can see that this application has only one thread—the main thread—running.</p>
+<pre><code>0:000&gt; !threads
+IndexTIDTEBStackBaseStackLimit DeAlloc StackSize ThreadProc
+00000000000000000 0x000000651eac0000 0x000000651e9d0000 0x000000651e9cc0000x000000651e8d0000 0x00000000000040000x0
+Total VM consumed by thread stacks 0x00004000
+</code></pre>
+<p>From the result above, we can see that using the main thread as the analysis target is fine, so we display a stack backtrace with the Register Context of the exception specified by running <code>~0s; .ecxr ; k</code>.</p>
+<p>Note that the <code>Args to Child</code> information obtained by the <code>kb</code> command is not very useful for x64 binaries because of the calling convention, so in the example below I display information using only the <code>k</code> command.</p>
+<pre><code>0:000&gt; ~0s; .ecxr ; k
+{省略}
+D4C+0x1412:
+00007ff7`f7481412 41c706e8030000  mov     dword ptr [r14],3E8h ds:00000000`00000000=????????
+  *** Stack trace for last set context - .thread/.cxr resets it
+ # Child-SP          RetAddr               Call Site
+00 00000065`1e9cf580 00007ff7`f7481a40     D4C+0x1412
+01 00000065`1e9cf840 00007fff`35e17344     D4C+0x1a40
+02 00000065`1e9cf880 00007fff`35f826b1     kernel32!BaseThreadInitThunk+0x14
+03 00000065`1e9cf8b0 00000000`00000000     ntdll!RtlUserThreadStart+0x21
+</code></pre>
+<p>In an application crash dump like this one, the topmost <code>Call Site</code> is usually the offset of the instruction that raised the exception.</p>
+<p>In the output for this dump file, the call immediately before the exception dispatcher is <code>D4C+0x1412</code>, so we can see that the crashing instruction is at offset <code>0x1412</code> in <code>D4C.exe</code>.</p>
+<p>We already confirmed from the output of <code>.ecxr</code> that this application crash was caused by an access violation at the instruction at offset <code>0x1412</code>, but let's also inspect the instructions around that offset just to be sure.</p>
+<p>You can inspect the instructions around a specific offset by using the Disassembly window opened with [Alt + 7].</p>
+<p>When you use the Disassembly window, enter <code>!&lt;module name&gt;+offset</code> in the Offset field at the top of the window.</p>
+<p>In other words, if you want to inspect the instruction at offset <code>0x1412</code> in <code>D4C.exe</code>, enter <code>!D4C+0x1412</code> in the Offset field at the top of the window.</p>
+<p><img src="/media/MagicalWinDbgv1/app-crash-004.png" alt="Viewing instruction code in the Disassembly window"></p>
+<p>You can also use the <code>u / ub / uu</code> commands<sup><a href="#user-content-fn-10" id="user-content-fnref-10" data-footnote-ref="" aria-describedby="footnote-label">10</a></sup> in WinDbg to inspect instructions at a specific offset.</p>
+<p>When using commands, you can specify the offset in the same format as in the Disassembly window.</p>
+<p>To retrieve the instruction at offset <code>0x1412</code>, run the <code>u !D4C+0x1412</code> command.</p>
+<p>If you do not specify any options for the <code>u</code> command, it displays the eight instructions after the specified offset. (This includes the instruction at the specified offset.)</p>
+<p>On the other hand, if you want to inspect the instruction immediately before the specified offset, you can use the <code>ub</code> command.</p>
+<p>Running <code>ub !D4C+0x1412</code> displays the eight or nine instructions before the specified offset. (It does not include the instruction at the specified offset.)</p>
+<p>If you look at the actual output of each command, you can see that the instructions before and after the specified offset are retrieved correctly, as shown below.</p>
+<pre><code># Retrieve the 8 instructions starting at the specified offset with the u command (partially omitted)
+0:000&gt; u !D4C+0x1412
+D4C+0x1412:
+mov     dword ptr [r14],3E8h
+call    D4C+0x14e0 (00007ff7`f74814e0)
+jmp     D4C+0x1431 (00007ff7`f7481431)
+lea     rcx,[D4C+0x3538 (00007ff7`f7483538)]
+call    D4C+0x1010 (00007ff7`f7481010)
+call    D4C+0x1740 (00007ff7`f7481740)
+lea     rcx,[D4C+0x3310 (00007ff7`f7483310)]
+call    D4C+0x1010 (00007ff7`f7481010)
+
+
+# Retrieve the 8 (or 9) instructions before the specified offset with the ub command (partially omitted)
+0:000&gt; ub !D4C+0x1412
+D4C+0x13e7:
+jmp     D4C+0x1431 (00007ff7`f7481431)
+lea     rcx,[D4C+0x3560 (00007ff7`f7483560)]
+call    D4C+0x1010 (00007ff7`f7481010)
+lea     rcx,[D4C+0x52e8 (00007ff7`f74852e8)]
+call    D4C+0x14e0 (00007ff7`f74814e0)
+mov     qword ptr [rsp+38h],r14
+lea     rdx,[rsp+38h]
+lea     rcx,[D4C+0x5300 (00007ff7`f7485300)]
+
+
+# Retrieve 16 (0x10) instructions starting from the offset identified with ub (partially omitted)
+0:000&gt; u !D4C+0x13e7 L10
+D4C+0x13e7:
+jmp     D4C+0x1431 (00007ff7`f7481431)
+lea     rcx,[D4C+0x3560 (00007ff7`f7483560)]
+call    D4C+0x1010 (00007ff7`f7481010)
+lea     rcx,[D4C+0x52e8 (00007ff7`f74852e8)]
+call    D4C+0x14e0 (00007ff7`f74814e0)
+mov     qword ptr [rsp+38h],r14
+lea     rdx,[rsp+38h]
+lea     rcx,[D4C+0x5300 (00007ff7`f7485300)]
+mov     dword ptr [r14],3E8h
+call    D4C+0x14e0 (00007ff7`f74814e0)
+jmp     D4C+0x1431 (00007ff7`f7481431)
+lea     rcx,[D4C+0x3538 (00007ff7`f7483538)]
+call    D4C+0x1010 (00007ff7`f7481010)
+call    D4C+0x1740 (00007ff7`f7481740)
+lea     rcx,[D4C+0x3310 (00007ff7`f7483310)]
+call    D4C+0x1010 (00007ff7`f7481010)
+</code></pre>
+<p>Now we have been able to inspect the instructions immediately before and after the application crash in WinDbg.</p>
+<h2 id="appendix-analyzing-the-binary-with-ghidra">Appendix: Analyzing the binary with Ghidra</h2>
+<p>In general, crash dump analysis is only one part of a larger troubleshooting workflow.</p>
+<p>As in this example, if dump analysis has already identified the specific cause of the application crash and the offset of the code where the error occurred, then other approaches—such as checking the source code, live debugging, or changing settings in an environment where the problem can be reproduced—may be more effective than dump analysis for determining the deeper cause or a workaround.</p>
+<p>However, situations often arise where the analyst cannot obtain the source code or symbols of the program under investigation, making troubleshooting with those approaches difficult.</p>
+<p>One option in such cases is to learn techniques for restoring an application into assembly or pseudocode using tools called decompilers.</p>
+<p>In this book, I use version 2.3 of Ghidra, a powerful open-source decompiler, to decompile the application.</p>
+<p>Ghidra is a tool developed by the United States National Security Agency (NSA) that makes it easy to disassemble and decompile application executables.</p>
+<p>However, if the program being analyzed is written in a programming language such as .Net or Java, it is more efficient to use dedicated decompilers such as ILSpy<sup><a href="#user-content-fn-11" id="user-content-fnref-11" data-footnote-ref="" aria-describedby="footnote-label">11</a></sup> or jadx<sup><a href="#user-content-fn-12" id="user-content-fnref-12" data-footnote-ref="" aria-describedby="footnote-label">12</a></sup>.</p>
+<p>When doing analysis, it is best to use the most suitable tool or a combination of tools—according to the type of program being analyzed, the programming language used to develop it, the framework, and so on.</p>
+<p>Decompiling and analyzing a command-line application written in C, like <code>D4C.exe</code>, is very easy with Ghidra.</p>
+<p>First, start the Ghidra you set up in Chapter 1 and drag and drop the executable <code>D4C.exe</code> into the project screen.</p>
+<p>At that point, if Ghidra automatically analyzes the file type and indicates that it is a PE binary for the x64 platform (a Windows executable), click [OK] to load the file.</p>
+<p><img src="/media/MagicalWinDbgv1/ghidra-appcrash-001.png" alt="Loading an executable into a project"></p>
+<p>Next, double-click the loaded file to open the analysis window.</p>
+<p>If several confirmation prompts like the ones below appear, select [Yes].</p>
+<p><img src="/media/MagicalWinDbgv1/ghidra-appcrash-002.png" alt="Ghidra confirmation prompt"></p>
+<p>For the analysis options that appear next, the default settings are fine, so click [Analyze] to start analyzing the program.</p>
+<p><img src="/media/MagicalWinDbgv1/ghidra-appcrash-003.png" alt="Selecting Ghidra analysis options"></p>
+<p>After automatic analysis runs for a few dozen seconds to a few minutes, you will be able to inspect the decompiled result of the application in Ghidra.</p>
+<p>By default, the Ghidra analysis window is laid out as shown below.</p>
+<p><img src="/media/MagicalWinDbgv1/ghidra-appcrash-004.png" alt="Ghidra analysis window"></p>
+<p>First, the Decompiler window on the right shows the result of decompiling application functions into pseudocode close to C.</p>
+<p>The Listing window in the center shows the disassembly of the application.</p>
+<p>The code displayed in the Listing window is basically the same disassembly you can inspect in WinDbg's Disassembly window, but Ghidra automatically analyzes information such as the IAT and displays the results, so it often shows code that is easier to read than the disassembly you inspect in WinDbg.</p>
+<p>On the left side of the window, you can see windows for inspecting the program's sections, symbol tree, and data types.</p>
+<p>To analyze the program, first let's identify the <code>main</code> function, which is the first function executed by the program.</p>
+<p>When Windows executes a PE file (<code>exe</code>)<sup><a href="#user-content-fn-13" id="user-content-fnref-13" data-footnote-ref="" aria-describedby="footnote-label">13</a></sup>, the value of <code>AddressOfEntryPoint</code> embedded in the PE file header is the starting point of execution.</p>
+<p>Windows begins executing the program from the address specified by <code>AddressOfEntryPoint</code>, performs several initialization steps, and then runs the <code>main</code> function.</p>
+<p>You can identify the entry point specified by <code>AddressOfEntryPoint</code> by expanding the [Functions] tree in the Symbol Tree window on the left side of Ghidra's analysis window and finding the <code>entry</code> function.</p>
+<p><img src="/media/MagicalWinDbgv1/ghidra-appcrash-005.png" alt="Identifying the entry function"></p>
+<p>Next, click the function <code>FUN_140001934()</code> shown in the Listing window or Decompiler window to jump to that function's offset. (The function offset varies depending on the binary.)</p>
+<p>The decompiled result of the function <code>FUN_140001934()</code> is as follows. (Partially omitted.)</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">uint</span> <span style="color:var(--astro-code-token-function)">FUN_140001934</span>(<span style="color:var(--astro-code-token-keyword)">void</span>)
+{
+  {{ 省略 }}
+  uVar4 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">__scrt_initialize_crt(</span><span style="color:var(--astro-code-token-constant)">1</span><span style="color:var(--astro-code-token-function)">)</span>;
+  <span style="color:var(--astro-code-token-keyword)">if</span> ((<span style="color:var(--astro-code-token-keyword)">char</span>)uVar4 <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-string-expression)">'\0'</span>) {
+    <span style="color:var(--astro-code-token-function)">FUN_140001fa8(</span><span style="color:var(--astro-code-token-constant)">7</span><span style="color:var(--astro-code-token-function)">)</span>;
+  }
+  <span style="color:var(--astro-code-token-keyword)">else</span> {
+      {{ 省略 }}
+
+      puVar7 <span style="color:var(--astro-code-token-keyword)">=</span> (undefined <span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-function)">_get_initial_narrow_environment()</span>;
+      puVar8 <span style="color:var(--astro-code-token-keyword)">=</span> (undefined8 <span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-function)">__p___argv()</span>;
+      uVar1 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">*</span>puVar8;
+      puVar9 <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">uint</span> <span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-function)">__p___argc()</span>;
+      uVar10 <span style="color:var(--astro-code-token-keyword)">=</span> (ulonglong)<span style="color:var(--astro-code-token-keyword)">*</span>puVar9;
+      unaff_EBX <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">FUN_140001070(uVar10</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">uVar1</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">puVar7</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">in_R9)</span>;
+
+      {{ 省略 }}
+    }
+  }
+  <span style="color:var(--astro-code-token-function)">FUN_140001fa8</span>(<span style="color:var(--astro-code-token-constant)">7</span>);
+  LAB_140001aa0:
+
+  <span style="color:var(--astro-code-token-function)">exit</span>(unaff_EBX);
+}
+</code></pre>
+<p>The details of this code are outside the scope of this book, so I will not explain them in detail, but the function <code>FUN_140001934()</code> corresponds to the initialization process that runs when the application starts.<sup><a href="#user-content-fn-14" id="user-content-fnref-14" data-footnote-ref="" aria-describedby="footnote-label">14</a></sup></p>
+<p>In particular, pay attention to the line <code>unaff_EBX = FUN_140001070(uVar10,uVar1,puVar7,in_R9);</code>, which takes <code>_get_initial_narrow_environment</code>, <code>__p___argv</code>, and <code>__p___argc</code>—symbol names identified under Ghidra 2.3's default settings—as arguments.</p>
+<p>I could not find information about this in the official documentation, but if you search the web, including sites such as Stack Overflow, using those three values as clues, you can determine that they most likely correspond to the following processing that the Windows CRT uses to run the <code>main</code> function.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">static</span> <span style="color:var(--astro-code-token-keyword)">int</span> __cdecl <span style="color:var(--astro-code-token-function)">invoke_main</span>()
+{
+    <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-function)">main(__argc</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> __argv</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> _get_initial_narrow_environment())</span>;
+}
+</code></pre>
+<p>In other words, we can conclude that the function <code>FUN_140001070()</code> called by the line <code>unaff_EBX = FUN_140001070(uVar10,uVar1,puVar7,in_R9);</code> inside <code>FUN_140001934()</code> corresponds to the <code>main</code> function of this program.</p>
+<p>If you actually jump to <code>FUN_140001070()</code> in Ghidra and check the Decompiler window, you can see code that includes strings such as <code>Welcome.</code> displayed on the console when the program starts, confirming that <code>FUN_140001070()</code> is the <code>main</code> function of <code>D4C.exe</code>.</p>
+<p><img src="/media/MagicalWinDbgv1/ghidra-appcrash-006.png" alt="Confirming that FUN_140001070() is the main function"></p>
+<p>In Ghidra, you can rename a function to any name you want by right-clicking the function name and selecting [Rename Function].</p>
+<p>To make the analysis smoother, rename <code>FUN_140001070()</code> to <code>main</code>.</p>
+<p>You can also infer that <code>FUN_1400014e0("Welcome.\n",param_2,param_3,param_4);</code> and <code>FUN_140001010(L"\n0. Setting: Full memory dump(You need reboot OS.)\n",param_2,param_3,param_4);</code> are functions that output an ASCII string and a wide string to the console, respectively.</p>
+<p>Therefore, rename <code>FUN_1400014e0()</code> to <code>printf</code> and <code>FUN_140001010()</code> to <code>wprintf</code>.</p>
+<p>This already makes the decompiled output much easier to read.</p>
+<p>Finally, we will use Ghidra to determine the more detailed cause of the application crash.</p>
+<p>As we have already confirmed, this application crash occurred because, after selecting <code>1</code> in the first menu, the program attempted to write to an invalid address.</p>
+<p>So, let's investigate the code at the point where the application crash occurred from the decompiled output of the <code>main</code> function.</p>
+<p>Looking at the information in the Decompiler window, we can see that the application crash occurred at the following code.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">else</span> <span style="color:var(--astro-code-token-keyword)">if</span> (local_38 <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">1</span>) {
+  <span style="color:var(--astro-code-token-function)">wprintf(L</span><span style="color:var(--astro-code-token-string-expression)">"User Mode Trouble: Simple process crash.\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">pwVar9</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">NewState</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">param_4)</span>;
+  <span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-string-expression)">"OK, Start application.\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">pwVar9</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">NewState</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">param_4)</span>;
+
+  local_280 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+  pwVar9 <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-constant)">wchar_t</span> <span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-keyword)">&amp;</span>local_280;
+  uRam0000000000000000 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">1000</span>;
+
+  <span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">DAT_140005300</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">pwVar9</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">NewState</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">param_4)</span>;
+}
+</code></pre>
+<p>If you actually select the write access <code>uRam0000000000000000 = 1000;</code>, the Listing window shows that the corresponding code is at offset <code>0x1412</code>.</p>
+<p><img src="/media/MagicalWinDbgv1/ghidra-appcrash-007.png" alt="Checking the decompiled result for offset 0x1412"></p>
+<p>This offset <code>0x1412</code> matches the offset we identified when analyzing the dump file in WinDbg.</p>
+<p>Furthermore, if you inspect Ghidra's decompiled output, you can see that the destination address for the write refers to a hard-coded value of <code>0</code>.</p>
+<p><img src="/media/MagicalWinDbgv1/ghidra-appcrash-008.png" alt="Where the NULL pointer reference occurs"></p>
+<p>With that, we have determined that the cause of the application crash investigated here was a memory access violation caused by the developer hard-coding <code>0</code> as the destination address for the value <code>1000</code>.</p>
+<h2 id="summary-of-chapter-4">Summary of Chapter 4</h2>
+<p>That concludes the analysis of a simple application crash dump.</p>
+<p>In real-world troubleshooting, you will almost never investigate a crash event that is this simple, but the basic analysis steps do not change very much.</p>
+<p>As long as the application crash dump has been generated correctly, you can investigate the type of exception that directly caused the crash and the offset of the instruction where the crash occurred from the dump file, regardless of the underlying root cause.</p>
+<p>Through this chapter, I hope you felt that dump file analysis, which may look complex at first glance, can actually make it possible to identify the cause quite easily if you just keep track of a few key checkpoints.</p>
+<h2 id="links-to-each-chapter">Links to each chapter</h2>
+<ul>
+<li><a href="/magical-windbg-vol1-00-en">Preface</a></li>
+<li><a href="/magical-windbg-vol1-01-en">Chapter 1: Environment Setup</a></li>
+<li><a href="/magical-windbg-vol1-02-en">Chapter 2: Basic WinDbg Operations</a></li>
+<li><a href="/magical-windbg-vol1-03-en">Chapter 3: Prerequisites for Analysis</a></li>
+<li><a href="/magical-windbg-vol1-04-en">Chapter 4: Analyzing Application Crash Dumps</a></li>
+<li><a href="/magical-windbg-vol1-05-en">Chapter 5: Analyzing Full Memory Dumps from System Crashes</a></li>
+<li><a href="/magical-windbg-vol1-06-en">Chapter 6: Investigating User-Mode Application Memory Leaks from Process Dumps</a></li>
+<li><a href="/magical-windbg-vol1-07-en">Chapter 7: Investigating User-Mode Memory Leaks from Full Memory Dumps</a></li>
+<li><a href="/magical-windbg-vol1-50-en">Appendix A: WinDbg Tips</a></li>
+<li><a href="/magical-windbg-vol1-51-en">Appendix B: Analyzing Crash Dumps with Volatility 3</a></li>
+</ul>
+<section data-footnotes="" class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2>
+<ol>
+<li id="user-content-fn-1">
+<p><em>Windows Internals, 7th Edition, Part 2</em>, p.564 (by Andrea Allievi, Mark E. Russinovich, Alex Ionescu, David A. Solomon / translated by 山内 和朗 / 日系 BP 社 / 2022) <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-2">
+<p><em>Windows Internals, 7th Edition, Part 1</em>, p.534 (by Pavel Yosifovich, Alex Ionescu, Mark E. Russinovich, David A. Solomon / translated by 山内 和朗 / 日系 BP 社 / 2018) <a href="#user-content-fnref-2" data-footnote-backref="" aria-label="Back to reference 2" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-3">
+<p>Register Context <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/changing-contexts#register-context">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/changing-contexts#register-context</a> <a href="#user-content-fnref-3" data-footnote-backref="" aria-label="Back to reference 3" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-4">
+<p>.exr Display Exception Record <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-exr--display-exception-record-">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-exr--display-exception-record-</a> <a href="#user-content-fnref-4" data-footnote-backref="" aria-label="Back to reference 4" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-5">
+<p>Access violation C0000005 <a href="https://learn.microsoft.com/ja-jp/shows/inside/c0000005">https://learn.microsoft.com/ja-jp/shows/inside/c0000005</a> <a href="#user-content-fnref-5" data-footnote-backref="" aria-label="Back to reference 5" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-6">
+<p><em>Windows Internals, 7th Edition, Part 2</em>, p.91 (by Andrea Allievi, Mark E. Russinovich, Alex Ionescu, David A. Solomon / translated by 山内和朗 / 日系 BP 社 / 2022) <a href="#user-content-fnref-6" data-footnote-backref="" aria-label="Back to reference 6" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-7">
+<p><em>Windows Internals, 7th Edition, Part 2</em>, p.565 (by Andrea Allievi, Mark E. Russinovich, Alex Ionescu, David A. Solomon / translated by 山内和朗 / 日系 BP 社 / 2022) <a href="#user-content-fnref-7" data-footnote-backref="" aria-label="Back to reference 7" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-8">
+<p><em>インサイド Windows 第 6 版 下</em>, p.624 (by Mark E. Russinovich, David A. Solomon, Alex Ionescu / translated by 株式会社クイープ / 日系 BP 社 / 2013) <a href="#user-content-fnref-8" data-footnote-backref="" aria-label="Back to reference 8" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-9">
+<p>Using the !analyze extension <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/using-the--analyze-extension">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/using-the--analyze-extension</a> <a href="#user-content-fnref-9" data-footnote-backref="" aria-label="Back to reference 9" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-10">
+<p>u, ub, uu Unassemble <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/u--unassemble-">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/u--unassemble-</a> <a href="#user-content-fnref-10" data-footnote-backref="" aria-label="Back to reference 10" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-11">
+<p>ILSpy <a href="https://github.com/icsharpcode/ILSpy">https://github.com/icsharpcode/ILSpy</a> <a href="#user-content-fnref-11" data-footnote-backref="" aria-label="Back to reference 11" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-12">
+<p>jadx <a href="https://github.com/skylot/jadx">https://github.com/skylot/jadx</a> <a href="#user-content-fnref-12" data-footnote-backref="" aria-label="Back to reference 12" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-13">
+<p>PE format <a href="https://learn.microsoft.com/ja-jp/windows/win32/debug/pe-format">https://learn.microsoft.com/ja-jp/windows/win32/debug/pe-format</a> <a href="#user-content-fnref-13" data-footnote-backref="" aria-label="Back to reference 13" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-14">
+<p>CRT initialization <a href="https://learn.microsoft.com/ja-jp/cpp/c-runtime-library/crt-initialization?view=msvc-170">https://learn.microsoft.com/ja-jp/cpp/c-runtime-library/crt-initialization?view=msvc-170</a> <a href="#user-content-fnref-14" data-footnote-backref="" aria-label="Back to reference 14" class="data-footnote-backref">↩</a></p>
+</li>
+</ol>
+</section>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>Comments</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>Sign in with GitHub to comment.</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="magical-windbg-vol1-04-en" data-strict="1" data-lang="en" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="About the author" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>I used to work in reverse engineering. Now I’m exploring local LLMs. I’m a fan of WinDbg and antivirus software.</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="Search articles" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="Keyword" placeholder="Title, description or tag"><form method="dialog"><button class="icon-button" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

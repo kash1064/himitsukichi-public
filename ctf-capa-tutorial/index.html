@@ -1,0 +1,143 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>高機能な解析ツール「capa」でバイナリを解析して暗号化ロジックを特定する | かえるのひみつきち</title><meta name="description" content="高機能な解析ツール「capa」でバイナリを解析して暗号化ロジックを特定する方法をまとめました。"><link rel="canonical" href="https://kashiwaba-yuki.com/ctf-capa-tutorial/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/ctf-capa-tutorial/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="高機能な解析ツール「capa」でバイナリを解析して暗号化ロジックを特定する | かえるのひみつきち"><meta property="og:description" content="高機能な解析ツール「capa」でバイナリを解析して暗号化ロジックを特定する方法をまとめました。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/ctf-capa-tutorial/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/ctf-capa-tutorial.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>高機能な解析ツール「capa」でバイナリを解析して暗号化ロジックを特定する</h1><time datetime="2024-12-14T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2024.12.14</time><div class="chips"><a href="/tag/ctf/">CTF</a><a href="/tag/rev/">Rev</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#もくじ">もくじ</a><a href="#capa-バイナリのダウンロード">capa バイナリのダウンロード</a><a href="#capa-と-ghidra-の統合">capa と Ghidra の統合</a><a class="nested" href="#ghidrathon-のセットアップ">Ghidrathon のセットアップ</a><a class="nested" href="#ghidra-script-の登録とルールのダウンロード">Ghidra Script の登録とルールのダウンロード</a><a href="#capa-でバイナリを解析してみる">capa でバイナリを解析してみる</a><a class="nested" href="#capa-による暗号化ロジックの検出">capa による暗号化ロジックの検出</a><a class="nested" href="#capa-の解析結果を-ghidra-で確認する">capa の解析結果を Ghidra で確認する</a><a class="nested" href="#json-フォーマットのエクスポート結果からルールにマッチしたオフセットを特定する">JSON フォーマットのエクスポート結果からルールにマッチしたオフセットを特定する</a><a href="#他のバイナリも-capa-で解析してみる">他のバイナリも capa で解析してみる</a><a href="#まとめ">まとめ</a></details><div class="prose"><p><a href="https://adventar.org/calendars/10469">CTF Advent Calendar 2024 - Adventar</a> 用の記事として書きました。</p>
+<p>残念なことに 12/9 から 12/18 までの空白地帯の中日ですので、前後の記事はありませんでした。</p>
+<p>今回は、Mandiant の capa というツールを使用して実行ファイルが持つ機能を解析することを試してみます。</p>
+<p>このツールを使用すると、ELF や PE、シェルコードなどのファイルを解析し、プログラムが使用している暗号化ロジック(RC4 や AES など)や、サービスのインストールや通信の有無などを確認できます。</p>
+<p>参考：<a href="https://cloud.google.com/blog/topics/threat-intelligence/capa-automatically-identify-malware-capabilities/?hl=en">capa: Automatically Identify Malware Capabilities | Mandiant | Google Cloud Blog</a></p>
+<p>参考：<a href="https://github.com/mandiant/capa?tab=readme-ov-file">mandiant/capa: The FLARE team's open-source tool to identify capabilities in executable files.</a></p>
+<p>この記事では capa バイナリと Ghidra 統合機能を利用してプログラムの解析を試してみることにします。</p>
+<p>本記事で使用するバージョンは以下の通りです。</p>
+<p>なお、今回は Windows 環境を使用していますが、Linux でもほとんど同じ手順でセットアップできるはずです。</p>
+<ul>
+<li>Windows 11 23H2</li>
+<li>Ghidra 11.2.1</li>
+<li>Ghidrathon 4.0.0</li>
+<li>capa 8.0.0</li>
+<li>Python 3.12.0</li>
+</ul>
+<p>また Python3 はたぶん最新のバージョンを使用して大丈夫なはずですが、本記事執筆時点では flare-capa のインストールに必要な依存関係パッケージの 1 つに、Python 3.13 でインストールに失敗する未修正のバグがあったので 3.12.0 を使用しています。</p>
+<!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#capa-%E3%83%90%E3%82%A4%E3%83%8A%E3%83%AA%E3%81%AE%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89">capa バイナリのダウンロード</a></li>
+<li><a href="#capa-%E3%81%A8-ghidra-%E3%81%AE%E7%B5%B1%E5%90%88">capa と Ghidra の統合</a>
+<ul>
+<li><a href="#ghidrathon-%E3%81%AE%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97">Ghidrathon のセットアップ</a></li>
+<li><a href="#ghidra-script-%E3%81%AE%E7%99%BB%E9%8C%B2%E3%81%A8%E3%83%AB%E3%83%BC%E3%83%AB%E3%81%AE%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89">Ghidra Script の登録とルールのダウンロード</a></li>
+</ul>
+</li>
+<li><a href="#capa-%E3%81%A7%E3%83%90%E3%82%A4%E3%83%8A%E3%83%AA%E3%82%92%E8%A7%A3%E6%9E%90%E3%81%97%E3%81%A6%E3%81%BF%E3%82%8B">capa でバイナリを解析してみる</a>
+<ul>
+<li><a href="#capa-%E3%81%AB%E3%82%88%E3%82%8B%E6%9A%97%E5%8F%B7%E5%8C%96%E3%83%AD%E3%82%B8%E3%83%83%E3%82%AF%E3%81%AE%E6%A4%9C%E5%87%BA">capa による暗号化ロジックの検出</a></li>
+<li><a href="#capa-%E3%81%AE%E8%A7%A3%E6%9E%90%E7%B5%90%E6%9E%9C%E3%82%92-ghidra-%E3%81%A7%E7%A2%BA%E8%AA%8D%E3%81%99%E3%82%8B">capa の解析結果を Ghidra で確認する</a></li>
+<li><a href="#json-%E3%83%95%E3%82%A9%E3%83%BC%E3%83%9E%E3%83%83%E3%83%88%E3%81%AE%E3%82%A8%E3%82%AF%E3%82%B9%E3%83%9D%E3%83%BC%E3%83%88%E7%B5%90%E6%9E%9C%E3%81%8B%E3%82%89%E3%83%AB%E3%83%BC%E3%83%AB%E3%81%AB%E3%83%9E%E3%83%83%E3%83%81%E3%81%97%E3%81%9F%E3%82%AA%E3%83%95%E3%82%BB%E3%83%83%E3%83%88%E3%82%92%E7%89%B9%E5%AE%9A%E3%81%99%E3%82%8B">JSON フォーマットのエクスポート結果からルールにマッチしたオフセットを特定する</a></li>
+</ul>
+</li>
+<li><a href="#%E4%BB%96%E3%81%AE%E3%83%90%E3%82%A4%E3%83%8A%E3%83%AA%E3%82%82-capa-%E3%81%A7%E8%A7%A3%E6%9E%90%E3%81%97%E3%81%A6%E3%81%BF%E3%82%8B">他のバイナリも capa で解析してみる</a></li>
+<li><a href="#%E3%81%BE%E3%81%A8%E3%82%81">まとめ</a></li>
+</ul>
+<h2 id="capa-バイナリのダウンロード">capa バイナリのダウンロード</h2>
+<p>capa のスタンドアロンバージョンのセットアップ方法は非常に簡単で、リリースページからダウンロードした実行プログラムを展開するだけです。</p>
+<p>参考：<a href="https://github.com/mandiant/capa/releases">Releases · mandiant/capa</a></p>
+<p>capa の実行バイナリを環境変数に追加しておくと便利です。</p>
+<h2 id="capa-と-ghidra-の統合">capa と Ghidra の統合</h2>
+<h3 id="ghidrathon-のセットアップ">Ghidrathon のセットアップ</h3>
+<p>以下のコマンドを順に実行することで Ghidrathon のセットアップを行います。</p>
+<p>依存関係のパッケージをインストールする前には、<code>JAVA_HOME</code> に適切なパスが登録されている必要があります。</p>
+<p>参考：<a href="https://github.com/mandiant/Ghidrathon/releases">Releases · mandiant/Ghidrathon</a></p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">cd</span> <span style="color:var(--astro-code-token-string)">Ghidrathon</span>
+<span style="color:var(--astro-code-token-function)">python.exe</span> <span style="color:var(--astro-code-token-string)">-m</span> <span style="color:var(--astro-code-token-string)">pip</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">-r</span> <span style="color:var(--astro-code-token-string)">requirements.txt</span>
+<span style="color:var(--astro-code-token-function)">python.exe</span> <span style="color:var(--astro-code-token-string)">ghidrathon_configure.py</span> <span style="color:var(--astro-code-token-string)">C:</span>\T<span style="color:var(--astro-code-token-string)">ools</span>\G<span style="color:var(--astro-code-token-string)">hidra</span> <span style="color:var(--astro-code-token-comment)"># Ghidra のインストールフォルダ(パスは任意に変更)</span>
+</code></pre>
+<p><code>ghidrathon_configure.py</code> の実行に成功すると、<code>Ghidrathon has been configured to use this Python interpreter. Please restart Ghidra for these changes to take effect</code> という表示が出力されます。</p>
+<p>続けて、Ghidrathon の拡張機能をインストールします。</p>
+<p>残念ながら Ghidrathon 4.0.0 のリリースファイルに同梱されているパッケージは Ghidra 11.0 用のものでしたが、ビルドが面倒なのでそのまま使用することにしました。</p>
+<p><code>C:\Tools\Ghidra\Extensions\Ghidra</code>(インストールパスは任意に変更) にリリースファイル内に含まれる Ghidrathon-v4.0.0.zip を配置したら、Ghidra を再起動して [File]&gt;[Install Extension] から Ghidrathon 拡張機能をインストールします。</p>
+<p>私の環境の場合、Ghidra 11.2.1 を使用していたので拡張機能のバージョンとミスマッチしていますが、とりあえず動くのでこのままインストールしました。</p>
+<p><img src="/media/2024-12-01-ctf-capa-tutorial/image-20241208181213766.png" alt="image-20241208181213766"></p>
+<p>気になる場合は独自にビルドする必要があると思います。</p>
+<p>拡張機能のインストールが完了したら、コードブラウザの [File]&gt;[Configure]&gt;[Ghidra Core] から忘れずにプラグインを有効化します。</p>
+<p><img src="/media/2024-12-01-ctf-capa-tutorial/image-20241208181134097.png" alt="image-20241208181134097"></p>
+<p>セットアップが完了すると、コードブラウザから Ghidrathon を起動できるようになります。</p>
+<p><img src="/media/2024-12-01-ctf-capa-tutorial/image-20241208181415587.png" alt="image-20241208181415587"></p>
+<h3 id="ghidra-script-の登録とルールのダウンロード">Ghidra Script の登録とルールのダウンロード</h3>
+<p>Ghidrathon のセットアップが完了したら、以下のコマンドで flare-capa パッケージをインストールします。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">python.exe</span> <span style="color:var(--astro-code-token-string)">-m</span> <span style="color:var(--astro-code-token-string)">pip</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">flare-capa</span>
+</code></pre>
+<p>パッケージのインストールが完了したら、以下で公開されている capa_explorer.py と capa_ghidra.py の 2 つのスクリプトを Ghidra のスクリプトフォルダに配置します。</p>
+<p>参考：<a href="https://github.com/mandiant/capa/tree/master/capa/ghidra">capa/capa/ghidra at master · mandiant/capa</a></p>
+<p>ここで取得したスクリプトを Ghidra で実行することで capa と Ghidra を統合できるようになりますが、flare-capa を使用する場合は別途検出に使用するルールを取得する必要があるようです。</p>
+<p>そこで、以下のリポジトリから最新のルールセットをダウンロードし、端末に展開します。(8.0.0 のルールセットを使用した際にエラーになる場合は、7.4.0 やその時点の最新バージョンを使用してください)</p>
+<p>参考：<a href="https://github.com/mandiant/capa-rules/releases">Releases · mandiant/capa-rules</a></p>
+<p>ここでダウンロードしたルールファイルを展開したフォルダパスを Ghidra で capa_explorer.py や capa_ghidra.py を実行する際に指定することで、Ghidra から capa を利用することができるようになります。</p>
+<p>これで Ghidra と capa の統合も完了です。</p>
+<h2 id="capa-でバイナリを解析してみる">capa でバイナリを解析してみる</h2>
+<h3 id="capa-による暗号化ロジックの検出">capa による暗号化ロジックの検出</h3>
+<p>capa のセットアップが一通り終わったので、まずはいくつかのバイナリを解析してみることにします。</p>
+<p>初めに解析するのは、WMCTF 2023 で出題された RC4 と AES 暗号化ロジックを持つ ELF バイナリです。</p>
+<p>参考：<a href="https://kashiwaba-yuki.com/ctf-wmctf-2023">Android のネイティブライブラリ関数解析と RC4 と AES の復号を行う【WMCTF 2023】 - かえるのひみつきち</a></p>
+<p>今でこそ RC4 や AES くらいであれば逆アセンブル結果などからある程度スムーズに特定することができますが、以前この問題をに挑戦した際は RC4 の実装に気づくことができず、悔しい思いをしました。</p>
+<p>しかし、このバイナリを capa に食わせると、RC4 や AES の暗号化ロジックが含まれていることを簡単に特定できます。</p>
+<p>実際に、このバイナリを capa で解析した場合には、出力結果の [MBC Objective]&gt;[CRYPTOGRAPHY] 欄にて AES と RC4 のルールにマッチする実装が検出されたことを確認できます。</p>
+<p><img src="/media/2024-12-01-ctf-capa-tutorial/image-20241202081510710.png" alt="image-20241202081510710"></p>
+<p>capa の存在を知っていれば、以前の CTF でももっと楽ができたかもしれません。。。</p>
+<h3 id="capa-の解析結果を-ghidra-で確認する">capa の解析結果を Ghidra で確認する</h3>
+<p>さらに、このバイナリを Ghidra で統合した capa で解析してみます。</p>
+<p><img src="/media/2024-12-01-ctf-capa-tutorial/image-20241202081605279.png" alt="image-20241202081605279"></p>
+<p>2 つのスクリプトのうち、capa_ghidra.py スクリプトは、スタンドアロンツールである capa.exe を実行した際と同等の出力をスクリプトウィンドウ内に表示してくれます。</p>
+<p>一方で、capa_exlorer.py を使用すると、Symbol Tree ウィンドウ内の [Namespaces]&gt;[capa] 内に capa の解析結果とコードが紐づけされた情報が追加されます。</p>
+<p>今回のバイナリの場合、以下のように RC4 が実装されているとみられる関数などが一覧に表示されていました。</p>
+<p><img src="/media/2024-12-01-ctf-capa-tutorial/image-20241202081713827.png" alt="image-20241202081713827"></p>
+<p>しかし、Ghidra に表示された結果を見ると、RC4 の実装が行われている関数はマークされているものの、AES の実装に関わる部分の情報はマークされていないことに気づきます。</p>
+<p>スタンドアロンツールである capa.exe を実行した際と同等の出力をスクリプトウィンドウ内に表示する capa_ghidra.py スクリプトを実行した場合も同様で、capa.exe が検出してくれた AES に関するルールマッチが結果に含まれていませんでした。</p>
+<p><img src="/media/2024-12-01-ctf-capa-tutorial/image-20241208231645420.png" alt="image-20241208231645420"></p>
+<p>この問題の明確な原因については特定に至らず、capa のリポジトリの Issue を軽く探した限りでは類似の問題に関する情報は見当たりませんでした。</p>
+<p>しかし、いくつか動作確認をした限り、Ghidra 側で実施した Analyze の設定によっては capa スクリプトによる解析結果が変化する場合があるようでしたので、恐らく Ghidra を通して収集する情報と、capa.exe がバイナリファイルを直接解析して得る情報に何らかの差異があるのではないかと予想しています。</p>
+<h3 id="json-フォーマットのエクスポート結果からルールにマッチしたオフセットを特定する">JSON フォーマットのエクスポート結果からルールにマッチしたオフセットを特定する</h3>
+<p>このように、capa の Ghidra 統合は非常に便利ですが、今回使用したバージョンでは、スタンドアロンツールで解析した場合と比較して検出できる項目が少なくなる問題が発生します。</p>
+<p>このような場合の対処方法の 1 つとして、スタンドアロンツールで解析した結果を JSON フォーマットで出力し、capa のルールにマッチしたファイルオフセットを特定するという方法があります。</p>
+<p>以下のように <code>--json</code> もしくは <code>--j</code> オプションを使用して capa を実行することで、解析結果を JSON 形式で得ることができます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">capa.exe</span> <span style="color:var(--astro-code-token-string)">--json</span> <span style="color:var(--astro-code-token-string)">./x64.so</span> <span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-string)">output.json</span>
+</code></pre>
+<p>capa の解析結果を JSON ファイル形式で取得したら、まずは <code>base_address</code> の value を参照します。</p>
+<p><img src="/media/2024-12-01-ctf-capa-tutorial/image-20241211210523684.png" alt="image-20241211210523684"></p>
+<p>私の環境で実行した際には、この値は 0x2000000 でしたので、この値を覚えておきます。</p>
+<p><img src="/media/2024-12-01-ctf-capa-tutorial/image-20241211210627544.png" alt="image-20241211210627544"></p>
+<p>次に、RC4 のルールにマッチした結果が記録されている行から、ルールにマッチした箇所の位置を調べます。</p>
+<p><img src="/media/2024-12-01-ctf-capa-tutorial/image-20241211210840314.png" alt="image-20241211210840314"></p>
+<p>この時 value に記録されている値は 0x2004890 でした。</p>
+<p><img src="/media/2024-12-01-ctf-capa-tutorial/image-20241211210930449.png" alt="image-20241211210930449"></p>
+<p>どうやら、capa が出力した JSON 内の値はルールにマッチした箇所の RVA になっているようです。</p>
+<p>実際に、Ghidra の Go To 機能でこのアドレスにジャンプすると、capa_explorer.py でマークされた RC4 関数のアドレスと同じ関数を参照することができました。</p>
+<p><img src="/media/2024-12-01-ctf-capa-tutorial/image-20241211211426122.png" alt="image-20241211211426122"></p>
+<p>では次に、capa_explorer.py で検出できなかった AES 暗号化ロジックに関連するコードを確認していきます。</p>
+<p>まずは先ほどと同じように、capa が出力した JSON 結果から AES に関連するルールの検出結果に関わる行を特定し、ここに表示されている値 33564304(0x2002690) から、アドレス 0x2690 を抽出します。</p>
+<p><img src="/media/2024-12-01-ctf-capa-tutorial/image-20241211211748874.png" alt="image-20241211211748874"></p>
+<p>続けてこのアドレスにジャンプすると、<code>DAT_001067e0</code> に存在する 0x100 バイトの値をコピーするところから始まる関数が実行されていることを確認できます。</p>
+<p><img src="/media/2024-12-01-ctf-capa-tutorial/image-20241212001308520.png" alt="image-20241212001308520"></p>
+<p>実際のところ、このアドレスに存在する値はこのバイナリにおいて AES 暗号化を行う際に利用されるカスタム S-BOX に該当しています。</p>
+<p>そのため、capa を使用することで簡単にプログラムの実装の解析と、そのアドレスを特定できたといえます。</p>
+<p>ちなみに、capa が出力した JSON 形式の情報は、<a href="https://mandiant.github.io/capa/explorer/#/">capa Explorer Web</a> を使用することで簡単に可視化することができます。</p>
+<p><img src="/media/2024-12-01-ctf-capa-tutorial/image-20241212011006350.png" alt="image-20241212011006350"></p>
+<p>このツールは、オフラインで利用することも可能なので、様々な環境でスムーズに capa の解析結果を参照することができます。</p>
+<h2 id="他のバイナリも-capa-で解析してみる">他のバイナリも capa で解析してみる</h2>
+<p>最後にいくつか、過去に解析したバイナリを capa で再解析した場合の出力結果をいくつか見ていくことにします。</p>
+<p>まずは、RC4 で暗号化された PE バイナリのデータがハードコードされており、実行時にそれを復号して呼び出すような実装になっているプログラムを解析した場合は、以下のように <code>Executable Code Obfuscation</code> や <code>parse PE header</code> などのルールにマッチした結果が表示されました。</p>
+<p><img src="/media/2024-12-01-ctf-capa-tutorial/image-20241212001836088.png" alt="image-20241212001836088"></p>
+<p>例えば、この <code>parse PE header</code> のルールは以下の通りベースアドレスが 0x400000 の場合の 0x401192 が指す関数をマークしているようです。</p>
+<p><img src="/media/2024-12-01-ctf-capa-tutorial/image-20241212215037881.png" alt="image-20241212215037881"></p>
+<p>実際にこの関数に Binary Ninja(または Ghidra など) を使ってジャンプしてみると、PE ヘッダのチェックを行っていそうなコードの存在を確認できます。</p>
+<p><img src="/media/2024-12-01-ctf-capa-tutorial/image-20241212215000432.png" alt="image-20241212215000432"></p>
+<p>他には、以前 Hero Ransom という問題で出題されたバイナリを capa で解析してみたところ、パッキングされたファイルなので解析ができないという警告が表示されました。</p>
+<p>参考：<a href="https://kashiwaba-yuki.com/ctf-heroctf-2023#hero-ransomrev">Hero CTF 2023 Writeup - かえるのひみつきち</a></p>
+<p><img src="/media/2024-12-01-ctf-capa-tutorial/image-20241214102328176.png" alt="image-20241214102328176"></p>
+<p>このバイナリは Process Hollowing によってメモリ内に回答した実行プログラムを展開する機能を持っていますが、こういったバイナリの解析は当然ながら capa による静的解析では対応できなさそうです。</p>
+<p>ただ、今回の記事では扱いませんが、CAPE sandbox というサンドボックスと連携することで、パッキングされたマルウェアなどを capa で効果的に解析する方法自体は存在しているようです。</p>
+<p>参考：<a href="https://cloud.google.com/blog/topics/threat-intelligence/dynamic-capa-executable-behavior-cape-sandbox?hl=en">Dynamic capa: Exploring Executable Run-Time Behavior with the CAPE Sandbox | Google Cloud Blog</a></p>
+<h2 id="まとめ">まとめ</h2>
+<p>今回は、高機能な静的解析ツールの capa をスタンドアロンツールもしくは Ghidra 統合で使用する方法をまとめました。</p>
+<p>CTF で使う際には暗号化ロジックの特定くらいが主な用途になりそうな気がしますが、暗号化処理の特定は初心者にはハードルが高いスキルの 1 つだと思うので、その点で役に立つのではないかと思います。</p>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="ctf-capa-tutorial" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

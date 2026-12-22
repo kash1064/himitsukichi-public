@@ -1,0 +1,495 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Learning ARM Assembly through CTF | かえるのひみつきち</title><meta name="description" content="Learning ARM assembly through the ARMssembly series of Reversing challenges in picoCTF 2021."><link rel="canonical" href="https://kashiwaba-yuki.com/ctf-arm-assembly-bigginer-en/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/ctf-arm-assembly-bigginer-en/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Learning ARM Assembly through CTF | かえるのひみつきち"><meta property="og:description" content="Learning ARM assembly through the ARMssembly series of Reversing challenges in picoCTF 2021."><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/ctf-arm-assembly-bigginer-en/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/no-image.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="Main"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="Search articles" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Search articles</span><kbd>/</kbd></button><a class="language" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>日本語</a><button class="icon-button theme" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> All articles</a><header><h1>Learning ARM Assembly through CTF</h1><time datetime="2021-10-04T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2021.10.04</time><div class="chips"><a href="/tag/ctf-en/">CTF (en)</a><a href="/tag/reversing-en/">Reversing (en)</a><a href="/tag/pico-ctf-en/">picoCTF (en)</a><a href="/tag/english/">English</a></div></header><details class="toc" open><summary>Contents</summary><a href="#introduction">Introduction</a><a href="#what-i-learned">What I Learned</a><a href="#approach-for-the-armssembly-series">Approach for the ARMssembly Series</a><a href="#armssembly-0">ARMssembly 0</a><a class="nested" href="#problem">Problem</a><a class="nested" href="#reading-main">Reading main</a><a class="nested" href="#verifying-with-c-code">Verifying with C code</a><a class="nested" href="#reading-func1">Reading func1</a><a href="#armssembly-1">ARMssembly 1</a><a class="nested" href="#problem-1">Problem</a><a class="nested" href="#reading-main-1">Reading main</a><a class="nested" href="#verifying-with-c-code-1">Verifying with C code</a><a class="nested" href="#reading-func1-1">Reading func1</a><a href="#summary">Summary</a><a class="nested" href="#recommended-books">Recommended Books</a></details><div class="prose"><blockquote>
+<p>This page has been machine-translated from the <a href="/ctf-arm-assembly-bigginer">original page</a>.</p>
+</blockquote>
+<h2 id="introduction">Introduction</h2>
+<p>I was working on <a href="https://play.picoctf.org/practice">picoCTF 2021</a>, which ran until 2021/3/31.
+I was aiming to solve all the Reversing challenges, but unfortunately fell short.</p>
+<p>Among the picoCTF 2021 Reversing problems, the "ARMssembly" series was extremely educational, so I'll write a writeup for it here.</p>
+<h2 id="what-i-learned">What I Learned</h2>
+<ol>
+<li>ARM assembly mnemonics</li>
+<li>Key points for manually decompiling assembly code</li>
+</ol>
+<h2 id="approach-for-the-armssembly-series">Approach for the ARMssembly Series</h2>
+<p>The "ARMssembly" series consisted of 5 problems in total, and the approach was the same for all of them, so I'll describe it upfront.</p>
+<p>The "ARMssembly" series could be solved with the following steps:</p>
+<ol>
+<li>Read through the provided assembly code</li>
+<li>Trace the flow from the main function
+<ul>
+<li>Google things as needed</li>
+<li>Generate assembly from C source code on an ARM-based environment (a Raspberry Pi) and compare with the challenge code</li>
+</ul>
+</li>
+<li>Solve</li>
+</ol>
+<p>Let's start with the first problem.</p>
+<h2 id="armssembly-0">ARMssembly 0</h2>
+<h3 id="problem">Problem</h3>
+<p>This problem gives two variables and asks for the final output.</p>
+<blockquote>
+<p>Description</p>
+<p>What integer does this program print with arguments <code>4112417903</code> and <code>1169092511</code>?</p>
+</blockquote>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-assembly"><span style="color:var(--astro-code-token-comment)">; Challenge code</span>
+.arch armv8-a
+.file"chall.c"
+.text
+.align2
+.globalfunc1
+.typefunc1, %function
+<span style="color:var(--astro-code-token-function)">func1</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+subsp, <span style="color:var(--astro-code-token-constant)">sp</span>, #<span style="color:var(--astro-code-token-constant)">16</span>
+strw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">12</span>]
+strw1, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">8</span>]
+ldrw1, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">12</span>]
+ldrw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">8</span>]
+cmpw1, w0
+bls.L2
+ldrw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">12</span>]
+b.L3
+<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">L2</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+ldrw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">8</span>]
+<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">L3</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+addsp, <span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">16</span>
+<span style="color:var(--astro-code-token-keyword)">ret</span>
+.sizefunc1, .-func1
+.section.rodata
+.align3
+<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">LC0</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+.string"<span style="color:var(--astro-code-token-function)">Result</span><span style="color:var(--astro-code-token-punctuation)">:</span> %ld\n"
+.text
+.align2
+.globalmain
+.typemain, %function
+<span style="color:var(--astro-code-token-function)">main</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+stpx29, x30, [<span style="color:var(--astro-code-token-constant)">sp</span>, -<span style="color:var(--astro-code-token-constant)">48</span>]!
+addx29, <span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">0</span>
+strx19, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">16</span>]
+strw0, [x29, <span style="color:var(--astro-code-token-constant)">44</span>]
+strx1, [x29, <span style="color:var(--astro-code-token-constant)">32</span>]
+ldrx0, [x29, <span style="color:var(--astro-code-token-constant)">32</span>]
+addx0, x0, <span style="color:var(--astro-code-token-constant)">8</span>
+ldrx0, [x0]
+blatoi
+movw19, w0
+ldrx0, [x29, <span style="color:var(--astro-code-token-constant)">32</span>]
+addx0, x0, <span style="color:var(--astro-code-token-constant)">16</span>
+ldrx0, [x0]
+blatoi
+movw1, w0
+movw0, w19
+blfunc1
+movw1, w0
+adrpx0, .LC0
+addx0, x0, :<span style="color:var(--astro-code-token-function)">lo12</span><span style="color:var(--astro-code-token-punctuation)">:</span>.LC0
+blprintf
+movw0, <span style="color:var(--astro-code-token-constant)">0</span>
+ldrx19, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">16</span>]
+ldpx29, x30, [<span style="color:var(--astro-code-token-constant)">sp</span>], <span style="color:var(--astro-code-token-constant)">48</span>
+<span style="color:var(--astro-code-token-keyword)">ret</span>
+.sizemain, .-main
+.ident"<span style="color:var(--astro-code-token-function)">GCC</span><span style="color:var(--astro-code-token-punctuation)">:</span> (Ubuntu/Linaro <span style="color:var(--astro-code-token-constant)">7.5</span><span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">0</span>-3ubuntu1~<span style="color:var(--astro-code-token-constant)">18.04</span>) <span style="color:var(--astro-code-token-constant)">7.5</span><span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">0</span>"
+.section.note.GNU-stack,"",@progbits
+</code></pre>
+<h3 id="reading-main">Reading main</h3>
+<p>Let's trace from main first.
+It's fairly long, but I focused on these items:</p>
+<ul>
+<li><code>bl atoi</code></li>
+<li><code>bl atoi</code></li>
+<li><code>bl func1</code></li>
+<li><code>bl printf</code></li>
+</ul>
+<p><code>bl</code> stands for "Branch with Link" and can be understood as something like a CALL instruction.
+For details, see <a href="https://www.mztn.org/dragon/arm6408cond.html">Arm64(ARMv8) Assembly Programming (08) Branch Instructions</a>.</p>
+<p>In short, it jumps to the address written right after <code>bl</code> and returns when it hits a <code>RET</code> instruction.</p>
+<p>Since there are two <code>atoi</code> calls, it's clear that the program converts the received variables to numbers, passes them as arguments to <code>func1</code>, and displays the return value with <code>printf</code>.</p>
+<h3 id="verifying-with-c-code">Verifying with C code</h3>
+<p>Having read this far, let me write the reverse-engineered C code for the main function and verify my understanding.</p>
+<p>Here's what I came up with:</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">#include</span> <span style="color:var(--astro-code-token-string-expression)">&lt;stdio.h&gt;</span>
+<span style="color:var(--astro-code-token-keyword)">#include</span> <span style="color:var(--astro-code-token-string-expression)">&lt;stdlib.h&gt;</span>
+
+<span style="color:var(--astro-code-token-keyword)">unsigned</span> <span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-function)">func1</span>(<span style="color:var(--astro-code-token-keyword)">unsigned</span> <span style="color:var(--astro-code-token-keyword)">int</span> n1<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">unsigned</span> <span style="color:var(--astro-code-token-keyword)">int</span> n2)
+{
+    <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+}
+
+<span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-function)">main</span>(<span style="color:var(--astro-code-token-keyword)">char</span> a[<span style="color:var(--astro-code-token-constant)">128</span>]<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">char</span> b[<span style="color:var(--astro-code-token-constant)">128</span>]) {
+    <span style="color:var(--astro-code-token-keyword)">unsigned</span> <span style="color:var(--astro-code-token-keyword)">int</span> n1 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">atoi(a)</span>;
+    <span style="color:var(--astro-code-token-keyword)">unsigned</span> <span style="color:var(--astro-code-token-keyword)">int</span> n2 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">atoi(b)</span>;
+    <span style="color:var(--astro-code-token-keyword)">unsigned</span> <span style="color:var(--astro-code-token-keyword)">int</span> ans <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">func1(n1</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> n2)</span>;
+    <span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-constant)">%u</span><span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> ans)</span>;
+
+    <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+}
+</code></pre>
+<p>Compile this on a Raspberry Pi with GCC using <code>gcc -S sample.c -o sample.lst</code> to generate an object file.</p>
+<p>Extracting just the main function, the following assembly is generated.
+Comparing with the challenge code, it's nearly identical!</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-assembly"><span style="color:var(--astro-code-token-function)">main</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">LFB7</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+      .cfi_startproc
+      stp     x29, x30, [<span style="color:var(--astro-code-token-constant)">sp</span>, -<span style="color:var(--astro-code-token-constant)">48</span>]!
+      .cfi_def_cfa_offset <span style="color:var(--astro-code-token-constant)">48</span>
+      .cfi_offset <span style="color:var(--astro-code-token-constant)">29</span>, -<span style="color:var(--astro-code-token-constant)">48</span>
+      .cfi_offset <span style="color:var(--astro-code-token-constant)">30</span>, -<span style="color:var(--astro-code-token-constant)">40</span>
+      <span style="color:var(--astro-code-token-keyword)">mov</span>     x29, <span style="color:var(--astro-code-token-constant)">sp</span>
+      <span style="color:var(--astro-code-token-keyword)">str</span>     x0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">24</span>]
+      <span style="color:var(--astro-code-token-keyword)">str</span>     x1, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">16</span>]
+      ldr     x0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">24</span>]
+      <span style="color:var(--astro-code-token-constant)">bl</span>      atoi
+      <span style="color:var(--astro-code-token-keyword)">str</span>     w0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">36</span>]
+      ldr     x0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">16</span>]
+      <span style="color:var(--astro-code-token-constant)">bl</span>      atoi
+      <span style="color:var(--astro-code-token-keyword)">str</span>     w0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">40</span>]
+      ldr     w1, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">40</span>]
+      ldr     w0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">36</span>]
+      <span style="color:var(--astro-code-token-constant)">bl</span>      func1
+      <span style="color:var(--astro-code-token-keyword)">str</span>     w0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">44</span>]
+      ldr     w1, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">44</span>]
+      adrp    x0, .LC0
+      <span style="color:var(--astro-code-token-keyword)">add</span>     x0, x0, :<span style="color:var(--astro-code-token-function)">lo12</span><span style="color:var(--astro-code-token-punctuation)">:</span>.LC0
+      <span style="color:var(--astro-code-token-constant)">bl</span>      printf
+      <span style="color:var(--astro-code-token-keyword)">mov</span>     w0, <span style="color:var(--astro-code-token-constant)">0</span>
+      ldp     x29, x30, [<span style="color:var(--astro-code-token-constant)">sp</span>], <span style="color:var(--astro-code-token-constant)">48</span>
+      .cfi_restore <span style="color:var(--astro-code-token-constant)">30</span>
+      .cfi_restore <span style="color:var(--astro-code-token-constant)">29</span>
+      .cfi_def_cfa_offset <span style="color:var(--astro-code-token-constant)">0</span>
+      <span style="color:var(--astro-code-token-keyword)">ret</span>
+      .cfi_endproc
+</code></pre>
+<h3 id="reading-func1">Reading func1</h3>
+<p>Next, let's look at func1, which receives the two arguments.
+This is the relevant part of the challenge code:</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-assembly"><span style="color:var(--astro-code-token-function)">func1</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+subsp, <span style="color:var(--astro-code-token-constant)">sp</span>, #<span style="color:var(--astro-code-token-constant)">16</span>
+strw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">12</span>]
+strw1, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">8</span>]
+ldrw1, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">12</span>]
+ldrw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">8</span>]
+cmpw1, w0
+bls.L2
+ldrw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">12</span>]
+b.L3
+<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">L2</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+ldrw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">8</span>]
+<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">L3</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+addsp, <span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">16</span>
+<span style="color:var(--astro-code-token-keyword)">ret</span>
+.sizefunc1, .-func1
+.section.rodata
+.align3
+</code></pre>
+<p>First, let's look at the <code>str</code> and <code>ldr</code> instructions.</p>
+<p>Simply put, <code>str</code> is a store instruction that writes a register's value to a specified address.
+<code>ldr</code> is a load instruction that reads a value from a specified address into a register.</p>
+<p><code>[sp, 12]</code> uses register-indirect addressing—one of the CPU's memory addressing modes—which specifies the address obtained by adding the given offset to the stack pointer.</p>
+<p>So <code>func1</code> loads the received argument values, compares them, and branches based on the result.</p>
+<p>Let's look at the branch instruction <code>bls</code>.
+<code>ls</code> stands for "lower or same (&lt;=)".</p>
+<p>From this, func1 can be written in C as:</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">#include</span> <span style="color:var(--astro-code-token-string-expression)">&lt;stdio.h&gt;</span>
+<span style="color:var(--astro-code-token-keyword)">#include</span> <span style="color:var(--astro-code-token-string-expression)">&lt;stdlib.h&gt;</span>
+
+<span style="color:var(--astro-code-token-keyword)">unsigned</span> <span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-function)">func1</span>(<span style="color:var(--astro-code-token-keyword)">unsigned</span> <span style="color:var(--astro-code-token-keyword)">int</span> n1<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">unsigned</span> <span style="color:var(--astro-code-token-keyword)">int</span> n2)
+{
+    <span style="color:var(--astro-code-token-keyword)">if</span> (n2 <span style="color:var(--astro-code-token-keyword)">&gt;</span> n1)
+    {
+        <span style="color:var(--astro-code-token-keyword)">return</span> n1;
+    }
+    <span style="color:var(--astro-code-token-keyword)">else</span>
+    {
+        <span style="color:var(--astro-code-token-keyword)">return</span> n2;
+    }
+}
+</code></pre>
+<p>I wrote <code>bls</code> as "lower or same (&lt;=)", but the jump to the branch target happens when the IF condition is <em>not</em> satisfied, so the C condition expression is <code>n1 &gt; n2</code>.</p>
+<p>Also, function arguments are pushed onto the stack from the last one first, so the value stored in <code>[sp, 12]</code>, which is accessed first, corresponds to the first argument (n1).</p>
+<p>Let's generate the object file from this code:</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-assembly"><span style="color:var(--astro-code-token-function)">func1</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">LFB6</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+.cfi_startproc
+subsp, <span style="color:var(--astro-code-token-constant)">sp</span>, #<span style="color:var(--astro-code-token-constant)">16</span>
+.cfi_def_cfa_offset <span style="color:var(--astro-code-token-constant)">16</span>
+strw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">12</span>]
+strw1, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">8</span>]
+ldrw1, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">8</span>]
+ldrw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">12</span>]
+cmpw1, w0
+bls.L2
+ldrw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">12</span>]
+b.L3
+<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">L2</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+ldrw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">8</span>]
+<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">L3</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+addsp, <span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">16</span>
+.cfi_def_cfa_offset <span style="color:var(--astro-code-token-constant)">0</span>
+<span style="color:var(--astro-code-token-keyword)">ret</span>
+.cfi_endproc
+</code></pre>
+<p>The assembly nearly matches the challenge code, confirming our understanding is correct.</p>
+<p>Finally, running the compiled binary with the given arguments produces the number sequence that is the FLAG.</p>
+<h2 id="armssembly-1">ARMssembly 1</h2>
+<h3 id="problem-1">Problem</h3>
+<p>This problem asks for the argument that makes the program print "win".
+The code is a bit longer than the first problem.</p>
+<blockquote>
+<p>Description</p>
+<p>For what argument does this program print <code>win</code> with variables <code>81</code>, <code>0</code> and <code>3</code>?</p>
+</blockquote>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-assembly">.arch armv8-a
+.file"chall_1.c"
+.text
+.align2
+.globalfunc
+.typefunc, %function
+<span style="color:var(--astro-code-token-function)">func</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+subsp, <span style="color:var(--astro-code-token-constant)">sp</span>, #<span style="color:var(--astro-code-token-constant)">32</span>
+strw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">12</span>]
+movw0, <span style="color:var(--astro-code-token-constant)">81</span>
+strw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">16</span>]
+strwzr, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">20</span>]
+movw0, <span style="color:var(--astro-code-token-constant)">3</span>
+strw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">24</span>]
+ldrw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">20</span>]
+ldrw1, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">16</span>]
+lslw0, w1, w0
+strw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">28</span>]
+ldrw1, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">28</span>]
+ldrw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">24</span>]
+sdivw0, w1, w0
+strw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">28</span>]
+ldrw1, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">28</span>]
+ldrw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">12</span>]
+subw0, w1, w0
+strw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">28</span>]
+ldrw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">28</span>]
+addsp, <span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">32</span>
+<span style="color:var(--astro-code-token-keyword)">ret</span>
+.sizefunc, .-func
+.section.rodata
+.align3
+<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">LC0</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+.string"You win!"
+.align3
+<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">LC1</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+.string"You Lose :("
+.text
+.align2
+.globalmain
+.typemain, %function
+<span style="color:var(--astro-code-token-function)">main</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+stpx29, x30, [<span style="color:var(--astro-code-token-constant)">sp</span>, -<span style="color:var(--astro-code-token-constant)">48</span>]!
+addx29, <span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">0</span>
+strw0, [x29, <span style="color:var(--astro-code-token-constant)">28</span>]
+strx1, [x29, <span style="color:var(--astro-code-token-constant)">16</span>]
+ldrx0, [x29, <span style="color:var(--astro-code-token-constant)">16</span>]
+addx0, x0, <span style="color:var(--astro-code-token-constant)">8</span>
+ldrx0, [x0]
+blatoi
+strw0, [x29, <span style="color:var(--astro-code-token-constant)">44</span>]
+ldrw0, [x29, <span style="color:var(--astro-code-token-constant)">44</span>]
+blfunc
+cmpw0, <span style="color:var(--astro-code-token-constant)">0</span>
+bne.L4
+adrpx0, .LC0
+addx0, x0, :<span style="color:var(--astro-code-token-function)">lo12</span><span style="color:var(--astro-code-token-punctuation)">:</span>.LC0
+blputs
+b.L6
+<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">L4</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+adrpx0, .LC1
+addx0, x0, :<span style="color:var(--astro-code-token-function)">lo12</span><span style="color:var(--astro-code-token-punctuation)">:</span>.LC1
+blputs
+<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">L6</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+<span style="color:var(--astro-code-token-keyword)">nop</span>
+ldpx29, x30, [<span style="color:var(--astro-code-token-constant)">sp</span>], <span style="color:var(--astro-code-token-constant)">48</span>
+<span style="color:var(--astro-code-token-keyword)">ret</span>
+.sizemain, .-main
+.ident"<span style="color:var(--astro-code-token-function)">GCC</span><span style="color:var(--astro-code-token-punctuation)">:</span> (Ubuntu/Linaro <span style="color:var(--astro-code-token-constant)">7.5</span><span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">0</span>-3ubuntu1~<span style="color:var(--astro-code-token-constant)">18.04</span>) <span style="color:var(--astro-code-token-constant)">7.5</span><span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">0</span>"
+.section.note.GNU-stack,"",@progbits
+
+</code></pre>
+<h3 id="reading-main-1">Reading main</h3>
+<p>Let's trace through main. Instructions introduced in previous problems are skipped.</p>
+<p>The important part in main is the last section.</p>
+<p>Just like the previous problem, it receives an argument, passes it to the func function, and then determines whether to display "win" or "lose" based on the return value compared to 0.</p>
+<p>Let me write this part out in C.</p>
+<p><code>bne .L4</code> means "not equal".
+In other words, if <code>func1's return value != 0</code>, it jumps to the address specified by <code>.L4</code>.</p>
+<h3 id="verifying-with-c-code-1">Verifying with C code</h3>
+<p>Having read this far, let me write the reverse-engineered C code for main and verify.</p>
+<p>Here's what I came up with:</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">#include</span> <span style="color:var(--astro-code-token-string-expression)">&lt;stdio.h&gt;</span>
+<span style="color:var(--astro-code-token-keyword)">#include</span> <span style="color:var(--astro-code-token-string-expression)">&lt;stdlib.h&gt;</span>
+
+<span style="color:var(--astro-code-token-keyword)">unsigned</span> <span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-function)">func1</span>(<span style="color:var(--astro-code-token-keyword)">unsigned</span> <span style="color:var(--astro-code-token-keyword)">int</span> n1)
+{
+    <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+}
+
+<span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-function)">main</span>(<span style="color:var(--astro-code-token-keyword)">char</span> a[<span style="color:var(--astro-code-token-constant)">128</span>]) {
+    <span style="color:var(--astro-code-token-keyword)">unsigned</span> <span style="color:var(--astro-code-token-keyword)">int</span> n1 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">atoi(a)</span>;
+    <span style="color:var(--astro-code-token-keyword)">unsigned</span> <span style="color:var(--astro-code-token-keyword)">int</span> ret <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">func1(n1)</span>;
+
+    <span style="color:var(--astro-code-token-keyword)">if</span> (ret <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0</span>)
+    {
+        <span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-string-expression)">"win"</span><span style="color:var(--astro-code-token-function)">)</span>;
+    }
+    <span style="color:var(--astro-code-token-keyword)">else</span>
+    {
+        <span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-string-expression)">"lose"</span><span style="color:var(--astro-code-token-function)">)</span>;
+    }
+
+    <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+}
+</code></pre>
+<p>Compiling this on a Raspberry Pi with <code>gcc -S sample.c -o sample.lst</code> generates the following assembly for main.
+Comparing with the challenge code, they match.</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-assembly"><span style="color:var(--astro-code-token-function)">main</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">LFB7</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+.cfi_startproc
+stpx29, x30, [<span style="color:var(--astro-code-token-constant)">sp</span>, -<span style="color:var(--astro-code-token-constant)">48</span>]!
+.cfi_def_cfa_offset <span style="color:var(--astro-code-token-constant)">48</span>
+.cfi_offset <span style="color:var(--astro-code-token-constant)">29</span>, -<span style="color:var(--astro-code-token-constant)">48</span>
+.cfi_offset <span style="color:var(--astro-code-token-constant)">30</span>, -<span style="color:var(--astro-code-token-constant)">40</span>
+movx29, <span style="color:var(--astro-code-token-constant)">sp</span>
+strx0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">24</span>]
+ldrx0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">24</span>]
+blatoi
+strw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">40</span>]
+ldrw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">40</span>]
+blfunc1
+strw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">44</span>]
+ldrw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">44</span>]
+cmpw0, <span style="color:var(--astro-code-token-constant)">0</span>
+bne.L4
+adrpx0, .LC0
+addx0, x0, :<span style="color:var(--astro-code-token-function)">lo12</span><span style="color:var(--astro-code-token-punctuation)">:</span>.LC0
+blprintf
+b.L5
+<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">L4</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+adrpx0, .LC1
+addx0, x0, :<span style="color:var(--astro-code-token-function)">lo12</span><span style="color:var(--astro-code-token-punctuation)">:</span>.LC1
+blprintf
+<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">L5</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+movw0, <span style="color:var(--astro-code-token-constant)">0</span>
+ldpx29, x30, [<span style="color:var(--astro-code-token-constant)">sp</span>], <span style="color:var(--astro-code-token-constant)">48</span>
+.cfi_restore <span style="color:var(--astro-code-token-constant)">30</span>
+.cfi_restore <span style="color:var(--astro-code-token-constant)">29</span>
+.cfi_def_cfa_offset <span style="color:var(--astro-code-token-constant)">0</span>
+<span style="color:var(--astro-code-token-keyword)">ret</span>
+.cfi_endproc
+</code></pre>
+<h3 id="reading-func1-1">Reading func1</h3>
+<p>Now I know the win condition: if the return value of func1 with the given argument is 0, "win" is displayed.</p>
+<p>Let's look at func1:</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-assembly"><span style="color:var(--astro-code-token-function)">func</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+subsp, <span style="color:var(--astro-code-token-constant)">sp</span>, #<span style="color:var(--astro-code-token-constant)">32</span>
+<span style="color:var(--astro-code-token-comment)">; 1. Store the argument in [sp, 12]</span>
+strw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">12</span>]
+
+<span style="color:var(--astro-code-token-comment)">; 2. Store 81 in [sp, 16]</span>
+movw0, <span style="color:var(--astro-code-token-constant)">81</span>
+strw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">16</span>]
+
+<span style="color:var(--astro-code-token-comment)">; 3. Store 0 in [sp, 20]</span>
+strwzr, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">20</span>]
+
+<span style="color:var(--astro-code-token-comment)">; 4. Store 3 in [sp, 24]</span>
+movw0, <span style="color:var(--astro-code-token-constant)">3</span>
+strw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">24</span>]
+
+<span style="color:var(--astro-code-token-comment)">; 5. Load [sp, 20] and [sp, 16], then left-shift</span>
+ldrw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">20</span>]
+ldrw1, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">16</span>]
+lslw0, w1, w0
+strw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">28</span>]
+
+<span style="color:var(--astro-code-token-comment)">; 6. Divide result of 5 by [sp, 24]</span>
+ldrw1, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">28</span>]
+ldrw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">24</span>]
+sdivw0, w1, w0
+strw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">28</span>]
+
+<span style="color:var(--astro-code-token-comment)">; 7. Subtract the argument passed to func1 from result of 6, then return</span>
+ldrw1, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">28</span>]
+ldrw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">12</span>]
+subw0, w1, w0
+
+strw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">28</span>]
+ldrw0, [<span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">28</span>]
+addsp, <span style="color:var(--astro-code-token-constant)">sp</span>, <span style="color:var(--astro-code-token-constant)">32</span>
+<span style="color:var(--astro-code-token-keyword)">ret</span>
+</code></pre>
+<p>I've annotated the challenge code to make the variable flow clearer.</p>
+<ol>
+<li>Store the argument in [sp, 12]</li>
+<li>Store 81 in [sp, 16]</li>
+<li>Store 0 in [sp, 20]</li>
+<li>Store 3 in [sp, 24]</li>
+</ol>
+<p>Steps 1, 2, and 4 were covered earlier, so I'll skip them.</p>
+<p>For step 3, using <code>wzr</code> is a zero register expression.
+This allows storing 0 directly at the specified address without going through another register.</p>
+<p>Reference: <a href="https://developer.arm.com/documentation/den0024/a/An-Introduction-to-the-ARMv8-Instruction-Sets/The-ARMv8-instruction-sets/Registers">ARM Cortex-A Series Programmer's Guide for ARMv8-A</a></p>
+<p>Now let me look at the operations after the variable assignments.</p>
+<ol start="5">
+<li>Load [sp, 20] and [sp, 16], then left-shift</li>
+</ol>
+<p><code>lsl</code> is a logical shift left instruction.
+Data is shifted left by the specified amount, and vacated bits are filled with 0.</p>
+<p>Steps 6 and 7 take the result of this left shift, divide by 3, and subtract the argument.
+In other words, the argument that makes this final expression equal to 0 is the flag.</p>
+<p>We can now solve this easily, but for completeness, let me write func1 in C too.
+When I compiled this, I couldn't exactly reproduce the <code>sdiv</code> part for some reason, but it's approximately correct:</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">unsigned</span> <span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-function)">func1</span>(<span style="color:var(--astro-code-token-keyword)">unsigned</span> <span style="color:var(--astro-code-token-keyword)">int</span> n1)
+{
+    <span style="color:var(--astro-code-token-keyword)">unsigned</span> <span style="color:var(--astro-code-token-keyword)">int</span> n2 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">81</span>;
+    <span style="color:var(--astro-code-token-keyword)">unsigned</span> <span style="color:var(--astro-code-token-keyword)">int</span> n3 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+    <span style="color:var(--astro-code-token-keyword)">unsigned</span> <span style="color:var(--astro-code-token-keyword)">int</span> n4 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">3</span>;
+
+    <span style="color:var(--astro-code-token-keyword)">int</span> ret;
+    ret <span style="color:var(--astro-code-token-keyword)">=</span> n2 <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> n3;
+    ret <span style="color:var(--astro-code-token-keyword)">=</span> ret <span style="color:var(--astro-code-token-keyword)">/</span> <span style="color:var(--astro-code-token-constant)">3</span>;
+    ret <span style="color:var(--astro-code-token-keyword)">=</span> ret <span style="color:var(--astro-code-token-keyword)">-</span> n1;
+
+    <span style="color:var(--astro-code-token-keyword)">return</span> ret;
+}
+</code></pre>
+<p>The argument that makes func1 return 0 is the number sequence that is the FLAG.</p>
+<h2 id="summary">Summary</h2>
+<p>Carefully working through assembly code and rewriting it in C by hand was a very enjoyable experience.
+Thanks to the problem authors.</p>
+<p>I may add writeups for the remaining problems later.</p>
+<p>As a side note, here are some books I recommend for studying assembly:</p>
+<h3 id="recommended-books">Recommended Books</h3>
+<ul>
+<li>
+<p><a href="https://amzn.to/3mceJHH">大熱血！ アセンブラ入門</a></p>
+<ul>
+<li>Pros: Covers pretty much everything. I used this book as a reference when reading ARM assembly.</li>
+<li>Cons: Thick, expensive, seems difficult. I haven't finished it yet lol.</li>
+</ul>
+</li>
+<li>
+<p><a href="https://amzn.to/2PsWQbI">解析魔法少女 美咲ちゃん マジカル・オープン!</a></p>
+<ul>
+<li>Pros: Misaki-chan is cute. Reads like a story. Easy to understand for beginners.</li>
+<li>Cons: Old (Windows XP era)</li>
+</ul>
+</li>
+<li>
+<p><a href="https://amzn.to/3fyymZo">[改訂3版]基本情報技術者らくらく突破CASL II</a></p>
+<ul>
+<li>Pros: Recommended especially for people who have "absolutely no idea about assembly." Easy to understand with 8-bit assembly, and lots of practice problems (for the basic IT engineer exam) and explanations are available.</li>
+<li>Cons: Can't verify behavior by writing your own C source code. Differences from 32-bit assembly need to be studied separately.</li>
+</ul>
+</li>
+</ul>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>Comments</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>Sign in with GitHub to comment.</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="ctf-arm-assembly-bigginer-en" data-strict="1" data-lang="en" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="About the author" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>I used to work in reverse engineering. Now I’m exploring local LLMs. I’m a fan of WinDbg and antivirus software.</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="Search articles" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="Keyword" placeholder="Title, description or tag"><form method="dialog"><button class="icon-button" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

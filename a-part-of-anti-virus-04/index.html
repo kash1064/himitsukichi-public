@@ -1,0 +1,194 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A PART OF ANTI-VIRUS【4 章 WinDbg で Scanner をカーネルデバッグする】 | かえるのひみつきち</title><meta name="description" content="技術書典 17 で頒布した A PART OF ANTI-VIRUS の WEB 版です。"><link rel="canonical" href="https://kashiwaba-yuki.com/a-part-of-anti-virus-04/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/a-part-of-anti-virus-04/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="A PART OF ANTI-VIRUS【4 章 WinDbg で Scanner をカーネルデバッグする】 | かえるのひみつきち"><meta property="og:description" content="技術書典 17 で頒布した A PART OF ANTI-VIRUS の WEB 版です。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/a-part-of-anti-virus-04/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/a-part-of-anti-virus.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>A PART OF ANTI-VIRUS【4 章 WinDbg で Scanner をカーネルデバッグする】</h1><time datetime="2024-12-07T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2024.12.07</time><div class="chips"><a href="/tag/a-part-of-anti-virus/">A PART OF ANTI-VIRUS</a><a href="/tag/windows/">Windows</a><a href="/tag/win-dbg/">WinDbg</a><a href="/tag/anti-virus/">AntiVirus</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#もくじ">もくじ</a><a href="#driverentry-関数のデバッグを行う">DriverEntry 関数のデバッグを行う</a><a class="nested" href="#遅延ブレークポイントを-driverentry-関数にセットする">遅延ブレークポイントを DriverEntry 関数にセットする</a><a class="nested" href="#ミニフィルタドライバーの構成情報を確認する">ミニフィルタドライバーの構成情報を確認する</a><a class="nested" href="#scannedextensions-に保存された拡張子の情報を確認する">ScannedExtensions に保存された拡張子の情報を確認する</a><a class="nested" href="#登録されたミニフィルタドライバーの情報を確認する">登録されたミニフィルタドライバーの情報を確認する</a><a href="#ユーザモードプログラムのデバッグを行う">ユーザモードプログラムのデバッグを行う</a><a class="nested" href="#カーネルデバッガからユーザモードプログラムの-main-関数をデバッグする">カーネルデバッガからユーザモードプログラムの main 関数をデバッグする</a><a class="nested" href="#ワーカースレッドの作成処理をデバッグする">ワーカースレッドの作成処理をデバッグする</a><a class="nested" href="#ワーカースレッドをデバッグする">ワーカースレッドをデバッグする</a><a href="#本章のまとめ">本章のまとめ</a><a href="#あとがき">あとがき</a><a href="#本書のもくじ">本書のもくじ</a><a href="#footnote-label">Footnotes</a></details><div class="prose"><p>最後に、WinDbg を使用して Scanner をインストールした仮想マシンのカーネルデバッグを行い、
+ライブデバッグを通して Scanner の実装をより深く解説します。</p>
+<p>カーネルデバッグを行う際には、事前に Visual Studio でビルドした scanner.sys の関連ファイルと、
+scanuser.exe を仮想マシンにコピーし、インストールしておく必要があります。</p>
+<p>また、ビルド時に作成された scanner.sys および scanuser.exe の pdb ファイルについては、
+カーネルデバッグを行う前に WinDbg で設定しているシンボルパスのフォルダに配置しておきましょう。</p>
+<!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#driverentry-%E9%96%A2%E6%95%B0%E3%81%AE%E3%83%87%E3%83%90%E3%83%83%E3%82%B0%E3%82%92%E8%A1%8C%E3%81%86">DriverEntry 関数のデバッグを行う</a>
+<ul>
+<li><a href="#%E9%81%85%E5%BB%B6%E3%83%96%E3%83%AC%E3%83%BC%E3%82%AF%E3%83%9D%E3%82%A4%E3%83%B3%E3%83%88%E3%82%92-driverentry-%E9%96%A2%E6%95%B0%E3%81%AB%E3%82%BB%E3%83%83%E3%83%88%E3%81%99%E3%82%8B">遅延ブレークポイントを DriverEntry 関数にセットする</a></li>
+<li><a href="#%E3%83%9F%E3%83%8B%E3%83%95%E3%82%A3%E3%83%AB%E3%82%BF%E3%83%89%E3%83%A9%E3%82%A4%E3%83%90%E3%83%BC%E3%81%AE%E6%A7%8B%E6%88%90%E6%83%85%E5%A0%B1%E3%82%92%E7%A2%BA%E8%AA%8D%E3%81%99%E3%82%8B">ミニフィルタドライバーの構成情報を確認する</a></li>
+<li><a href="#scannedextensions-%E3%81%AB%E4%BF%9D%E5%AD%98%E3%81%95%E3%82%8C%E3%81%9F%E6%8B%A1%E5%BC%B5%E5%AD%90%E3%81%AE%E6%83%85%E5%A0%B1%E3%82%92%E7%A2%BA%E8%AA%8D%E3%81%99%E3%82%8B">ScannedExtensions に保存された拡張子の情報を確認する</a></li>
+<li><a href="#%E7%99%BB%E9%8C%B2%E3%81%95%E3%82%8C%E3%81%9F%E3%83%9F%E3%83%8B%E3%83%95%E3%82%A3%E3%83%AB%E3%82%BF%E3%83%89%E3%83%A9%E3%82%A4%E3%83%90%E3%83%BC%E3%81%AE%E6%83%85%E5%A0%B1%E3%82%92%E7%A2%BA%E8%AA%8D%E3%81%99%E3%82%8B">登録されたミニフィルタドライバーの情報を確認する</a></li>
+</ul>
+</li>
+<li><a href="#%E3%83%A6%E3%83%BC%E3%82%B6%E3%83%A2%E3%83%BC%E3%83%89%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%A0%E3%81%AE%E3%83%87%E3%83%90%E3%83%83%E3%82%B0%E3%82%92%E8%A1%8C%E3%81%86">ユーザモードプログラムのデバッグを行う</a>
+<ul>
+<li><a href="#%E3%82%AB%E3%83%BC%E3%83%8D%E3%83%AB%E3%83%87%E3%83%90%E3%83%83%E3%82%AC%E3%81%8B%E3%82%89%E3%83%A6%E3%83%BC%E3%82%B6%E3%83%A2%E3%83%BC%E3%83%89%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%A0%E3%81%AE-main-%E9%96%A2%E6%95%B0%E3%82%92%E3%83%87%E3%83%90%E3%83%83%E3%82%B0%E3%81%99%E3%82%8B">カーネルデバッガからユーザモードプログラムの main 関数をデバッグする</a></li>
+<li><a href="#%E3%83%AF%E3%83%BC%E3%82%AB%E3%83%BC%E3%82%B9%E3%83%AC%E3%83%83%E3%83%89%E3%81%AE%E4%BD%9C%E6%88%90%E5%87%A6%E7%90%86%E3%82%92%E3%83%87%E3%83%90%E3%83%83%E3%82%B0%E3%81%99%E3%82%8B">ワーカースレッドの作成処理をデバッグする</a></li>
+<li><a href="#%E3%83%AF%E3%83%BC%E3%82%AB%E3%83%BC%E3%82%B9%E3%83%AC%E3%83%83%E3%83%89%E3%82%92%E3%83%87%E3%83%90%E3%83%83%E3%82%B0%E3%81%99%E3%82%8B">ワーカースレッドをデバッグする</a></li>
+</ul>
+</li>
+<li><a href="#%E6%9C%AC%E7%AB%A0%E3%81%AE%E3%81%BE%E3%81%A8%E3%82%81">本章のまとめ</a></li>
+<li><a href="#%E3%81%82%E3%81%A8%E3%81%8C%E3%81%8D">あとがき</a></li>
+</ul>
+<h2 id="driverentry-関数のデバッグを行う">DriverEntry 関数のデバッグを行う</h2>
+<h3 id="遅延ブレークポイントを-driverentry-関数にセットする">遅延ブレークポイントを DriverEntry 関数にセットする</h3>
+<p>WinDbg をカーネルデバッガとして仮想マシンに接続してシンボルファイルをロードしたら、
+bu コマンドを使用して <code>scanner!DriverEntry</code> に遅延ブレークポイントをセットします。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">bu scanner<span style="color:var(--astro-code-token-keyword)">!</span>DriverEntry
+</code></pre>
+<p>これで、カーネルドライバーの初期化時に呼び出される DriverEntry 関数のデバッグができるようになるので、
+仮想マシンの実行を再開した後、<code>fltmc load Scanner</code> コマンドを実行してインストールしたミニフィルタドライバーをロードします。</p>
+<p>ブレークポイントが正常に設定されている場合、DriverEntry 関数の呼び出し時にシステムが中断され、デバッグを行うことが可能になります。</p>
+<p><img src="/media/A-Part-of-AntiVirus/04-debug-01.png" alt="DriverEntry 関数にブレークポイントを設定する"></p>
+<h3 id="ミニフィルタドライバーの構成情報を確認する">ミニフィルタドライバーの構成情報を確認する</h3>
+<p>まずは FltRegisterFilter 関数を使用してフィルタマネージャーに Scanner ミニフィルタドライバーを登録する際の構成情報を確認したいと思います。</p>
+<p>そこで、u コマンドで DriverEntry 関数の逆アセンブル結果を確認しつつ、
+<code>bp scanner!DriverEntry+0x79</code> コマンドにより FltRegisterFilter 関数の呼び出しアドレスにブレークポイントを設定します。</p>
+<p><img src="/media/A-Part-of-AntiVirus/04-debug-02.png" alt="FltRegisterFilter 関数の呼び出しアドレスにブレークポイントを設定する"></p>
+<p>ここで、登録時に使用される <code>FLT_REGISTRATION</code> 構造体へのポインタは第 2 引数として渡されます。</p>
+<p>そのため、<code>dt FLT_REGISTRATION @rdx</code> コマンドを使用すると、ミニフィルタドライバーの登録時に渡される <code>FLT_REGISTRATION</code> 構造体の情報を参照できます。</p>
+<p>例えば、以下の画像では MajorFunction が 0x0(つまり <code>IRP_MJ_CREATE</code>) の IRP に対して、
+ScannerPreCreate 関数および ScannerPostCreate 関数のコールバック関数が登録されていることを確認できます。</p>
+<p><img src="/media/A-Part-of-AntiVirus/04-debug-03.png" alt="ミニフィルタドライバー登録時の構造体情報を参照する"></p>
+<h3 id="scannedextensions-に保存された拡張子の情報を確認する">ScannedExtensions に保存された拡張子の情報を確認する</h3>
+<p>次は、レジストリからロードしたスキャン対象の拡張子に関する情報が、グローバル変数 ScannedExtensions に確かに登録されることを確認してみましょう。</p>
+<p>レジストリからの構成情報のロードは ScannerInitializeScannedExtensions 関数で行われます。</p>
+<p>そのため、まずはこの関数の呼び出し直前のアドレスにブレークポイントを設定し、処理を進めます。</p>
+<p>ブレークポイントにより中断された ScannerInitializeScannedExtensions 関数の呼び出し直前のタイミングでは ScannedExtensions は当然空ですが、関数の実行が完了すると、ScannedExtensions にレジストリからロードした拡張子のエントリが登録されたことを確認できるようになります。</p>
+<p><img src="/media/A-Part-of-AntiVirus/04-debug-05.png" alt="グローバル変数 ScannedExtensions の情報を参照する"></p>
+<h3 id="登録されたミニフィルタドライバーの情報を確認する">登録されたミニフィルタドライバーの情報を確認する</h3>
+<p>最後に、g コマンドでシステムの実行を再開してミニフィルタドライバーの登録を完了させた後、
+WinDbg の Break ボタンをクリックしてもう一度カーネルデバッグを有効化します。</p>
+<p>すでに <code>fltmc load Scanner</code> コマンドによるミニフィルタドライバーのロードは完了しているので、fltkd 拡張機能で Scanner ミニフィルタドライバーの情報を確認することができます。</p>
+<p>以下は、<code>!fltkd.filters</code> コマンドで Scanner ミニフィルタドライバーのアドレスを特定した後に <code>!fltkd.filter</code> コマンドを使用して詳細情報をダンプした画面です。</p>
+<p><img src="/media/A-Part-of-AntiVirus/04-debug-06.png" alt="fltkd 拡張機能でミニフィルタドライバーの情報を確認する"></p>
+<p><code>!fltkd.filter</code> コマンドでダンプした情報には Scanner ミニフィルタドライバーのインスタンスのリストが含まれます。</p>
+<p>そのため、ここで特定したインスタンスのアドレスを <code>!fltkd.instance</code> コマンドの引数とすることで、Scanner ミニフィルタドライバーが登録しているインスタンスの情報をダンプできます。</p>
+<p><img src="/media/A-Part-of-AntiVirus/04-debug-07.png" alt="fltkd 拡張機能でインスタンスの情報を確認する"></p>
+<h2 id="ユーザモードプログラムのデバッグを行う">ユーザモードプログラムのデバッグを行う</h2>
+<h3 id="カーネルデバッガからユーザモードプログラムの-main-関数をデバッグする">カーネルデバッガからユーザモードプログラムの main 関数をデバッグする</h3>
+<p>ミニフィルタドライバーの登録が完了したので、続いてユーザモードプログラムである scanuser.exe のデバッグを行います。</p>
+<p>そこで、まずはじめに scanuser.exe の main 関数にブレークポイントをセットします。</p>
+<p>カーネルデバッガから実行中のユーザモードプログラムのデバッグを行うこと自体は比較的容易です。</p>
+<p>しかし、カーネルデバッガから「まだ起動していない」ユーザモードプログラムにブレークポイントをセットするのは少々手間がかかります。</p>
+<p>本書ではあえてカーネルデバッガからユーザモードプログラムのデバッグを行いますが、
+特別な事情がなければユーザモードプログラムのデバッグのためにはプログラムの実行環境に
+インストールしたデバッガを使用する方がスムーズだと思います。</p>
+<p>カーネルデバッガからユーザモードプログラムの main 関数にブレークポイントをセットするため、
+まずは <code>bp nt!NtCreateUserProcess</code> コマンドで NtCreateUserProcess 関数にブレークポイントをセットします。</p>
+<p>このブレークポイントをセットした後にデバッグ中の仮想マシンで scanuser.exe を実行すると、
+NtCreateUserProcess 関数の呼び出し時にシステムが中断され、デバッグが可能になります。</p>
+<p>続いて、<code>!process 0 0 scanuser.exe</code> コマンドで scanuser.exe のプロセスオブジェクトのアドレスを取得するために、
+<code>pt</code> コマンドで NtCreateUserProcess 関数の ret が呼び出されるコードまで処理をスキップします。</p>
+<p>NtCreateUserProcess 関数の実行が完了している場合 <code>!process 0 0 scanuser.exe</code> コマンドで scanuser.exe の
+プロセスオブジェクトのアドレスを取得できるので、そのアドレスを引数として <code>.process /i &lt;プロセスのアドレス&gt;</code> コマンドを使用した後に
+<code>g</code> コマンドを実行し、scanuser.exe のプロセスコンテキストを設定します。</p>
+<p><img src="/media/A-Part-of-AntiVirus/04-debug-09.png" alt="-i オプションでプロセスコンテキストを設定する"></p>
+<p>ここまでの操作を行うことで、scanuser のシンボルにアクセスできるようになっているはずです。</p>
+<p><img src="/media/A-Part-of-AntiVirus/04-debug-10.png" alt="scanuser のシンボル情報を参照する"></p>
+<p>もしシンボル情報にアクセスできない場合は、scanuser.exe のシンボルを参照できるようになるまで
+<code>.reload</code> コマンドと <code>.process /i &lt;プロセスのアドレス&gt;</code> コマンドを何度か試してみます。</p>
+<p>シンボル情報を参照できることを確認したら、<code>bm /p ffffa607123ca080 scanuser!main</code> コマンドで main 関数にブレークポイントをセットします。</p>
+<p>この時 <code>/p</code> オプションの引数に入力するアドレスは、scanuser.exe のプロセスオブジェクトのアドレスにする必要があります。</p>
+<p>ブレークポイントを設定したら <code>g</code> コマンドで処理を再開することで main 関数のデバッグを開始することができます。</p>
+<p><img src="/media/A-Part-of-AntiVirus/04-debug-12.png" alt="main 関数のブレークポイントで処理が停止する"></p>
+<p>なお、カーネルデバッガでユーザモードプロセスにブレークポイントをセットする場合、
+意図した通りにブレークポイントが動作しないことがしばしばあります。</p>
+<p>このような問題は、ブレークポイントをセットしているアドレスがページアウトされている場合によく発生するようです。<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref="" aria-describedby="footnote-label">1</a></sup></p>
+<p>問題の軽減のためには、<code>ba e 1 /p &lt;プロセスのアドレス&gt; scanuser!main</code> のように <code>ba</code> コマンドを使用してプロセッサブレークポイントを使用することが有効です。</p>
+<p>もし上手くいかない場合は何度か同じ手順を試してみてください。</p>
+<h3 id="ワーカースレッドの作成処理をデバッグする">ワーカースレッドの作成処理をデバッグする</h3>
+<p>ユーザモードプログラムの main 関数にカーネルデバッガでアタッチできたので、ワーカースレッドを作成する箇所の処理を確認しようと思います。</p>
+<p>すでに main 関数にデバッガをアタッチしているので、<code>pc</code> コマンドを使用して main 関数内の関数呼び出しを行うコードを順に追跡します。</p>
+<p>何度か <code>pc</code> コマンドを実行すると、for ループ内で CreateThread 関数を呼び出しているコードの実行箇所に到達しました。</p>
+<p><img src="/media/A-Part-of-AntiVirus/04-debug-13.png" alt="main 関数内の関数呼び出しを追跡する"></p>
+<p>さらに <code>p</code> コマンドを実行して CreateThread 関数によるスレッドの作成を完了させた後に <code>!process 0 7 scanuser.exe</code> コマンドを実行すると、新たに ScannerWorker 関数を実行するスレッドが起動していることを確認できます。</p>
+<p><img src="/media/A-Part-of-AntiVirus/04-debug-14.png" alt="作成されたワーカースレッドの情報"></p>
+<h3 id="ワーカースレッドをデバッグする">ワーカースレッドをデバッグする</h3>
+<p>scanuser.exe のデフォルトでは、ScannerWorker 関数を実行するスレッドは 2 つ実行されます。</p>
+<p>このスレッドの中ではミニフィルタドライバーから受け取ったデータのスキャンが行われるので、その動作をデバッガで確認することにします。</p>
+<p>まずは scanuser.exe のプロセスオブジェクトのアドレスを引数として <code>.process /r /P &lt;プロセスのアドレス&gt;</code> を実行し、scanuser.exe のプロセスコンテキストをセットします。</p>
+<p>今回はすでに scanuser.exe が実行中なので、<code>.process /r /P</code> コマンドを使用でき、すぐに scanuser.exe のシンボルを参照できるようになるはずです。</p>
+<p>ScanWorker 関数の逆アセンブルコードをデバッガから参照できることを確認できたら、
+GetQueuedCompletionStatus 関数の呼び出し位置にプロセッサブレークポイントを設定します。</p>
+<p>この状態でシステムの実行を再開し、仮想マシン側で適当なテキストファイルの保存などを行うことで ScanWorker 関数のデバッグを開始できます。</p>
+<p><img src="/media/A-Part-of-AntiVirus/04-debug-15.png" alt="ワーカースレッドのデバッグを行う"></p>
+<p>3 章で確認した通り、ScanWorker 関数は GetQueuedCompletionStatus 関数を使用して
+I/O Completion パケットの取り出しを行い、ミニフィルタドライバーから情報を受け取ります。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">result <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">GetQueuedCompletionStatus</span>( 
+    Context<span style="color:var(--astro-code-token-keyword)">-&gt;</span>Completion<span style="color:var(--astro-code-token-punctuation)">,</span> 
+    <span style="color:var(--astro-code-token-keyword)">&amp;</span>outSize<span style="color:var(--astro-code-token-punctuation)">,</span> 
+    <span style="color:var(--astro-code-token-keyword)">&amp;</span>key<span style="color:var(--astro-code-token-punctuation)">,</span> 
+    <span style="color:var(--astro-code-token-keyword)">&amp;</span>pOvlp<span style="color:var(--astro-code-token-punctuation)">,</span> 
+    INFINITE
+);
+</code></pre>
+<p>GetQueuedCompletionStatus 関数で Scanner ミニフィルタドライバーから送信された非同期 I/O の情報を取得できた場合、
+受け取った OVERLAPPED 構造体内の I/O ステータスコードを指す Internal メンバの値は <code>STATUS_PENDING</code>(0x103) 以外の値となり、
+InternalHigh には I/O 要求により転送されたバイトサイズが保存されます。<sup><a href="#user-content-fn-2" id="user-content-fnref-2" data-footnote-ref="" aria-describedby="footnote-label">2</a></sup></p>
+<p><img src="/media/A-Part-of-AntiVirus/04-debug-16.png" alt="取得した OVERLAPPED 構造体の情報を参照する"></p>
+<p>Internal メンバの値が <code>STATUS_PENDING</code> のままの OVERLAPPED 構造体を受け取るたびにシステムが中断されるのは面倒なので、
+GetQueuedCompletionStatus 関数により有効な情報を取得した後のコードにブレークポイントをセットし直した上で、
+<code>This is test.</code> という文字列をファイルに書き込んでデバッグを再開することにます。</p>
+<p><img src="/media/A-Part-of-AntiVirus/04-debug-17.png" alt="GetQueuedCompletionStatus 関数による情報取得直後のコードのデバッグ"></p>
+<p>3 章で確認した通り、ScannerWorker 関数は <code>CONTAINING_RECORD( pOvlp, SCANNER_MESSAGE, Ovlp )</code> を使用して
+受け取った OVERLAPPED 構造体のアドレスから、スキャン対象のコンテンツなどを含む <code>SCANNER_MESSAGE</code> 構造体のアドレスを逆算します。</p>
+<p><code>dt -v SCANNER_MESSAGE</code> コマンドを実行するとわかる通り、ここで受け取った OVERLAPPED 構造体は、
+<code>SCANNER_MESSAGE</code> 構造体のオフセット 0x418 に格納されています。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">kd<span style="color:var(--astro-code-token-keyword)">&gt;</span> dt <span style="color:var(--astro-code-token-keyword)">-</span>v SCANNER_MESSAGE
+
+struct _SCANNER_MESSAGE<span style="color:var(--astro-code-token-keyword)">,</span> <span style="color:var(--astro-code-token-constant)">3</span> elements<span style="color:var(--astro-code-token-keyword)">,</span> <span style="color:var(--astro-code-token-constant)">0x438</span> bytes
+
+   <span style="color:var(--astro-code-token-constant)">+0x000</span> MessageHeader    
+    : struct _FILTER_MESSAGE_HEADER<span style="color:var(--astro-code-token-keyword)">,</span> <span style="color:var(--astro-code-token-constant)">2</span> elements<span style="color:var(--astro-code-token-keyword)">,</span> <span style="color:var(--astro-code-token-constant)">0x10</span> bytes
+
+   <span style="color:var(--astro-code-token-constant)">+0x010</span> Notification     
+    : struct _SCANNER_NOTIFICATION<span style="color:var(--astro-code-token-keyword)">,</span> <span style="color:var(--astro-code-token-constant)">3</span> elements<span style="color:var(--astro-code-token-keyword)">,</span> <span style="color:var(--astro-code-token-constant)">0x408</span> bytes
+
+   <span style="color:var(--astro-code-token-constant)">+0x418</span> Ovlp             
+    : struct _OVERLAPPED<span style="color:var(--astro-code-token-keyword)">,</span> <span style="color:var(--astro-code-token-constant)">6</span> elements<span style="color:var(--astro-code-token-keyword)">,</span> <span style="color:var(--astro-code-token-constant)">0x20</span> bytes
+</code></pre>
+<p>そのため、受け取った OVERLAPPED 構造体のアドレスから 0x418 を引いたアドレスに
+ミニフィルタドライバーから受け取った <code>SCANNER_MESSAGE</code> 構造体が記録されており、
+スキャン対象のデータも参照できることを確認できます。</p>
+<p><img src="/media/A-Part-of-AntiVirus/04-debug-18.png" alt="ミニフィルタドライバーから受け取ったデータを参照する"></p>
+<p>ここで受け取ったスキャン対象のデータは、この後に ScanBuffer 関数に渡され、
+事前に定義された検出対象のシグネチャである文字列 <code>foul</code> と比較されます。</p>
+<h2 id="本章のまとめ">本章のまとめ</h2>
+<p>本章では、カーネルデバッガを使用してミニフィルタドライバーやワーカースレッドの初期化、
+またミニフィルタドライバーから受け取ったデータのスキャンを行う動作を確認しました。</p>
+<p>本書で一部実践したカーネルデバッガからユーザモードプログラムのデバッグ操作を行う手法は、
+デバッグ対象のシステムにデバッグツールをインストールできない場合など、様々な場面で役に立ちます。</p>
+<h2 id="あとがき">あとがき</h2>
+<p>本書を最後までお読みいただき誠にありがとうございました。</p>
+<p>今回は Windows のミニフィルタドライバーを使用した AntiVirus ソフトウェアの
+リアルタイムファイルスキャンの動作について公開されているサンプルコードをベースに解説しました。</p>
+<p>AntiVirus ソフトウェアの動作についてはずっと書きたかったテーマの 1 つでしたので、
+ようやく技術同人誌として頒布することができて感無量です。</p>
+<p>ただ、本書は元々 Scanner ではなく AvScan のサンプルコードについて解説することを予定していました。</p>
+<p>AvScan は、Scanner と比較してより実用的な AntiVirus ソフトウェアのサンプルであるため、
+Windows のリアルタイムファイルスキャンに関する理解を深めるために読む価値のあるコードが多く含まれています。</p>
+<p>その分コード量も Scanner の数倍程度あるため、残念ながら本書では扱うことができませんでしたが、
+また執筆する機会があると思いますので、その時まで温めておこうと思います。</p>
+<p>もし本書を通して Windows の AntiVirus ソフトウェアについて関心を持ってくれる方がいましたら、
+ぜひ次回作にもご期待いただければと存じます。</p>
+<p>改めて、本書をお読みいただき誠にありがとうございました。</p>
+<!-- omit in toc -->
+<h2 id="本書のもくじ">本書のもくじ</h2>
+<ul>
+<li><a href="/a-part-of-anti-virus-00">まえがき</a></li>
+<li><a href="/a-part-of-anti-virus-01">1 章 本書で使用する環境のセットアップ</a></li>
+<li><a href="/a-part-of-anti-virus-02">2 章 ファイルシステムミニフィルタドライバー入門</a></li>
+<li><a href="/a-part-of-anti-virus-03">3 章 Scanner のサンプルコードを読む</a></li>
+<li><a href="/a-part-of-anti-virus-04">4 章 WinDbg で Scanner をカーネルデバッグする</a></li>
+</ul>
+<section data-footnotes="" class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2>
+<ol>
+<li id="user-content-fn-1">
+<p>The NT Insider:Take a Break - Missed Breakpoints? Here's Why... <a href="https://www.osronline.com/article.cfm%5Earticle=541.htm">https://www.osronline.com/article.cfm%5Earticle=541.htm</a> <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-2">
+<p>OVERLAPPED 構造体 <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/minwinbase/ns-minwinbase-overlapped">https://learn.microsoft.com/ja-jp/windows/win32/api/minwinbase/ns-minwinbase-overlapped</a> <a href="#user-content-fnref-2" data-footnote-backref="" aria-label="Back to reference 2" class="data-footnote-backref">↩</a></p>
+</li>
+</ol>
+</section>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="a-part-of-anti-virus-04" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

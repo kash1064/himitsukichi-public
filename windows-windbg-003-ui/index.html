@@ -1,0 +1,253 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>WinDbgの各ウィンドウについてまとめてみた | かえるのひみつきち</title><meta name="description" content="リバースエンジニアリングや CTF、日々の技術メモ。"><link rel="canonical" href="https://kashiwaba-yuki.com/windows-windbg-003-ui/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/windows-windbg-003-ui/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="WinDbgの各ウィンドウについてまとめてみた | かえるのひみつきち"><meta property="og:description" content="リバースエンジニアリングや CTF、日々の技術メモ。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/windows-windbg-003-ui/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/windows-windbg-003-ui.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>WinDbgの各ウィンドウについてまとめてみた</h1><time datetime="2021-10-05T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2021.10.05</time><div class="chips"><a href="/tag/win-dbg/">WinDbg</a><a href="/tag/kernel/">Kernel</a><a href="/tag/reversing/">Reversing</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#もくじ">もくじ</a><a href="#windbgのuiについて">WinDbgのUIについて</a><a class="nested" href="#1-open-souce-file-ctrloキー">1. Open Souce File ([Ctrl+O]キー)</a><a class="nested" href="#2-insert-or-remove-breakpoint-f9キー">2. Insert or remove breakpoint ([F9]キー)</a><a class="nested" href="#3-command-alt1キー">3. Command ([Alt+1]キー)</a><a class="nested" href="#4-watch-alt2キー">4. Watch （[Alt+2]キー）</a><a class="nested" href="#5-locals-alt3キー">5. Locals （[Alt+3]キー）</a><a class="nested" href="#6-registers-alt4キー">6. Registers （[Alt+4]キー）</a><a class="nested" href="#7-memory-window-alt5キー">7. Memory Window （[Alt+5]キー）</a><a class="nested" href="#8-call-stack-alt6キー">8. Call Stack ([Alt+6]キー)</a><a class="nested" href="#9-disassembly-alt7キー">9. Disassembly ([Alt+7]キー)</a><a class="nested" href="#10-scratch-pad-alt8キー">10. Scratch Pad ([Alt+8]キー)</a><a class="nested" href="#11-processes-and-threads-alt9キー">11. Processes and Threads ([Alt+9]キー)</a><a class="nested" href="#12--command-brouser-ctrlnキー">12.  Command Brouser ([Ctrl+N]キー)</a><a class="nested" href="#13--source-mode-on">13.  Source mode ON</a><a class="nested" href="#14--source-mode-off">14.  Source mode OFF</a><a class="nested" href="#15--font">15.  Font</a><a class="nested" href="#16--options">16.  Options</a><a href="#まとめ">まとめ</a></details><div class="prose"><p>この記事では、<a href="/windows-windbg-002-tutorial">WinDbgのユーザモードデバッグチュートリアルを試してみた</a>で使用したチュートリアルの環境を利用して、WinDbgの基本的なUI操作についてまとめていきます。</p>
+<p>WinDbgを用いたWindowsのデバッグやダンプの解析方法について公開している情報については、以下のページに一覧をまとめているので、よければご覧ください。</p>
+<p>参考：<a href="/windows-windbg-001-index">WinDbgを用いたデバッグとトラブルシューティングのテクニック</a></p>
+<p>本記事では、以下の内容についてまとめています。</p>
+<!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#windbg%E3%81%AEui%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6">WinDbgのUIについて</a>
+<ul>
+<li><a href="#1-open-souce-file-ctrlo%E3%82%AD%E3%83%BC">1. Open Souce File ([Ctrl+O]キー)</a></li>
+<li><a href="#2-insert-or-remove-breakpoint-f9%E3%82%AD%E3%83%BC">2. Insert or remove breakpoint ([F9]キー)</a></li>
+<li><a href="#3-command-alt1%E3%82%AD%E3%83%BC">3. Command ([Alt+1]キー)</a></li>
+<li><a href="#4-watch-alt2%E3%82%AD%E3%83%BC">4. Watch （[Alt+2]キー）</a></li>
+<li><a href="#5-locals-alt3%E3%82%AD%E3%83%BC">5. Locals （[Alt+3]キー）</a></li>
+<li><a href="#6-registers-alt4%E3%82%AD%E3%83%BC">6. Registers （[Alt+4]キー）</a></li>
+<li><a href="#7-memory-window-alt5%E3%82%AD%E3%83%BC">7. Memory Window （[Alt+5]キー）</a></li>
+<li><a href="#8-call-stack-alt6%E3%82%AD%E3%83%BC">8. Call Stack ([Alt+6]キー)</a></li>
+<li><a href="#9-disassembly-alt7%E3%82%AD%E3%83%BC">9. Disassembly ([Alt+7]キー)</a></li>
+<li><a href="#10-scratch-pad-alt8%E3%82%AD%E3%83%BC">10. Scratch Pad ([Alt+8]キー)</a></li>
+<li><a href="#11-processes-and-threads-alt9%E3%82%AD%E3%83%BC">11. Processes and Threads ([Alt+9]キー)</a></li>
+<li><a href="#12--command-brouser-ctrln%E3%82%AD%E3%83%BC">12.  Command Brouser ([Ctrl+N]キー)</a></li>
+<li><a href="#13--source-mode-on">13.  Source mode ON</a></li>
+<li><a href="#14--source-mode-off">14.  Source mode OFF</a></li>
+<li><a href="#15--font">15.  Font</a></li>
+<li><a href="#16--options">16.  Options</a></li>
+</ul>
+</li>
+<li><a href="#%E3%81%BE%E3%81%A8%E3%82%81">まとめ</a></li>
+</ul>
+<h2 id="windbgのuiについて">WinDbgのUIについて</h2>
+<p>今回利用しているWinDbgのバージョンは<code>WinDbg10.0.22000.1 AMD64</code>です。</p>
+<p>こちらはWinDbgを起動した直後のGUIです。管理者権限で起動しています。</p>
+<p><img src="/media/2021-10-05-windows-windbg-003-ui/image-20211001004013146.png" alt="WinDbg起動後GUI"></p>
+<p>それぞれのボタンは次の機能を持ちます。</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center">番号</th>
+<th style="text-align: center">機能</th>
+<th style="text-align: center">ショートカット</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center">1</td>
+<td style="text-align: center">Open Souce File</td>
+<td style="text-align: center">Ctrl+O</td>
+</tr>
+<tr>
+<td style="text-align: center">2</td>
+<td style="text-align: center">Insert or remove breakpoint</td>
+<td style="text-align: center">F9</td>
+</tr>
+<tr>
+<td style="text-align: center">3</td>
+<td style="text-align: center">Command</td>
+<td style="text-align: center">Alt+1</td>
+</tr>
+<tr>
+<td style="text-align: center">4</td>
+<td style="text-align: center">Watch</td>
+<td style="text-align: center">Alt+2</td>
+</tr>
+<tr>
+<td style="text-align: center">5</td>
+<td style="text-align: center">Locals</td>
+<td style="text-align: center">Alt+3</td>
+</tr>
+<tr>
+<td style="text-align: center">6</td>
+<td style="text-align: center">Registers</td>
+<td style="text-align: center">Alt+4</td>
+</tr>
+<tr>
+<td style="text-align: center">7</td>
+<td style="text-align: center">Memory Window</td>
+<td style="text-align: center">Alt+5</td>
+</tr>
+<tr>
+<td style="text-align: center">8</td>
+<td style="text-align: center">Call Stack</td>
+<td style="text-align: center">Alt+6</td>
+</tr>
+<tr>
+<td style="text-align: center">9</td>
+<td style="text-align: center">Disassembly</td>
+<td style="text-align: center">Alt+7</td>
+</tr>
+<tr>
+<td style="text-align: center">10</td>
+<td style="text-align: center">Scratch Pad</td>
+<td style="text-align: center">Alt+8</td>
+</tr>
+<tr>
+<td style="text-align: center">11</td>
+<td style="text-align: center">Processes and Threads</td>
+<td style="text-align: center">Alt+9</td>
+</tr>
+<tr>
+<td style="text-align: center">12</td>
+<td style="text-align: center">Command Brouser</td>
+<td style="text-align: center">Ctrl+N</td>
+</tr>
+<tr>
+<td style="text-align: center">13</td>
+<td style="text-align: center">Source mode ON</td>
+<td style="text-align: center">N/A</td>
+</tr>
+<tr>
+<td style="text-align: center">14</td>
+<td style="text-align: center">Source mode OFF</td>
+<td style="text-align: center">N/A</td>
+</tr>
+<tr>
+<td style="text-align: center">15</td>
+<td style="text-align: center">Font</td>
+<td style="text-align: center">N/A</td>
+</tr>
+<tr>
+<td style="text-align: center">16</td>
+<td style="text-align: center">Options</td>
+<td style="text-align: center">N/A</td>
+</tr>
+</tbody>
+</table>
+<p>各ツールバーボタンの説明については、以下のリファレンスに記載があります。</p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/windows-hardware/drivers/debugger/toolbar-buttons">ツール バー ボタン - Windows drivers | Microsoft Docs</a></p>
+<p>各ショートカットについても以下のリファレンスに記載があります。</p>
+<p>参考：<a href="https://docs.microsoft.com/en-us/windows-hardware/drivers/debugger/keyboard-shortcuts">Keyboard Shortcuts - Windows drivers | Microsoft Docs</a></p>
+<h3 id="1-open-souce-file-ctrloキー">1. Open Souce File ([Ctrl+O]キー)</h3>
+<p>ツールバーの一番左端にある1番のボタンは、<code>Open Source File</code>ボタンです。</p>
+<p>このボタンをクリックすると、エクスプローラーウィンドウが開き、ソースファイルをWinDbgで開くことができます。
+※ 実行ファイルやプロセスへのアタッチはできません。</p>
+<p>参考：<a href="https://docs.microsoft.com/en-us/windows-hardware/drivers/debugger/file---open-source-file">File Open Source File - Windows drivers | Microsoft Docs</a></p>
+<p>ショートカットキーは[Ctrl+O]キーです。</p>
+<p><img src="/media/2021-10-05-windows-windbg-003-ui/image.png" alt="image-20211004094912087"></p>
+<p>ソースファイルを開くと、以下のようにWinDbg上でソースファイルの中のソースコードを参照することができます。
+※ これは読み取り専用であり、書き込みはできません。</p>
+<p><img src="/media/2021-10-05-windows-windbg-003-ui/image-20211004095157514.png" alt="image-20211004095157514"></p>
+<h3 id="2-insert-or-remove-breakpoint-f9キー">2. Insert or remove breakpoint ([F9]キー)</h3>
+<p>2番のボタンは、<code>Insert or remove breakpoint</code>です。</p>
+<p>アクティブなウィンドウがSourceウィンドウか、Disassemblyウィンドウのときのみ利用可能です。</p>
+<p>このボタンを任意の箇所を選択した状態で押すことで、ブレークポイントの設定を切り替えることができます。</p>
+<p>ショートカットキーは、[F9]キーです。</p>
+<p>参考：<a href="https://docs.microsoft.com/en-us/windows-hardware/drivers/debugger/edit---breakpoints">Edit Breakpoints - Windows drivers | Microsoft Docs</a></p>
+<p>例えば、次の例では、メモ帳アプリの<code>notepad!wWinMain</code>にブレークポイントが設定されています。</p>
+<p><img src="/media/2021-10-05-windows-windbg-003-ui/image-1.png" alt="image-1.png"></p>
+<p>ここで、ブレークポイントに設定された箇所（色のついた行）にカーソルを置いた状態で<code>Insert or remove breakpoint</code>ボタンか、[F9]キーを押すことで、ブレークポイント設定を解除できます。</p>
+<p>逆に、ブレークポイントに設定されていない箇所（色のついていない行）でこのボタンを実行することで、新たなブレークポイントを設定することもできます。</p>
+<h3 id="3-command-alt1キー">3. Command ([Alt+1]キー)</h3>
+<p>Commandウィンドウが閉じている状態で3番のボタンをクリックすることで、新たにCommandウィンドウを開くことができます。</p>
+<p>ショートカットキーは[Alt+1]キーです。</p>
+<p>参考：<a href="https://docs.microsoft.com/en-us/windows-hardware/drivers/debugger/view---command">View Command - Windows drivers | Microsoft Docs</a></p>
+<p><img src="/media/2021-10-05-windows-windbg-003-ui/image-2.png" alt="image-2.png"></p>
+<h3 id="4-watch-alt2キー">4. Watch （[Alt+2]キー）</h3>
+<p>4番のボタンをクリックすることで、Watchウィンドウを開くことができます。</p>
+<p>ショートカットキーは[Alt+2]キーです。</p>
+<p>参考：<a href="https://docs.microsoft.com/en-us/windows-hardware/drivers/debugger/view---watch">View Watch - Windows drivers | Microsoft Docs</a></p>
+<p>Watchウィンドウには、グローバル変数、ローカル変数、レジスタに関する情報が表示されます。
+Watchウィンドウの詳細については以下のドキュメントを参照してください。</p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/windows-hardware/drivers/debugger/watch-window">ウォッチ ウィンドウの使用 - Windows drivers | Microsoft Docs</a></p>
+<h3 id="5-locals-alt3キー">5. Locals （[Alt+3]キー）</h3>
+<p>5番のボタンをクリックすることで、Localsウィンドウを開くことができます。</p>
+<p>ショートカットキーは[Alt+3]キーです。</p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/windows-hardware/drivers/debugger/view---locals">ローカルの表示 - Windows drivers | Microsoft Docs</a></p>
+<p>Localsウィンドウでは、ローカル変数を一覧することができます。</p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/windows-hardware/drivers/debugger/locals-window">WinDbg でのローカル変数の表示と編集 - Windows drivers | Microsoft Docs</a></p>
+<h3 id="6-registers-alt4キー">6. Registers （[Alt+4]キー）</h3>
+<p>6番のボタンをクリックすることで、Registersウィンドウを開くことができます。</p>
+<p>ショートカットキーは[Alt+4]キーです。</p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/windows-hardware/drivers/debugger/view---registers">レジスタの表示 - Windows drivers | Microsoft Docs</a></p>
+<p>Registersウィンドウを用いたレジスタの表示と編集方法については、以下のドキュメントを参照してください。</p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/windows-hardware/drivers/debugger/registers-window">WinDbg でのレジスタの表示と編集 - Windows drivers | Microsoft Docs</a></p>
+<h3 id="7-memory-window-alt5キー">7. Memory Window （[Alt+5]キー）</h3>
+<p>7番のボタンをクリックすることで、Memoryウィンドウを開くことができます。</p>
+<p>ショートカットキーは[Alt+5]キーです。</p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/windows-hardware/drivers/debugger/view---memory">メモリの表示 - Windows drivers | Microsoft Docs</a></p>
+<p><img src="/media/2021-10-05-windows-windbg-003-ui/image-3.png" alt="image-3.png"></p>
+<p>Memoryウィンドウの用法については以下のドキュメントを参照してください。</p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/windows-hardware/drivers/debugger/memory-window">WinDbg でのメモリの表示と編集 - Windows drivers | Microsoft Docs</a></p>
+<h3 id="8-call-stack-alt6キー">8. Call Stack ([Alt+6]キー)</h3>
+<p>8番のボタンをクリックすることで、Call Stackウィンドウを開くことができます。</p>
+<p>ショートカットキーは[Alt+6]キーです。</p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/windows-hardware/drivers/debugger/view---call-stack">呼び出し履歴の表示 - Windows drivers | Microsoft Docs</a></p>
+<p>Call Stackウィンドウにはスタック内の呼び出し履歴情報が表示されます。</p>
+<p>これは、Commandウィンドウで<code>k</code>コマンドを実行して呼び出したスタックトレースの情報と同一になります。</p>
+<p><img src="/media/2021-10-05-windows-windbg-003-ui/image-4.png" alt="image-4.png"></p>
+<p>Call Stackウィンドウについては以下のドキュメントを参照してください。</p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/windows-hardware/drivers/debugger/calls-window">WinDbg でのコール スタックの表示 - Windows drivers | Microsoft Docs</a></p>
+<h3 id="9-disassembly-alt7キー">9. Disassembly ([Alt+7]キー)</h3>
+<p>9番のボタンをクリックすることで、Disassemblyウィンドウを開くことができます。</p>
+<p>ショートカットキーは[Alt+7]キーです。</p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/windows-hardware/drivers/debugger/view---disassembly">逆アセンブリの表示 - Windows drivers | Microsoft Docs</a></p>
+<p>Disassemblyウィンドウでは、デバッグ対象のアセンブリコードを表示することができます。</p>
+<p><img src="/media/2021-10-05-windows-windbg-003-ui/image-5.png" alt="image-5.png"></p>
+<p>Disassemblyウィンドウについては以下を参照してください。</p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/windows-hardware/drivers/debugger/disassembly-window">WinDbg でのアセンブリ コードのデバッグ - Windows drivers | Microsoft Docs</a></p>
+<h3 id="10-scratch-pad-alt8キー">10. Scratch Pad ([Alt+8]キー)</h3>
+<p>10番のボタンをクリックすることで、Scratch Pad ウィンドウを開くことができます。</p>
+<p>ショートカットキーは[Alt+8]キーです。</p>
+<p>Scratch Padとは、テキストを入力し、保存できるクリップボードです。</p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/windows-hardware/drivers/debugger/scratch-pad">スクラッチ パッドの使用 - Windows drivers | Microsoft Docs</a></p>
+<h3 id="11-processes-and-threads-alt9キー">11. Processes and Threads ([Alt+9]キー)</h3>
+<p>11番のボタンをクリックすることで、Processes and Threadsウィンドウを開くことができます。</p>
+<p>ショートカットキーは [Alt+9]キーです。</p>
+<p>このウィンドウでは、デバッグ中のすべてのプロセスの一覧を参照できます。
+以下の画像の例では、<code>notepad.exe</code>のプロセスの下に、プロセス内のスレッドがツリー状に表示されています。</p>
+<p>ここで、プロセスの表示は<code>&lt;デバッガーが使用する内部の10進数プロセスインデックス&gt;:&lt;16進数のプロセス ID&gt; プロセスのアプリケーション名</code>の形式になります。</p>
+<p>また、各スレッドの表示は、<code>&lt;デバッガーが使用する内部の10進数のスレッドインデックス&gt;:&lt;16進数のスレッド ID&gt;</code>を意味します。</p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/windows-hardware/drivers/debugger/processes-and-threads-window">WinDbg でのプロセスとスレッドの制御 - Windows drivers | Microsoft Docs</a></p>
+<p><img src="/media/2021-10-05-windows-windbg-003-ui/image-6.png" alt="image-6.png"></p>
+<h3 id="12--command-brouser-ctrlnキー">12.  Command Brouser ([Ctrl+N]キー)</h3>
+<p>12番のボタンをクリックすることで、Command Brouserウィンドウを開くことができます。</p>
+<p>ショートカットキーは[Ctrl+N]キーです。</p>
+<p>このウィンドウでは、コマンドの出力結果を取得することができます。</p>
+<p>実行するコマンドは、Commandウィンドウで入力するコマンドと同一ですが、コマンドの実行履歴などを利用して効率的なコマンド実行を実現できます。</p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/windows-hardware/drivers/debugger/command-browser-window">WinDbg でのコマンド ブラウザー ウィンドウの使用 - Windows drivers | Microsoft Docs</a></p>
+<p><img src="/media/2021-10-05-windows-windbg-003-ui/image-7.png" alt="image-7.png"></p>
+<h3 id="13--source-mode-on">13.  Source mode ON</h3>
+<p>デバッガーをソースモードに切り替えます。</p>
+<p>ソースモードがアクティブである場合、ステータスバーで ASM を使用することはできません。</p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/windows-hardware/drivers/debugger/debug---source-mode">デバッグソースモード - Windows drivers | Microsoft Docs</a></p>
+<h3 id="14--source-mode-off">14.  Source mode OFF</h3>
+<p>デバッガーをアセンブリモードに切り替えます。</p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/windows-hardware/drivers/debugger/debug---source-mode">デバッグソースモード - Windows drivers | Microsoft Docs</a></p>
+<h3 id="15--font">15.  Font</h3>
+<p>デバッグウィンドウのフォントを変更できます。</p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/windows-hardware/drivers/debugger/view---font">フォントの表示 - Windows drivers | Microsoft Docs</a></p>
+<h3 id="16--options">16.  Options</h3>
+<p>オプションウィンドウを開きます。
+オプションウィンドウでは、以下の項目を設定可能です。</p>
+<ul>
+<li>ソースウィンドウでタブ文字を表示する場合のタブの幅</li>
+<li>同時に開くことができるドキュメントまたはソースウィンドウの数</li>
+<li>ソース言語の解析によるシンタックスハイライトを有効化します</li>
+<li>マウスホバー時の解析を有効化します</li>
+<li>Enterキーで直前のコマンドを再実行する機能を有効化します</li>
+<li>自動スクロール機能を制御します</li>
+<li>ワークスペースをWinDbgに保存する時間と頻度を制御します</li>
+<li>簡易編集モードを有効化します</li>
+<li>表示されるテキストの色を変更します</li>
+</ul>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/windows-hardware/drivers/debugger/view---options">オプションの表示 - Windows drivers | Microsoft Docs</a></p>
+<p><img src="/media/2021-10-05-windows-windbg-003-ui/image-8.png" alt="image-8.png"></p>
+<h2 id="まとめ">まとめ</h2>
+<p>今回は、WinDbgを用いたデバッグや解析の際に利用するウィンドウのインターフェースについてまとめました。</p>
+<p>WinDbgを用いたWindowsのデバッグやダンプの解析方法について公開しているその他情報については、以下のページのリストをご覧ください。</p>
+<p>参考：<a href="/windows-windbg-001-index">WinDbgを用いたデバッグとトラブルシューティングのテクニック</a></p>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="windows-windbg-003-ui" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

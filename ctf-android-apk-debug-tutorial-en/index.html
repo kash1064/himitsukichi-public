@@ -1,0 +1,659 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>5 Techniques I Learned for Tackling Android App Reverse Engineering Challenges | かえるのひみつきち</title><meta name="description" content="I summarized five ways to perform dynamic analysis on Android apps."><link rel="canonical" href="https://kashiwaba-yuki.com/ctf-android-apk-debug-tutorial-en/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/ctf-android-apk-debug-tutorial-en/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="5 Techniques I Learned for Tackling Android App Reverse Engineering Challenges | かえるのひみつきち"><meta property="og:description" content="I summarized five ways to perform dynamic analysis on Android apps."><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/ctf-android-apk-debug-tutorial-en/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/ctf-android-apk-debug-tutorial.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="Main"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="Search articles" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Search articles</span><kbd>/</kbd></button><a class="language" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>日本語</a><button class="icon-button theme" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> All articles</a><header><h1>5 Techniques I Learned for Tackling Android App Reverse Engineering Challenges</h1><time datetime="2023-05-15T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2023.05.15</time><div class="chips"><a href="/tag/ctf-en/">CTF (en)</a><a href="/tag/rev-en/">Rev (en)</a><a href="/tag/android-en/">Android (en)</a><a href="/tag/english/">English</a></div></header><details class="toc" open><summary>Contents</summary><a href="#table-of-contents">Table of Contents</a><a href="#unpack-the-apk-file-and-perform-static-analysis">Unpack the APK File and Perform Static Analysis</a><a class="nested" href="#read-androidmanifestxml">Read AndroidManifest.xml</a><a class="nested" href="#investigate-the-main-activity">Investigate the Main Activity</a><a class="nested" href="#decompile-the-native-library">Decompile the Native Library</a><a href="#perform-dynamic-analysis-with-the-android-studio-debugger">Perform Dynamic Analysis with the Android Studio Debugger</a><a class="nested" href="#debug-a-native-app-in-android-studio">Debug a Native App in Android Studio</a><a class="nested" href="#identify-the-app-architecture-and-image-base">Identify the App Architecture and Image Base</a><a class="nested" href="#set-breakpoints-and-identify-the-flag">Set Breakpoints and Identify the Flag</a><a href="#perform-dynamic-analysis-by-attaching-a-debugger-to-the-emulator">Perform Dynamic Analysis by Attaching a Debugger to the Emulator</a><a class="nested" href="#install-the-apk-on-the-emulator">Install the APK on the Emulator</a><a class="nested" href="#install-lldb-on-the-host-machine">Install LLDB on the Host Machine</a><a class="nested" href="#deploy-lldb-server-to-the-android-emulator-and-launch-the-app">Deploy lldb-server to the Android Emulator and Launch the App</a><a class="nested" href="#attach-the-debugger">Attach the Debugger</a><a class="nested" href="#control-lldb-with-python">Control LLDB with Python</a><a href="#use-dlopen-on-library-functions-and-dynamically-analyze-them-as-an-elf-binary">Use dlopen on Library Functions and Dynamically Analyze Them as an ELF Binary</a><a class="nested" href="#identify-the-native-library-ndk-version">Identify the Native Library NDK Version</a><a class="nested" href="#create-an-executable">Create an Executable</a><a href="#perform-dynamic-analysis-with-frida-hooks">Perform Dynamic Analysis with Frida Hooks</a><a class="nested" href="#set-up-frida">Set Up Frida</a><a class="nested" href="#debug-with-a-frida-hook">Debug with a Frida Hook</a><a href="#bonus-perform-dynamic-analysis-with-symbolic-execution">Bonus: Perform Dynamic Analysis with Symbolic Execution</a><a href="#summary">Summary</a></details><div class="prose"><blockquote>
+<p>This page has been machine-translated from the <a href="/ctf-android-apk-debug-tutorial">original page</a>.</p>
+</blockquote>
+<p>Until now, whenever an APK challenge showed up in a CTF and I could not solve it with static analysis, I would just give up. But I figured it was time to properly learn dynamic analysis techniques for Android apps, so I wrote this article as part of that study.</p>
+<p>Using "Java Not Interesting" from <a href="/ctf-cryptoversectf-2023-en">Cryptoverse CTF 2023</a> as the theme, I will summarize some basic ways to dynamically analyze Android apps.</p>
+<!-- omit in toc -->
+<h2 id="table-of-contents">Table of Contents</h2>
+<ul>
+<li><a href="#unpack-the-apk-file-and-perform-static-analysis">Unpack the APK File and Perform Static Analysis</a>
+<ul>
+<li><a href="#read-androidmanifestxml">Read AndroidManifest.xml</a></li>
+<li><a href="#investigate-the-main-activity">Investigate the Main Activity</a></li>
+<li><a href="#decompile-the-native-library">Decompile the Native Library</a></li>
+</ul>
+</li>
+<li><a href="#perform-dynamic-analysis-with-the-android-studio-debugger">Perform Dynamic Analysis with the Android Studio Debugger</a>
+<ul>
+<li><a href="#debug-a-native-app-in-android-studio">Debug a Native App in Android Studio</a></li>
+<li><a href="#identify-the-app-architecture-and-image-base">Identify the App Architecture and Image Base</a></li>
+<li><a href="#set-breakpoints-and-identify-the-flag">Set Breakpoints and Identify the Flag</a></li>
+</ul>
+</li>
+<li><a href="#perform-dynamic-analysis-by-attaching-a-debugger-to-the-emulator">Perform Dynamic Analysis by Attaching a Debugger to the Emulator</a>
+<ul>
+<li><a href="#install-the-apk-on-the-emulator">Install the APK on the Emulator</a></li>
+<li><a href="#install-lldb-on-the-host-machine">Install LLDB on the Host Machine</a></li>
+<li><a href="#deploy-lldb-server-to-the-android-emulator-and-launch-the-app">Deploy lldb-server to the Android Emulator and Launch the App</a></li>
+<li><a href="#attach-the-debugger">Attach the Debugger</a></li>
+<li><a href="#control-lldb-with-python">Control LLDB with Python</a></li>
+</ul>
+</li>
+<li><a href="#use-dlopen-on-library-functions-and-dynamically-analyze-them-as-an-elf-binary">Use <code>dlopen</code> on Library Functions and Dynamically Analyze Them as an ELF Binary</a>
+<ul>
+<li><a href="#identify-the-native-library-ndk-version">Identify the Native Library NDK Version</a></li>
+<li><a href="#create-an-executable">Create an Executable</a></li>
+</ul>
+</li>
+<li><a href="#perform-dynamic-analysis-with-frida-hooks">Perform Dynamic Analysis with Frida Hooks</a>
+<ul>
+<li><a href="#set-up-frida">Set Up Frida</a></li>
+<li><a href="#debug-with-a-frida-hook">Debug with a Frida Hook</a></li>
+</ul>
+</li>
+<li><a href="#bonus-perform-dynamic-analysis-with-symbolic-execution">Bonus: Perform Dynamic Analysis with Symbolic Execution</a></li>
+<li><a href="#summary">Summary</a></li>
+</ul>
+<h2 id="unpack-the-apk-file-and-perform-static-analysis">Unpack the APK File and Perform Static Analysis</h2>
+<p>First, unpack the APK file to get a rough understanding of the implementation.</p>
+<p>APK files can be unpacked with tools such as <a href="https://ibotpeaches.github.io/Apktool/">Apktool</a> and <a href="https://github.com/pxb1988/dex2jar">dex2jar</a>.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">apktool</span> <span style="color:var(--astro-code-token-string)">d</span> <span style="color:var(--astro-code-token-string)">app-debug.apk</span>
+</code></pre>
+<p>You can also unpack an APK by loading it in Android Studio from [File] &gt; [Profile or Debug APK].</p>
+<p><img src="/media/2023-05-11-ctf-android-apk-debug/image-20230511195619986.png" alt="image-20230511195619986"></p>
+<p>To understand the overall picture of the APK being analyzed, start by checking <code>AndroidManifest.xml</code>.</p>
+<h3 id="read-androidmanifestxml">Read AndroidManifest.xml</h3>
+<p><code>AndroidManifest.xml</code> is the manifest file that is essential for Android app development.</p>
+<p>It declares many elements, including the SDK version the APK depends on, whether Android Studio can debug it, and the app's permissions.</p>
+<p>For example, from the manifest file of <code>app-debug.apk</code>, which is the target of this analysis, we can read the following information.</p>
+<pre class="astro-code" data-language="xml" tabindex="0"><code class="language-xml"># The minimum SDK version is 23
+&lt;<span style="color:var(--astro-code-token-string-expression)">uses-sdk</span>
+<span style="color:var(--astro-code-token-function)">android</span><span style="color:var(--astro-code-token-punctuation)">:</span><span style="color:var(--astro-code-token-function)">minSdkVersion</span>=<span style="color:var(--astro-code-token-string-expression)">"23"</span>
+<span style="color:var(--astro-code-token-function)">android</span><span style="color:var(--astro-code-token-punctuation)">:</span><span style="color:var(--astro-code-token-function)">targetSdkVersion</span>=<span style="color:var(--astro-code-token-string-expression)">"33"</span> 
+/&gt;
+
+# The app is configured to be debuggable
+# The Main Activity is com.example.hellojni.HelloJni
+&lt;<span style="color:var(--astro-code-token-string-expression)">application</span>
+<span style="color:var(--astro-code-token-function)">android</span><span style="color:var(--astro-code-token-punctuation)">:</span><span style="color:var(--astro-code-token-function)">debuggable</span>=<span style="color:var(--astro-code-token-string-expression)">"true"</span>
+
+    &lt;activity
+        <span style="color:var(--astro-code-token-function)">android</span><span style="color:var(--astro-code-token-punctuation)">:</span><span style="color:var(--astro-code-token-function)">name</span>=<span style="color:var(--astro-code-token-string-expression)">"com.example.hellojni.HelloJni"</span>
+        <span style="color:var(--astro-code-token-function)">android</span><span style="color:var(--astro-code-token-punctuation)">:</span><span style="color:var(--astro-code-token-function)">exported</span>=<span style="color:var(--astro-code-token-string-expression)">"true"</span>&gt;
+    &lt;/<span style="color:var(--astro-code-token-string-expression)">activity</span>&gt;
+/&gt;
+</code></pre>
+<p>Reference: <a href="https://developer.android.com/guide/topics/manifest/manifest-intro?hl=ja">App Manifest Overview  |  Android Developers</a></p>
+<p>Reference: <a href="https://ja.docs.monaca.io/reference/config/android/android_manifest">AndroidManifest.xml - Monaca Docs</a></p>
+<p>By the way, if the target APK does not have <code>debuggable</code> set to True as in this case, you need to tamper with the APK file and repackage it.</p>
+<p>The following reference covers the details.</p>
+<p>Reference: <a href="https://coky-t.gitbook.io/owasp-mastg-ja/android-tesutogaido/0x05c-reverse-engineering-and-tampering#debaggutotorsu">Android Tampering and Reverse Engineering - owasp-mastg-ja</a></p>
+<h3 id="investigate-the-main-activity">Investigate the Main Activity</h3>
+<p>Next, continue investigating to understand the overall structure of the target app.</p>
+<p>Once you understand the contents of <code>AndroidManifest.xml</code>, the next step is to look at the Main Activity that gets called first.</p>
+<p>In this binary, <code>com.example.hellojni.HelloJni</code> was registered as the Main Activity.</p>
+<p>If you unpack the APK in Android Studio, you can find this information in <code>java/com.example/hellojni/HelloJni.smali</code>.</p>
+<p>The <code>.smali</code> format is a disassembly of dex-format binaries used by Android's Java VM (Dalvik).</p>
+<p>Incidentally, conversion to <code>.smali</code> is reversible, so you can edit it and then turn it back into an APK again.</p>
+<p>Smali files are somewhat readable as-is, but if you decompile them into Java with a tool such as <a href="https://github.com/AlexeySoshin/smali2java">smali2java</a>, they become even easier to read.</p>
+<p><a href="https://github.com/AlexeySoshin/smali2java">smali2java</a> can be used with the following command.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">smali2java_windows_amd64.exe</span>  <span style="color:var(--astro-code-token-string)">-path_to_smali=./HelloJini.smali</span>
+</code></pre>
+<p>Reference: <a href="https://github.com/AlexeySoshin/smali2java">AlexeySoshin/smali2java: Recreate Java code from Smali</a></p>
+<p>The decompiled result of <code>java/com.example/hellojni/HelloJni.smali</code> obtained this time looked like this.</p>
+<pre class="astro-code" data-language="java" tabindex="0"><code class="language-java"><span style="color:var(--astro-code-token-comment)">// {{ omitted }}</span>
+
+<span style="color:var(--astro-code-token-keyword)">private</span> <span style="color:var(--astro-code-token-keyword)">native</span> <span style="color:var(--astro-code-token-keyword)">final</span> <span style="color:var(--astro-code-token-keyword)">Boolean</span> <span style="color:var(--astro-code-token-function)">checkValid ( </span><span style="color:var(--astro-code-token-constant)">java</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">lang</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">String</span><span style="color:var(--astro-code-token-function)"> p0 )</span> {
+} <span style="color:var(--astro-code-token-comment)">// .end method</span>
+
+<span style="color:var(--astro-code-token-keyword)">private</span> <span style="color:var(--astro-code-token-keyword)">native</span> <span style="color:var(--astro-code-token-keyword)">final</span> <span style="color:var(--astro-code-token-constant)">java</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">lang</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">String</span> <span style="color:var(--astro-code-token-function)">getFIaggg ( )</span> {
+} <span style="color:var(--astro-code-token-comment)">// .end method</span>
+
+<span style="color:var(--astro-code-token-keyword)">private</span> <span style="color:var(--astro-code-token-keyword)">static</span> <span style="color:var(--astro-code-token-keyword)">final</span> <span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">onCreate$lambda$0 ( </span><span style="color:var(--astro-code-token-constant)">com</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">example</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">hellojni</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">HelloJni</span><span style="color:var(--astro-code-token-function)"> p0</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">com</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">example</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">hellojni</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">databinding</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">ActivityHelloJniBinding</span><span style="color:var(--astro-code-token-function)"> p1</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">android</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">view</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">View</span><span style="color:var(--astro-code-token-function)"> p2 )</span> {
+<span style="color:var(--astro-code-token-comment)">/* .registers 5 */</span>
+<span style="color:var(--astro-code-token-comment)">/* .param p0, "this$0" # Lcom/example/hellojni/HelloJni; */</span>
+<span style="color:var(--astro-code-token-comment)">/* .param p1, "$binding" # Lcom/example/hellojni/databinding/ActivityHelloJniBinding; */</span>
+<span style="color:var(--astro-code-token-comment)">/* .param p2, "it" # Landroid/view/View; */</span>
+<span style="color:var(--astro-code-token-keyword)">final</span> <span style="color:var(--astro-code-token-keyword)">String</span> v0 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"this$0"</span>; <span style="color:var(--astro-code-token-comment)">// const-string v0, "this$0"</span>
+<span style="color:var(--astro-code-token-constant)">kotlin</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">jvm</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">internal</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">Intrinsics</span> <span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">checkNotNullParameter</span> ( p0<span style="color:var(--astro-code-token-punctuation)">,</span>v0 );
+<span style="color:var(--astro-code-token-keyword)">final</span> <span style="color:var(--astro-code-token-keyword)">String</span> v0 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"$binding"</span>; <span style="color:var(--astro-code-token-comment)">// const-string v0, "$binding"</span>
+<span style="color:var(--astro-code-token-constant)">kotlin</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">jvm</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">internal</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">Intrinsics</span> <span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">checkNotNullParameter</span> ( p1<span style="color:var(--astro-code-token-punctuation)">,</span>v0 );
+<span style="color:var(--astro-code-token-comment)">/* .line 30 */</span>
+v0 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">this</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">flag</span>;
+(( <span style="color:var(--astro-code-token-constant)">android</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">widget</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">EditText</span> ) v0 )<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">getText</span> ( ); <span style="color:var(--astro-code-token-comment)">// invoke-virtual {v0}, Landroid/widget/EditText;-&gt;getText()Landroid/text/Editable;</span>
+(( <span style="color:var(--astro-code-token-constant)">java</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">lang</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">Object</span> ) v0 )<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">toString</span> ( ); <span style="color:var(--astro-code-token-comment)">// invoke-virtual {v0}, Ljava/lang/Object;-&gt;toString()Ljava/lang/String;</span>
+
+v0 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-comment)">/* invoke-direct {p0, v0}, Lcom/example/hellojni/HelloJni;-&gt;checkValid(Ljava/lang/String;)Z */</span>
+<span style="color:var(--astro-code-token-keyword)">if</span> ( v0 <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">null</span>) { <span style="color:var(--astro-code-token-comment)">// if-eqz v0, :cond_24</span>
+ <span style="color:var(--astro-code-token-comment)">/* .line 31 */</span>
+ v0 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">this</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">valid</span>;
+ <span style="color:var(--astro-code-token-keyword)">final</span> <span style="color:var(--astro-code-token-keyword)">String</span> v1 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"Correct!"</span>; <span style="color:var(--astro-code-token-comment)">// const-string v1, "Correct!"</span>
+ <span style="color:var(--astro-code-token-comment)">/* check-cast v1, Ljava/lang/CharSequence; */</span>
+ (( <span style="color:var(--astro-code-token-constant)">android</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">widget</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">TextView</span> ) v0 )<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">setText</span> ( v1 ); <span style="color:var(--astro-code-token-comment)">// invoke-virtual {v0, v1}, Landroid/widget/TextView;-&gt;setText(Ljava/lang/CharSequence;)V</span>
+ <span style="color:var(--astro-code-token-comment)">/* .line 33 */</span>
+} <span style="color:var(--astro-code-token-comment)">// :cond_24</span>
+v0 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">this</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">valid</span>;
+v1 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">this</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">flag</span>;
+(( <span style="color:var(--astro-code-token-constant)">android</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">widget</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">EditText</span> ) v1 )<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">getText</span> ( ); <span style="color:var(--astro-code-token-comment)">// invoke-virtual {v1}, Landroid/widget/EditText;-&gt;getText()Landroid/text/Editable;</span>
+(( <span style="color:var(--astro-code-token-constant)">java</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">lang</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">Object</span> ) v1 )<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">toString</span> ( ); <span style="color:var(--astro-code-token-comment)">// invoke-virtual {v1}, Ljava/lang/Object;-&gt;toString()Ljava/lang/String;</span>
+<span style="color:var(--astro-code-token-comment)">/* check-cast v1, Ljava/lang/CharSequence; */</span>
+(( <span style="color:var(--astro-code-token-constant)">android</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">widget</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">TextView</span> ) v0 )<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">setText</span> ( v1 ); <span style="color:var(--astro-code-token-comment)">// invoke-virtual {v0, v1}, Landroid/widget/TextView;-&gt;setText(Ljava/lang/CharSequence;)V</span>
+<span style="color:var(--astro-code-token-comment)">/* .line 35 */</span>
+} <span style="color:var(--astro-code-token-comment)">// :goto_35</span>
+<span style="color:var(--astro-code-token-keyword)">return</span>;
+} <span style="color:var(--astro-code-token-comment)">// .end method</span>
+
+<span style="color:var(--astro-code-token-comment)">/* # virtual methods */</span>
+<span style="color:var(--astro-code-token-keyword)">protected</span> <span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">onCreate ( </span><span style="color:var(--astro-code-token-constant)">android</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">os</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">Bundle</span><span style="color:var(--astro-code-token-function)"> p0 )</span> {
+<span style="color:var(--astro-code-token-comment)">/* .registers 5 */</span>
+<span style="color:var(--astro-code-token-comment)">/* .param p1, "savedInstanceState" # Landroid/os/Bundle; */</span>
+<span style="color:var(--astro-code-token-comment)">/* .line 25 */</span>
+<span style="color:var(--astro-code-token-comment)">/* invoke-super {p0, p1}, Landroidx/appcompat/app/AppCompatActivity;-&gt;onCreate(Landroid/os/Bundle;)V */</span>
+<span style="color:var(--astro-code-token-comment)">/* .line 27 */</span>
+(( <span style="color:var(--astro-code-token-constant)">com</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">example</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">hellojni</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">HelloJni</span> ) p0 )<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">getLayoutInflater</span> ( ); <span style="color:var(--astro-code-token-comment)">// invoke-virtual {p0}, Lcom/example/hellojni/HelloJni;-&gt;getLayoutInflater()Landroid/view/LayoutInflater;</span>
+<span style="color:var(--astro-code-token-constant)">com</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">example</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">hellojni</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">databinding</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">ActivityHelloJniBinding</span> <span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">inflate</span> ( v0 );
+<span style="color:var(--astro-code-token-keyword)">final</span> <span style="color:var(--astro-code-token-keyword)">String</span> v1 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"inflate(layoutInflater)"</span>; <span style="color:var(--astro-code-token-comment)">// const-string v1, "inflate(layoutInflater)"</span>
+<span style="color:var(--astro-code-token-constant)">kotlin</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">jvm</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">internal</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">Intrinsics</span> <span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">checkNotNullExpressionValue</span> ( v0<span style="color:var(--astro-code-token-punctuation)">,</span>v1 );
+<span style="color:var(--astro-code-token-comment)">/* .line 28 */</span>
+<span style="color:var(--astro-code-token-comment)">/* .local v0, "binding":Lcom/example/hellojni/databinding/ActivityHelloJniBinding; */</span>
+(( <span style="color:var(--astro-code-token-constant)">com</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">example</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">hellojni</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">databinding</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">ActivityHelloJniBinding</span> ) v0 )<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">getRoot</span> ( ); <span style="color:var(--astro-code-token-comment)">// invoke-virtual {v0}, Lcom/example/hellojni/databinding/ActivityHelloJniBinding;-&gt;getRoot()Landroidx/constraintlayout/widget/ConstraintLayout;</span>
+<span style="color:var(--astro-code-token-comment)">/* check-cast v1, Landroid/view/View; */</span>
+(( <span style="color:var(--astro-code-token-constant)">com</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">example</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">hellojni</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">HelloJni</span> ) p0 )<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">setContentView</span> ( v1 ); <span style="color:var(--astro-code-token-comment)">// invoke-virtual {p0, v1}, Lcom/example/hellojni/HelloJni;-&gt;setContentView(Landroid/view/View;)V</span>
+<span style="color:var(--astro-code-token-comment)">/* .line 29 */</span>
+v1 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">this</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">getflag</span>;
+<span style="color:var(--astro-code-token-comment)">/* new-instance v2, Lcom/example/hellojni/HelloJni$$ExternalSyntheticLambda0; */</span>
+<span style="color:var(--astro-code-token-comment)">/* invoke-direct {v2, p0, v0}, Lcom/example/hellojni/HelloJni$$ExternalSyntheticLambda0;-&gt;&lt;init&gt;(Lcom/example/hellojni/HelloJni;Lcom/example/hellojni/databinding/ActivityHelloJniBinding;)V */</span>
+(( <span style="color:var(--astro-code-token-constant)">android</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">widget</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">Button</span> ) v1 )<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">setOnClickListener</span> ( v2 ); <span style="color:var(--astro-code-token-comment)">// invoke-virtual {v1, v2}, Landroid/widget/Button;-&gt;setOnClickListener(Landroid/view/View$OnClickListener;)V</span>
+<span style="color:var(--astro-code-token-comment)">/* .line 36 */</span>
+<span style="color:var(--astro-code-token-keyword)">return</span>;
+} <span style="color:var(--astro-code-token-comment)">// .end method</span>
+</code></pre>
+<p>Reading the code above, you can see that when the button created in <code>onCreate</code> is tapped, <code>onCreate$lambda$0</code> is called with the string entered in the form.</p>
+<p>The string passed here is then given to the <code>checkValid</code> function, which is called via <code>invoke-direct {p0, v0}</code> at the following point, and validated there.</p>
+<pre class="astro-code" data-language="java" tabindex="0"><code class="language-java"><span style="color:var(--astro-code-token-comment)">/* .line 30 */</span>
+v0 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">this</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">flag</span>;
+(( <span style="color:var(--astro-code-token-constant)">android</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">widget</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">EditText</span> ) v0 )<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">getText</span> ( ); <span style="color:var(--astro-code-token-comment)">// invoke-virtual {v0}, Landroid/widget/EditText;-&gt;getText()Landroid/text/Editable;</span>
+(( <span style="color:var(--astro-code-token-constant)">java</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">lang</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">Object</span> ) v0 )<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">toString</span> ( ); <span style="color:var(--astro-code-token-comment)">// invoke-virtual {v0}, Ljava/lang/Object;-&gt;toString()Ljava/lang/String;</span>
+
+v0 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-comment)">/* invoke-direct {p0, v0}, Lcom/example/hellojni/HelloJni;-&gt;checkValid(Ljava/lang/String;)Z */</span>
+<span style="color:var(--astro-code-token-keyword)">if</span> ( v0 <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">null</span>) { <span style="color:var(--astro-code-token-comment)">// if-eqz v0, :cond_24</span>
+ <span style="color:var(--astro-code-token-comment)">/* .line 31 */</span>
+ v0 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">this</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">valid</span>;
+ <span style="color:var(--astro-code-token-keyword)">final</span> <span style="color:var(--astro-code-token-keyword)">String</span> v1 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"Correct!"</span>; <span style="color:var(--astro-code-token-comment)">// const-string v1, "Correct!"</span>
+ <span style="color:var(--astro-code-token-comment)">/* check-cast v1, Ljava/lang/CharSequence; */</span>
+ (( <span style="color:var(--astro-code-token-constant)">android</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">widget</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">TextView</span> ) v0 )<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">setText</span> ( v1 ); <span style="color:var(--astro-code-token-comment)">// invoke-virtual {v0, v1}, Landroid/widget/TextView;-&gt;setText(Ljava/lang/CharSequence;)V</span>
+ <span style="color:var(--astro-code-token-comment)">/* .line 33 */</span>
+} <span style="color:var(--astro-code-token-comment)">// :cond_24</span>
+</code></pre>
+<p>Then, if the result of validation by the <code>checkValid</code> function is True, the app displays <code>Correct!</code> on the screen.</p>
+<p>In other words, we can infer that <code>checkValid</code> determines whether the correct Flag was supplied as input.</p>
+<p>From here, I wanted to inspect the implementation of <code>checkValid</code> to retrieve the Flag, but if you look at the following line that declares <code>checkValid</code>, it appears to be defined in a native library.</p>
+<pre class="astro-code" data-language="java" tabindex="0"><code class="language-java"><span style="color:var(--astro-code-token-keyword)">private</span> <span style="color:var(--astro-code-token-keyword)">native</span> <span style="color:var(--astro-code-token-keyword)">final</span> <span style="color:var(--astro-code-token-keyword)">Boolean</span> <span style="color:var(--astro-code-token-function)">checkValid ( </span><span style="color:var(--astro-code-token-constant)">java</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">lang</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">String</span><span style="color:var(--astro-code-token-function)"> p0 )</span> {} <span style="color:var(--astro-code-token-comment)">// .end method</span>
+</code></pre>
+<p>So from here, we continue by analyzing the native library.</p>
+<h3 id="decompile-the-native-library">Decompile the Native Library</h3>
+<p>If you unpack the APK file with the command shown earlier, you can see that <code>libhello-jni.so</code> exists under <code>app-debug/lib/arm64-v8a</code>.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">apktool</span> <span style="color:var(--astro-code-token-string)">d</span> <span style="color:var(--astro-code-token-string)">app-debug.apk</span>
+</code></pre>
+<p>Because the <code>checkValid</code> function is implemented there, analyze this file with Ghidra.</p>
+<p>There are also other directories such as x86 under <code>app-debug/lib/</code>, but current Android environments basically require apps to support arm64-v8a, so I first used arm64-v8a as the analysis target.</p>
+<p>As described later, if you debug on an emulator running in an x86_64 environment, you can decompile x86 or other binaries as needed.</p>
+<p>Reference: <a href="https://developer.android.com/games/optimize/64-bit?hl=ja">Support 64-bit architectures  |  Android Developers</a></p>
+<p>By decompiling it in Ghidra, you can identify how the <code>checkValid</code> function works.</p>
+<p><img src="/media/2023-05-11-ctf-android-apk-debug/image-20230511222152913.png" alt="image-20230511222152913"></p>
+<p>From the decompiled result, the Flag appears to be 0x26 characters long, and characters 7 through 0x25 seem to be checked one by one at the line <code>cVar1 != *pcVar5</code>.</p>
+<p>(The first 6 characters and the last 1 character are probably ignored because the Flag format is <code>cvctf{}</code>.)</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">lVar3 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">FUN_0011f5ac</span>(auStack_38);
+<span style="color:var(--astro-code-token-keyword)">if</span> (lVar3 <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">26</span>) {
+  <span style="color:var(--astro-code-token-function)">_ZNSt6__ndk16vectorIiNS_9allocatorIiEEEC2Em(auStack_50</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">1f</span><span style="color:var(--astro-code-token-function)">)</span>;
+  <span style="color:var(--astro-code-token-keyword)">for</span> (j <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>; j <span style="color:var(--astro-code-token-keyword)">&lt;</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">1f</span>; j <span style="color:var(--astro-code-token-keyword)">=</span> j <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">1</span>) {
+    dVar6 <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">double</span>)<span style="color:var(--astro-code-token-function)">FUN_0011f654(</span><span style="color:var(--astro-code-token-constant)">2</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">j </span><span style="color:var(--astro-code-token-keyword)">%</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">10</span><span style="color:var(--astro-code-token-function)">)</span>;
+    piVar4 <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-function)">FUN_0011f698(auStack_50</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">(</span><span style="color:var(--astro-code-token-keyword)">long</span><span style="color:var(--astro-code-token-function)">)j)</span>;
+    <span style="color:var(--astro-code-token-keyword)">*</span>piVar4 <span style="color:var(--astro-code-token-keyword)">=</span> ((<span style="color:var(--astro-code-token-keyword)">int</span>)dVar6 <span style="color:var(--astro-code-token-keyword)">%</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">25</span>) <span style="color:var(--astro-code-token-keyword)">%</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">1f</span>;
+  }
+  _ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEEC2IDnEEPKc
+            (auStack_68<span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">&amp;</span>UNK_001141ef);
+  <span style="color:var(--astro-code-token-keyword)">for</span> (i <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">6</span>; i <span style="color:var(--astro-code-token-keyword)">&lt;</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">25</span>; i <span style="color:var(--astro-code-token-keyword)">=</span> i <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">1</span>) {
+    pcVar5 <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">char</span> <span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-function)">FUN_0011f6bc(auStack_38</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">(</span><span style="color:var(--astro-code-token-keyword)">long</span><span style="color:var(--astro-code-token-function)">)i)</span>;
+    cVar1 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">*</span>pcVar5;
+    piVar4 <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-function)">FUN_0011f698(auStack_50</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">(</span><span style="color:var(--astro-code-token-keyword)">long</span><span style="color:var(--astro-code-token-function)">)((i </span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">7</span><span style="color:var(--astro-code-token-function)">) </span><span style="color:var(--astro-code-token-keyword)">%</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">1f</span><span style="color:var(--astro-code-token-function)">))</span>;
+    pcVar5 <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">char</span> <span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-function)">FUN_0011f6bc(auStack_68</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">(</span><span style="color:var(--astro-code-token-keyword)">long</span><span style="color:var(--astro-code-token-function)">)</span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-function)">piVar4)</span>;
+    <span style="color:var(--astro-code-token-keyword)">if</span> (cVar1 <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-keyword)">*</span>pcVar5) {
+      uStack_6c <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+      <span style="color:var(--astro-code-token-keyword)">goto</span> LAB_0011f508;
+    }
+  }
+  uStack_6c <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">1</span>;
+LAB_0011f508:
+  <span style="color:var(--astro-code-token-function)">_ZNSt6__ndk112basic_stringIcNS_11char_traitsIcEENS_9allocatorIcEEED2Ev(auStack_68)</span>;
+  <span style="color:var(--astro-code-token-function)">FUN_0011f6ec(auStack_50)</span>;
+}
+</code></pre>
+<p>At this point, you could probably recover the Flag by statically analyzing the function in <code>(char *)FUN_0011f6bc(auStack_68,(long)*piVar4);</code>, which is used to obtain <code>pcVar5</code>, but that function is fairly complex, and it seemed like it would take quite a while to derive its output purely with static analysis.</p>
+<p>In a case like this, you can recover the Flag more easily by using dynamic analysis to obtain the return value of <code>(char *)FUN_0011f6bc(auStack_68,(long)*piVar4);</code> one by one.</p>
+<p>So from here on, I will focus on dynamically analyzing native libraries in Android apps.</p>
+<h2 id="perform-dynamic-analysis-with-the-android-studio-debugger">Perform Dynamic Analysis with the Android Studio Debugger</h2>
+<p>As you can tell from <code>AndroidManifest.xml</code>, debugging was already enabled from the beginning for this APK file.</p>
+<p>That means after loading the APK file in Android Studio via [File] &gt; [Profile or Debug APK], you can start debugging automatically on the emulator by clicking the bug icon in the top toolbar.</p>
+<p>(If debugging is not enabled, you need to edit <code>AndroidManifest.xml</code> and repackage the APK file.)</p>
+<p><img src="/media/2023-05-11-ctf-android-apk-debug/image-20230511223051867.png" alt="image-20230511223051867"></p>
+<p>When you start debugging in Android Studio, the APK launches on the emulator and then a debug window like the following opens.</p>
+<p><img src="/media/2023-05-11-ctf-android-apk-debug/image-20230511223323738.png" alt="image-20230511223323738"></p>
+<p>From here it looks like debugging would be easier if we could configure symbols for the native library, but unfortunately we do not have the target symbols on hand, so that approach is unavailable.</p>
+<p><img src="/media/2023-05-11-ctf-android-apk-debug/image-20230511224051351.png" alt="image-20230511224051351"></p>
+<h3 id="debug-a-native-app-in-android-studio">Debug a Native App in Android Studio</h3>
+<p>To debug a native app in Android Studio, open the configuration window from [Run] &gt; [Edit Configurations].</p>
+<p><img src="/media/2023-05-11-ctf-android-apk-debug/image-20230512215555817.png" alt="image-20230512215555817"></p>
+<p>Next, set [Debug Type] to [Native Only].</p>
+<p><img src="/media/2023-05-11-ctf-android-apk-debug/image-20230512215655342.png" alt="image-20230512215655342"></p>
+<p>This allows you to debug the native library from the Android Studio debugger.</p>
+<p>After changing this setting, press the debug button once more to start debugging the app again.</p>
+<h3 id="identify-the-app-architecture-and-image-base">Identify the App Architecture and Image Base</h3>
+<p>Now that native library debugging is enabled in Android Studio, it is finally time to set a breakpoint at the location that validates the Flag and trace the execution.</p>
+<p>From here on, the work is not very different from ordinary dynamic analysis of a typical ELF binary.</p>
+<p>To determine where to set the breakpoint, first identify the image base where the target native library is loaded.</p>
+<p>After starting debugging, if you break the app while it is running, you will see the disassembly of the current stop location and the LLDB console as shown below.</p>
+<p><img src="/media/2023-05-11-ctf-android-apk-debug/image-20230512234021749.png" alt="image-20230512234021749"></p>
+<p>Next, run the following command in the LLDB console to list the loaded images.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">image</span> <span style="color:var(--astro-code-token-string)">list</span>
+</code></pre>
+<p>From the output of this command, find the line where <code>libhello-jni.so</code>, the library being analyzed, is displayed, and identify the image base address.</p>
+<p><img src="/media/2023-05-11-ctf-android-apk-debug/image-20230512234257109.png" alt="image-20230512234257109"></p>
+<p>This time, <code>0xd4b0d000</code> was the image base address. (It changes each time you launch the app.)</p>
+<p>Next, inspect the memory information at the image base address and identify the architecture of the loaded image from the ELF header.</p>
+<p><img src="/media/2023-05-11-ctf-android-apk-debug/image-20230512234532190.png" alt="image-20230512234532190"></p>
+<p>By referring to the familiar table on Wikipedia, you can confirm that the image loaded during this debugging session uses the x86 architecture because <code>e_machine</code> at offset 0x12 is 0x3.</p>
+<p>Reference: <a href="https://en.wikipedia.org/wiki/Executable_and_Linkable_Format">Executable and Linkable Format - Wikipedia</a></p>
+<p>So I analyzed the x86 native library that Apktool had unpacked earlier in Ghidra and identified the offset of the <code>checkValid</code> function.</p>
+<p>From Ghidra's analysis result, you can see that the offset of the <code>checkValid</code> function is <code>0x1a020</code>, so I entered <code>0xd4b27020</code>, which is the image base address plus that offset, into the disassembly window.</p>
+<p>This allowed me to identify the address of the <code>checkValid</code> function.</p>
+<p><img src="/media/2023-05-11-ctf-android-apk-debug/image-20230512235123740.png" alt="image-20230512235123740"></p>
+<h3 id="set-breakpoints-and-identify-the-flag">Set Breakpoints and Identify the Flag</h3>
+<p>Once you have come this far, the rest is easy.</p>
+<p>As identified earlier in the static analysis, this native library function accepts 38 (0x26) characters of input and checks characters 7 through 37 one by one at the line <code>if (cVar1 != *pcVar2)</code>.</p>
+<p>So I set a breakpoint at <code>0xd4b2720c</code>, which is the image base address plus the offset of the validation line.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Set a breakpoint</span>
+<span style="color:var(--astro-code-token-function)">b</span> <span style="color:var(--astro-code-token-string)">*0xd4b2720c</span>
+</code></pre>
+<p>After setting the breakpoint there, I entered an arbitrary 38-character string in the app on the emulator and pressed the [Check Flag] button, and execution stopped at the breakpoint I had set.</p>
+<p><img src="/media/2023-05-11-ctf-android-apk-debug/image-20230512235908953.png" alt="image-20230512235908953"></p>
+<p>At that moment, ECX contains the correct Flag character, and it is compared against EAX, which contains the input value.</p>
+<p>So if you print the value of ECX as shown below, write the value of ECX into EAX, and then continue execution, you can recover the correct Flag one character at a time.</p>
+<p>Originally, I wanted to automate this using LLDB's embedded Python, but in Android Studio's default debugger the <code>source</code> command did not work, so I used a source file for automation instead.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Put the following in cmd.txt</span>
+<span style="color:var(--astro-code-token-function)">p/c</span> $ecx
+<span style="color:var(--astro-code-token-function)">register</span> <span style="color:var(--astro-code-token-string)">write</span> <span style="color:var(--astro-code-token-string)">eax</span> <span style="color:var(--astro-code-token-string-expression)">`$ecx`</span>
+<span style="color:var(--astro-code-token-keyword)">continue</span>
+
+<span style="color:var(--astro-code-token-comment)"># Run the source file</span>
+<span style="color:var(--astro-code-token-function)">command</span> <span style="color:var(--astro-code-token-string)">source</span> <span style="color:var(--astro-code-token-string)">C:</span>\U<span style="color:var(--astro-code-token-string)">sers</span>\T<span style="color:var(--astro-code-token-string)">adpole01</span>\D<span style="color:var(--astro-code-token-string)">ownloads</span>\c<span style="color:var(--astro-code-token-string)">md.txt</span>
+</code></pre>
+<p>This allowed me to recover the Flag by determining it one character at a time, as shown below.</p>
+<p><img src="/media/2023-05-11-ctf-android-apk-debug/image-20230513000202912.png" alt="image-20230513000202912"></p>
+<p>By the way, the following reference was helpful for LLDB commands.</p>
+<p>Reference: <a href="https://lldb.llvm.org/use/map.html">GDB to LLDB command map — The LLDB Debugger</a></p>
+<h2 id="perform-dynamic-analysis-by-attaching-a-debugger-to-the-emulator">Perform Dynamic Analysis by Attaching a Debugger to the Emulator</h2>
+<h3 id="install-the-apk-on-the-emulator">Install the APK on the Emulator</h3>
+<p>This time, instead of using Android Studio's debugging features, I will attach a debugger to an application launched inside the system emulator.</p>
+<p>First, with the emulator running, install the target APK file with the following command.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">adb</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">app-debug.apk</span>
+</code></pre>
+<p><code>adb.exe</code> is included in the Android SDK and can be downloaded from the following page.</p>
+<p>Reference: <a href="https://developer.android.com/studio?gclid=CjwKCAjw6vyiBhB_EiwAQJRoprp-0U8PGLSdFb6ERPp2yPYxepcemF_TCzHbpOTHWLof5LRcMEFdHBoCQ84QAvD_BwE&amp;gclsrc=aw.ds">Download Android Studio &amp; App Tools - Android Developers</a></p>
+<p>Once the APK has been installed, you will be able to launch the app on the running emulator.</p>
+<p>Next, download the Android NDK tools in advance so you can attach a debugger to the emulator.</p>
+<p>The NDK tools can be downloaded from the following page.</p>
+<p>Reference: <a href="https://developer.android.com/ndk/downloads">NDK Downloads  |  Android NDK  |  Android Developers</a></p>
+<p>Incidentally, although we use the NDK tools to attach a debugger to the emulator, it seems that the current latest version, r25, no longer includes <code>gdbserver</code>, which was bundled with NDK tools up through r23.</p>
+<p>I would have preferred to use the familiar <code>gdb</code>, but thinking ahead I decided to use LLDB.</p>
+<h3 id="install-lldb-on-the-host-machine">Install LLDB on the Host Machine</h3>
+<p>Next, install LLDB on the host machine so that it can attach to the emulator.</p>
+<p>To install LLDB, download the Windows installer from the releases page of the following GitHub repository.</p>
+<p>Reference: <a href="https://github.com/llvm/llvm-project">GitHub - llvm/llvm-project: The LLVM Project is a collection of modular and reusable compiler and toolchain technologies. Note: the repository does not accept github pull requests at this moment. Please submit your patches at http://reviews.llvm.org.</a></p>
+<p>The version I used this time, 16.0.3, depends on Python10, so if Python10 is not installed or is not in PATH, you need to install it separately in advance.</p>
+<h3 id="deploy-lldb-server-to-the-android-emulator-and-launch-the-app">Deploy lldb-server to the Android Emulator and Launch the App</h3>
+<p>Now it is finally time to debug the app running on the Android emulator by attaching LLDB from the host machine.</p>
+<p>First, deploy <code>lldb-server</code> to the emulator side.</p>
+<p>The prebuilt <code>lldb-server</code> binary is placed inside the <code>toolchains</code> directory of the NDK obtained earlier.</p>
+<p>This time, to match the OS platform, I used the <code>lldb-server</code> located at <code>$NDK_PATH\toolchains\llvm\prebuilt\windows-x86_64\lib64\clang\14.0.7\lib\linux\i386\lldb-server</code>.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Install the APK file on the emulator</span>
+<span style="color:var(--astro-code-token-function)">adb</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">app-debug.apk</span>
+
+<span style="color:var(--astro-code-token-comment)"># Push lldb-server to the emulator</span>
+<span style="color:var(--astro-code-token-function)">adb</span> <span style="color:var(--astro-code-token-string)">push</span> <span style="color:var(--astro-code-token-string)">lldb-server</span> <span style="color:var(--astro-code-token-string)">/data/local/tmp</span>
+
+<span style="color:var(--astro-code-token-comment)"># Grant execute permission to lldb-server</span>
+<span style="color:var(--astro-code-token-function)">adb</span> <span style="color:var(--astro-code-token-string)">shell</span> <span style="color:var(--astro-code-token-string)">chmod</span> <span style="color:var(--astro-code-token-string)">+x</span> <span style="color:var(--astro-code-token-string)">/data/local/tmp/lldb-server</span>
+
+<span style="color:var(--astro-code-token-comment)"># Copy lldb-server to the target package path</span>
+<span style="color:var(--astro-code-token-function)">adb</span> <span style="color:var(--astro-code-token-string)">shell</span> <span style="color:var(--astro-code-token-string)">run-as</span> <span style="color:var(--astro-code-token-string)">com.example.hellojni</span> <span style="color:var(--astro-code-token-string)">cp</span> <span style="color:var(--astro-code-token-string)">/data/local/tmp/lldb-server</span> <span style="color:var(--astro-code-token-string)">/data/data/com.example.hellojni/</span>
+</code></pre>
+<p>In the commands above, I eventually grant execute permission to the pushed <code>lldb-server</code> and copy it to the target package path.</p>
+<p>You can identify the package name of the target from the <code>AndroidManifest.xml</code> analyzed earlier.</p>
+<h3 id="attach-the-debugger">Attach the Debugger</h3>
+<p>Everything is finally ready, so let us start debugging.</p>
+<p>We will execute the following commands in order, but first let us look at the information for the target package.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Dump package information</span>
+<span style="color:var(--astro-code-token-function)">adb</span> <span style="color:var(--astro-code-token-string)">shell</span> <span style="color:var(--astro-code-token-string)">pm</span> <span style="color:var(--astro-code-token-string)">dump</span> <span style="color:var(--astro-code-token-string)">com.example.hellojni</span>
+
+<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+<span style="color:var(--astro-code-token-function)">DUMP</span> <span style="color:var(--astro-code-token-string)">OF</span> <span style="color:var(--astro-code-token-string)">SERVICE</span> <span style="color:var(--astro-code-token-string)">package:</span>
+<span style="color:var(--astro-code-token-function)">Activity</span> <span style="color:var(--astro-code-token-string)">Resolver</span> <span style="color:var(--astro-code-token-string)">Table:</span>
+  <span style="color:var(--astro-code-token-function)">Non-Data</span> <span style="color:var(--astro-code-token-string)">Actions:</span>
+      <span style="color:var(--astro-code-token-function)">android.intent.action.MAIN:</span>
+        <span style="color:var(--astro-code-token-function)">6525ec5</span> <span style="color:var(--astro-code-token-string)">com.example.hellojni/.HelloJni</span> <span style="color:var(--astro-code-token-string)">filter</span> <span style="color:var(--astro-code-token-string)">3d4e3e9</span>
+          <span style="color:var(--astro-code-token-function)">Action:</span> <span style="color:var(--astro-code-token-string-expression)">"android.intent.action.MAIN"</span>
+          <span style="color:var(--astro-code-token-function)">Category:</span> <span style="color:var(--astro-code-token-string-expression)">"android.intent.category.LAUNCHER"</span>
+{{ omitted }}
+</code></pre>
+<p>The dump command shows a very large amount of information, but here we especially want to note the package's <code>ActivityName</code>.</p>
+<p>Make a note of the <code>com.example.hellojni/.HelloJni</code> part in the output above.</p>
+<p>Now that all preparations are complete, start debugging with the following commands.</p>
+<p>By the way, <code>com.example.hellojni</code> is the target package name here.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Stop lldb-server in advance (not needed the first time)</span>
+<span style="color:var(--astro-code-token-function)">adb</span> <span style="color:var(--astro-code-token-string)">shell</span> <span style="color:var(--astro-code-token-string)">run-as</span> <span style="color:var(--astro-code-token-string)">com.example.hellojni</span> <span style="color:var(--astro-code-token-string)">killall</span> <span style="color:var(--astro-code-token-string)">-9</span> <span style="color:var(--astro-code-token-string)">lldb-server</span>
+
+<span style="color:var(--astro-code-token-comment)"># Launch the app with adb shell am start -a &lt;Main Activity&gt; -D -n "com.package.name/com.package.name.ActivityName"</span>
+<span style="color:var(--astro-code-token-function)">adb</span> <span style="color:var(--astro-code-token-string)">shell</span> <span style="color:var(--astro-code-token-string)">am</span> <span style="color:var(--astro-code-token-string)">start</span> <span style="color:var(--astro-code-token-string)">-a</span> <span style="color:var(--astro-code-token-string)">android.intent.action.MAIN</span> <span style="color:var(--astro-code-token-string)">-n</span> <span style="color:var(--astro-code-token-string-expression)">"com.example.hellojni/.HelloJni"</span>
+
+<span style="color:var(--astro-code-token-comment)"># Once the app starts, begin listening with lldb-server</span>
+<span style="color:var(--astro-code-token-function)">adb</span> <span style="color:var(--astro-code-token-string)">shell</span> <span style="color:var(--astro-code-token-string)">run-as</span> <span style="color:var(--astro-code-token-string)">com.example.hellojni</span> <span style="color:var(--astro-code-token-string)">sh</span> <span style="color:var(--astro-code-token-string)">-c</span> <span style="color:var(--astro-code-token-string-expression)">'/data/data/com.example.hellojni/lldb-server platform --server --listen unix-abstract:///data/data/com.example.hellojni/debug.socket'</span>
+
+<span style="color:var(--astro-code-token-comment)"># Open another terminal and check the app's PID</span>
+<span style="color:var(--astro-code-token-function)">adb</span> <span style="color:var(--astro-code-token-string)">shell</span> <span style="color:var(--astro-code-token-string)">run-as</span> <span style="color:var(--astro-code-token-string)">com.example.hellojni</span> <span style="color:var(--astro-code-token-string)">ps</span>
+
+<span style="color:var(--astro-code-token-comment)"># Launch lldb</span>
+<span style="color:var(--astro-code-token-function)">lldb.exe</span>
+
+<span style="color:var(--astro-code-token-comment)"># Run these in order at the (lldb) prompt</span>
+<span style="color:var(--astro-code-token-function)">platform</span> <span style="color:var(--astro-code-token-string)">select</span> <span style="color:var(--astro-code-token-string)">remote-android</span>
+<span style="color:var(--astro-code-token-function)">platform</span> <span style="color:var(--astro-code-token-string)">connect</span> <span style="color:var(--astro-code-token-string)">unix-abstract-connect:///data/data/com.example.hellojni/debug.socket</span>
+
+<span style="color:var(--astro-code-token-comment)"># Attach to the app PID identified above</span>
+<span style="color:var(--astro-code-token-function)">attach</span> <span style="color:var(--astro-code-token-constant)">17728</span>
+</code></pre>
+<p>Reference: <a href="https://stackoverflow.com/questions/33441138/how-to-find-out-activity-names-in-a-package-android-adb-shell/37959688#37959688">How to find out activity names in a package? android. ADB shell - Stack Overflow</a></p>
+<p>Reference: <a href="https://stackoverflow.com/questions/4567904/how-to-start-an-application-using-android-adb-tools">How to start an application using Android ADB tools - Stack Overflow</a></p>
+<p>This lets you attach to the app running on the emulator from LLDB on the host machine.</p>
+<p>After that, as before, you can identify the Flag with the following commands.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Identify the base address of libhello-jni.so</span>
+<span style="color:var(--astro-code-token-function)">image</span> <span style="color:var(--astro-code-token-string)">list</span>
+<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+[202] 2720F64E-E4CD-4F44-2073-43B9B03816BB-CE41285A 0xd86b5000 libhello-jni.so
+
+<span style="color:var(--astro-code-token-comment)"># Set a breakpoint at 0xd86b5000+0x1a20c and resume app execution</span>
+<span style="color:var(--astro-code-token-function)">b</span> <span style="color:var(--astro-code-token-string)">*0xd86cf20c</span>
+<span style="color:var(--astro-code-token-keyword)">continue</span>
+</code></pre>
+<p>Now that you can set a breakpoint at the location where the Flag is validated in the app running on the emulator, you can retrieve the Flag in the same way as before.</p>
+<p><img src="/media/2023-05-11-ctf-android-apk-debug/image-20230514112929403.png" alt="image-20230514112929403"></p>
+<p>However, this time I wanted to make the analysis a little easier by using LLDB scripts.</p>
+<h3 id="control-lldb-with-python">Control LLDB with Python</h3>
+<p>LLDB provides very extensive support for interfaces using Python.</p>
+<p>To check whether LLDB's Python interpreter is available, try entering the following command in the attached debugger.</p>
+<p>For some reason I could not use it in the debugger launched from Android Studio, but in the environment where I attached from the host this time I was able to start the interpreter.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Start LLDB's embedded Python interpreter</span>
+<span style="color:var(--astro-code-token-function)">script</span>
+</code></pre>
+<p>Reference: <a href="https://lldb.llvm.org/use/python-reference.html">Python Reference — The LLDB Debugger</a></p>
+<p>Now that we know Python scripts can be used in LLDB, we can automate Flag extraction as follows.</p>
+<p>This time, I decided to retrieve the Flag by registering a Python script that runs when the breakpoint is hit.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Identify the ID of the breakpoint you set</span>
+<span style="color:var(--astro-code-token-function)">br</span> <span style="color:var(--astro-code-token-string)">list</span>
+<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+<span style="color:var(--astro-code-token-function)">1:</span> <span style="color:var(--astro-code-token-string)">address</span> <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-string)">libhello-jni.so[0x0001a20c],</span> <span style="color:var(--astro-code-token-string)">locations</span> <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-string)">1,</span> <span style="color:var(--astro-code-token-string)">resolved</span> <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-string)">1,</span> <span style="color:var(--astro-code-token-string)">hit</span> <span style="color:var(--astro-code-token-string)">count</span> <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>
+
+<span style="color:var(--astro-code-token-comment)"># Use the identified breakpoint ID to define what happens when the breakpoint is hit</span>
+<span style="color:var(--astro-code-token-function)">script</span> <span style="color:var(--astro-code-token-string)">counter=</span><span style="color:var(--astro-code-token-constant)">0</span>
+<span style="color:var(--astro-code-token-function)">breakpoint</span> <span style="color:var(--astro-code-token-string)">command</span> <span style="color:var(--astro-code-token-string)">add</span> <span style="color:var(--astro-code-token-string)">--script-type</span> <span style="color:var(--astro-code-token-string)">python</span> <span style="color:var(--astro-code-token-constant)">1</span>
+
+<span style="color:var(--astro-code-token-comment)"># Enter the following</span>
+<span style="color:var(--astro-code-token-function)">import</span> <span style="color:var(--astro-code-token-string)">time</span>
+
+<span style="color:var(--astro-code-token-function)">eax</span> <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-string)">frame.FindRegister</span>(<span style="color:var(--astro-code-token-function)">"eax"</span>)
+<span style="color:var(--astro-code-token-function)">ecx</span> <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-string)">frame.FindRegister</span>(<span style="color:var(--astro-code-token-function)">"ecx"</span>)<span style="color:var(--astro-code-token-string)">.value</span>
+<span style="color:var(--astro-code-token-function)">eax.SetValueFromCString(ecx</span>)
+<span style="color:var(--astro-code-token-function)">print</span>(<span style="color:var(--astro-code-token-string)">chr</span>(<span style="color:var(--astro-code-token-string)">int</span>(<span style="color:var(--astro-code-token-string)">ecx,16</span>)),end<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)">""</span>)
+
+time.sleep(<span style="color:var(--astro-code-token-function)">1</span>)
+<span style="color:var(--astro-code-token-function)">thread</span> <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-string)">frame.GetThread</span>()
+<span style="color:var(--astro-code-token-function)">process</span> <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-string)">thread.GetProcess</span>()
+<span style="color:var(--astro-code-token-function)">process.Continue</span><span style="color:var(--astro-code-token-punctuation)">()</span>
+<span style="color:var(--astro-code-token-function)">DONE</span>
+</code></pre>
+<p>When I actually ran this, I was able to capture the Flag characters as shown below.</p>
+<p><img src="/media/2023-05-11-ctf-android-apk-debug/image-20230514131809863.png" alt="image-20230514131809863"></p>
+<p>Because scripting works, remote attach feels easier than debugging directly inside Android Studio.</p>
+<h2 id="use-dlopen-on-library-functions-and-dynamically-analyze-them-as-an-elf-binary">Use <code>dlopen</code> on Library Functions and Dynamically Analyze Them as an ELF Binary</h2>
+<p>In this challenge, unfortunately I could not get as far as recovering the Flag because I was unable to successfully connect the argument string passed from a C program to the <code>GetStringUTFChars</code> function on the native library side. Still, depending on the target, there are cases where loading native library functions with <code>dlopen</code> from your own program makes it easy to recover the Flag or debug the target.</p>
+<h3 id="identify-the-native-library-ndk-version">Identify the Native Library NDK Version</h3>
+<p>To execute the native library after loading it with <code>dlopen</code>, you need to obtain libraries that satisfy the native library's dependencies.</p>
+<p>The version of the native library included in the built APK can be identified by placing the native library file on the Android emulator and examining it with the <code>file</code> command.</p>
+<p>So I first placed <code>libhello-jni.so</code> on the emulator and checked its version with the <code>file</code> command as follows.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Push solver.out to the emulator</span>
+<span style="color:var(--astro-code-token-function)">adb</span> <span style="color:var(--astro-code-token-string)">push</span> <span style="color:var(--astro-code-token-string)">libhello-jni.so</span> <span style="color:var(--astro-code-token-string)">/data/local/tmp</span>
+
+<span style="color:var(--astro-code-token-comment)"># Identify the version with the file command</span>
+<span style="color:var(--astro-code-token-function)">adb</span> <span style="color:var(--astro-code-token-string)">shell</span> <span style="color:var(--astro-code-token-string)">file</span> <span style="color:var(--astro-code-token-string)">/data/local/tmp/libhello-jni.so</span>
+</code></pre>
+<p><img src="/media/2023-05-11-ctf-android-apk-debug/image-20230514193110857.png" alt="image-20230514193110857"></p>
+<p>This showed that the NDK version used to build this library was r25b, so I downloaded the NDK r25b files from <a href="https://dl.google.com/android/repository/android-ndk-r25b-windows.zip">https://dl.google.com/android/repository/android-ndk-r25b-windows.zip</a>.</p>
+<p>After extracting the downloaded file and expanding it with <code>ndk-build.cmd</code>, you can obtain prebuilt library files for each platform from under <code>android-ndk-r25b\toolchains\llvm\prebuilt\windows-x86_64\sysroot\usr\lib</code>.</p>
+<p>This time I was using an x86 binary, so I copied the library files built under <code>i686-linux-android</code>.</p>
+<h3 id="create-an-executable">Create an Executable</h3>
+<p>Once the required dependency libraries were ready, I next created a binary that calls the native library.</p>
+<p>I used the following code.</p>
+<p>The symbol for the <code>checkValid</code> function could be used exactly as identified in Ghidra.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">#include</span> <span style="color:var(--astro-code-token-string-expression)">&lt;stdio.h&gt;</span>
+<span style="color:var(--astro-code-token-keyword)">#include</span> <span style="color:var(--astro-code-token-string-expression)">&lt;stdlib.h&gt;</span>
+<span style="color:var(--astro-code-token-keyword)">#include</span> <span style="color:var(--astro-code-token-string-expression)">&lt;dlfcn.h&gt;</span>
+
+<span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-function)">main</span>()
+{
+    <span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-keyword)">*</span>handle;
+    <span style="color:var(--astro-code-token-keyword)">char</span> <span style="color:var(--astro-code-token-keyword)">*</span>error;
+
+    handle <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">dlopen(</span><span style="color:var(--astro-code-token-string-expression)">"./libhello-jni.so"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> RTLD_LAZY)</span>;
+    <span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">!</span>handle)
+    {
+        <span style="color:var(--astro-code-token-function)">fprintf(stderr</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-constant)">%s</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> dlerror())</span>;
+        <span style="color:var(--astro-code-token-function)">exit(EXIT_FAILURE)</span>;
+    }
+
+    <span style="color:var(--astro-code-token-function)">dlerror()</span>;
+    <span style="color:var(--astro-code-token-keyword)">int</span><span style="color:var(--astro-code-token-function)"> (</span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-function)">checkValid)</span>(<span style="color:var(--astro-code-token-constant)">wchar_t</span> <span style="color:var(--astro-code-token-keyword)">*</span>) <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">dlsym(handle</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-string-expression)">"Java_com_example_hellojni_HelloJni_checkValid"</span><span style="color:var(--astro-code-token-function)">)</span>;
+    error <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">dlerror()</span>;
+    <span style="color:var(--astro-code-token-keyword)">if</span> (error <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">NULL</span>)
+    {
+        <span style="color:var(--astro-code-token-function)">fprintf(stderr</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-constant)">%s</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> error)</span>;
+        <span style="color:var(--astro-code-token-function)">exit(EXIT_FAILURE)</span>;
+    }
+    <span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-string-expression)">"pid : </span><span style="color:var(--astro-code-token-constant)">%d</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> getpid())</span>;
+    <span style="color:var(--astro-code-token-function)">puts(</span><span style="color:var(--astro-code-token-string-expression)">"dlopen success"</span><span style="color:var(--astro-code-token-function)">)</span>;
+    <span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-string-expression)">"handle addr : </span><span style="color:var(--astro-code-token-constant)">%p</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> handle)</span>;
+
+    <span style="color:var(--astro-code-token-constant)">wchar_t</span> text <span style="color:var(--astro-code-token-keyword)">=</span> L<span style="color:var(--astro-code-token-string-expression)">"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"</span>;
+    <span style="color:var(--astro-code-token-keyword)">int</span> i <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">checkValid(text)</span>;
+    <span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-string-expression)">"Result : </span><span style="color:var(--astro-code-token-constant)">%d</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> i)</span>;
+    <span style="color:var(--astro-code-token-function)">dlclose(handle)</span>;
+    <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+}
+</code></pre>
+<p>After building this code with the following command, launch it with <code>gdb</code>.</p>
+<p>At runtime, place the compiled file, <code>libhello-jni.so</code>, and the library files copied earlier including <code>libandroid.so</code> all in the same directory.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Build as an x86 binary</span>
+<span style="color:var(--astro-code-token-function)">gcc</span> <span style="color:var(--astro-code-token-string)">solver.c</span> <span style="color:var(--astro-code-token-string)">-m32</span> <span style="color:var(--astro-code-token-string)">-o</span> <span style="color:var(--astro-code-token-string)">solver.out</span>
+
+<span style="color:var(--astro-code-token-comment)"># Add the current directory to the library path</span>
+<span style="color:var(--astro-code-token-keyword)">export</span> LD_LIBRARY_PATH<span style="color:var(--astro-code-token-keyword)">=</span>.:$LD_LIBRARY_PATH
+
+<span style="color:var(--astro-code-token-comment)"># Run the program with gdb</span>
+<span style="color:var(--astro-code-token-function)">gdb</span> <span style="color:var(--astro-code-token-string)">./solver.out</span>
+</code></pre>
+<p>Running this shows that you can call the <code>checkValid</code> function implemented in the native library.</p>
+<p>Unfortunately, this time I could not successfully connect the argument string passed from the C program to the <code>GetStringUTFChars</code> function on the native library side, so I did not get as far as recovering the Flag. However, as shown below, I was still able to reach the Flag validation logic itself using <code>gdb</code>.</p>
+<p><img src="/media/2023-05-11-ctf-android-apk-debug/image-20230514185015218.png" alt="image-20230514185015218"></p>
+<p>In particular, native library functions that do not require arguments from the app can be debugged easily with this method.</p>
+<h2 id="perform-dynamic-analysis-with-frida-hooks">Perform Dynamic Analysis with Frida Hooks</h2>
+<p>Frida is a tool that lets you analyze native apps on a wide range of platforms such as Windows, macOS, Linux, iOS, and Android by injecting JavaScript code.</p>
+<p>According to the documentation, Frida's core is implemented in C, and by injecting the <a href="https://bellard.org/quickjs/">QuickJS Javascript Engine</a> into the target black-box process, it can hook functions and call arbitrary functions inside the process.</p>
+<p>Reference: <a href="https://frida.re/docs/home/">Welcome | Frida • A world-class dynamic instrumentation toolkit</a></p>
+<h3 id="set-up-frida">Set Up Frida</h3>
+<p>Let us quickly set up Frida so we can analyze the Android app.</p>
+<p>First, install <code>frida-tools</code> on the host machine with <code>pip</code>.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Install frida-tools on a Windows machine</span>
+<span style="color:var(--astro-code-token-function)">python3.exe</span> <span style="color:var(--astro-code-token-string)">-m</span> <span style="color:var(--astro-code-token-string)">pip</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">frida-tools</span>
+</code></pre>
+<p>When I installed Frida in my environment, the Frida executable ended up under:</p>
+<p><code>%USERPROFILE%\AppData\Local\Packages\PythonSoftwareFoundation.Python.3.10_qbz5n2kfra8p0\LocalCache\local-packages\Python310\Scripts</code></p>
+<p>So I placed the downloaded files in an appropriate folder and added that folder to PATH.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Check that Frida is available</span>
+<span style="color:var(--astro-code-token-function)">frida.exe</span> <span style="color:var(--astro-code-token-string)">--version</span>
+<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+<span style="color:var(--astro-code-token-function)">16.0.19</span>
+</code></pre>
+<p>Now that Frida is installed on the host machine, the next step is to configure <code>frida-server</code> on the Android environment running on the emulator.</p>
+<p>From the Frida releases page below, download and extract a <code>frida-server</code> with the same version as the Frida installation on the host machine that we confirmed earlier.</p>
+<p>Reference: <a href="https://github.com/frida/frida/releases">Releases · frida/frida</a></p>
+<p>This time, because I was running it on an emulator, I downloaded <code>frida-server-16.0.19-android-x86.xz</code>.</p>
+<p>If you install it on a physical Android device, choose the ARM version instead.</p>
+<p>The APK file and <code>frida-server</code> can be deployed to the emulator in roughly the same way as the <code>lldb-server</code> mentioned earlier, but note that this time root access is required.</p>
+<p>If <code>adb root</code> outputs the error <code>adbd cannot run as root in production builds</code>, then to avoid that problem you need to choose an emulator OS whose [Play Store] field is blank.</p>
+<p>Also, if Android 12 or later is configured by default, the OS platform version becomes x86_64, so be careful.</p>
+<p>In that case, you can start <code>frida-server</code> by using <code>frida-server-16.0.19-android-x86_64</code>.</p>
+<p><img src="/media/2023-05-11-ctf-android-apk-debug/image-20230514222221793.png" alt="image-20230514222221793"></p>
+<p>If you are using an emulator whose [Play Store] field is blank, <code>adb root</code> works correctly, so you can start <code>frida-server</code> with the following commands.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Enable adb root</span>
+<span style="color:var(--astro-code-token-function)">adb</span> <span style="color:var(--astro-code-token-string)">root</span>
+
+<span style="color:var(--astro-code-token-comment)"># Install the APK on the emulator</span>
+<span style="color:var(--astro-code-token-function)">adb</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">app-debug.apk</span>
+
+<span style="color:var(--astro-code-token-comment)"># Rename the extracted file</span>
+<span style="color:var(--astro-code-token-comment)"># Use frida-server-16.0.19-android-x86_64 for the x86_64 platform</span>
+<span style="color:var(--astro-code-token-function)">ren</span> <span style="color:var(--astro-code-token-string)">frida-server-16.0.19-android-x86</span> <span style="color:var(--astro-code-token-string)">frida-server</span>
+
+<span style="color:var(--astro-code-token-comment)"># Push frida-server to the emulator and grant execute permission</span>
+<span style="color:var(--astro-code-token-function)">adb</span> <span style="color:var(--astro-code-token-string)">push</span> <span style="color:var(--astro-code-token-string)">frida-server</span> <span style="color:var(--astro-code-token-string)">/data/local/tmp</span>
+<span style="color:var(--astro-code-token-function)">adb</span> <span style="color:var(--astro-code-token-string)">shell</span> <span style="color:var(--astro-code-token-string)">chmod</span> <span style="color:var(--astro-code-token-string)">+x</span> <span style="color:var(--astro-code-token-string)">/data/local/tmp/frida-server</span>
+
+<span style="color:var(--astro-code-token-comment)"># Start frida-server</span>
+<span style="color:var(--astro-code-token-function)">adb</span> <span style="color:var(--astro-code-token-string)">shell</span> <span style="color:var(--astro-code-token-string)">/data/local/tmp/frida-server</span>
+</code></pre>
+<h3 id="debug-with-a-frida-hook">Debug with a Frida Hook</h3>
+<p>Once <code>frida-server</code> is running on the emulator side, it is finally time to start analyzing the app.</p>
+<p>The actual operation of analyzing with a Frida hook is very simple.</p>
+<p>Basically, the idea is to attach from a Python script to the <code>frida-server</code> running on the emulator and let the embedded JavaScript code in the script do the processing.</p>
+<p>Let us first look at the first half.</p>
+<p>Up to this point, the script identifies the <code>frida-server</code> instance the Python script should attach to.</p>
+<p><code>DEVICE_NAME</code> can be identified with the <code>adb devices</code> command.</p>
+<pre class="astro-code" data-language="python" tabindex="0"><code class="language-python"><span style="color:var(--astro-code-token-keyword)">import</span> frida
+<span style="color:var(--astro-code-token-keyword)">import</span> sys
+
+<span style="color:var(--astro-code-token-keyword)">def</span> <span style="color:var(--astro-code-token-function)">on_message</span>(<span style="color:var(--astro-code-token-parameter)">message</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-parameter)">data</span>):
+    <span style="color:var(--astro-code-token-keyword)">if</span> message<span style="color:var(--astro-code-token-punctuation)">[</span><span style="color:var(--astro-code-token-string-expression)">'type'</span><span style="color:var(--astro-code-token-punctuation)">]</span> <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-string-expression)">'send'</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+        <span style="color:var(--astro-code-token-function)">print</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">"[*] </span><span style="color:var(--astro-code-token-constant)">{0}</span><span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">format</span><span style="color:var(--astro-code-token-punctuation)">(message[</span><span style="color:var(--astro-code-token-string-expression)">'payload'</span><span style="color:var(--astro-code-token-punctuation)">]))</span>
+    <span style="color:var(--astro-code-token-keyword)">else</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+        <span style="color:var(--astro-code-token-function)">print</span><span style="color:var(--astro-code-token-punctuation)">(message)</span>
+
+<span style="color:var(--astro-code-token-comment)"># Connect to the emulator</span>
+DEVICE_NAME <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"emulator-5554"</span>
+APK_PROCESS_NAME <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"HelloJni"</span>
+process <span style="color:var(--astro-code-token-keyword)">=</span> frida<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">get_device_manager</span><span style="color:var(--astro-code-token-punctuation)">().</span><span style="color:var(--astro-code-token-function)">get_device</span><span style="color:var(--astro-code-token-punctuation)">(DEVICE_NAME).</span><span style="color:var(--astro-code-token-function)">attach</span><span style="color:var(--astro-code-token-punctuation)">(APK_PROCESS_NAME)</span>
+</code></pre>
+<p>Next comes the main JavaScript portion. The basic idea is the same as the dynamic analysis performed with the debugger so far: recover the Flag.</p>
+<p>First, <code>Module.findBaseAddress(module_name)</code> obtains the image base address from the native library filename.</p>
+<p>Then it adds the offset of the Flag validation code already identified in Ghidra to produce <code>target_address</code>.</p>
+<pre class="astro-code" data-language="javascript" tabindex="0"><code class="language-javascript"><span style="color:var(--astro-code-token-keyword)">var</span> module_name <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"libhello-jni.so"</span>;
+<span style="color:var(--astro-code-token-comment)">// var sym_name = "Java_com_example_hellojni_HelloJni_checkValid";</span>
+
+<span style="color:var(--astro-code-token-keyword)">var</span> base_addr <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">Module</span><span style="color:var(--astro-code-token-function)">.findBaseAddress</span>(module_name);
+<span style="color:var(--astro-code-token-keyword)">var</span> target_offset <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0x1a20c</span>
+<span style="color:var(--astro-code-token-keyword)">var</span> target_address <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">base_addr</span><span style="color:var(--astro-code-token-function)">.add</span>(target_offset);
+
+<span style="color:var(--astro-code-token-keyword)">var</span> flag <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">""</span>;
+</code></pre>
+<p>Next, <code>Interceptor.attach</code> uses <code>onEnter:</code> to define what should happen when the app reaches <code>target_address</code>. (It is like a breakpoint.)</p>
+<p>As identified through the analysis so far, the operations needed to recover the Flag were as follows.</p>
+<ol>
+<li>Enter a 38-character string in the app and press the [Check Flag] button.</li>
+<li>At offset 0x1a20c in the native library, obtain one Flag character from the value stored in <code>ecx</code>.</li>
+<li>Copy the value of <code>ecx</code> to <code>eax</code> and continue processing.</li>
+</ol>
+<p>In the following code, when execution reaches <code>target_address</code>, <code>this.context.ecx</code> is used to read the value in the <code>ecx</code> register and tamper with the <code>eax</code> register.</p>
+<pre class="astro-code" data-language="javascript" tabindex="0"><code class="language-javascript"><span style="color:var(--astro-code-token-constant)">Interceptor</span><span style="color:var(--astro-code-token-function)">.attach</span>(target_address<span style="color:var(--astro-code-token-punctuation)">,</span> {
+  <span style="color:var(--astro-code-token-function)">onEnter</span><span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-keyword)">function</span>(args) {
+    <span style="color:var(--astro-code-token-comment)">// console.log("eax: " + this.context.eax);</span>
+    <span style="color:var(--astro-code-token-comment)">// console.log("ecx: " + this.context.ecx);</span>
+
+    <span style="color:var(--astro-code-token-comment)">// Retrieve a Flag character</span>
+    flag <span style="color:var(--astro-code-token-keyword)">=</span> flag <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">String</span><span style="color:var(--astro-code-token-function)">.fromCharCode</span>(<span style="color:var(--astro-code-token-constant)">this</span>.<span style="color:var(--astro-code-token-constant)">context</span>.ecx);
+    <span style="color:var(--astro-code-token-constant)">console</span><span style="color:var(--astro-code-token-function)">.log</span>(flag);
+
+    <span style="color:var(--astro-code-token-comment)">// Rewrite the register value</span>
+    <span style="color:var(--astro-code-token-constant)">this</span>.<span style="color:var(--astro-code-token-constant)">context</span>.eax <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">this</span>.<span style="color:var(--astro-code-token-constant)">context</span>.ecx;
+  }<span style="color:var(--astro-code-token-punctuation)">,</span>
+  <span style="color:var(--astro-code-token-function)">onLeave</span><span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-keyword)">function</span>(retval) {
+    <span style="color:var(--astro-code-token-comment)">// Do nothing</span>
+  }
+});
+</code></pre>
+<p>The final code I implemented looked like this.</p>
+<pre class="astro-code" data-language="python" tabindex="0"><code class="language-python"><span style="color:var(--astro-code-token-keyword)">import</span> frida
+<span style="color:var(--astro-code-token-keyword)">import</span> sys
+
+<span style="color:var(--astro-code-token-keyword)">def</span> <span style="color:var(--astro-code-token-function)">on_message</span>(<span style="color:var(--astro-code-token-parameter)">message</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-parameter)">data</span>):
+    <span style="color:var(--astro-code-token-keyword)">if</span> message<span style="color:var(--astro-code-token-punctuation)">[</span><span style="color:var(--astro-code-token-string-expression)">'type'</span><span style="color:var(--astro-code-token-punctuation)">]</span> <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-string-expression)">'send'</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+        <span style="color:var(--astro-code-token-function)">print</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">"[*] </span><span style="color:var(--astro-code-token-constant)">{0}</span><span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">format</span><span style="color:var(--astro-code-token-punctuation)">(message[</span><span style="color:var(--astro-code-token-string-expression)">'payload'</span><span style="color:var(--astro-code-token-punctuation)">]))</span>
+    <span style="color:var(--astro-code-token-keyword)">else</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+        <span style="color:var(--astro-code-token-function)">print</span><span style="color:var(--astro-code-token-punctuation)">(message)</span>
+
+<span style="color:var(--astro-code-token-comment)"># Connect to the emulator</span>
+DEVICE_NAME <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"emulator-5554"</span>
+APK_PROCESS_NAME <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"HelloJni"</span>
+process <span style="color:var(--astro-code-token-keyword)">=</span> frida<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">get_device_manager</span><span style="color:var(--astro-code-token-punctuation)">().</span><span style="color:var(--astro-code-token-function)">get_device</span><span style="color:var(--astro-code-token-punctuation)">(DEVICE_NAME).</span><span style="color:var(--astro-code-token-function)">attach</span><span style="color:var(--astro-code-token-punctuation)">(APK_PROCESS_NAME)</span>
+
+jscode <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"""</span>
+<span style="color:var(--astro-code-token-string-expression)">var module_name = "libhello-jni.so";</span>
+<span style="color:var(--astro-code-token-string-expression)">var sym_name = "Java_com_example_hellojni_HelloJni_checkValid";</span>
+
+<span style="color:var(--astro-code-token-string-expression)">var base_addr = Module.findBaseAddress(module_name);</span>
+<span style="color:var(--astro-code-token-string-expression)">var target_offset = 0x1a20c</span>
+<span style="color:var(--astro-code-token-string-expression)">var target_address = base_addr.add(target_offset);</span>
+
+<span style="color:var(--astro-code-token-string-expression)">var flag = "";</span>
+
+<span style="color:var(--astro-code-token-string-expression)">// console.log(base_addr);</span>
+<span style="color:var(--astro-code-token-string-expression)">// console.log(target_address);</span>
+
+<span style="color:var(--astro-code-token-string-expression)">Interceptor.attach(target_address, {</span>
+<span style="color:var(--astro-code-token-string-expression)">  onEnter: function(args) {</span>
+<span style="color:var(--astro-code-token-string-expression)">    // console.log("eax: " + this.context.eax);</span>
+<span style="color:var(--astro-code-token-string-expression)">    // console.log("ecx: " + this.context.ecx);</span>
+
+<span style="color:var(--astro-code-token-string-expression)">    // Retrieve a Flag character</span>
+<span style="color:var(--astro-code-token-string-expression)">    flag = flag + String.fromCharCode(this.context.ecx);</span>
+<span style="color:var(--astro-code-token-string-expression)">    console.log(flag);</span>
+
+<span style="color:var(--astro-code-token-string-expression)">    // Rewrite the register value</span>
+<span style="color:var(--astro-code-token-string-expression)">    this.context.eax = this.context.ecx;</span>
+<span style="color:var(--astro-code-token-string-expression)">  },</span>
+<span style="color:var(--astro-code-token-string-expression)">  onLeave: function(retval) {</span>
+<span style="color:var(--astro-code-token-string-expression)">    // Do nothing</span>
+<span style="color:var(--astro-code-token-string-expression)">  }</span>
+<span style="color:var(--astro-code-token-string-expression)">});</span>
+<span style="color:var(--astro-code-token-string-expression)">"""</span>
+
+script <span style="color:var(--astro-code-token-keyword)">=</span> process<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">create_script</span><span style="color:var(--astro-code-token-punctuation)">(jscode)</span>
+script<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">on</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">"message"</span><span style="color:var(--astro-code-token-punctuation)">, on_message)</span>
+<span style="color:var(--astro-code-token-function)">print</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">"[*] Running APK"</span><span style="color:var(--astro-code-token-punctuation)">)</span>
+
+script<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">load</span><span style="color:var(--astro-code-token-punctuation)">()</span>
+sys<span style="color:var(--astro-code-token-punctuation)">.</span>stdin<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">read</span><span style="color:var(--astro-code-token-punctuation)">()</span>
+</code></pre>
+<p>By running this from the command prompt, I was able to recover the Flag as shown below.</p>
+<p><img src="/media/2023-05-11-ctf-android-apk-debug/image-20230514234120616.png" alt="image-20230514234120616"></p>
+<h2 id="bonus-perform-dynamic-analysis-with-symbolic-execution">Bonus: Perform Dynamic Analysis with Symbolic Execution</h2>
+<p>When I read angr's official documentation, it appeared to mention support for symbolic execution of Android apps that use native libraries.</p>
+<p>Reference: <a href="https://angr.io/blog/java_angr/">experimental java, android, and jni support in angr</a></p>
+<p>Looking at the page above, it includes an example of recovering a Flag with angr from an Android app analysis challenge that actually appeared in a CTF.</p>
+<p>I did not try using angr for this problem, but if I feel like it later I may add an update.</p>
+<h2 id="summary">Summary</h2>
+<p>This time I tried four (+1) approaches for dynamically analyzing an Android app challenge from a CTF.</p>
+<p>In particular, Frida hooking was a technique I had been meaning to try someday and had left untouched for a long time, but once I actually used it, it felt remarkably easy and extremely powerful.</p>
+<p>It seems likely to be useful beyond Android analysis as well, so I plan to keep experimenting with it in various contexts.</p>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>Comments</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>Sign in with GitHub to comment.</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="ctf-android-apk-debug-tutorial-en" data-strict="1" data-lang="en" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="About the author" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>I used to work in reverse engineering. Now I’m exploring local LLMs. I’m a fan of WinDbg and antivirus software.</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="Search articles" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="Keyword" placeholder="Title, description or tag"><form method="dialog"><button class="icon-button" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

@@ -1,0 +1,167 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A PART OF ANTI-VIRUS [Chapter 4: Kernel Debugging Scanner with WinDbg] | かえるのひみつきち</title><meta name="description" content="Web edition of A PART OF ANTI-VIRUS distributed at Tech Book Fest 17."><link rel="canonical" href="https://kashiwaba-yuki.com/a-part-of-anti-virus-04-en/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/a-part-of-anti-virus-04-en/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="A PART OF ANTI-VIRUS [Chapter 4: Kernel Debugging Scanner with WinDbg] | かえるのひみつきち"><meta property="og:description" content="Web edition of A PART OF ANTI-VIRUS distributed at Tech Book Fest 17."><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/a-part-of-anti-virus-04-en/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/a-part-of-anti-virus.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="Main"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="Search articles" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Search articles</span><kbd>/</kbd></button><a class="language" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>日本語</a><button class="icon-button theme" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> All articles</a><header><h1>A PART OF ANTI-VIRUS [Chapter 4: Kernel Debugging Scanner with WinDbg]</h1><time datetime="2024-12-07T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2024.12.07</time><div class="chips"><a href="/tag/a-part-of-anti-virus-en/">A PART OF ANTI-VIRUS (en)</a><a href="/tag/windows-en/">Windows (en)</a><a href="/tag/win-dbg-en/">WinDbg (en)</a><a href="/tag/anti-virus-en/">AntiVirus (en)</a><a href="/tag/english/">English</a></div></header><details class="toc" open><summary>Contents</summary><a href="#table-of-contents">Table of Contents</a><a href="#debugging-driverentry">Debugging DriverEntry</a><a class="nested" href="#set-deferred-breakpoint-on-driverentry">Set Deferred Breakpoint on DriverEntry</a><a class="nested" href="#check-minifilter-configuration">Check Minifilter Configuration</a><a class="nested" href="#check-extension-data-stored-in-scannedextensions">Check Extension Data Stored in ScannedExtensions</a><a class="nested" href="#check-registered-minifilter-driver-information">Check Registered Minifilter Driver Information</a><a href="#debugging-user-mode-program">Debugging User-mode Program</a><a class="nested" href="#debug-scanuser-main-from-kernel-debugger">Debug scanuser main from Kernel Debugger</a><a class="nested" href="#debug-worker-thread-creation">Debug Worker-thread Creation</a><a class="nested" href="#debug-worker-threads">Debug Worker Threads</a><a href="#chapter-summary">Chapter Summary</a><a href="#afterword">Afterword</a><a href="#table-of-contents-1">Table of Contents</a><a href="#footnote-label">Footnotes</a></details><div class="prose"><blockquote>
+<p>This page has been machine-translated from the <a href="/a-part-of-anti-virus-04">original page</a>.
+Finally, we perform kernel debugging on a virtual machine with Scanner installed by using WinDbg, and explain Scanner implementation more deeply through live debugging.</p>
+</blockquote>
+<p>Before kernel debugging, copy and install related files for <code>scanner.sys</code> built in Visual Studio and <code>scanuser.exe</code> into the VM.</p>
+<p>Also place the generated PDB files for <code>scanner.sys</code> and <code>scanuser.exe</code> in a folder included in WinDbg symbol path before starting debug.</p>
+<!-- omit in toc -->
+<h2 id="table-of-contents">Table of Contents</h2>
+<ul>
+<li><a href="#debugging-driverentry">Debugging DriverEntry</a>
+<ul>
+<li><a href="#set-deferred-breakpoint-on-driverentry">Set Deferred Breakpoint on DriverEntry</a></li>
+<li><a href="#check-minifilter-configuration">Check Minifilter Configuration</a></li>
+<li><a href="#check-extension-data-stored-in-scannedextensions">Check Extension Data Stored in ScannedExtensions</a></li>
+<li><a href="#check-registered-minifilter-driver-information">Check Registered Minifilter Driver Information</a></li>
+</ul>
+</li>
+<li><a href="#debugging-user-mode-program">Debugging User-mode Program</a>
+<ul>
+<li><a href="#debug-scanuser-main-from-kernel-debugger">Debug scanuser main from Kernel Debugger</a></li>
+<li><a href="#debug-worker-thread-creation">Debug Worker-thread Creation</a></li>
+<li><a href="#debug-worker-threads">Debug Worker Threads</a></li>
+</ul>
+</li>
+<li><a href="#chapter-summary">Chapter Summary</a></li>
+<li><a href="#afterword">Afterword</a></li>
+</ul>
+<h2 id="debugging-driverentry">Debugging DriverEntry</h2>
+<h3 id="set-deferred-breakpoint-on-driverentry">Set Deferred Breakpoint on DriverEntry</h3>
+<p>After connecting WinDbg as kernel debugger to the VM and loading symbols, set a deferred breakpoint on <code>scanner!DriverEntry</code> using <code>bu</code>.</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">bu scanner<span style="color:var(--astro-code-token-keyword)">!</span>DriverEntry
+</code></pre>
+<p>Now DriverEntry can be debugged when kernel driver initializes.</p>
+<p>Resume VM execution and run <code>fltmc load Scanner</code> in the VM to load installed minifilter driver.</p>
+<p>If breakpoint is set correctly, the system stops when <code>DriverEntry</code> is called.</p>
+<p><img src="/media/A-Part-of-AntiVirus/04-debug-01.png" alt="Set breakpoint on DriverEntry"></p>
+<h3 id="check-minifilter-configuration">Check Minifilter Configuration</h3>
+<p>First, inspect configuration used when registering Scanner minifilter with Filter Manager via <code>FltRegisterFilter</code>.</p>
+<p>Disassemble <code>DriverEntry</code> with <code>u</code>, then set breakpoint at <code>FltRegisterFilter</code> call site using <code>bp scanner!DriverEntry+0x79</code>.</p>
+<p><img src="/media/A-Part-of-AntiVirus/04-debug-02.png" alt="Set breakpoint at FltRegisterFilter call"></p>
+<p>Pointer to <code>FLT_REGISTRATION</code> is passed as second argument.</p>
+<p>So <code>dt FLT_REGISTRATION @rdx</code> lets you inspect registration structure.</p>
+<p>For example, the screenshot confirms that for IRP major function <code>0x0</code> (<code>IRP_MJ_CREATE</code>), callbacks <code>ScannerPreCreate</code> and <code>ScannerPostCreate</code> are registered.</p>
+<p><img src="/media/A-Part-of-AntiVirus/04-debug-03.png" alt="Inspect structure passed during registration"></p>
+<h3 id="check-extension-data-stored-in-scannedextensions">Check Extension Data Stored in ScannedExtensions</h3>
+<p>Next, verify that scan-target extensions loaded from registry are correctly stored in global variable <code>ScannedExtensions</code>.</p>
+<p>Configuration loading happens in <code>ScannerInitializeScannedExtensions</code>.</p>
+<p>Set a breakpoint immediately before its call and continue.</p>
+<p>At that point <code>ScannedExtensions</code> is still empty; after the function completes, you can confirm extension entries loaded from registry are registered.</p>
+<p><img src="/media/A-Part-of-AntiVirus/04-debug-05.png" alt="Inspect global ScannedExtensions"></p>
+<h3 id="check-registered-minifilter-driver-information">Check Registered Minifilter Driver Information</h3>
+<p>After minifilter registration completes, resume with <code>g</code>, then click Break in WinDbg to pause again.</p>
+<p>Since <code>fltmc load Scanner</code> has already loaded the minifilter, you can inspect Scanner with fltkd extension.</p>
+<p>After identifying Scanner address with <code>!fltkd.filters</code>, run <code>!fltkd.filter</code> to dump detailed information.</p>
+<p><img src="/media/A-Part-of-AntiVirus/04-debug-06.png" alt="Inspect minifilter info with fltkd"></p>
+<p>Dump from <code>!fltkd.filter</code> includes instance list.</p>
+<p>Use identified instance address with <code>!fltkd.instance</code> to dump Scanner instance details.</p>
+<p><img src="/media/A-Part-of-AntiVirus/04-debug-07.png" alt="Inspect instance info with fltkd"></p>
+<h2 id="debugging-user-mode-program">Debugging User-mode Program</h2>
+<h3 id="debug-scanuser-main-from-kernel-debugger">Debug scanuser main from Kernel Debugger</h3>
+<p>After minifilter registration, debug user-mode program <code>scanuser.exe</code>.</p>
+<p>First, set breakpoint on <code>scanuser.exe</code> <code>main</code>.</p>
+<p>Debugging a running user-mode process from kernel debugger is relatively easy.</p>
+<p>But setting breakpoints for a user-mode program that has not started yet is a bit cumbersome.</p>
+<p>In this book we intentionally use kernel debugger, but in normal cases it is smoother to debug user-mode programs with a debugger installed in the execution environment.</p>
+<p>To set breakpoint on <code>main</code> from kernel debugger, first set breakpoint on <code>nt!NtCreateUserProcess</code>.</p>
+<p>After setting this breakpoint, execute <code>scanuser.exe</code> in the VM.</p>
+<p>System will break at <code>NtCreateUserProcess</code> call.</p>
+<p>Then use <code>pt</code> to continue until return from <code>NtCreateUserProcess</code>, and run <code>!process 0 0 scanuser.exe</code> to get process object address.</p>
+<p>Use that address with <code>.process /i &lt;process address&gt;</code>, then run <code>g</code> to switch process context.</p>
+<p><img src="/media/A-Part-of-AntiVirus/04-debug-09.png" alt="-i option to set process context"></p>
+<p>After this, symbols for <code>scanuser</code> should be accessible.</p>
+<p><img src="/media/A-Part-of-AntiVirus/04-debug-10.png" alt="Inspect scanuser symbols"></p>
+<p>If symbols are not accessible, retry <code>.reload</code> and <code>.process /i &lt;process address&gt;</code> until symbols load.</p>
+<p>Then set breakpoint on <code>main</code> with <code>bm /p &lt;process object address&gt; scanuser!main</code>.</p>
+<p>The <code>/p</code> option must use <code>scanuser.exe</code> process object address.</p>
+<p>Resume with <code>g</code> to start debugging <code>main</code>.</p>
+<p><img src="/media/A-Part-of-AntiVirus/04-debug-12.png" alt="Execution stops at main breakpoint"></p>
+<p>When setting breakpoints on user-mode processes from kernel debugger, breakpoints may sometimes not work as expected.</p>
+<p>This often occurs when target address is paged out.<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref="" aria-describedby="footnote-label">1</a></sup></p>
+<p>To reduce this issue, using processor breakpoints with <code>ba</code>, such as <code>ba e 1 /p &lt;process address&gt; scanuser!main</code>, is effective.</p>
+<p>If it fails, retry the same steps a few times.</p>
+<h3 id="debug-worker-thread-creation">Debug Worker-thread Creation</h3>
+<p>After attaching debugger to <code>main</code>, inspect worker-thread creation.</p>
+<p>Trace function-call instructions in <code>main</code> using repeated <code>pc</code> commands.</p>
+<p>After several steps, execution reaches <code>CreateThread</code> call in the loop.</p>
+<p><img src="/media/A-Part-of-AntiVirus/04-debug-13.png" alt="Trace function calls in main"></p>
+<p>Execute <code>p</code> to finish thread creation, then run <code>!process 0 7 scanuser.exe</code>.</p>
+<p>You can confirm a new thread running <code>ScannerWorker</code> has started.</p>
+<p><img src="/media/A-Part-of-AntiVirus/04-debug-14.png" alt="Created worker thread information"></p>
+<h3 id="debug-worker-threads">Debug Worker Threads</h3>
+<p>By default, <code>scanuser.exe</code> runs two <code>ScannerWorker</code> threads.</p>
+<p>These threads scan data received from minifilter.</p>
+<p>First run <code>.process /r /P &lt;process address&gt;</code> to set <code>scanuser.exe</code> context.</p>
+<p>Because process is already running, <code>.process /r /P</code> should allow immediate symbol access.</p>
+<p>After confirming disassembly of <code>ScannerWorker</code> is visible, set a processor breakpoint at <code>GetQueuedCompletionStatus</code> call site.</p>
+<p>Resume execution, then save any text file in VM to trigger debug in <code>ScannerWorker</code>.</p>
+<p><img src="/media/A-Part-of-AntiVirus/04-debug-15.png" alt="Debug worker thread"></p>
+<p>As shown in Chapter 3, <code>ScannerWorker</code> calls <code>GetQueuedCompletionStatus</code> to dequeue I/O completion packets and receive data from minifilter.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">result <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">GetQueuedCompletionStatus</span>( 
+    Context<span style="color:var(--astro-code-token-keyword)">-&gt;</span>Completion<span style="color:var(--astro-code-token-punctuation)">,</span> 
+    <span style="color:var(--astro-code-token-keyword)">&amp;</span>outSize<span style="color:var(--astro-code-token-punctuation)">,</span> 
+    <span style="color:var(--astro-code-token-keyword)">&amp;</span>key<span style="color:var(--astro-code-token-punctuation)">,</span> 
+    <span style="color:var(--astro-code-token-keyword)">&amp;</span>pOvlp<span style="color:var(--astro-code-token-punctuation)">,</span> 
+    INFINITE
+);
+</code></pre>
+<p>If asynchronous I/O info from Scanner is successfully obtained, <code>Internal</code> in <code>OVERLAPPED</code> is no longer <code>STATUS_PENDING</code> (<code>0x103</code>), and <code>InternalHigh</code> stores transferred byte count.<sup><a href="#user-content-fn-2" id="user-content-fnref-2" data-footnote-ref="" aria-describedby="footnote-label">2</a></sup></p>
+<p><img src="/media/A-Part-of-AntiVirus/04-debug-16.png" alt="Inspect obtained OVERLAPPED information"></p>
+<p>It is inconvenient if the system breaks every time an <code>OVERLAPPED</code> with <code>STATUS_PENDING</code> is received.</p>
+<p>So move breakpoint to code immediately after successful <code>GetQueuedCompletionStatus</code>, then continue debugging while writing <code>This is test.</code> to a file.</p>
+<p><img src="/media/A-Part-of-AntiVirus/04-debug-17.png" alt="Debug code right after GetQueuedCompletionStatus"></p>
+<p>As confirmed in Chapter 3, <code>ScannerWorker</code> uses <code>CONTAINING_RECORD( pOvlp, SCANNER_MESSAGE, Ovlp )</code> to recover <code>SCANNER_MESSAGE</code> address from received <code>OVERLAPPED</code> address.</p>
+<p><code>dt -v SCANNER_MESSAGE</code> shows <code>OVERLAPPED</code> is at offset <code>0x418</code> in <code>SCANNER_MESSAGE</code>.</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">kd<span style="color:var(--astro-code-token-keyword)">&gt;</span> dt <span style="color:var(--astro-code-token-keyword)">-</span>v SCANNER_MESSAGE
+
+struct _SCANNER_MESSAGE<span style="color:var(--astro-code-token-keyword)">,</span> <span style="color:var(--astro-code-token-constant)">3</span> elements<span style="color:var(--astro-code-token-keyword)">,</span> <span style="color:var(--astro-code-token-constant)">0x438</span> bytes
+
+   <span style="color:var(--astro-code-token-constant)">+0x000</span> MessageHeader    
+    : struct _FILTER_MESSAGE_HEADER<span style="color:var(--astro-code-token-keyword)">,</span> <span style="color:var(--astro-code-token-constant)">2</span> elements<span style="color:var(--astro-code-token-keyword)">,</span> <span style="color:var(--astro-code-token-constant)">0x10</span> bytes
+
+   <span style="color:var(--astro-code-token-constant)">+0x010</span> Notification     
+    : struct _SCANNER_NOTIFICATION<span style="color:var(--astro-code-token-keyword)">,</span> <span style="color:var(--astro-code-token-constant)">3</span> elements<span style="color:var(--astro-code-token-keyword)">,</span> <span style="color:var(--astro-code-token-constant)">0x408</span> bytes
+
+   <span style="color:var(--astro-code-token-constant)">+0x418</span> Ovlp             
+    : struct _OVERLAPPED<span style="color:var(--astro-code-token-keyword)">,</span> <span style="color:var(--astro-code-token-constant)">6</span> elements<span style="color:var(--astro-code-token-keyword)">,</span> <span style="color:var(--astro-code-token-constant)">0x20</span> bytes
+</code></pre>
+<p>So at address <code>OVERLAPPED - 0x418</code>, the <code>SCANNER_MESSAGE</code> received from minifilter is stored, and you can verify scan target data.</p>
+<p><img src="/media/A-Part-of-AntiVirus/04-debug-18.png" alt="Inspect data received from minifilter"></p>
+<p>This scan target data is then passed to <code>ScanBuffer</code>, where it is compared against predefined detection signature string <code>foul</code>.</p>
+<h2 id="chapter-summary">Chapter Summary</h2>
+<p>In this chapter, we used a kernel debugger to verify initialization of minifilter drivers and worker threads, and behavior for scanning data received from minifilter.</p>
+<p>The method partially demonstrated here, debugging a user-mode program from a kernel debugger, is useful in situations such as when debugging tools cannot be installed on the target system.</p>
+<h2 id="afterword">Afterword</h2>
+<p>Thank you very much for reading this book to the end.</p>
+<p>This time, based on public sample code, I explained real-time file scan behavior of AntiVirus software using Windows minifilter drivers.</p>
+<p>The behavior of AntiVirus software has long been one of the topics I wanted to write about, so I am very happy to finally publish it as a technical doujin book.</p>
+<p>Originally, I planned to explain AvScan sample code instead of Scanner.</p>
+<p>Because AvScan is more practical than Scanner, it includes many code paths worth reading to deepen understanding of Windows real-time file scanning.</p>
+<p>Its code size is several times larger than Scanner, so I could not cover it in this book.</p>
+<p>I expect to have another chance to write about it, so I will keep that topic for next time.</p>
+<p>If this book helped you become interested in AntiVirus software for Windows, I hope you will look forward to the next work as well.</p>
+<p>Thank you again for reading.</p>
+<!-- omit in toc -->
+<h2 id="table-of-contents-1">Table of Contents</h2>
+<ul>
+<li><a href="/a-part-of-anti-virus-00-en">Preface</a></li>
+<li><a href="/a-part-of-anti-virus-01-en">Chapter 1: Setup Environment Used in This Book</a></li>
+<li><a href="/a-part-of-anti-virus-02-en">Chapter 2: Introduction to File System Minifilter Drivers</a></li>
+<li><a href="/a-part-of-anti-virus-03-en">Chapter 3: Reading the Scanner Sample Code</a></li>
+<li><a href="/a-part-of-anti-virus-04-en">Chapter 4: Kernel Debugging Scanner with WinDbg</a></li>
+</ul>
+<section data-footnotes="" class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2>
+<ol>
+<li id="user-content-fn-1">
+<p>The NT Insider: Take a Break - Missed Breakpoints? Here's Why... <a href="https://www.osronline.com/article.cfm%5Earticle=541.htm">https://www.osronline.com/article.cfm%5Earticle=541.htm</a> <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-2">
+<p>OVERLAPPED structure <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/minwinbase/ns-minwinbase-overlapped">https://learn.microsoft.com/ja-jp/windows/win32/api/minwinbase/ns-minwinbase-overlapped</a> <a href="#user-content-fnref-2" data-footnote-backref="" aria-label="Back to reference 2" class="data-footnote-backref">↩</a></p>
+</li>
+</ol>
+</section>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>Comments</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>Sign in with GitHub to comment.</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="a-part-of-anti-virus-04-en" data-strict="1" data-lang="en" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="About the author" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>I used to work in reverse engineering. Now I’m exploring local LLMs. I’m a fan of WinDbg and antivirus software.</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="Search articles" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="Keyword" placeholder="Title, description or tag"><form method="dialog"><button class="icon-button" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

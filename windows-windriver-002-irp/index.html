@@ -1,0 +1,622 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Windowsカーネルドライバを自作してWinDbgでIRP要求をのぞいてみる | かえるのひみつきち</title><meta name="description" content="リバースエンジニアリングや CTF、日々の技術メモ。"><link rel="canonical" href="https://kashiwaba-yuki.com/windows-windriver-002-irp/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/windows-windriver-002-irp/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Windowsカーネルドライバを自作してWinDbgでIRP要求をのぞいてみる | かえるのひみつきち"><meta property="og:description" content="リバースエンジニアリングや CTF、日々の技術メモ。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/windows-windriver-002-irp/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/windows-windriver-002-irp.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>Windowsカーネルドライバを自作してWinDbgでIRP要求をのぞいてみる</h1><time datetime="2022-01-29T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2022.01.29</time><div class="chips"><a href="/tag/win-dbg/">WinDbg</a><a href="/tag/kernel/">Kernel</a><a href="/tag/kernel-driver/">KernelDriver</a><a href="/tag/reversing/">Reversing</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#もくじ">もくじ</a><a href="#カーネルプログラミングについて">カーネルプログラミングについて</a><a class="nested" href="#ユーザモードと比較した場合のカーネルドライバ開発の相違点">ユーザモードと比較した場合の、カーネルドライバ開発の相違点</a><a class="nested" href="#構造化例外処理sehについて">構造化例外処理(SEH)について</a><a class="nested" href="#カーネル関数について">カーネル関数について</a><a class="nested" href="#カーネルドライバのメモリ割り当てについて">カーネルドライバのメモリ割り当てについて</a><a class="nested" href="#デバイスオブジェクトについて">デバイスオブジェクトについて</a><a href="#カーネルドライバとクライアントアプリケーションを作成する">カーネルドライバとクライアントアプリケーションを作成する</a><a class="nested" href="#スケジュールの優先順位">スケジュールの優先順位</a><a class="nested" href="#driverentry関数を作る">DriverEntry関数を作る</a><a href="#driverentry関数を読む">DriverEntry関数を読む</a><a class="nested" href="#ディスパッチルーチンのサポート">ディスパッチルーチンのサポート</a><a class="nested" href="#カーネル関数が使用する文字列">カーネル関数が使用する文字列</a><a class="nested" href="#デバイスオブジェクトの作成">デバイスオブジェクトの作成</a><a class="nested" href="#シンボリックリンクの作成">シンボリックリンクの作成</a><a href="#ディスパッチルーチンに割り当てるルーチンのセットアップ">ディスパッチルーチンに割り当てるルーチンのセットアップ</a><a class="nested" href="#関数アノテーション">関数アノテーション</a><a class="nested" href="#irpの受け取り">IRPの受け取り</a><a class="nested" href="#デバイスコントロールのセットアップ">デバイスコントロールのセットアップ</a><a class="nested" href="#現在のスタックロケーションの取得">現在のスタックロケーションの取得</a><a class="nested" href="#要求された優先順位をスレッドに設定する">要求された優先順位をスレッドに設定する</a><a href="#ドライバのインストール">ドライバのインストール</a><a href="#カーネルデバッグで挙動を確認してみる">カーネルデバッグで挙動を確認してみる</a><a class="nested" href="#ブレークポイントを設定する">ブレークポイントを設定する</a><a class="nested" href="#irpを解析する">IRPを解析する</a><a href="#まとめ">まとめ</a><a href="#参考書籍">参考書籍</a></details><div class="prose"><p>Windowsのカーネルデバッグを試す上で壁になったのが、詳細な仕様が公開されているカーネルドライバが少ないという壁にぶつかりました。</p>
+<p>なければ作ってしまおう、と思いカーネルドライバの開発を始めました。</p>
+<p>カーネルドライバの開発にあたっては、基本的に以下の書籍を参考にしつつ進めてます。</p>
+<p>参考：<a href="https://amzn.to/3H3WMoe">Windowsカーネルドライバプログラミング</a></p>
+<p>カーネルデバッグの設定方法については以下の記事でまとめてあります。</p>
+<p>参考：<a href="/windows-windbg-004-kernel-debug">WinDbgでWindows10環境のカーネルデバッグを行う最初の一歩</a></p>
+<p><a href="/windows-windriver-001-tutorial">前回</a>の記事ではDebugViewを設定してKdPrintでOSのバージョンを出力するだけのドライバを作成し、ライブデバッグを行いました。</p>
+<p>今回はもう少し動きのあるドライバを作成してデバッグをしていきたいと思います。</p>
+<!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#%E3%82%AB%E3%83%BC%E3%83%8D%E3%83%AB%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%9F%E3%83%B3%E3%82%B0%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6">カーネルプログラミングについて</a>
+<ul>
+<li><a href="#%E3%83%A6%E3%83%BC%E3%82%B6%E3%83%A2%E3%83%BC%E3%83%89%E3%81%A8%E6%AF%94%E8%BC%83%E3%81%97%E3%81%9F%E5%A0%B4%E5%90%88%E3%81%AE%E3%82%AB%E3%83%BC%E3%83%8D%E3%83%AB%E3%83%89%E3%83%A9%E3%82%A4%E3%83%90%E9%96%8B%E7%99%BA%E3%81%AE%E7%9B%B8%E9%81%95%E7%82%B9">ユーザモードと比較した場合の、カーネルドライバ開発の相違点</a></li>
+<li><a href="#%E6%A7%8B%E9%80%A0%E5%8C%96%E4%BE%8B%E5%A4%96%E5%87%A6%E7%90%86seh%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6">構造化例外処理(SEH)について</a></li>
+<li><a href="#%E3%82%AB%E3%83%BC%E3%83%8D%E3%83%AB%E9%96%A2%E6%95%B0%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6">カーネル関数について</a></li>
+<li><a href="#%E3%82%AB%E3%83%BC%E3%83%8D%E3%83%AB%E3%83%89%E3%83%A9%E3%82%A4%E3%83%90%E3%81%AE%E3%83%A1%E3%83%A2%E3%83%AA%E5%89%B2%E3%82%8A%E5%BD%93%E3%81%A6%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6">カーネルドライバのメモリ割り当てについて</a></li>
+<li><a href="#%E3%83%87%E3%83%90%E3%82%A4%E3%82%B9%E3%82%AA%E3%83%96%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6">デバイスオブジェクトについて</a></li>
+</ul>
+</li>
+<li><a href="#%E3%82%AB%E3%83%BC%E3%83%8D%E3%83%AB%E3%83%89%E3%83%A9%E3%82%A4%E3%83%90%E3%81%A8%E3%82%AF%E3%83%A9%E3%82%A4%E3%82%A2%E3%83%B3%E3%83%88%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E3%82%92%E4%BD%9C%E6%88%90%E3%81%99%E3%82%8B">カーネルドライバとクライアントアプリケーションを作成する</a>
+<ul>
+<li><a href="#%E3%82%B9%E3%82%B1%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB%E3%81%AE%E5%84%AA%E5%85%88%E9%A0%86%E4%BD%8D">スケジュールの優先順位</a></li>
+<li><a href="#driverentry%E9%96%A2%E6%95%B0%E3%82%92%E4%BD%9C%E3%82%8B">DriverEntry関数を作る</a></li>
+</ul>
+</li>
+<li><a href="#driverentry%E9%96%A2%E6%95%B0%E3%82%92%E8%AA%AD%E3%82%80">DriverEntry関数を読む</a>
+<ul>
+<li><a href="#%E3%83%87%E3%82%A3%E3%82%B9%E3%83%91%E3%83%83%E3%83%81%E3%83%AB%E3%83%BC%E3%83%81%E3%83%B3%E3%81%AE%E3%82%B5%E3%83%9D%E3%83%BC%E3%83%88">ディスパッチルーチンのサポート</a></li>
+<li><a href="#%E3%82%AB%E3%83%BC%E3%83%8D%E3%83%AB%E9%96%A2%E6%95%B0%E3%81%8C%E4%BD%BF%E7%94%A8%E3%81%99%E3%82%8B%E6%96%87%E5%AD%97%E5%88%97">カーネル関数が使用する文字列</a></li>
+<li><a href="#%E3%83%87%E3%83%90%E3%82%A4%E3%82%B9%E3%82%AA%E3%83%96%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88%E3%81%AE%E4%BD%9C%E6%88%90">デバイスオブジェクトの作成</a></li>
+<li><a href="#%E3%82%B7%E3%83%B3%E3%83%9C%E3%83%AA%E3%83%83%E3%82%AF%E3%83%AA%E3%83%B3%E3%82%AF%E3%81%AE%E4%BD%9C%E6%88%90">シンボリックリンクの作成</a></li>
+</ul>
+</li>
+<li><a href="#%E3%83%87%E3%82%A3%E3%82%B9%E3%83%91%E3%83%83%E3%83%81%E3%83%AB%E3%83%BC%E3%83%81%E3%83%B3%E3%81%AB%E5%89%B2%E3%82%8A%E5%BD%93%E3%81%A6%E3%82%8B%E3%83%AB%E3%83%BC%E3%83%81%E3%83%B3%E3%81%AE%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97">ディスパッチルーチンに割り当てるルーチンのセットアップ</a>
+<ul>
+<li><a href="#%E9%96%A2%E6%95%B0%E3%82%A2%E3%83%8E%E3%83%86%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3">関数アノテーション</a></li>
+<li><a href="#irp%E3%81%AE%E5%8F%97%E3%81%91%E5%8F%96%E3%82%8A">IRPの受け取り</a></li>
+<li><a href="#%E3%83%87%E3%83%90%E3%82%A4%E3%82%B9%E3%82%B3%E3%83%B3%E3%83%88%E3%83%AD%E3%83%BC%E3%83%AB%E3%81%AE%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97">デバイスコントロールのセットアップ</a></li>
+<li><a href="#%E7%8F%BE%E5%9C%A8%E3%81%AE%E3%82%B9%E3%82%BF%E3%83%83%E3%82%AF%E3%83%AD%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E3%81%AE%E5%8F%96%E5%BE%97">現在のスタックロケーションの取得</a></li>
+<li><a href="#%E8%A6%81%E6%B1%82%E3%81%95%E3%82%8C%E3%81%9F%E5%84%AA%E5%85%88%E9%A0%86%E4%BD%8D%E3%82%92%E3%82%B9%E3%83%AC%E3%83%83%E3%83%89%E3%81%AB%E8%A8%AD%E5%AE%9A%E3%81%99%E3%82%8B">要求された優先順位をスレッドに設定する</a></li>
+</ul>
+</li>
+<li><a href="#%E3%83%89%E3%83%A9%E3%82%A4%E3%83%90%E3%81%AE%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB">ドライバのインストール</a></li>
+<li><a href="#%E3%82%AB%E3%83%BC%E3%83%8D%E3%83%AB%E3%83%87%E3%83%90%E3%83%83%E3%82%B0%E3%81%A7%E6%8C%99%E5%8B%95%E3%82%92%E7%A2%BA%E8%AA%8D%E3%81%97%E3%81%A6%E3%81%BF%E3%82%8B">カーネルデバッグで挙動を確認してみる</a>
+<ul>
+<li><a href="#%E3%83%96%E3%83%AC%E3%83%BC%E3%82%AF%E3%83%9D%E3%82%A4%E3%83%B3%E3%83%88%E3%82%92%E8%A8%AD%E5%AE%9A%E3%81%99%E3%82%8B">ブレークポイントを設定する</a></li>
+<li><a href="#irp%E3%82%92%E8%A7%A3%E6%9E%90%E3%81%99%E3%82%8B">IRPを解析する</a></li>
+</ul>
+</li>
+<li><a href="#%E3%81%BE%E3%81%A8%E3%82%81">まとめ</a></li>
+<li><a href="#%E5%8F%82%E8%80%83%E6%9B%B8%E7%B1%8D">参考書籍</a></li>
+</ul>
+<h2 id="カーネルプログラミングについて">カーネルプログラミングについて</h2>
+<p><a href="https://amzn.to/3H3WMoe">Windowsカーネルドライバプログラミング</a>を参考にカーネルドライバの開発を行っています。</p>
+<p>前回インストールしたWDK(Windows Driver Kit)にはカーネルドライバ開発で使用するライブラリとヘッダファイルが格納されています。</p>
+<p>カーネルAPIはC言語の関数群で構成されていますが、ユーザモード開発とは主に以下の点で異なります。</p>
+<h3 id="ユーザモードと比較した場合のカーネルドライバ開発の相違点">ユーザモードと比較した場合の、カーネルドライバ開発の相違点</h3>
+<p><a href="https://amzn.to/3H3WMoe">Windowsカーネルドライバプログラミング</a>よりユーザモードと比較した場合の、カーネルドライバ開発の相違点について引用します。</p>
+<ul>
+<li>未処理の例外発生時、システムをクラッシュさせる(BSOD)</li>
+<li>プロセスの終了時のアンロードルーチンでリソースを解放する必要がある(解放されない場合はリークが発生する)</li>
+<li>カーネルドライバ開発時のエラーは決して無視してはいけない</li>
+<li>IRQLが0より大きくなる場合がある</li>
+<li>埋め込まれたバグがシステム全体に影響を及ぼす可能性がある</li>
+<li>デバッグは他のマシンからリモートデバッグする必要がある</li>
+<li>ほとんどの標準ライブラリは使えない</li>
+<li>例外処理に使えるのは<code>Structured Exception Handling(SEH)</code>のみ</li>
+<li>C++ランタイムが利用できない</li>
+</ul>
+<h3 id="構造化例外処理sehについて">構造化例外処理(SEH)について</h3>
+<p>SEHはハードウェア障害などの特定の例外コードの状況を適切に処理するための機能です。</p>
+<p>SEHを使用することで、例外が発生した場合でも、メモリブロックやファイルなどのリソースが正常に解放されるようにプログラムを書くことができるようになります。</p>
+<p>SEHでは、「例外ハンドラ」と「終了ハンドラ」の2つのメカニズムを利用できます。</p>
+<p>例外ハンドラは特定のエラーに対応するために使用されます。</p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/cpp/cpp/writing-an-exception-handler?view=msvc-170">例外ハンドラーの記述 | Microsoft Docs</a></p>
+<p>一方、終了ハンドラはコードブロックの処理が正常に終了したか例外が発生したかに関わらず常に実行させることができます。</p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/cpp/cpp/writing-a-termination-handler?view=msvc-170">終了ハンドラーの記述 | Microsoft Docs</a></p>
+<p>カーネルドライバ開発を行う場合は、SEHを使い、上記のいずれかを用いて例外処理を実装していく必要があります。</p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/cpp/cpp/structured-exception-handling-c-cpp?view=msvc-170">Structured Exception Handling (C/C++) | Microsoft Docs</a></p>
+<h3 id="カーネル関数について">カーネル関数について</h3>
+<p>カーネルドライバ開発の際にはCの標準ライブラリは基本的には使用できません。</p>
+<p>カーネルドライバ開発では、カーネルのコンポーネントからエクスポートされている関数を使用します。</p>
+<p>多くのカーネル関数は<code>Ntoskrnl.exe</code>の中で実装されています。</p>
+<p><code>Ntoskrnl.exe</code>で実装されている関数には、文書化されているものと文書化されていないものがあります。</p>
+<p>カーネル関数の名前にはある程度規則性があり、目的ごとに接頭語が付属しています。</p>
+<p>接頭語の対応表については以下のWikipediaページに詳しく書いてありました。</p>
+<p>参考：<a href="https://en.wikipedia.org/wiki/Ntoskrnl.exe">ntoskrnl.exe - Wikipedia</a></p>
+<p>文書化されているカーネル関数については以下のページなどから参照することができます。</p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/windows-hardware/drivers/ddi/_kernel/">Windows kernel - Windows drivers | Microsoft Docs</a></p>
+<h3 id="カーネルドライバのメモリ割り当てについて">カーネルドライバのメモリ割り当てについて</h3>
+<p>カーネルはドライバが利用可能な以下の2つのメモリプールを提供しています。</p>
+<ul>
+<li>ページプール：必要に応じてページアウトされる領域</li>
+<li>非ページプール：ページアウトされない領域</li>
+</ul>
+<p>また、非ページプールは実行が可能な領域と実行不可の領域をそれぞれ制御することができます。</p>
+<p>ページングを行わない非ページプールを使用すればページフォールトが発生しないことが保証されますが、ドライバ開発を行う場合は可能な限りページプールで開発することが推奨されるようです。</p>
+<p>参考：<a href="https://docs.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-exallocatepool">ExAllocatePool function (wdm.h) - Windows drivers | Microsoft Docs</a></p>
+<h3 id="デバイスオブジェクトについて">デバイスオブジェクトについて</h3>
+<p>カーネルドライバは原則として1つ以上のデバイスオブジェクトを作成する必要があります。</p>
+<p>デバイスオブジェクトとは、OSがデバイスを表すために使用されるものです。</p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/windows-hardware/drivers/kernel/introduction-to-device-objects">デバイス オブジェクトの概要 - Windows drivers | Microsoft Docs</a></p>
+<p>デバイスオブジェクトは<code>DEVICEOBJECT</code>構造体のインスタンスとして作成されます。</p>
+<p>カーネルドライバは、デバイスオブジェクトを経由してクライアントアプリケーションと通信を行います。</p>
+<p>参考：<a href="https://docs.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/ns-wdm-_device_object">_DEVICE_OBJECT (wdm.h) - Windows drivers | Microsoft Docs</a></p>
+<h2 id="カーネルドライバとクライアントアプリケーションを作成する">カーネルドライバとクライアントアプリケーションを作成する</h2>
+<p><a href="https://amzn.to/3H3WMoe">Windowsカーネルドライバプログラミング</a>の4章で解説されているコードを写経しつつSecondDriverSampleの開発を行っていきます。</p>
+<p>4章では、スレッドの優先度をコントロールするカーネルドライバとクライアントアプリケーションのセットを作成しました。</p>
+<h3 id="スケジュールの優先順位">スケジュールの優先順位</h3>
+<p>そもそもの話ですが、僕はWindowsAPIを使ったスレッド優先度の設定が何かについてそもそもよく知らなかったので簡単に調べてみました。</p>
+<p>Windows環境において、スレッドはスレッドの優先順位によってスケジュールされます。</p>
+<p>スレッドの優先順位は以下の2つの条件で決定されます。</p>
+<ul>
+<li>プロセスの優先度クラス</li>
+<li>プロセスの優先度クラス内のスレッドの優先度レベル</li>
+</ul>
+<p>プロセスの優先度クラスは以下のいずれかに属しており、<code>SetPriorityClass</code>によって設定することができます。</p>
+<p>デフォルトではプロセスの優先度クラスは<code>THREAD_PRIORITY_NORMAL</code>になるようです。</p>
+<ul>
+<li>THREAD_PRIORITY_IDLE</li>
+<li>THREAD_PRIORITY_LOWEST</li>
+<li>THREAD_PRIORITY_BELOW_NORMAL</li>
+<li>THREAD_PRIORITY_NORMAL</li>
+<li>THREAD_PRIORITY_ABOVE_NORMAL</li>
+<li>THREAD_PRIORITY_HIGHEST</li>
+<li>THREAD_PRIORITY_TIME_CRITICAL</li>
+</ul>
+<p>一方で、各優先度クラス内のスレッドの優先度レベルは以下のいずれかが設定されます。</p>
+<p><code>SetThreadPriority</code>で変更することができます。</p>
+<p>こちらもデフォルトでは<code>THREAD_PRIORITY_NORMAL</code>が割り当てされます。</p>
+<ul>
+<li>THREAD_PRIORITY_IDLE</li>
+<li>THREAD_PRIORITY_LOWEST</li>
+<li>THREAD_PRIORITY_BELOW_NORMAL</li>
+<li>THREAD_PRIORITY_NORMAL</li>
+<li>THREAD_PRIORITY_ABOVE_NORMAL</li>
+<li>THREAD_PRIORITY_HIGHEST</li>
+<li>THREAD_PRIORITY_TIME_CRITICAL</li>
+</ul>
+<p>参考：<a href="https://docs.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-setpriorityclass">SetPriorityClass function (processthreadsapi.h) - Win32 apps | Microsoft Docs</a></p>
+<p>参考：<a href="https://docs.microsoft.com/en-us/windows/win32/api/processthreadsapi/nf-processthreadsapi-setthreadpriority">SetThreadPriority function (processthreadsapi.h) - Win32 apps | Microsoft Docs</a></p>
+<p>これらの組みあわせによって各スレッドの優先順位が決定するものの、以下のリンク先の表の通り通常の設定方法では、すべてのレベルの優先順位を柔軟に設定することができないようです。</p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/windows/win32/procthread/scheduling-priorities">スケジュールの優先順位 - Win32 apps | Microsoft Docs</a></p>
+<p>そこで、4章で開発するドライバとクライアントでは、スレッドの優先度を柔軟に設定できるようにすることを目標にしています。</p>
+<h3 id="driverentry関数を作る">DriverEntry関数を作る</h3>
+<p>ベースは<a href="/windows-windriver-001-tutorial">過去の記事</a>で作成した手順と同じです。</p>
+<p>まずはエントリポイントになる<code>DriverEntry</code>関数を作ります。</p>
+<p><code>DriverEntry</code>関数では、以下の処理を実装します。</p>
+<ul>
+<li>アンロードルーチンの設定</li>
+<li>ドライバがサポートするディスパッチルーチンの設定</li>
+<li>デバイスオブジェクトの生成</li>
+<li>デバイスオブジェクトへのシンボリックリンクの作成</li>
+</ul>
+<p>アンロードルーチンとデバイスオブジェクトが必要な理由は前述した通りです。</p>
+<p>詳しくは以下の「必須の標準ドライバー ルーチン」の項が参考になります。</p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/windows-hardware/drivers/kernel/introduction-to-standard-driver-routines">標準ドライバー ルーチンの概要 - Windows drivers | Microsoft Docs</a></p>
+<p>ディスパッチルーチンはIRP(受信I/O要求パケット)を処理するものです。</p>
+<p>IRPには様々な要求に対してその要求に関する情報が格納されます。</p>
+<p>カーネルドライバは、ドライバのデバイスハンドルをオープンするために、最低限<code>IRP_MJ_CREATE</code>と<code>IRP_MJ_CLOSE</code>のディスパッチルーチンについてはサポートする必要があるようです。</p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/windows-hardware/drivers/kernel/dispatch-routine-functionality">ディスパッチ ルーチンの機能 - Windows drivers | Microsoft Docs</a></p>
+<p>参考：<a href="https://docs.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nc-wdm-driver_dispatch">DRIVER_DISPATCH (wdm.h) - Windows drivers | Microsoft Docs</a></p>
+<p>参考：<a href="https://docs.microsoft.com/en-us/windows-hardware/drivers/kernel/dispatchcreate--dispatchclose--and-dispatchcreateclose-routines">DispatchCreate, DispatchClose, and DispatchCreateClose Routines - Windows drivers | Microsoft Docs</a></p>
+<p>デバイスオブジェクトへのシンボリックリンクを作成するのは、クライアントからカーネルドライバのデバイスオブジェクトを参照するためです。</p>
+<p>例えば<code>CreateFile</code>関数などは第1引数にデバイスオブジェクトのシンボリックリンクを受け取ります。</p>
+<h2 id="driverentry関数を読む">DriverEntry関数を読む</h2>
+<p>ここで、実際に写経しつつ作成した<code>DriverEntry</code>関数は次のようになりました。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">extern</span> <span style="color:var(--astro-code-token-string-expression)">"C"</span> NTSTATUS
+<span style="color:var(--astro-code-token-function)">DriverEntry</span>(_In_ PDRIVER_OBJECT DriverObject<span style="color:var(--astro-code-token-punctuation)">,</span> _In_ PUNICODE_STRING RegistryPath) {
+	<span style="color:var(--astro-code-token-function)">UNREFERENCED_PARAMETER(RegistryPath)</span>;
+
+	<span style="color:var(--astro-code-token-function)">KdPrint((</span><span style="color:var(--astro-code-token-string-expression)">"SecondDriver DriverEntry started\n"</span><span style="color:var(--astro-code-token-function)">))</span>;
+
+	<span style="color:var(--astro-code-token-constant)">DriverObject</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>DriverUnload <span style="color:var(--astro-code-token-keyword)">=</span> SecondDriverUnload;
+
+	<span style="color:var(--astro-code-token-constant)">DriverObject</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>MajorFunction[IRP_MJ_CREATE] <span style="color:var(--astro-code-token-keyword)">=</span> SecondDriverCreateClose;
+	<span style="color:var(--astro-code-token-constant)">DriverObject</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>MajorFunction[IRP_MJ_CLOSE] <span style="color:var(--astro-code-token-keyword)">=</span> SecondDriverCreateClose;
+	<span style="color:var(--astro-code-token-constant)">DriverObject</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>MajorFunction[IRP_MJ_DEVICE_CONTROL] <span style="color:var(--astro-code-token-keyword)">=</span> SecondDriverDeviceControl;
+
+	UNICODE_STRING devName <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">RTL_CONSTANT_STRING(L</span><span style="color:var(--astro-code-token-string-expression)">"\\Device\\SecondDriver"</span><span style="color:var(--astro-code-token-function)">)</span>;
+
+	<span style="color:var(--astro-code-token-comment)">//RtlInitUnicodeString(&amp;devName, L"\\Device\\ThreadBoost");</span>
+	PDEVICE_OBJECT DeviceObject;
+	NTSTATUS status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">IoCreateDevice(DriverObject</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">devName</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> FILE_DEVICE_UNKNOWN</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">FALSE</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">DeviceObject)</span>;
+	<span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">NT_SUCCESS(status)</span>) {
+		<span style="color:var(--astro-code-token-function)">KdPrint((</span><span style="color:var(--astro-code-token-string-expression)">"Failed to create device (0x</span><span style="color:var(--astro-code-token-constant)">%08X</span><span style="color:var(--astro-code-token-string-expression)">)\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> status))</span>;
+		<span style="color:var(--astro-code-token-keyword)">return</span> status;
+	}
+
+	UNICODE_STRING symLink <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">RTL_CONSTANT_STRING(L</span><span style="color:var(--astro-code-token-string-expression)">"\\??\\SecondDriver"</span><span style="color:var(--astro-code-token-function)">)</span>;
+	status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">IoCreateSymbolicLink(</span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">symLink</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">devName)</span>;
+	<span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">NT_SUCCESS(status)</span>) {
+		<span style="color:var(--astro-code-token-function)">KdPrint((</span><span style="color:var(--astro-code-token-string-expression)">"Failed to create symbolic link (0x</span><span style="color:var(--astro-code-token-constant)">%08X</span><span style="color:var(--astro-code-token-string-expression)">)\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> status))</span>;
+		<span style="color:var(--astro-code-token-function)">IoDeleteDevice(DeviceObject)</span>;
+		<span style="color:var(--astro-code-token-keyword)">return</span> status;
+	}
+
+	<span style="color:var(--astro-code-token-function)">KdPrint((</span><span style="color:var(--astro-code-token-string-expression)">"SecondDriverSecondDriver DriverEntry completed successfully\n"</span><span style="color:var(--astro-code-token-function)">))</span>;
+
+	<span style="color:var(--astro-code-token-keyword)">return</span> STATUS_SUCCESS;
+}
+</code></pre>
+<h3 id="ディスパッチルーチンのサポート">ディスパッチルーチンのサポート</h3>
+<p>とりあえず気になったのは以下の3行です。</p>
+<p>ここではディスパッチルーチンのセットアップを行っています。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">DriverObject<span style="color:var(--astro-code-token-keyword)">-&gt;</span>MajorFunction[IRP_MJ_CREATE] <span style="color:var(--astro-code-token-keyword)">=</span> SecondDriverCreateClose;
+DriverObject<span style="color:var(--astro-code-token-keyword)">-&gt;</span>MajorFunction[IRP_MJ_CLOSE] <span style="color:var(--astro-code-token-keyword)">=</span> SecondDriverCreateClose;
+DriverObject<span style="color:var(--astro-code-token-keyword)">-&gt;</span>MajorFunction[IRP_MJ_DEVICE_CONTROL] <span style="color:var(--astro-code-token-keyword)">=</span> SecondDriverDeviceControl;
+</code></pre>
+<p><code>DriverObject</code>は<code>semi-documented</code>な構造体で、ロードされたカーネルモードドライバーのイメージを表します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">typedef</span> <span style="color:var(--astro-code-token-keyword)">struct</span> _DRIVER_OBJECT {
+  CSHORT             Type;
+  CSHORT             <span style="color:var(--astro-code-token-constant)">Size</span>;
+  PDEVICE_OBJECT     DeviceObject;
+  ULONG              Flags;
+  PVOID              DriverStart;
+  ULONG              DriverSize;
+  PVOID              DriverSection;
+  PDRIVER_EXTENSION  DriverExtension;
+  UNICODE_STRING     DriverName;
+  PUNICODE_STRING    HardwareDatabase;
+  PFAST_IO_DISPATCH  FastIoDispatch;
+  PDRIVER_INITIALIZE DriverInit;
+  PDRIVER_STARTIO    DriverStartIo;
+  PDRIVER_UNLOAD     DriverUnload;
+  PDRIVER_DISPATCH   MajorFunction[IRP_MJ_MAXIMUM_FUNCTION <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">1</span>];
+} DRIVER_OBJECT<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">*</span>PDRIVER_OBJECT;
+</code></pre>
+<p>参考：<a href="https://docs.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/ns-wdm-_driver_object">_DRIVER_OBJECT (wdm.h) - Windows drivers | Microsoft Docs</a></p>
+<p>「ロードされたカーネルモードドライバーのイメージ」とは？って感じですが<code>DriverEntry</code>関数が呼び出されるときにカーネル側で割り当てと初期化をされた後で渡されるオブジェクトとのことで、カーネル側でよしなにしてくれたオブジェクトなんだろうなと思ってます。（調べてもよくわからなかった・・・）</p>
+<p>ここで、このドライバオブジェクトのメンバである<code>MajorFunction</code>にディスパッチルーチンを登録することでドライバがサポートする具体的な機能を指定できます。</p>
+<p><code>MajorFunction</code>は関数ポインタの配列として管理されていて、<code>IRP_MJ_</code>という接頭語がついたインデックスが事前定義されています。</p>
+<p>ここで、サポートするディスパッチルーチンのみ追加すればいい理由は、<code>MajorFunction</code>配列はカーネル側で初期化された際にすべての要素がドライバがサポートしていないIRPであることを示す<code>nt!IopInvalidDeviceRequest</code>に設定されているためです。</p>
+<p>そのため、サポートするディスパッチルーチンのみ更新を行う方式になっています。</p>
+<p>参考：<a href="https://social.msdn.microsoft.com/Forums/ja-JP/4f42ce1d-cbd1-4968-b458-1d96239368a8/driverobject-12392-driverentry?forum=wdksupportteamja">DriverObject と DriverEntry</a></p>
+<h3 id="カーネル関数が使用する文字列">カーネル関数が使用する文字列</h3>
+<p>カーネル関数で文字列を使用する場合、基本的には<code>UNICODE_STRING </code>型の構造体が期待されます。</p>
+<p>参考：<a href="https://docs.microsoft.com/en-us/windows/win32/api/ntdef/ns-ntdef-_unicode_string">_UNICODE_STRING (ntdef.h) - Win32 apps | Microsoft Docs</a></p>
+<p>ソースコードの以下の行では、<code>RTL_CONSTANT_STRING</code>マクロを使ってパスの文字列<code>\\Device\\SecondDriver</code>を<code>UNICODE_STRING</code>に変換して変数<code>devname</code>に格納しています。</p>
+<p>そのあとに出てくる<code>symLink</code>の行も同様です。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">UNICODE_STRING devName <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">RTL_CONSTANT_STRING</span>(L<span style="color:var(--astro-code-token-string-expression)">"\\Device\\SecondDriver"</span>);
+
+UNICODE_STRING symLink <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">RTL_CONSTANT_STRING</span>(L<span style="color:var(--astro-code-token-string-expression)">"\\??\\SecondDriver"</span>);
+</code></pre>
+<p>参考：<a href="https://docs.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-rtlinitstring">RtlInitString function (wdm.h) - Windows drivers | Microsoft Docs</a></p>
+<h3 id="デバイスオブジェクトの作成">デバイスオブジェクトの作成</h3>
+<p><code>DriverEntry</code>関数内で行う必要がある「デバイスオブジェクトの生成」はここで行います。</p>
+<p>もともと<code>DriverEntry</code>関数の引数としてカーネルが初期化した<code>DriverObject</code>を受け取ってはいますが、これは<code>IoCreateDevice</code>関数でデバイスオブジェクトを作成するために必要な情報になります。</p>
+<p>デバイスオブジェクトが存在しない場合、ハンドルをオープンしてユーザモードのクライアントがドライバと通信する方法がない状態となります。</p>
+<p>デバイスオブジェクトは<code>IoCreateDevice</code>関数で作成します。</p>
+<p><code>IoCreateDevice</code>関数は以下の構造です。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">NTSTATUS <span style="color:var(--astro-code-token-function)">IoCreateDevice</span>(
+  [in]           PDRIVER_OBJECT  DriverObject<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in]           ULONG           DeviceExtensionSize<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in<span style="color:var(--astro-code-token-punctuation)">,</span> optional] PUNICODE_STRING DeviceName<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in]           DEVICE_TYPE     DeviceType<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in]           ULONG           DeviceCharacteristics<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in]           BOOLEAN         Exclusive<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [out]          PDEVICE_OBJECT  <span style="color:var(--astro-code-token-keyword)">*</span>DeviceObject
+);
+</code></pre>
+<p>参考：<a href="https://docs.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-iocreatedevice">IoCreateDevice function (wdm.h) - Windows drivers | Microsoft Docs</a></p>
+<p>第1引数として受け取る<code>PDRIVER_OBJECT</code>型の<code>DriverObject</code>は呼び出し元のデバイスオブジェクトになります。</p>
+<p>これは<code>DriverEntry</code>関数の引数として受け取っていたものです。</p>
+<p>第7引数には、新しく作成する<code>DeviceObject</code>構造体のポインタが与えられます。</p>
+<p>新たに宣言した<code>PDEVICE_OBJECT </code>型の<code>DeviceObject</code>のポインタを引数として与えられます。</p>
+<p><code>IoCreateDevice</code>関数が正常に動作した場合、このポインタの参照先に非ページプールから割り当てられたデバイスオブジェクトが格納されます。</p>
+<p>また、第3引数の<code>DeviceName</code>では、作成するデバイスオブジェクトに名前を付けることができます。</p>
+<p>ここでは、先ほど定義した<code>devname</code>を設定しています。</p>
+<p><code>DeviceType</code>には<code>FILE_DEVICE_UNKNOWN</code>を指定します。</p>
+<p>その他設定可能なデバイスタイプについては以下のドキュメントにまとまってます。</p>
+<p>参考：<a href="https://docs.microsoft.com/en-us/windows-hardware/drivers/kernel/specifying-device-types">Specifying Device Types - Windows drivers | Microsoft Docs</a></p>
+<p>実際のコードは以下のようになります。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">PDEVICE_OBJECT DeviceObject;
+NTSTATUS status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">IoCreateDevice</span>(DriverObject<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>devName<span style="color:var(--astro-code-token-punctuation)">,</span> FILE_DEVICE_UNKNOWN<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">FALSE</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>DeviceObject);
+<span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">NT_SUCCESS</span>(status)) {
+	<span style="color:var(--astro-code-token-function)">KdPrint((</span><span style="color:var(--astro-code-token-string-expression)">"Failed to create device (0x</span><span style="color:var(--astro-code-token-constant)">%08X</span><span style="color:var(--astro-code-token-string-expression)">)\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> status))</span>;
+	<span style="color:var(--astro-code-token-keyword)">return</span> status;
+}
+</code></pre>
+<p>処理に失敗した場合は、<code>KdPrint</code>関数でエラーメッセージを出力します。</p>
+<h3 id="シンボリックリンクの作成">シンボリックリンクの作成</h3>
+<p>デバイスオブジェクトを作成しましたが、このままではユーザモードのクライアントからはアクセスすることができません。</p>
+<p>ユーザモードのクライアントからデバイスドライバにアクセスするためには、デバイスオブジェクトのシンボリックリンクの作成が必要になります。</p>
+<p>シンボリックリンクの作成は<code>IoCreateSymbolicLink</code>関数で行います。</p>
+<p>関数自体はシンプルで、<code>PUNICODE_STRING </code>構造体に変換したシンボリックリンクとデバイスオブジェクトの名前を引数に与えるだけです。</p>
+<p>参考：<a href="https://docs.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-iocreatesymboliclink">IoCreateSymbolicLink function (wdm.h) - Windows drivers | Microsoft Docs</a></p>
+<p>実際のコードは以下のようになります。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">UNICODE_STRING symLink <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">RTL_CONSTANT_STRING</span>(L<span style="color:var(--astro-code-token-string-expression)">"\\??\\SecondDriver"</span>);
+status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">IoCreateSymbolicLink</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>symLink<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>devName);
+<span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">NT_SUCCESS</span>(status)) {
+	<span style="color:var(--astro-code-token-function)">KdPrint((</span><span style="color:var(--astro-code-token-string-expression)">"Failed to create symbolic link (0x</span><span style="color:var(--astro-code-token-constant)">%08X</span><span style="color:var(--astro-code-token-string-expression)">)\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> status))</span>;
+	<span style="color:var(--astro-code-token-function)">IoDeleteDevice(DeviceObject)</span>;
+	<span style="color:var(--astro-code-token-keyword)">return</span> status;
+}
+</code></pre>
+<p>シンボリックリンクの作成に失敗した場合、すべての作業を取り消して終了する必要があります。</p>
+<p>ここでは、<code>IoDeleteDevice</code>関数を用いてシステムからデバイスオブジェクトを削除しています。</p>
+<p>参考：<a href="https://docs.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-iodeletedevice">IoDeleteDevice function (wdm.h) - Windows drivers | Microsoft Docs</a></p>
+<p>デバイスオブジェクトとシンボリックリンクの作成が完了したら<code>DriverEntry</code>の処理は終了します。</p>
+<h2 id="ディスパッチルーチンに割り当てるルーチンのセットアップ">ディスパッチルーチンに割り当てるルーチンのセットアップ</h2>
+<p>先ほど以下の行で設定したCREATEとCLOSEをサポートするルーチンをセットアップしていきます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">DriverObject<span style="color:var(--astro-code-token-keyword)">-&gt;</span>MajorFunction[IRP_MJ_CREATE] <span style="color:var(--astro-code-token-keyword)">=</span> SecondDriverCreateClose;
+DriverObject<span style="color:var(--astro-code-token-keyword)">-&gt;</span>MajorFunction[IRP_MJ_CLOSE] <span style="color:var(--astro-code-token-keyword)">=</span> SecondDriverCreateClose;
+</code></pre>
+<p>4章で作成したプログラムでは、CREATEとCLOSEのルーチンが同じ<code>SecondDriverCreateClose</code>に設定されています。</p>
+<p>これは、特別な処理をせずに単にIRP要求を受け入れるだけの挙動だからです。</p>
+<p>CREATEとCLOSEで処理を分けたい場合は、ルーチンも異なるルーチンを作成して割り当てる必要があります。</p>
+<p>実際にコードを見てみます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">_Use_decl_annotations_
+NTSTATUS <span style="color:var(--astro-code-token-function)">SecondDriverCreateClose</span>(PDEVICE_OBJECT DeviceObject<span style="color:var(--astro-code-token-punctuation)">,</span> PIRP Irp) {
+	<span style="color:var(--astro-code-token-function)">UNREFERENCED_PARAMETER(DeviceObject)</span>;
+
+	<span style="color:var(--astro-code-token-constant)">Irp</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-constant)">IoStatus</span><span style="color:var(--astro-code-token-punctuation)">.</span>Status <span style="color:var(--astro-code-token-keyword)">=</span> STATUS_SUCCESS;
+	<span style="color:var(--astro-code-token-constant)">Irp</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-constant)">IoStatus</span><span style="color:var(--astro-code-token-punctuation)">.</span>Information <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+	<span style="color:var(--astro-code-token-function)">IoCompleteRequest(Irp</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> IO_NO_INCREMENT)</span>;
+	<span style="color:var(--astro-code-token-keyword)">return</span> STATUS_SUCCESS;
+}
+</code></pre>
+<p>なお、実際に書籍のサンプルのようにディスパッチルーチンを定義すると、ビルド時にコンパイルエラーC2440が発生しました。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">エラー	C2440	<span style="color:var(--astro-code-token-string-expression)">'='</span>: <span style="color:var(--astro-code-token-string-expression)">'NTSTATUS (__stdcall *)(PDRIVER_OBJECT,PIRP)'</span> から <span style="color:var(--astro-code-token-string-expression)">'PDRIVER_DISPATCH'</span> に変換できません。
+</code></pre>
+<p>ググっても正直よくわからなかったのですが、割り当てる関数をプロトタイプ宣言じゃなくて<code>DriverEntry</code>関数より前に直接定義してみたら解決しました。</p>
+<p>ほんとにこれでいいのかはわからん。</p>
+<p>そもそもWDMでカーネル開発すること自体が非推奨なので、最新のコンパイラだと何か引っかかっちゃうんですかね？</p>
+<h3 id="関数アノテーション">関数アノテーション</h3>
+<p>先頭行に<code>_Use_decl_annotations_</code>がありますが、用途が全く分かりませんでした。</p>
+<p><code>_Use_decl_annotations_</code>を使用することで、同じ関数のスコープ内のヘッダに表示されるアノテーションが<code>_Use_decl_annotations_</code>を持つ定義にも存在するかのように使用される、とドキュメントに記載があります。</p>
+<p>参考：<a href="https://stackoverflow.com/questions/24426875/what-is-use-decl-annotations-meaning">c++ - what is <em>Use_decl_annotations</em> meaning - Stack Overflow</a></p>
+<p>参考：<a href="https://docs.microsoft.com/en-us/cpp/code-quality/annotating-function-behavior?view=msvc-170">Annotating function behavior | Microsoft Docs</a></p>
+<p>しばらく調べたものの用途がわからなかったので、わかったら追記しようかと思います。</p>
+<h3 id="irpの受け取り">IRPの受け取り</h3>
+<p>IRPはアプリケーションからI/O要求が発生した場合に、I/Oマネージャによって作成される構造体です。</p>
+<p>IRPは非ページプールに割り当てされ、データのパケットとして受け渡されます。</p>
+<p>先にコードを見てみます。</p>
+<p>4章のドライバで行っていることはシンプルで、引数として受け取ったIRPの<code>IoStatus</code>の値を何やら書き換えた後、<code>IoCompleteRequest</code>に引き渡しています。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">Irp<span style="color:var(--astro-code-token-keyword)">-&gt;</span>IoStatus.Status <span style="color:var(--astro-code-token-keyword)">=</span> STATUS_SUCCESS;
+Irp<span style="color:var(--astro-code-token-keyword)">-&gt;</span>IoStatus.Information <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+<span style="color:var(--astro-code-token-function)">IoCompleteRequest</span>(Irp<span style="color:var(--astro-code-token-punctuation)">,</span> IO_NO_INCREMENT);
+</code></pre>
+<p>IRPは大きくIRPヘッダとスタックロケーションで構成されています。</p>
+<p>アプリケーションからの要求をI/Oマネージャが受け取った後、IRPを非ページプールメモリに割り当てます。</p>
+<p>その後、IRPヘッダとスタックロケーションを初期化してドライバのディスパッチルーチンを呼び出します。</p>
+<p>詳細な流れについては以下の記事が非常に参考になりました。</p>
+<p>参考：<a href="https://sciencepark.co.jp/device_driver/dvdr/report-25/">デバドラ講座25 │ サイエンスパーク株式会社</a></p>
+<p><code>IoStatus</code>はI/Oステータスブロックで、IRPが完了するとその完了状態が<code>IoStatus.Status</code>に設定されます。</p>
+<p>また<code>IoStatus.Information</code>には読み書きされたバイト長が保持されます。</p>
+<p>ここでは何も読み書きをしていないので、<code>IoStatus.Information</code>は0を代入しています。</p>
+<p><code>IoCompleteRequest</code>マクロは、ディスパッチルーチンがI/O要求の処理をすべて完了し、IRPをI/Oマネージャに返却するためのマクロです。</p>
+<p>これでCREATEとCLOSEに対してサポートするディスパッチルーチンの定義は完了しました。</p>
+<h3 id="デバイスコントロールのセットアップ">デバイスコントロールのセットアップ</h3>
+<p>次に、<code>DriverObject-&gt;MajorFunction[IRP_MJ_DEVICE_CONTROL] = SecondDriverDeviceControl;</code>の行で設定しているデバイスコントロールルーチンのセットアップを行います。</p>
+<p>DEVICE_CONTROLは、ドライバとデータを受け渡す際に汎用的に使用可能なルーチンです。</p>
+<p>DEVICE_CONTROLは入力バッファ、出力バッファ、制御コードの3つを受け取る必要があります。</p>
+<p>参考：<a href="https://docs.microsoft.com/en-us/windows-hardware/drivers/kernel/irp-mj-device-control">IRP_MJ_DEVICE_CONTROL - Windows drivers | Microsoft Docs</a></p>
+<p>参考：<a href="https://docs.microsoft.com/en-us/windows-hardware/drivers/kernel/introduction-to-i-o-control-codes">Introduction to I/O Control Codes - Windows drivers | Microsoft Docs</a></p>
+<p>DEVICE_CONTROLには、以下のドキュメントに記載されている制御コードが渡され、操作が決定されます。</p>
+<p>参考：<a href="https://docs.microsoft.com/en-us/windows/win32/api/ioapiset/nf-ioapiset-deviceiocontrol">DeviceIoControl function (ioapiset.h) - Win32 apps | Microsoft Docs</a></p>
+<p>実際にコードを見てみます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">_Use_decl_annotations_
+NTSTATUS <span style="color:var(--astro-code-token-function)">SecondDriverDeviceControl</span>(PDEVICE_OBJECT<span style="color:var(--astro-code-token-punctuation)">,</span> PIRP Irp) {
+	<span style="color:var(--astro-code-token-comment)">// get our IO_STACK_LOCATION</span>
+	auto stack <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">IoGetCurrentIrpStackLocation(Irp)</span>;
+	auto status <span style="color:var(--astro-code-token-keyword)">=</span> STATUS_SUCCESS;
+
+	<span style="color:var(--astro-code-token-keyword)">switch</span> (<span style="color:var(--astro-code-token-constant)">stack</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-constant)">Parameters</span><span style="color:var(--astro-code-token-punctuation)">.</span>DeviceIoControl.IoControlCode) {
+	<span style="color:var(--astro-code-token-keyword)">case</span> IOCTL_SECOND_DRIVER_SET_PRIORITY<span style="color:var(--astro-code-token-punctuation)">:</span>
+	{
+		<span style="color:var(--astro-code-token-comment)">// do the work</span>
+		<span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-constant)">stack</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-constant)">Parameters</span><span style="color:var(--astro-code-token-punctuation)">.</span>DeviceIoControl.InputBufferLength <span style="color:var(--astro-code-token-keyword)">&lt;</span> <span style="color:var(--astro-code-token-keyword)">sizeof</span>(ThreadData)) {
+			status <span style="color:var(--astro-code-token-keyword)">=</span> STATUS_BUFFER_TOO_SMALL;
+			<span style="color:var(--astro-code-token-keyword)">break</span>;
+		}
+
+		auto data <span style="color:var(--astro-code-token-keyword)">=</span> (ThreadData<span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-constant)">stack</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-constant)">Parameters</span><span style="color:var(--astro-code-token-punctuation)">.</span>DeviceIoControl.Type3InputBuffer;
+		<span style="color:var(--astro-code-token-keyword)">if</span> (data <span style="color:var(--astro-code-token-keyword)">==</span> nullptr) {
+			status <span style="color:var(--astro-code-token-keyword)">=</span> STATUS_INVALID_PARAMETER;
+			<span style="color:var(--astro-code-token-keyword)">break</span>;
+		}
+
+		<span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-constant)">data</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>Priority <span style="color:var(--astro-code-token-keyword)">&lt;</span> <span style="color:var(--astro-code-token-constant)">1</span> <span style="color:var(--astro-code-token-keyword)">||</span> <span style="color:var(--astro-code-token-constant)">data</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>Priority <span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-constant)">31</span>) {
+			status <span style="color:var(--astro-code-token-keyword)">=</span> STATUS_INVALID_PARAMETER;
+			<span style="color:var(--astro-code-token-keyword)">break</span>;
+		}
+
+		PETHREAD Thread;
+		status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">PsLookupThreadByThreadId(ULongToHandle(</span><span style="color:var(--astro-code-token-constant)">data</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">ThreadId)</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">Thread)</span>;
+		<span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">NT_SUCCESS(status)</span>)
+			<span style="color:var(--astro-code-token-keyword)">break</span>;
+
+		<span style="color:var(--astro-code-token-function)">KeSetPriorityThread((PKTHREAD)Thread</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">data</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">Priority)</span>;
+		<span style="color:var(--astro-code-token-function)">ObDereferenceObject(Thread)</span>;
+		<span style="color:var(--astro-code-token-function)">KdPrint((</span><span style="color:var(--astro-code-token-string-expression)">"Thread Priority change for </span><span style="color:var(--astro-code-token-constant)">%d</span><span style="color:var(--astro-code-token-string-expression)"> to </span><span style="color:var(--astro-code-token-constant)">%d</span><span style="color:var(--astro-code-token-string-expression)"> succeeded!\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">			</span><span style="color:var(--astro-code-token-constant)">data</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">ThreadId</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">data</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">Priority))</span>;
+		<span style="color:var(--astro-code-token-keyword)">break</span>;
+	}
+
+	<span style="color:var(--astro-code-token-keyword)">default</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+		status <span style="color:var(--astro-code-token-keyword)">=</span> STATUS_INVALID_DEVICE_REQUEST;
+		<span style="color:var(--astro-code-token-keyword)">break</span>;
+	}
+
+	<span style="color:var(--astro-code-token-constant)">Irp</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-constant)">IoStatus</span><span style="color:var(--astro-code-token-punctuation)">.</span>Status <span style="color:var(--astro-code-token-keyword)">=</span> status;
+	<span style="color:var(--astro-code-token-constant)">Irp</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-constant)">IoStatus</span><span style="color:var(--astro-code-token-punctuation)">.</span>Information <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+	<span style="color:var(--astro-code-token-function)">IoCompleteRequest(Irp</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> IO_NO_INCREMENT)</span>;
+	<span style="color:var(--astro-code-token-keyword)">return</span> status;
+}
+</code></pre>
+<h3 id="現在のスタックロケーションの取得">現在のスタックロケーションの取得</h3>
+<p><code>IoGetCurrentIrpStackLocation</code>関数は、現在のスタックロケーションを取得できます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">auto stack <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">IoGetCurrentIrpStackLocation</span>(Irp);
+</code></pre>
+<p>スタックロケーションは<code>IO_STACK_LOCATION</code>構造体で定義されています。</p>
+<p>ドライバはIRP内のスタックロケーションを利用してI/O操作に関するドライバ固有の情報を取得します。</p>
+<p>参考：<a href="https://docs.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-iogetcurrentirpstacklocation">IoGetCurrentIrpStackLocation function (wdm.h) - Windows drivers | Microsoft Docs</a></p>
+<p>スタックロケーションには以下のような情報が含まれます。</p>
+<ul>
+<li>ドライバが実行するMajorFunctionsの情報</li>
+<li>ドライバが実行するMinorFunctionsの情報</li>
+<li>ドライバが転送するデータのバッファの長さや開始位置など</li>
+<li>ドライバーが作成したデバイスオブジェクトへのポインタ</li>
+<li>開いているファイル、デバイス、ディレクトリ、またはボリュームを表すファイルオブジェクトへのポインタ</li>
+</ul>
+<p>参考：<a href="https://docs.microsoft.com/en-us/windows-hardware/drivers/kernel/i-o-stack-locations">I/O Stack Locations - Windows drivers | Microsoft Docs</a></p>
+<h3 id="要求された優先順位をスレッドに設定する">要求された優先順位をスレッドに設定する</h3>
+<p>ここが今回作成するドライバの核になる実装です。</p>
+<p><code>SecondDriverDeviceControl</code>関数内で定義しています。</p>
+<p><code>IoGetCurrentIrpStackLocation</code>関数で取得したスタックロケーションには、受け渡された制御コードなどの情報が含まれます。</p>
+<p>そのため、<code>stack-&gt;Parameters.DeviceIoControl.IoControlCode</code>内の情報を元に処理を分岐させています。</p>
+<p>ソースコードは以下です。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// switch (stack-&gt;Parameters.DeviceIoControl.IoControlCode)</span>
+case IOCTL_SECOND_DRIVER_SET_PRIORITY:
+{
+	<span style="color:var(--astro-code-token-comment)">// do the work</span>
+	<span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-constant)">stack</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-constant)">Parameters</span><span style="color:var(--astro-code-token-punctuation)">.</span>DeviceIoControl.InputBufferLength <span style="color:var(--astro-code-token-keyword)">&lt;</span> <span style="color:var(--astro-code-token-keyword)">sizeof</span>(ThreadData)) {
+		status <span style="color:var(--astro-code-token-keyword)">=</span> STATUS_BUFFER_TOO_SMALL;
+		<span style="color:var(--astro-code-token-keyword)">break</span>;
+	}
+
+	auto data <span style="color:var(--astro-code-token-keyword)">=</span> (ThreadData<span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-constant)">stack</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-constant)">Parameters</span><span style="color:var(--astro-code-token-punctuation)">.</span>DeviceIoControl.Type3InputBuffer;
+	<span style="color:var(--astro-code-token-keyword)">if</span> (data <span style="color:var(--astro-code-token-keyword)">==</span> nullptr) {
+		status <span style="color:var(--astro-code-token-keyword)">=</span> STATUS_INVALID_PARAMETER;
+		<span style="color:var(--astro-code-token-keyword)">break</span>;
+	}
+
+	<span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-constant)">data</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>Priority <span style="color:var(--astro-code-token-keyword)">&lt;</span> <span style="color:var(--astro-code-token-constant)">1</span> <span style="color:var(--astro-code-token-keyword)">||</span> <span style="color:var(--astro-code-token-constant)">data</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>Priority <span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-constant)">31</span>) {
+		status <span style="color:var(--astro-code-token-keyword)">=</span> STATUS_INVALID_PARAMETER;
+		<span style="color:var(--astro-code-token-keyword)">break</span>;
+	}
+
+	PETHREAD Thread;
+	status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">PsLookupThreadByThreadId(ULongToHandle(</span><span style="color:var(--astro-code-token-constant)">data</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">ThreadId)</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">Thread)</span>;
+	<span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">NT_SUCCESS(status)</span>)
+		<span style="color:var(--astro-code-token-keyword)">break</span>;
+
+	<span style="color:var(--astro-code-token-function)">KeSetPriorityThread((PKTHREAD)Thread</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">data</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">Priority)</span>;
+	<span style="color:var(--astro-code-token-function)">ObDereferenceObject(Thread)</span>;
+	<span style="color:var(--astro-code-token-function)">KdPrint((</span><span style="color:var(--astro-code-token-string-expression)">"Thread Priority change for </span><span style="color:var(--astro-code-token-constant)">%d</span><span style="color:var(--astro-code-token-string-expression)"> to </span><span style="color:var(--astro-code-token-constant)">%d</span><span style="color:var(--astro-code-token-string-expression)"> succeeded!\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">		</span><span style="color:var(--astro-code-token-constant)">data</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">ThreadId</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">data</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">Priority))</span>;
+	<span style="color:var(--astro-code-token-keyword)">break</span>;
+}
+</code></pre>
+<p><code>IOCTL_SECOND_DRIVER_SET_PRIORITY</code>は以下ように定義しています。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">IOCTL_SECOND_DRIVER_SET_PRIORITY</span> <span style="color:var(--astro-code-token-function)">CTL_CODE</span>(SECOND_DRIVER_DEVICE<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">800</span><span style="color:var(--astro-code-token-punctuation)">,</span> METHOD_NEITHER<span style="color:var(--astro-code-token-punctuation)">,</span> FILE_ANY_ACCESS)
+</code></pre>
+<p><code>CTL_CODE</code>マクロは、引数の情報を元に制御コードのオブジェクトを生成します。</p>
+<p>参考：<a href="https://docs.microsoft.com/en-us/windows-hardware/drivers/ddi/d4drvif/nf-d4drvif-ctl_code">CTL_CODE macro (d4drvif.h) - Windows drivers | Microsoft Docs</a></p>
+<p>受け渡された制御コードが<code>IOCTL_SECOND_DRIVER_SET_PRIORITY</code>の場合、処理を実行します。</p>
+<p>以下は入力値チェックを行っています。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// do the work</span>
+<span style="color:var(--astro-code-token-keyword)">if</span> (stack<span style="color:var(--astro-code-token-keyword)">-&gt;</span>Parameters.DeviceIoControl.InputBufferLength <span style="color:var(--astro-code-token-keyword)">&lt;</span> <span style="color:var(--astro-code-token-keyword)">sizeof</span>(ThreadData)) {
+	status <span style="color:var(--astro-code-token-keyword)">=</span> STATUS_BUFFER_TOO_SMALL;
+	<span style="color:var(--astro-code-token-keyword)">break</span>;
+}
+
+auto data <span style="color:var(--astro-code-token-keyword)">=</span> (ThreadData<span style="color:var(--astro-code-token-keyword)">*</span>)stack<span style="color:var(--astro-code-token-keyword)">-&gt;</span>Parameters.DeviceIoControl.Type3InputBuffer;
+<span style="color:var(--astro-code-token-keyword)">if</span> (data <span style="color:var(--astro-code-token-keyword)">==</span> nullptr) {
+	status <span style="color:var(--astro-code-token-keyword)">=</span> STATUS_INVALID_PARAMETER;
+	<span style="color:var(--astro-code-token-keyword)">break</span>;
+}
+
+<span style="color:var(--astro-code-token-keyword)">if</span> (data<span style="color:var(--astro-code-token-keyword)">-&gt;</span>Priority <span style="color:var(--astro-code-token-keyword)">&lt;</span> <span style="color:var(--astro-code-token-constant)">1</span> <span style="color:var(--astro-code-token-keyword)">||</span> data<span style="color:var(--astro-code-token-keyword)">-&gt;</span>Priority <span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-constant)">31</span>) {
+	status <span style="color:var(--astro-code-token-keyword)">=</span> STATUS_INVALID_PARAMETER;
+	<span style="color:var(--astro-code-token-keyword)">break</span>;
+}
+</code></pre>
+<p>今回は最終的にスレッドの優先順位を設定するため、受け渡されたバッファに<code>ThreadData</code>を格納する必要があります。</p>
+<p>そのため、<code>stack-&gt;Parameters.DeviceIoControl.InputBufferLength</code>のサイズの確認を行っています。</p>
+<p>サイズ確認後、<code>(ThreadData*)stack-&gt;Parameters.DeviceIoControl.Type3InputBuffer</code>にてスタックロケーションのバッファを<code>ThreadData</code>にキャストします。</p>
+<p>ヌルポインタになった場合はエラーを返します。</p>
+<p>最後に、<code>ThreadData</code>の<code>Priority</code>の値が規定の範囲に収まっているかを確認します。</p>
+<p>受け渡されたデータのチェックが完了したら、<code>KeSetPriorityThread</code>関数でスレッドの優先順位を設定します。</p>
+<p><code>KeSetPriorityThread</code>関数は、第1引数に優先順位を設定するスレッドのポインタを受け取る必要があります。</p>
+<p>参考：<a href="https://docs.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-kesetprioritythread">KeSetPriorityThread function (wdm.h) - Windows drivers | Microsoft Docs</a></p>
+<p>そのため、<code>PsLookupThreadByThreadId</code>関数を用いて、受け渡されたスレッドIDからスレッドオブジェクトのポインタを取得します。</p>
+<p>参考：<a href="https://docs.microsoft.com/en-us/windows-hardware/drivers/ddi/ntifs/nf-ntifs-pslookupthreadbythreadid">PsLookupThreadByThreadId function (ntifs.h) - Windows drivers | Microsoft Docs</a></p>
+<p><code>PsLookupThreadByThreadId</code>関数は<code>ntifs.h</code>をインクルードすることで使用可能です。</p>
+<p>コンパイルエラーを回避するため、<code>ntifs.h</code>は<code>ntddk.h</code>より前にインクルードする必要があります。</p>
+<p>コードを見てみます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">PETHREAD Thread;
+status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">PsLookupThreadByThreadId</span>(<span style="color:var(--astro-code-token-function)">ULongToHandle</span>(data<span style="color:var(--astro-code-token-keyword)">-&gt;</span>ThreadId)<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>Thread);
+<span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">NT_SUCCESS</span>(status)) <span style="color:var(--astro-code-token-keyword)">break</span>;
+
+<span style="color:var(--astro-code-token-function)">KeSetPriorityThread</span>((PKTHREAD)Thread<span style="color:var(--astro-code-token-punctuation)">,</span> data<span style="color:var(--astro-code-token-keyword)">-&gt;</span>Priority);
+<span style="color:var(--astro-code-token-function)">ObDereferenceObject</span>(Thread);
+<span style="color:var(--astro-code-token-function)">KdPrint</span>(
+    (<span style="color:var(--astro-code-token-string-expression)">"Thread Priority change for </span><span style="color:var(--astro-code-token-constant)">%d</span><span style="color:var(--astro-code-token-string-expression)"> to </span><span style="color:var(--astro-code-token-constant)">%d</span><span style="color:var(--astro-code-token-string-expression)"> succeeded!\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+      data<span style="color:var(--astro-code-token-keyword)">-&gt;</span>ThreadId<span style="color:var(--astro-code-token-punctuation)">,</span> data<span style="color:var(--astro-code-token-keyword)">-&gt;</span>Priority
+    )
+);
+<span style="color:var(--astro-code-token-keyword)">break</span>;
+</code></pre>
+<p>優先順位をセットした後に<code>ObDereferenceObject</code>マクロを呼び出しています。</p>
+<p>このマクロは引数で受け取ったオブジェクトの参照カウントをデクリメントするマクロですが、用途がいまいちよくわかりませんでした。</p>
+<p>参考：<a href="https://docs.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-obdereferenceobject">ObDereferenceObject macro (wdm.h) - Windows drivers | Microsoft Docs</a></p>
+<p>参照カウントとは、そのオブジェクトへの参照もしくはポインタがシステム内にいくつ存在しているかをカウントするもののようです。</p>
+<p>この参照カウントが0であれば、システム(たぶんGCなど)によって破棄することが許可されます。</p>
+<p>参考：<a href="https://ja.wikipedia.org/wiki/%E5%8F%82%E7%85%A7%E3%82%AB%E3%82%A6%E3%83%B3%E3%83%88">参照カウント - Wikipedia</a></p>
+<p>ここで<code>ObDereferenceObject</code>による参照カウントのデクリメントを行うのは、システムのリークを防ぐためです。</p>
+<p><code>PsLookupThreadByThreadId</code>は、受け取ったスレッドに対しての参照カウントをインクリメントします。</p>
+<p>そのため、終了時までに<code>ObDereferenceObject</code>によってデクリメントを行わないと参照カウントが増加したままになり、リークが発生します。</p>
+<p>これでカーネルドライバ側の実装を一通り追うことができました。</p>
+<p>クライアントの実装についてはこの記事では割愛します。</p>
+<p>詳しくやりたい方は<a href="https://amzn.to/3H3WMoe">Windowsカーネルドライバプログラミング</a>をご購入ください。</p>
+<h2 id="ドライバのインストール">ドライバのインストール</h2>
+<p>前の記事と同様の手順で、作成したドライバをシステムにインストールします。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">$ sc create second type<span style="color:var(--astro-code-token-keyword)">=</span> kernel binPath<span style="color:var(--astro-code-token-keyword)">=</span> C:\Driver\SecondDriver\SecondDriver.sys
+[<span style="color:var(--astro-code-token-keyword)">SC</span>] CreateService SUCCESS
+
+$ sc start second
+SERVICE_NAME: second
+        TYPE               : <span style="color:var(--astro-code-token-constant)">1</span>  KERNEL_DRIVER
+        STATE              : <span style="color:var(--astro-code-token-constant)">4</span>  RUNNING
+                                (STOPPABLE<span style="color:var(--astro-code-token-keyword)">,</span> NOT_PAUSABLE<span style="color:var(--astro-code-token-keyword)">,</span> IGNORES_SHUTDOWN)
+        WIN32_EXIT_CODE    : <span style="color:var(--astro-code-token-constant)">0</span>  (<span style="color:var(--astro-code-token-constant)">0x0</span>)
+        SERVICE_EXIT_CODE  : <span style="color:var(--astro-code-token-constant)">0</span>  (<span style="color:var(--astro-code-token-constant)">0x0</span>)
+        CHECKPOINT         : <span style="color:var(--astro-code-token-constant)">0x0</span>
+        WAIT_HINT          : <span style="color:var(--astro-code-token-constant)">0x0</span>
+        PID                : <span style="color:var(--astro-code-token-constant)">0</span>
+        FLAGS              :
+</code></pre>
+<p>このあと<code>WinObj</code>の<code>GLOBAL??</code>を確認すると、作成した<code>SecondDriver</code>のシンボリックリンクが存在していることが確認できます。</p>
+<p><img src="/media/2022-01-29-windows-windriver-002-irp/image-21.png" alt="image-21.png"></p>
+<p>ドライバがインストールできたので、クライアントアプリケーションを使ってスレッドの優先順位を設定してみます。</p>
+<p>今回は検証のためにメモ帳アプリのスレッドを操作することにしました。</p>
+<p>Proexpから、メモ帳のスレッドの優先順位が10に設定されていることがわかります。</p>
+<p><img src="/media/2022-01-29-windows-windriver-002-irp/image-22.png" alt="image-22.png"></p>
+<p>このスレッドを最大の優先順位である31に設定してみます。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">C:\Driver\<span style="color:var(--astro-code-token-function)">SecondDriverClient.exe</span> <span style="color:var(--astro-code-token-constant)">8616</span> <span style="color:var(--astro-code-token-constant)">31</span>
+</code></pre>
+<p>アプリケーションの実行が完了すると、このようにメモ帳スレッドの優先順位が31に変更されました。</p>
+<p><img src="/media/2022-01-29-windows-windriver-002-irp/image-23.png" alt="image-23.png"></p>
+<h2 id="カーネルデバッグで挙動を確認してみる">カーネルデバッグで挙動を確認してみる</h2>
+<p>さて、ここまでずいぶん時間がかかりましたが、ここからがようやく本題です。</p>
+<p>WinDbgからカーネルデバッグを行い、自作したカーネルドライバの動きを見てみたいと思います。</p>
+<p>カーネルデバッグの設定方法については過去にも紹介したので割愛します。</p>
+<p>参考：<a href="/windows-windbg-004-kernel-debug">WinDbgでWindows10環境のカーネルデバッグを行う最初の一歩</a></p>
+<p>参考：<a href="/windows-windriver-001-tutorial">Windowsカーネルドライバを自作してWinDbgで解析してみる</a></p>
+<h3 id="ブレークポイントを設定する">ブレークポイントを設定する</h3>
+<p>とりあえずカーネルデバッグを仕掛けたあと、<code>SecondDriver</code>のモジュールがロードされていることを確認します。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">kd<span style="color:var(--astro-code-token-keyword)">&gt;</span> lmDvmSecondDriver
+Browse full module list
+start             <span style="color:var(--astro-code-token-keyword)">end</span>                 module name
+fffff801<span style="color:var(--astro-code-token-keyword)">`</span><span style="color:var(--astro-code-token-constant)">18390000</span> fffff801<span style="color:var(--astro-code-token-keyword)">`</span><span style="color:var(--astro-code-token-constant)">18397000</span>   SecondDriver   (deferred)             
+    Image path: \<span style="color:var(--astro-code-token-keyword)">??</span>\C:\Driver\SecondDriver\SecondDriver.sys
+    Image name: SecondDriver.sys
+    Browse all global symbols  functions  <span style="color:var(--astro-code-token-keyword)">data</span>
+    Timestamp:        Sat Jan <span style="color:var(--astro-code-token-constant)">29</span> <span style="color:var(--astro-code-token-constant)">20</span>:<span style="color:var(--astro-code-token-constant)">08</span>:<span style="color:var(--astro-code-token-constant)">51</span> <span style="color:var(--astro-code-token-constant)">2022</span> (61F52043)
+    CheckSum:         0000EB8D
+    ImageSize:        <span style="color:var(--astro-code-token-constant)">00007000</span>
+    Translations:     <span style="color:var(--astro-code-token-constant)">0000.</span>04b0 <span style="color:var(--astro-code-token-constant)">0000.04e4</span> <span style="color:var(--astro-code-token-constant)">0409.</span>04b0 <span style="color:var(--astro-code-token-constant)">0409.04e4</span>
+    Information <span style="color:var(--astro-code-token-keyword)">from</span> resource tables:
+</code></pre>
+<p>ここまでソースコードを見てきた通り、クライアントからのIRPを受け取って実際に優先順位を変更する処理を行うのは<code>SecondDriverDeviceControl</code>です。</p>
+<p>そのため、<code>SecondDriverDeviceControl</code>にブレークポイントを仕掛けた状態でクライアントアプリケーションによる優先順位変更を実施します。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">kd<span style="color:var(--astro-code-token-keyword)">&gt;</span> bu SecondDriver<span style="color:var(--astro-code-token-keyword)">!</span>SecondDriverDeviceControl
+kd<span style="color:var(--astro-code-token-keyword)">&gt;</span> bl
+     <span style="color:var(--astro-code-token-constant)">0</span> e Disable Clear  fffff801<span style="color:var(--astro-code-token-keyword)">`</span><span style="color:var(--astro-code-token-constant)">18391040</span>  [<span style="color:var(--astro-code-token-keyword)">G</span>:\<span style="color:var(--astro-code-token-keyword)">Try2WinDbg</span>\<span style="color:var(--astro-code-token-keyword)">drivers</span>\<span style="color:var(--astro-code-token-keyword)">SecondDriverSample</span>\<span style="color:var(--astro-code-token-keyword)">SecondDriver</span>\<span style="color:var(--astro-code-token-keyword)">SecondDriver.cpp</span> @ <span style="color:var(--astro-code-token-constant)">18</span>]     <span style="color:var(--astro-code-token-constant)">0001</span> (<span style="color:var(--astro-code-token-constant)">0001</span>) SecondDriver<span style="color:var(--astro-code-token-keyword)">!</span>SecondDriverDeviceControl
+</code></pre>
+<p>先ほど同様にメモ帳を起動して、メモ帳のスレッドの優先順位を31に変更するよう、クライアントアプリケーションから要求を実行します。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">C:\Driver\<span style="color:var(--astro-code-token-function)">SecondDriverClient.exe</span> <span style="color:var(--astro-code-token-constant)">8520</span> <span style="color:var(--astro-code-token-constant)">31</span>
+</code></pre>
+<h3 id="irpを解析する">IRPを解析する</h3>
+<p>今回はソースウィンドウも出してみました。</p>
+<p>ブレークポイントで処理が停止したときに、ソースコードのどの箇所かが一目でわかるのでとても便利です。</p>
+<p><img src="/media/2022-01-29-windows-windriver-002-irp/image-24.png" alt="image-24.png"></p>
+<p>ソースウィンドウは非常に便利で、ソースコードからブレークポイントをさらに設定することができます。</p>
+<p>今回はクライアントアプリケーションから受け取ったIRPの情報を確認したいので、スタックロケーションの取得が終わった次の行にブレークポイントを設定します。</p>
+<p><img src="/media/2022-01-29-windows-windriver-002-irp/image-25.png" alt="image-25.png"></p>
+<p>今回は今までと趣向を変えて、GUI中心に解析をしてみようと思います。</p>
+<p>スタックロケーションの取得が終わった次の行に処理を進めた時点で、Localsウィンドウからスタックロケーションの情報を参照します。</p>
+<p>WinDbgのGUI上では、こんな感じで構造体の情報が整形されて確認できるようになります。</p>
+<p><img src="/media/2022-01-29-windows-windriver-002-irp/image-26.png" alt="image-26.png"></p>
+<p>アプリケーションから受け渡しされた引数は、デバイスコントロールルーチンに渡されたIRPの入力バッファに格納されているのでした。</p>
+<p>入力バッファの参照先を確認すると<code>0x1cefd9f6d8</code>であることがわかります。</p>
+<p><img src="/media/2022-01-29-windows-windriver-002-irp/image-27.png" alt="image-27.png"></p>
+<p>というわけで、メモリウィンドウから参照先のアドレスに格納されている値を見てみます。</p>
+<p><img src="/media/2022-01-29-windows-windriver-002-irp/image-28.png" alt="image-28.png"></p>
+<p>クライアントアプリケーションでは、受け取った引数は以下のように<code>atoi</code>関数で数値化され、ドライバルーチンに渡されます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">data.ThreadId <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">atoi</span>(argv[<span style="color:var(--astro-code-token-constant)">1</span>]);
+data.Priority <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">atoi</span>(argv[<span style="color:var(--astro-code-token-constant)">2</span>]);
+</code></pre>
+<p>C++の<code>atoi</code>関数は文字列を4バイトの<code>int</code>型の数値に変換します。</p>
+<p>そのため、メモリに格納されているデータも4バイト単位のリトルエンディアン形式で読むのがよさそうです。</p>
+<p>上記より、入力バッファの参照先のメモリに保存されている値は、以下の通りクライアントアプリケーションに与えた引数と一致していることがわかりました。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-constant)">0x2148</span> <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">8520</span>
+<span style="color:var(--astro-code-token-constant)">0x1F</span> <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">31</span>
+</code></pre>
+<p>WinDbgを使うと、カーネルドライバに渡されたIRPの情報も簡単に参照できるので非常に便利ですね。</p>
+<h2 id="まとめ">まとめ</h2>
+<p>さて、これで最低限の機能をそろえたカーネルドライバの実装と、デバッグによるIRPの解析に入門することができました。</p>
+<p>まだまだ先は長いですが、引き続きカーネルプログラミングとデバッグは続けていこうと思います。</p>
+<h2 id="参考書籍">参考書籍</h2>
+<ul>
+<li><a href="https://amzn.to/3H3WMoe">Windowsカーネルドライバプログラミング</a></li>
+</ul>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="windows-windriver-002-irp" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

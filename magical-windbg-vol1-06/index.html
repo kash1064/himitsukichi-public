@@ -1,0 +1,548 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Magical WinDbg VOL.1【6 章 プロセスダンプからユーザモードアプリケーションのメモリリーク事象を調査する】 | かえるのひみつきち</title><meta name="description" content="技術書典 15 で頒布した Magical WinDbg -雰囲気で楽しむ Windows ダンプ解析とトラブルシューティング- VOL.1 の WEB 版です。"><link rel="canonical" href="https://kashiwaba-yuki.com/magical-windbg-vol1-06/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/magical-windbg-vol1-06/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Magical WinDbg VOL.1【6 章 プロセスダンプからユーザモードアプリケーションのメモリリーク事象を調査する】 | かえるのひみつきち"><meta property="og:description" content="技術書典 15 で頒布した Magical WinDbg -雰囲気で楽しむ Windows ダンプ解析とトラブルシューティング- VOL.1 の WEB 版です。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/magical-windbg-vol1-06/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/magical-windbg-vol1.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>Magical WinDbg VOL.1【6 章 プロセスダンプからユーザモードアプリケーションのメモリリーク事象を調査する】</h1><time datetime="2023-11-15T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2023.11.15</time><div class="chips"><a href="/tag/magical-win-dbg/">Magical WinDbg</a><a href="/tag/windows/">Windows</a><a href="/tag/win-dbg/">WinDbg</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#もくじ">もくじ</a><a href="#メモリリーク事象の再現">メモリリーク事象の再現</a><a href="#プロセスダンプを取得する">プロセスダンプを取得する</a><a href="#プロセスダンプの例外コードを調べる">プロセスダンプの例外コードを調べる</a><a href="#ダンプファイルからメモリリーク事象を調査する前の準備">ダンプファイルからメモリリーク事象を調査する前の準備</a><a href="#プロセスダンプから-heap-領域を調査する">プロセスダンプから Heap 領域を調査する</a><a href="#メモリリークの原因箇所を特定する">メモリリークの原因箇所を特定する</a><a href="#各スレッドが実行している処理を解析する">各スレッドが実行している処理を解析する</a><a href="#6-章のまとめ">6 章のまとめ</a><a href="#各章へのリンク">各章へのリンク</a><a href="#footnote-label">Footnotes</a></details><div class="prose"><p>4 章と 5 章では、アプリケーションクラッシュダンプやフルメモリダンプから、プロセスやシステムがクラッシュした原因を調査しました。</p>
+<p>ここまでの章で確認した通り、ダンプファイルの作成時には通常、クラッシュの原因となった例外の情報が含まれます。</p>
+<p>そのため、<code>!analyze -v</code> などのコマンドによってダンプ生成時の例外情報を参照することで、クラッシュが発生した直接の原因(例外)を特定することは比較的容易です。</p>
+<p>しかし、クラッシュ以外の問題の原因をダンプファイルから調査する場合には、ダンプファイル作成時に収集される例外発生時の情報が調査の役に立たなくなるため、少々解析の難易度が上がります。</p>
+<p>6 章と 7 章では、クラッシュ以外の問題の発生をダンプファイルから調査する例として、ユーザモードアプリケーションのメモリリーク事象を使用します。</p>
+<p>本章では、メモリリーク事象を引き起こしているアプリケーションのプロセスダンプの解析を行います。</p>
+<!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%AF%E4%BA%8B%E8%B1%A1%E3%81%AE%E5%86%8D%E7%8F%BE">メモリリーク事象の再現</a></li>
+<li><a href="#%E3%83%97%E3%83%AD%E3%82%BB%E3%82%B9%E3%83%80%E3%83%B3%E3%83%97%E3%82%92%E5%8F%96%E5%BE%97%E3%81%99%E3%82%8B">プロセスダンプを取得する</a></li>
+<li><a href="#%E3%83%97%E3%83%AD%E3%82%BB%E3%82%B9%E3%83%80%E3%83%B3%E3%83%97%E3%81%AE%E4%BE%8B%E5%A4%96%E3%82%B3%E3%83%BC%E3%83%89%E3%82%92%E8%AA%BF%E3%81%B9%E3%82%8B">プロセスダンプの例外コードを調べる</a></li>
+<li><a href="#%E3%83%80%E3%83%B3%E3%83%97%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%81%8B%E3%82%89%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%AF%E4%BA%8B%E8%B1%A1%E3%82%92%E8%AA%BF%E6%9F%BB%E3%81%99%E3%82%8B%E5%89%8D%E3%81%AE%E6%BA%96%E5%82%99">ダンプファイルからメモリリーク事象を調査する前の準備</a></li>
+<li><a href="#%E3%83%97%E3%83%AD%E3%82%BB%E3%82%B9%E3%83%80%E3%83%B3%E3%83%97%E3%81%8B%E3%82%89-heap-%E9%A0%98%E5%9F%9F%E3%82%92%E8%AA%BF%E6%9F%BB%E3%81%99%E3%82%8B">プロセスダンプから Heap 領域を調査する</a></li>
+<li><a href="#%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%AA%E3%83%BC%E3%82%AF%E3%81%AE%E5%8E%9F%E5%9B%A0%E7%AE%87%E6%89%80%E3%82%92%E7%89%B9%E5%AE%9A%E3%81%99%E3%82%8B">メモリリークの原因箇所を特定する</a></li>
+<li><a href="#%E5%90%84%E3%82%B9%E3%83%AC%E3%83%83%E3%83%89%E3%81%8C%E5%AE%9F%E8%A1%8C%E3%81%97%E3%81%A6%E3%81%84%E3%82%8B%E5%87%A6%E7%90%86%E3%82%92%E8%A7%A3%E6%9E%90%E3%81%99%E3%82%8B">各スレッドが実行している処理を解析する</a></li>
+<li><a href="#6-%E7%AB%A0%E3%81%AE%E3%81%BE%E3%81%A8%E3%82%81">6 章のまとめ</a></li>
+<li><a href="#%E5%90%84%E7%AB%A0%E3%81%B8%E3%81%AE%E3%83%AA%E3%83%B3%E3%82%AF">各章へのリンク</a></li>
+</ul>
+<h2 id="メモリリーク事象の再現">メモリリーク事象の再現</h2>
+<p>まずは、解析対象のプロセスダンプを取得するためにメモリリーク事象を発生させましょう。</p>
+<p>前章までと同じく、D4C.exe を使用して問題を再現します。</p>
+<p>D4C.exe を起動し、最初のメニューで 2 を入力してメモリリーク事象の再現を開始します。</p>
+<p><img src="/media/MagicalWinDbgv1/mem-leak-001.png" alt="D4C.exe でユーザモードメモリリーク事象の再現"></p>
+<p>実行が始まると、D4C.exe のプロセスのプライベートなメモリが次々と割り当てられ、プロセスの仮想メモリ<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref="" aria-describedby="footnote-label">1</a></sup>領域がリークしていきます。</p>
+<p>アプリケーションの仮想メモリ領域が肥大化すると、最終的には RDP 接続がブラックアウトして切断されたり、システム操作やデスクトップ GUI の描画が遅延するなど深刻な問題が発生する場合があります。</p>
+<p>ちなみに、D4C.exe の実行後にプロセスの仮想メモリがリークしていく様子は、Sysinternals に含まれる Process Explorer を使用することで確認できます。</p>
+<p>また、システム全体で割り当てられた仮想メモリが増大している様子は、タスクマネージャを使用することで確認できます。</p>
+<p>以下は、実際にユーザモードのメモリリーク事象を再現しているタイミングで Process Explorer とタスクマネージャを起動した際の画面キャプチャです。</p>
+<p><img src="/media/MagicalWinDbgv1/mem-leak-002.png" alt="ユーザモードメモリリーク事象発生時のメモリリソース"></p>
+<p>Process Explorer では、D4C.exe 行の [Private Bytes] 列のサイズが時間とともに増大していく様子を確認できます。</p>
+<p>また、タスクマネージャの [パフォーマンス] タブでも、コミット済みの仮想メモリのサイズが増大していることを確認できます。</p>
+<p>なお、プロセスのメモリ消費量については、Process Explorer やタスクマネージャ以外にも、リソースモニターや VMMap、Process Hacker など様々なツールで調べることが可能です。</p>
+<p>そのため、メモリリークが疑われる状況の場合には、環境や好みに合わせて好きなツールを使用すると良いでしょう。</p>
+<h2 id="プロセスダンプを取得する">プロセスダンプを取得する</h2>
+<p>D4C.exe を使用してアプリケーションのメモリリーク事象を再現できたので、次は解析用のプロセスダンプの取得を行います。</p>
+<p>メモリリークのようなアプリケーションクラッシュを伴わない問題の場合は、4 章のように自動的にアプリケーションクラッシュダンプが生成されません。</p>
+<p>そのため、問題が発生しているタイミングで任意のツールを使用してプロセスのダンプファイルを取得する必要があります。</p>
+<p>プロセスのダンプファイルを取得できるツールはいくつもありますが、本書では Sysinternals に含まれる Process Explorer と Procdump を使用します。</p>
+<p>まずは Process Explorer を使用してダンプファイルを取得します。</p>
+<p>先ほどプロセスのメモリ使用量を調査した場合と同じく、管理者権限で Process Explorer を起動します。</p>
+<p>続いて、プロセスの一覧から D4C.exe の行を右クリックし、[Create Dump]&gt;[Create Full Dump...] をクリックします。</p>
+<p><img src="/media/MagicalWinDbgv1/mem-leak-003.png" alt="Process Explorer を使用してプロセスダンプを取得"></p>
+<p>するとファイルエクスプローラのウインドウが起動するので、任意のフォルダにダンプファイルを保存してください。</p>
+<p>プロセスのフルダンプ取得に成功した場合、指定のフォルダ内に Process Explorer の [Private Bytes] 列で確認したプロセスのメモリサイズとほぼ同等のサイズのダンプファイルが生成されます。</p>
+<p>Process Explorer でダンプファイルを取得した場合、D4C.exe のアプリケーションは終了されないため、[Ctrl+C] キーを使用して手動でアプリケーションを終了します。</p>
+<p>これで解析用のプロセスダンプを取得できましたが、同等のダンプファイルは Procdump を使用することでも取得できます。</p>
+<p>Procdump の使用方法は非常に簡単です。</p>
+<p>D4C.exe のプロセスダンプを取得する場合、管理者権限で起動したコマンドプロンプトで以下のコマンドを実行します。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-function)">procdump.exe</span> <span style="color:var(--astro-code-token-keyword)">-</span>ma <span style="color:var(--astro-code-token-keyword)">-</span>w <span style="color:var(--astro-code-token-function)">D4C.exe</span>
+</code></pre>
+<p>上記のコマンドを実行すると、カレントフォルダにプロセスダンプが生成されます。</p>
+<p><code>-ma</code> オプションでは、取得するダンプの種類をフルダンプに指定しています。</p>
+<p>また、<code>-w</code> オプションでは、ダンプファイルを取得するプロセス名を指定します。</p>
+<p>本書では使用しませんが、Procdump を使用してアプリケーションのプロセスダンプを取得する場合は、アプリケーションハングの発生や、CPU やメモリサイズのしきい値など、プロセスダンプの取得条件を細かく定義できます。</p>
+<p>そのため、問題の再現条件がタイミングが不明な場合には、Procdump を使用して任意の条件でプロセスダンプを取得することで、問題の調査に必要なダンプファイルをスムーズに取得できます。</p>
+<p>Procdump のオプション一覧については公開情報の記載を参照してください。</p>
+<br>
+<p>ProcDump:</p>
+<p><a href="https://learn.microsoft.com/ja-jp/sysinternals/downloads/procdump">https://learn.microsoft.com/ja-jp/sysinternals/downloads/procdump</a></p>
+<br>
+<h2 id="プロセスダンプの例外コードを調べる">プロセスダンプの例外コードを調べる</h2>
+<p>解析用のプロセスダンプを取得できたので、メモリリーク事象の調査を始めていきます。</p>
+<p>4 章と同じく WinDbg にプロセスダンプをロードし、例外コードを調べるところから解析を始めていきます。</p>
+<p>使用するダンプファイルは Process Explorer と Procdump どちらで取得したものでも構いません。</p>
+<p>以下の通り、どちらの方法で取得したプロセスダンプも <code>.exr -1</code> コマンドで取得できる例外情報は同じです。</p>
+<pre><code># Process Explorer で取得したプロセスダンプの例外コード
+0:000&gt; .exr -1
+ExceptionAddress: 0000000000000000
+   ExceptionCode: 80000003 (Break instruction exception)
+  ExceptionFlags: 00000000
+NumberParameters: 0
+
+# Procdump で取得したプロセスダンプの例外コード
+0:000&gt; .exr -1
+ExceptionAddress: 0000000000000000
+   ExceptionCode: 80000003 (Break instruction exception)
+  ExceptionFlags: 00000000
+NumberParameters: 0
+</code></pre>
+<p>ここで、取得したプロセスダンプに記録されている例外コードが 0x80000003 であることがわかります。</p>
+<p>公式ドキュメント<sup><a href="#user-content-fn-2" id="user-content-fnref-2" data-footnote-ref="" aria-describedby="footnote-label">2</a></sup>の記載を参照すると、この例外コードはブレークポイントの検出に関するものであることがわかります。</p>
+<p>また、<code>.exr -1</code> コマンドの出力結果にも <code>Break instruction exception</code> と記載されている通り、この例外はブレークポイントに関連していることがわかります。</p>
+<p>しかし、当然ですが D4C.exe にはブレークポイントはハードコードされていません。</p>
+<p>つまり、この例外はダンプファイルを生成するために Process Explorer や Procdump が強制的に引き起こしたものであると判断できます。</p>
+<p>このように、クラッシュを伴わない問題の調査をするためにダンプファイルを生成する場合、ツールが意図的に例外を発生させます。</p>
+<p>そのため、今回のメモリリーク事象のような、クラッシュを伴わない問題をダンプファイルを解析する場合には、 <code>.exr -1</code> や <code>!analyze -v</code> で取得できる例外情報は役に立たなくなることに注意が必要です。</p>
+<h2 id="ダンプファイルからメモリリーク事象を調査する前の準備">ダンプファイルからメモリリーク事象を調査する前の準備</h2>
+<p>では、ダンプファイルの例外情報が役に立たない場合、どのように解析を進めていけばよいでしょうか。</p>
+<p>一般的に、ダンプファイルの取得前にある程度問題の原因箇所を絞りこんでおくことが重要です。</p>
+<p>例えば、今回の場合だとダンプファイルを解析する前に、 Process Explorer やタスクマネージャ、またはリソースモニターなどによってすでに D4C.exe のメモリリークが発生していることを特定済みであることを前提としています。</p>
+<p>また、ダンプファイルの解析を行う前には、D4C.exe のプロセスに割り当てられたメモリ領域のうち、具体的にどの領域が肥大化しているのかを特定しておくとよいでしょう。</p>
+<p>ユーザモードプロセスの仮想アドレス領域に割り当てられた各セクションについては、Sysinternals の VMMap を使用することで以下のように分類されていることを確認できます。<sup><a href="#user-content-fn-3" id="user-content-fnref-3" data-footnote-ref="" aria-describedby="footnote-label">3</a></sup></p>
+<ul>
+<li>Image</li>
+<li>Mapped File</li>
+<li>Shareable</li>
+<li>Heap</li>
+<li>Managed Heap</li>
+<li>Stack</li>
+<li>Private Data</li>
+</ul>
+<p>Image 領域は実行可能なイメージなどをマッピングするために割り当てられています。</p>
+<p>また、Mapped File 領域はメモリにマッピングされたデータファイル用に割り当てられた領域です。</p>
+<p>Shareable 領域には、Image 領域や Mapped File 領域にマッピングされなかった共有可能なメモリが割り当てられます。</p>
+<p>Heap 領域はこのプロセスの所有するヒープ用のメモリ領域です。(Managed Heap は CLR によって割り当てられる領域なので、.Net を使用しないプロセスの場合には何も表示されません。)</p>
+<p>一般にユーザモードアプリケーションのメモリリークが発生する場合、この Heap 領域のサイズが増大します。</p>
+<p>そして、Stack 領域はプロセス内の各実行スレッドが持つスタック用の領域であり、Private Data 領域はスタックとヒープ以外のメモリ割り当てに使用されます。</p>
+<p>以下は、VMMap でアプリケーションのメモリリークが発生する前の状態の D4C.exe プロセスの情報を参照した結果です。</p>
+<p><img src="/media/MagicalWinDbgv1/mem-leak-004.png" alt="VMMap で起動直後のプロセスを調査"></p>
+<p>2 番のメニューを選択してアプリケーションのメモリリーク事象を再現した後に VMMap の表示を更新すると、以下のようにプロセスのメモリ空間の中で Heap 領域(オレンジの領域)が大きく増大していることを確認できます。</p>
+<p><img src="/media/MagicalWinDbgv1/mem-leak-005.png" alt="VMMap でメモリリーク事象発生後のプロセスを調査"></p>
+<p>また、WinDbg でダンプファイルからプロセスのメモリ使用状況を確認する必要がある場合は、<code>!address</code> 拡張機能を使用できます。</p>
+<p><img src="/media/MagicalWinDbgv1/mem-leak-007.png" alt="!address コマンドの出力結果"></p>
+<p>上記のように、<code>!address</code> コマンドの出力結果からも、プロセス内で非常に多くのヒープ領域が確保されていることがわかります。</p>
+<p>ちなみに、<code>!address</code> コマンドの出力結果は非常に多いので、統計情報を収集できる <code>!address -summary</code> コマンドを使用するとより簡単に調査を行うことができます。</p>
+<p><img src="/media/MagicalWinDbgv1/mem-leak-008.png" alt="!address -summary コマンドの出力結果"></p>
+<p>このように、プロセスダンプをロードした WinDbg で <code>!address -summary</code> コマンドを実行することでも、プロセス内で割り当てられた Heap 領域が肥大化している状況を確認できます。</p>
+<p>これで、D4C.exe のメモリリーク事象は Heap 領域の肥大化が原因で発生している可能ことを特定できました。</p>
+<h2 id="プロセスダンプから-heap-領域を調査する">プロセスダンプから Heap 領域を調査する</h2>
+<p>前項で、D4C.exe のメモリリーク事象の原因は、ユーザモードプロセス内の Heap 領域の肥大化であることを確認しました。</p>
+<p>Windows システムで稼働するアプリケーションはヒープマネージャと呼ばれるコンポーネントによって管理されており、一般的に Windows API の HeapCreate 関数<sup><a href="#user-content-fn-4" id="user-content-fnref-4" data-footnote-ref="" aria-describedby="footnote-label">4</a></sup>や HeapAlloc 関数<sup><a href="#user-content-fn-5" id="user-content-fnref-5" data-footnote-ref="" aria-describedby="footnote-label">5</a></sup>を使用してヒープの作成や割り当てを行います。<sup><a href="#user-content-fn-6" id="user-content-fnref-6" data-footnote-ref="" aria-describedby="footnote-label">6</a></sup></p>
+<p>WinDbg でアプリケーションのプロセスダンプからヒープ領域の解析を行う場合には、<code>!heap</code> 拡張機能<sup><a href="#user-content-fn-7" id="user-content-fnref-7" data-footnote-ref="" aria-describedby="footnote-label">7</a></sup>を使用できます。</p>
+<p>今回取得したメモリリーク事象発生時のプロセスダンプを WinDbg にロードし、<code>!heap</code> コマンドを実行したところ、以下のように 3 つの NT Heap がプロセス内に存在していることを確認できます。</p>
+<pre><code>0:000&gt; !heap
+        Heap Address      NT/Segment Heap
+         1f1adb90000              NT Heap
+         1f1ada70000              NT Heap
+         1f1adf50000              NT Heap
+</code></pre>
+<p>NT Heap は Windows のアプリケーションで既定で使用されるヒープです。</p>
+<p>Windows アプリケーションが使用するヒープには NT Heap の他に Windows 10 / Windows Server 2016 から追加されたセグメントヒープがあります<sup><a href="#user-content-fn-8" id="user-content-fnref-8" data-footnote-ref="" aria-describedby="footnote-label">8</a></sup>が、本書ではセグメントヒープは使用しないため、以降のヒープについてはすべて NT Heap を指すものとします。</p>
+<p><code>!heap</code> コマンドによってプロセス内に 3 つのヒープが存在することを確認できたので、次は <code>-S</code> オプションを使用して各ヒープの概要情報を表示します。</p>
+<p><img src="/media/MagicalWinDbgv1/app-heap-001.png" alt="!heap -S コマンドでヒープの概要情報を表示"></p>
+<p><code>!heap -S</code> コマンドの出力結果を見ると、3 つのヒープのうち <code>0x1f1adb90000</code> のヒープのサイズが非常に大きくなっており、このヒープが肥大化していることがわかります。</p>
+<p>また、異なる観点での情報を得るため <code>!heap -a</code> コマンドを実行してみます。</p>
+<p><img src="/media/MagicalWinDbgv1/app-heap-002.png" alt="!heap -a コマンドでヒープのセグメント情報を表示"></p>
+<p><code>!heap -a</code> コマンドを実行してみると、<code>!heap -S</code> コマンドで確認した <code>0x1f1adb90000</code> のヒープに 84 個のセグメントが存在していることを確認できます。(<code>Segment at</code> から始まる行が 1 つのセグメントと対応します)</p>
+<p>Windows システムでは、NT Heap は <code>ntdll!_HEAP</code> 構造体によって管理されます。<sup><a href="#user-content-fn-9" id="user-content-fnref-9" data-footnote-ref="" aria-describedby="footnote-label">9</a></sup></p>
+<p>プロセスダンプをロードした WinDbg で <code>dt ntdll!_HEAP</code> コマンドを実行して <code>ntdll!_HEAP</code> 構造体の情報を参照してみます。</p>
+<pre><code>0:000&gt; dt ntdll!_HEAP
+  +0x000 Segment          : _HEAP_SEGMENT
+  +0x000 Entry            : _HEAP_ENTRY
+  +0x010 SegmentSignature : Uint4B
+  +0x014 SegmentFlags     : Uint4B
+  +0x018 SegmentListEntry : _LIST_ENTRY
+  +0x028 Heap             : Ptr64 _HEAP
+  +0x030 BaseAddress      : Ptr64 Void
+  +0x038 NumberOfPages    : Uint4B
+  +0x040 FirstEntry       : Ptr64 _HEAP_ENTRY
+  +0x048 LastValidEntry   : Ptr64 _HEAP_ENTRY
+{{ 省略 }}
+</code></pre>
+<p>上記のように、<code>ntdll!_HEAP</code> 構造体は <code>ntdll!_HEAP_SEGMENT</code> 構造体と <code>ntdll!_HEAP_ENTRY</code> 構造体から始まっています。</p>
+<p>さらに、<code>ntdll!_HEAP_SEGMENT</code> 構造体と <code>ntdll!_HEAP_ENTRY</code> 構造体の情報を参照してみます。</p>
+<pre><code># ntdll!_HEAP_SEGMENT の構造体情報をダンプ
+0:000&gt; dt ntdll!_HEAP_SEGMENT
+ +0x000 Entry            : _HEAP_ENTRY
+ +0x010 SegmentSignature : Uint4B
+ +0x014 SegmentFlags     : Uint4B
+ +0x018 SegmentListEntry : _LIST_ENTRY
+ +0x028 Heap             : Ptr64 _HEAP
+ +0x030 BaseAddress      : Ptr64 Void
+ +0x038 NumberOfPages    : Uint4B
+ +0x040 FirstEntry       : Ptr64 _HEAP_ENTRY
+ +0x048 LastValidEntry   : Ptr64 _HEAP_ENTRY
+ +0x050 NumberOfUnCommittedPages : Uint4B
+ +0x054 NumberOfUnCommittedRanges : Uint4B
+ +0x058 SegmentAllocatorBackTraceIndex : Uint2B
+ +0x05a Reserved         : Uint2B
+ +0x060 UCRSegmentList   : _LIST_ENTRY
+
+# ntdll!_HEAP_ENTRY の構造体情報をダンプ
+0:000&gt; dt ntdll!_HEAP_ENTRY 
+ +0x000 UnpackedEntry    : _HEAP_UNPACKED_ENTRY
+ +0x000 PreviousBlockPrivateData : Ptr64 Void
+ +0x008 Size             : Uint2B
+ +0x00a Flags            : UChar
+ +0x00b SmallTagIndex    : UChar
+ +0x008 SubSegmentCode   : Uint4B
+ +0x00c PreviousSize     : Uint2B
+ +0x00e SegmentOffset    : UChar
+ +0x00e LFHFlags         : UChar
+ +0x00f UnusedBytes      : UChar
+ +0x008 CompactHeader    : Uint8B
+ +0x000 ExtendedEntry    : _HEAP_EXTENDED_ENTRY
+ +0x000 Reserved         : Ptr64 Void
+ +0x008 FunctionIndex    : Uint2B
+ +0x00a ContextValue     : Uint2B
+ +0x008 InterceptorValue : Uint4B
+ +0x00c UnusedBytesLength : Uint2B
+ +0x00e EntryOffset      : UChar
+ +0x00f ExtendedBlockSignature : UChar
+ +0x000 ReservedForAlignment : Ptr64 Void
+ +0x008 Code1            : Uint4B
+ +0x00c Code2            : Uint2B
+ +0x00e Code3            : UChar
+ +0x00f Code4            : UChar
+ +0x00c Code234          : Uint4B
+ +0x008 AgregateCode     : Uint8B
+</code></pre>
+<p>上記の情報から、<code>ntdll!_HEAP</code> 構造体は <code>ntdll!_HEAP_ENTRY</code> 構造体を含む <code>ntdll!_HEAP_SEGMENT</code> 構造体から構成されていることがわかります。</p>
+<p>Windows のバージョンが XP 以下の場合は、<code>ntdll!_HEAP_ENTRY</code> 構造体の Size の値を 8 倍したアドレスを加算していくことでプロセス内の特定のヒープセグメント内の <code>ntdll!_HEAP_ENTRY</code> 構造体を辿ることができます。<sup><a href="#user-content-fn-10" id="user-content-fnref-10" data-footnote-ref="" aria-describedby="footnote-label">10</a></sup></p>
+<p>しかし、Vista 以降のバージョンでは ASLR によるプロセスヒープのランダム化が行われているため、この方法は使用できません。<sup><a href="#user-content-fn-11" id="user-content-fnref-11" data-footnote-ref="" aria-describedby="footnote-label">11</a></sup></p>
+<p>そのため、ヒープセグメント内の <code>ntdll!_HEAP_ENTRY</code> 構造体を辿るためには、<code>!heap</code> 拡張機能を使用します。</p>
+<p>まずは、今回肥大化が発生しているヒープのアドレスである <code>0x1f1adb90000</code> を指定し、<code>!heap -a 0x1f1adb90000</code> コマンドによってこのヒープ内の情報を取得しました。(ヒープの ID を使用して <code>!heap -a 1</code> コマンドを実行することでも同等の出力を得られます。)</p>
+<p>このコマンドの出力結果は非常に多いので、必要に応じて <code>.logopen</code> コマンドによるファイルへの出力設定を実施しておくと良いでしょう。(<code>.logopen</code> コマンドについては本書の「付録A: WinDbg の Tips」に記載しています。)</p>
+<p>実際にプロセスダンプをロードした WinDbg で <code>!heap -a 0x1f1adb90000</code> コマンドを実行してみると、このヒープ内の 84 個のヒープセグメントと、その中のヒープエントリを列挙することができました。</p>
+<p>以下は、84 番目のヒープセグメントとその中のヒープエントリに関する出力結果です。</p>
+<pre><code># 84 番目のヒープセグメントとその中のヒープエントリに関する出力結果のみ抜粋
+Segment83 at fbec0000:
+  Flags:           00000000
+  Base:            1f1fbec0000
+  First Entry:     fbec0070
+  Last Entry:      1f1fce8f000
+  Total Pages:     00000fcf
+  Total UnCommit:  00000b5b
+  Largest UnCommit:00000000
+  UnCommitted Ranges: (1)
+
+Heap entries for Segment83 in Heap 000001f1adb90000
+  address: psize . size  flags   state (requested size)
+  000001f1fbec0000: 00000 . 00070 [101] - busy (6f)
+  000001f1fbec0070: 00070 . 41f90 [101] - busy (41f80) Internal 
+  000001f1fbf02000: 41f90 . 42010 [101] - busy (41ff0) Internal 
+  000001f1fbf44010: 42010 . 41ff0 [101] - busy (41fe0) Internal 
+  000001f1fbf86000: 41ff0 . 42010 [101] - busy (41ff0) Internal 
+  000001f1fbfc8010: 42010 . 41ff0 [101] - busy (41fe0) Internal 
+  000001f1fc00a000: 41ff0 . 42010 [101] - busy (41ff0) Internal 
+  000001f1fc04c010: 42010 . 00400 [101] - busy (3f0) Internal 
+  000001f1fc04c410: 00400 . 41bf0 [101] - busy (41be0) Internal 
+  000001f1fc08e000: 41bf0 . 42010 [101] - busy (41ff0) Internal 
+  000001f1fc0d0010: 42010 . 41ff0 [101] - busy (41fe0) Internal 
+  000001f1fc112000: 41ff0 . 42010 [101] - busy (41ff0) Internal 
+  000001f1fc154010: 42010 . 41ff0 [101] - busy (41fe0) Internal 
+  000001f1fc196000: 41ff0 . 42010 [101] - busy (41ff0) Internal 
+  000001f1fc1d8010: 42010 . 41ff0 [101] - busy (41fe0) Internal 
+  000001f1fc21a000: 41ff0 . 42010 [101] - busy (41ff0) Internal 
+  000001f1fc25c010: 42010 . 41ff0 [101] - busy (41fe0) Internal 
+  000001f1fc29e000: 41ff0 . 42010 [101] - busy (41ff0) Internal 
+  000001f1fc2e0010: 42010 . 41ff0 [101] - busy (41fe0) Internal 
+  000001f1fc322000: 41ff0 . 11fc0 [100]
+  000001f1fc333fc0: 11fc0 . 00040 [111] - busy (3d)
+  000001f1fc334000:      00b5b000      - uncommitted bytes.
+</code></pre>
+<p>プログラムがプロセスが割り当てたヒープに情報を書き込む場合、書き込まれたデータは、各ヒープエントリのヘッダ以降のメモリ領域に記録されます。<sup><a href="#user-content-fn-12" id="user-content-fnref-12" data-footnote-ref="" aria-describedby="footnote-label">12</a></sup></p>
+<p>実際に、<code>!heap -a 0x1f1adb90000</code> コマンドで特定したいくつかのヒープエントリのアドレスを指定して 0x100 程度のメモリをダンプしてみると、以下のように <code>==&gt; Allocated addr: &lt;Address&gt;</code> という文字列が各ヒープエントリに書き込まれていることを特定できます。</p>
+<p><img src="/media/MagicalWinDbgv1/app-heap-003.png" alt="ヒープエントリのアドレスのメモリ情報をダンプ"></p>
+<h2 id="メモリリークの原因箇所を特定する">メモリリークの原因箇所を特定する</h2>
+<p>ダンプファイルから割り当てられたヒープ領域の解析を行った結果、<code>==&gt; Allocated addr: &lt;Address&gt;</code> という文字列が格納されたヒープ領域が解放されていないためにメモリリークが発生している可能性が高いことを特定しました。</p>
+<p>メモリリークのような問題は、よほど断続的にメモリの割り当てが発生していない限り、ダンプファイルの採取時のコールスタックに情報が記録されることは稀です。</p>
+<p>そのため、基本的にはダンプファイルの解析よりも、ライブデバッグやソースコードの参照、またはアプリケーションのリバースエンジニアリングによる解析を行う方が効率的な場合が多いです。</p>
+<p>ただし、本書ではできる限りダンプファイルの解析を通してメモリリークの発生原因となる処理を特定していきます。</p>
+<p>まず、WinDbg でプロセスダンプファイルをロードした状態で <code>k</code> コマンドを実行してスタックバックトレースを出力してみます。</p>
+<pre><code>0:000&gt; k
+ # Child-SP          RetAddr               Call Site
+00 0000003d`d1eff6e8 00007ffa`382d30ce     ntdll!NtWaitForSingleObject+0x14
+01 0000003d`d1eff6f0 00007ff6`dfe213b9     KERNELBASE!WaitForSingleObjectEx+0x8e
+02 0000003d`d1eff790 00007ff6`dfe21a40     D4C+0x13b9
+03 0000003d`d1effa50 00007ffa`38b17344     D4C+0x1a40
+04 0000003d`d1effa90 00007ffa`3a9c26b1     kernel32!BaseThreadInitThunk+0x14
+05 0000003d`d1effac0 00000000`00000000     ntdll!RtlUserThreadStart+0x21
+</code></pre>
+<p>残念ながら、ヒープの割り当てに使用される HeapAlloc 関数などの呼び出しはスタックバックトレースには記録されていませんでした。</p>
+<p>しかし、4 章や 5 章では扱いませんでしたが、一般的なアプリケーションの多くはマルチスレッドで実行されています。</p>
+<p>WinDbg にプロセスダンプをロードした状態で <code>k</code> コマンドを実行した際に取得できる情報は、プロセスのメインスレッドのスタックバックトレースのみですので、念のため他のスレッドのスタックバックトレースも調査してみましょう。</p>
+<p>ユーザモードプロセス内で稼働するスレッドは <code>!threads</code> 拡張機能<sup><a href="#user-content-fn-13" id="user-content-fnref-13" data-footnote-ref="" aria-describedby="footnote-label">13</a></sup>を使用することで列挙できます。</p>
+<p><img src="/media/MagicalWinDbgv1/app-memleak-thread-001.png" alt="!threads コマンドの実行結果"></p>
+<p>今回の解析対象のプロセスダンプをロードした状態で <code>!threads</code> コマンドを実行すると、上記のようにメインスレッド(ID:0 のスレッド)に加えて、2 つのスレッドが作成されていることを確認できます。(<code>!threads</code> コマンド実行時に <code>No export threads found</code> が表示される場合は、一度 <code>!analyze -v</code> コマンドを実行してみてください)</p>
+<p>現在のプロセスコンテキストで稼働するすべてのスレッドのスタックバックトレースを参照したい場合、<code>~*k</code> コマンドを使用します。</p>
+<p>また、<code>~1k</code> や <code>~2k</code> のように、特定のスレッドのインデックスを指定することも可能です。</p>
+<p>さらに、特定のスレッドのインデックスを指定して <code>~1s</code> や <code>~2s</code> コマンドを実行することで、現在のスレッドコンテキストを変更することも可能です。</p>
+<p>つまり、<code>~1s; k</code> コマンドを実行することでも、<code>~1k</code> コマンドと同じく、インデックスが 1 のスレッドのスタックバックトレースを参照することが可能です。</p>
+<br>
+<p>~s (現在のスレッドの設定):</p>
+<p><a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-s--set-current-thread-">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-s--set-current-thread-</a></p>
+<br>
+<p>今回は <code>~*k</code> コマンドによってすべてのスレッドのスタックバックトレースをまとめて出力してみます。</p>
+<pre><code>0:000&gt; ~*k
+
+.  0  Id: 159c.10d4 Suspend: 0 Teb: 0000003d`d1ce8000 Unfrozen
+ # Child-SP          RetAddr               Call Site
+00 0000003d`d1eff6e8 00007ffa`382d30ce     ntdll!NtWaitForSingleObject+0x14
+01 0000003d`d1eff6f0 00007ff6`dfe213b9     KERNELBASE!WaitForSingleObjectEx+0x8e
+02 0000003d`d1eff790 00007ff6`dfe21a40     D4C+0x13b9
+03 0000003d`d1effa50 00007ffa`38b17344     D4C+0x1a40
+04 0000003d`d1effa90 00007ffa`3a9c26b1     kernel32!BaseThreadInitThunk+0x14
+05 0000003d`d1effac0 00000000`00000000     ntdll!RtlUserThreadStart+0x21
+
+   1  Id: 159c.2390 Suspend: 0 Teb: 0000003d`d1cf0000 Unfrozen
+ # Child-SP          RetAddr               Call Site
+00 0000003d`d22fe838 00007ffa`382fb4ee     ntdll!NtDelayExecution+0x14
+01 0000003d`d22fe840 00007ff6`dfe21680     KERNELBASE!SleepEx+0x9e
+02 0000003d`d22fe8e0 00007ffa`38b17344     D4C+0x1680
+03 0000003d`d22ff930 00007ffa`3a9c26b1     kernel32!BaseThreadInitThunk+0x14
+04 0000003d`d22ff960 00000000`00000000     ntdll!RtlUserThreadStart+0x21
+
+   2  Id: 159c.1018 Suspend: 0 Teb: 0000003d`d1cf2000 Unfrozen
+ # Child-SP          RetAddr               Call Site
+00 0000003d`d23fea68 00007ffa`382fb4ee     ntdll!NtDelayExecution+0x14
+01 0000003d`d23fea70 00007ff6`dfe21680     KERNELBASE!SleepEx+0x9e
+02 0000003d`d23feb10 00007ffa`38b17344     D4C+0x1680
+03 0000003d`d23ffb60 00007ffa`3a9c26b1     kernel32!BaseThreadInitThunk+0x14
+04 0000003d`d23ffb90 00000000`00000000     ntdll!RtlUserThreadStart+0x21
+</code></pre>
+<p>上記の出力結果から、インデックスが 1 と 2 のスレッドがそれぞれ同じように <code>D4C+0x1680</code> から <code>KERNELBASE!SleepEx</code> 関数を呼び出していることがわかります。</p>
+<p>しかし、このままではどのスレッドから解析を進めるべきかを決められません。</p>
+<p>そのため、少し違うアプローチで各スレッドの情報を調査してみましょう。</p>
+<p>WinDbg では <code>!runaway</code> 拡張機能<sup><a href="#user-content-fn-14" id="user-content-fnref-14" data-footnote-ref="" aria-describedby="footnote-label">14</a></sup>を使用することで各スレッドによって消費された時間に関する情報を取得できます。</p>
+<p>今回取得したダンプファイルをロードした WinDbg で <code>!runaway 7</code> コマンドを実行してみると以下の出力を得られます。(<code>7</code> は、<code>!runaway</code> 拡張機能を使用してユーザモードで消費した時間、およびカーネルモードで消費した時間、そして各スレッドが作成されてから経過した時間のすべての情報を出力するためのオプションフラグです)</p>
+<pre><code>0:000&gt; !runaway 7
+
+User Mode Time
+Thread       Time
+  1:2390     0 days 0:00:27.031
+  2:1018     0 days 0:00:11.093
+  0:10d4     0 days 0:00:00.000
+
+Kernel Mode Time
+Thread       Time
+  1:2390     0 days 0:01:38.703
+  2:1018     0 days 0:00:01.703
+  0:10d4     0 days 0:00:00.000
+
+Elapsed Time
+Thread       Time
+  0:10d4     0 days 0:30:53.547
+  1:2390     0 days 0:30:45.242
+  2:1018     0 days 0:30:45.242
+</code></pre>
+<p>上記の <code>!runaway 7</code> コマンドの出力結果を参照すると、インデックス 1 のスレッドが極端に多くのカーネル時間を消費していることがわかります。</p>
+<p>一般に、メモリリークなどのシステムパフォーマンスに関わる問題は、より多くのシステムリソースを消費しているスレッド(=より多くの実行時間を消費しているスレッド)の動作に起因していることが多いです。</p>
+<p>また、ヒープの割り当てなど、メモリの操作に関わる処理は基本的にカーネルモードで実行されます。</p>
+<p>そのため、より多くのカーネル時間を消費しているインデックス 1 のスレッドが問題の原因である可能性が高いため、優先的に調査を実施していくことにします。</p>
+<p>ちなみに、プロセス内で稼働するスレッドの数や実行時間については、WinDbg を使用しなくても Process Explorer などのツールから調査することが可能です。</p>
+<p>Process Explorer を使用する場合は、ダンプファイルを取得した際と同じく管理者権限で Process Explorer を起動し、D4C.exe のプロセスを右クリックします。</p>
+<p>そして、[Properties..] をクリックした後 [Threads] タブを開くことで、以下のようにプロセス内で稼働するスレッドの情報を参照できます。</p>
+<p><img src="/media/MagicalWinDbgv1/app-memleak-proexp-001.png" alt="Process Explorer でスレッドの情報を参照する"></p>
+<h2 id="各スレッドが実行している処理を解析する">各スレッドが実行している処理を解析する</h2>
+<p>ここまでの調査では、D4C.exe のメモリリーク事象について以下の情報を特定することができました。</p>
+<ul>
+<li>D4C.exe のプロセスのヒープ領域が肥大化している</li>
+<li>大量に確保されたまま解放されていないヒープエントリのメモリ内には、<code>==&gt; Allocated addr: &lt;Address&gt;</code> という文字列が書き込まれている</li>
+<li>D4C.exe のプロセス内では 3 つのスレッドが稼働しており、特にインデックス 1 のスレッドが極端にカーネルモードでの実行時間を消費している</li>
+</ul>
+<p>ここから、実際にプロセスのヒープ領域を肥大化させてメモリリークを引き起こしている処理を特定していきます。</p>
+<p>しかし、これまでに行ったクラッシュ事象の解析とは異なり、ユーザが任意のタイミングで取得したダンプファイルには、都合よく問題を引き起こす処理の実行に関する情報が記録されているとは限りません。</p>
+<p>これは、ダンプファイルに含まれる情報は、あくまでダンプファイル採取時点のメモリの情報に過ぎないためです。</p>
+<p>このような場合にヒープ領域への書き込みを行う処理を特定するためには、ライブデバッグやソースコードの解析を行うか、4 章や 5 章で使用した Ghidra などのデコンパイラを使用する方が効果的です。</p>
+<p>ヒープ領域への書き込みを行う処理を特定する方法は複数考えられますが、本書では以下のアプローチで解析を進めていくことにします。</p>
+<ol>
+<li>アプリケーションのデータ領域の中から、<code>==&gt; Allocated addr:</code> という文字列がハードコードされているオフセットを特定する。</li>
+<li>デコンパイラを使用して [1.] で特定したオフセットのデータを参照しているコードを特定することで、<code>==&gt; Allocated addr: &lt;Address&gt;</code> という文字列をメモリに書き込んでいる処理を特定する。</li>
+</ol>
+<p>ここまでの項で確認した通り、今回割り当てられているヒープ領域のメモリ内には <code>==&gt; Allocated addr: &lt;Address&gt;</code> という文字列が書き込まれておりますが、<code>==&gt; Allocated addr:</code> の部分はどのヒープ領域でも不変でした。</p>
+<p>つまり、プログラムで難読化が行われていない限り、<code>==&gt; Allocated addr:</code> というテキストがプログラム内にハードコードされている可能性が高いと推察できます。</p>
+<p>プログラムにハードコードされたテキストなどのデータは通常、実行プロセスの中の <code>.rdata</code> 領域(読み取り専用の初期化データ)に展開されます。<sup><a href="#user-content-fn-15" id="user-content-fnref-15" data-footnote-ref="" aria-describedby="footnote-label">15</a></sup></p>
+<p>そのため、まずはプロセスダンプファイルをロードしている WinDbg で <code>.rdata</code> 領域をスキャンして <code>==&gt; Allocated addr:</code> というテキストがハードコードされてるアドレスを特定していきます。</p>
+<p><code>.rdata</code> 領域をスキャンするためには対象のアドレスを特定する必要があるので、まずは <code>!dh -s</code> コマンドを使用して D4C.exe のセクションヘッダの情報を表示しましょう。</p>
+<pre><code>0:000&gt; !dh -s !D4C
+
+SECTION HEADER #1
+ .text name
+  15EC virtual size
+  1000 virtual address
+  1600 size of raw data
+   400 file pointer to raw data
+     0 file pointer to relocation table
+     0 file pointer to line numbers
+     0 number of relocations
+     0 number of line numbers
+60000020 flags
+       Code
+       (no align specified)
+       Execute Read
+
+SECTION HEADER #2
+.rdata name
+  343A virtual size
+  3000 virtual address
+  3600 size of raw data
+  1A00 file pointer to raw data
+     0 file pointer to relocation table
+     0 file pointer to line numbers
+     0 number of relocations
+     0 number of line numbers
+40000040 flags
+       Initialized Data
+       (no align specified)
+       Read Only
+
+{{ 省略 }}
+
+SECTION HEADER #3
+ .data name
+   638 virtual size
+  7000 virtual address
+   200 size of raw data
+  5000 file pointer to raw data
+     0 file pointer to relocation table
+     0 file pointer to line numbers
+     0 number of relocations
+     0 number of line numbers
+C0000040 flags
+       Initialized Data
+       (no align specified)
+       Read Write
+
+{{ 省略 }}
+</code></pre>
+<p>今回のプロセスダンプをロードしている WinDbg で <code>!dh -s !D4C</code> コマンドを実行したところ、上記の通り <code>.rdata</code> セクションの <code>virtual address</code> が 0x3000 であり、アライメントされたサイズが 0x3600 であることがわかりました。</p>
+<p>つまり、このプロセスダンプの <code>.rdata</code> セクションは <code>!D4C+0x3000</code>(D4C.exe のイメージベースアドレスに 0x3000 を加算したアドレス) から 0x3600 バイト分の範囲に存在していると判断できます。</p>
+<p><code>.rdata</code> セクションのアドレス範囲を特定できたので、次は <code>s</code> コマンドを使用して指定のアドレス範囲からテキストを検索してみます。<sup><a href="#user-content-fn-16" id="user-content-fnref-16" data-footnote-ref="" aria-describedby="footnote-label">16</a></sup></p>
+<p><code>s</code> コマンドを使用して指定のアドレス範囲から ASCII テキストを検索する場合、<code>s -a &lt;検索開始アドレス&gt; L&lt;検索するサイズ&gt; "&lt;検索する ASCII テキスト&gt;"</code> を実行します。
+(<code>-a</code> オプションは、検索対象が ASCII 文字列であることを指定しています。Unicode 文字列を検索したい場合には <code>-u</code> オプションを使用します。)</p>
+<p>D4C.exe のプロセス内の <code>.rdata</code> セクションから <code>==&gt; Allocated addr:</code> というテキストを検索する場合は、<code>s -a !D4C+0x3000 L0x3600 "==&gt; Allocated addr:"</code> を実行します。</p>
+<p>実際にこのコマンドを実行してみたところ、以下のように 0x7ff6dfe236b0 のアドレスに該当の文字列が定義されていることを確認できました。</p>
+<pre><code>0:000&gt; s -a !D4C+0x3000 L0x3600 "==&gt; Allocated addr:" 
+00007ff6`dfe236b0  3d 3d 3e 20 41 6c 6c 6f-63 61 74 65 64 20 61 64  ==&gt; Allocated ad
+</code></pre>
+<p>上記の <code>s</code> コマンドの出力結果からは定義されているテキストの全文を参照できませんでしたので、<code>da</code> コマンドを使用して指定のアドレスに定義されているテキストを表示してみます。<sup><a href="#user-content-fn-17" id="user-content-fnref-17" data-footnote-ref="" aria-describedby="footnote-label">17</a></sup></p>
+<pre><code>0:000&gt; da 00007ff6dfe236b0
+00007ff6`dfe236b0  "==&gt; Allocated addr: 0x%08x."
+</code></pre>
+<p>これで、上記の通り、0x7ff6dfe236b0 のアドレスに <code>==&gt; Allocated addr: 0x%08x.</code> というテキストがハードコードされていることを確認できました。</p>
+<p>最後に、このテキストがハードコードされている相対仮想アドレス(RVA)を特定します。</p>
+<p>このテキストがハードコードされているアドレス 0x7ff6dfe236b0 から D4C.exe のイメージベースアドレスを引くことで、RVA を特定することが可能です。</p>
+<pre><code>0:000&gt; ? 0x7ff6dfe236b0 - !D4C
+Evaluate expression: 14000 = 00000000`000036b0
+</code></pre>
+<p>上記コマンドでアドレスを計算した結果、対象のテキストが定義されている RVA は 0x36b0 であることを特定できました。</p>
+<p><code>==&gt; Allocated addr:</code> という文字列がハードコードされているオフセットを特定できたので、続けて Ghidra デコンパイラを使用し、このテキストをヒープ領域に書き込む処理を特定します。</p>
+<p>4 章や 5 章と同じ手順で Ghidra を起動して D4C.exe をロードしたら、キーボードの [g] を押して GoTo ウインドウを起動します。</p>
+<p>続いて、D4C.exe を Ghidra にロードしたときの既定のイメージベースアドレス 0x140000000 に、先ほど確認したオフセット 0x36b0 を加算した値を入力し、[OK] をクリックします。</p>
+<p><img src="/media/MagicalWinDbgv1/app-leak-ghidra-001.png" alt="Ghidra の GoTo ウインドウで指定のアドレスにジャンプする"></p>
+<p>これでアドレス 0x1400036b0 にジャンプし、<code>==&gt; Allocated addr: 0x%08x.</code> というテキストがハードコードされていることを Ghidra 上でも確認することができました。</p>
+<p>なお、Ghidra の Listing ウインドウでアドレス 0x1400036b0 のテキストを参照してみると、右側に <code>XREF[1]: FUN_1400015a0:14000161d(*)</code> と表示されていることを確認できます。</p>
+<p>これは、このデータを参照しているコードのアドレスを指しています。</p>
+<p>Ghidra で <code>XREF[1]: FUN_1400015a0:14000161d(*)</code> の表示をダブルクリックしてみると、以下のように 0x1400036b0 のテキストをロードしているアドレス 0x14000161d にジャンプできます。</p>
+<p><img src="/media/MagicalWinDbgv1/app-leak-ghidra-002.png" alt="ヒープへの書き込みを行う処理を特定する"></p>
+<p>このアドレスの前後の処理を Ghidra でデコンパイルした結果、以下のような疑似コードを得ることができました。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">while</span>( <span style="color:var(--astro-code-token-constant)">true</span> ) {
+   _Dst <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">char</span> <span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-function)">malloc((longlong)(</span><span style="color:var(--astro-code-token-keyword)">int</span><span style="color:var(--astro-code-token-function)">)param_1)</span>;
+   <span style="color:var(--astro-code-token-keyword)">if</span> (_Dst <span style="color:var(--astro-code-token-keyword)">==</span> (<span style="color:var(--astro-code-token-keyword)">char</span> <span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">0</span>) <span style="color:var(--astro-code-token-keyword)">break</span>;
+      <span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-string-expression)">"Count: </span><span style="color:var(--astro-code-token-constant)">%d</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">(ulonglong)uVar2</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">param_3</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">param_4)</span>;
+
+   param_4 <span style="color:var(--astro-code-token-keyword)">=</span> (ulonglong)_Dst <span style="color:var(--astro-code-token-keyword)">&amp;</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">ffffffff</span>;
+   _SizeInBytes <span style="color:var(--astro-code-token-keyword)">=</span> (ulonglong)(<span style="color:var(--astro-code-token-keyword)">int</span>)(param_1 <span style="color:var(--astro-code-token-keyword)">-</span> <span style="color:var(--astro-code-token-constant)">1</span>)
+
+   pcVar3 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"==&gt; Allocated addr: 0x</span><span style="color:var(--astro-code-token-constant)">%08x</span><span style="color:var(--astro-code-token-string-expression)">\n"</span>;
+   <span style="color:var(--astro-code-token-function)">FUN_140001540(local_1030</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">_SizeInBytes</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">"==&gt; Allocated addr: 0x</span><span style="color:var(--astro-code-token-constant)">%08x</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">param_4)</span>;
+
+   <span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">DAT_1400036cc</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">local_1030</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">pcVar3</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">param_4)</span>;
+   <span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-string-expression)">"==&gt; Total allocated size: 0x</span><span style="color:var(--astro-code-token-constant)">%08x</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">(ulonglong)uVar1</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">pcVar3</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">param_4)</span>;
+
+   param_3 <span style="color:var(--astro-code-token-keyword)">=</span> local_1030;
+   <span style="color:var(--astro-code-token-function)">strcpy_s(_Dst</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">_SizeInBytes</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">param_3)</span>;
+
+   <span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">1fffffff</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span> (<span style="color:var(--astro-code-token-keyword)">int</span>)uVar1) {
+      <span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-string-expression)">"==&gt; Slow Down...\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">_SizeInBytes</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">param_3</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">param_4)</span>;
+      <span style="color:var(--astro-code-token-function)">Sleep(</span><span style="color:var(--astro-code-token-constant)">1000</span><span style="color:var(--astro-code-token-function)">)</span>;
+   }
+
+   uVar2 <span style="color:var(--astro-code-token-keyword)">=</span> uVar2 <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">1</span>;
+   uVar1 <span style="color:var(--astro-code-token-keyword)">=</span> uVar1 <span style="color:var(--astro-code-token-keyword)">+</span> param_1;
+}
+</code></pre>
+<p>この疑似コードを解析すると、while によるループ処理の中で malloc 関数によって確保されたヒープ領域に strcpy_s 関数で書き込みを行う処理を繰り返し行っているにも関わらず、確保したヒープを解放する処理が定義されていないことがわかります。</p>
+<p>これで、D4C.exe のユーザモードメモリリークが発生していた原因箇所を特定することができました。</p>
+<h2 id="6-章のまとめ">6 章のまとめ</h2>
+<p>本章では、クラッシュを伴わない問題の原因をダンプファイルから調査する例として、ユーザモードアプリケーションのメモリリーク事象の解析を行いました。</p>
+<p>本書の最後の章となる 7 章では、本章で調査したものと同じメモリリーク事象をシステムのフルメモリダンプから調査していきます。</p>
+<p>一括りに「ダンプファイル」といっても、ユーザモードプロセスのダンプとシステムのフルメモリダンプでは解析手法や調査のアプローチが大きく変わります。</p>
+<p>4 章や 5 章で扱ったクラッシュダンプの解析と比較すると少々難解に思えるかもしれませんが、このような問題の調査はダンプファイル解析の醍醐味の一つかと思いますので、ぜひ最後まで楽しんでお読みいただければ幸いです。</p>
+<h2 id="各章へのリンク">各章へのリンク</h2>
+<ul>
+<li><a href="/magical-windbg-vol1-00">まえがき</a></li>
+<li><a href="/magical-windbg-vol1-01">1 章 環境構築</a></li>
+<li><a href="/magical-windbg-vol1-02">2 章 WinDbg の基本操作</a></li>
+<li><a href="/magical-windbg-vol1-03">3 章 解析に必要な前提知識</a></li>
+<li><a href="/magical-windbg-vol1-04">4 章 アプリケーションのクラッシュダンプを解析する</a></li>
+<li><a href="/magical-windbg-vol1-05">5 章 システムクラッシュ時のフルメモリダンプを解析する</a></li>
+<li><a href="/magical-windbg-vol1-06">6 章 プロセスダンプからユーザモードアプリケーションのメモリリーク事象を調査する</a></li>
+<li><a href="/magical-windbg-vol1-07">7 章 フルメモリダンプからユーザモードメモリリーク事象を調査する</a></li>
+<li><a href="/magical-windbg-vol1-50">付録 A WinDbg の Tips</a></li>
+<li><a href="/magical-windbg-vol1-51">付録 B Volatility 3 でクラッシュダンプを解析する</a></li>
+<li><a href="/magical-windbg-vol1-99">あとがき</a></li>
+</ul>
+<section data-footnotes="" class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2>
+<ol>
+<li id="user-content-fn-1">
+<p>仮想メモリと物理メモリ <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/virtual-and-physical-memory">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/virtual-and-physical-memory</a> <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-2">
+<p>バグ チェック <code>0x8E:KERNEL_MODE_EXCEPTION_NOT_HANDLED</code> <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/bug-check-0x8e--kernel-mode-exception-not-handled">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/bug-check-0x8e--kernel-mode-exception-not-handled</a> <a href="#user-content-fnref-2" data-footnote-backref="" aria-label="Back to reference 2" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-3">
+<p>インサイド Windows 第 7 版 上 P.402 (Pavel Yosifovich, Alex Ionescu, Mark E. Russinovich, David A. Solomon 著 / 山内 和朗 訳 / 日系 BP 社 / 2018 年) <a href="#user-content-fnref-3" data-footnote-backref="" aria-label="Back to reference 3" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-4">
+<p>HeapCreate 関数 <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/heapapi/nf-heapapi-heapcreate">https://learn.microsoft.com/ja-jp/windows/win32/api/heapapi/nf-heapapi-heapcreate</a> <a href="#user-content-fnref-4" data-footnote-backref="" aria-label="Back to reference 4" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-5">
+<p>HeapAlloc 関数 <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/heapapi/nf-heapapi-heapalloc">https://learn.microsoft.com/ja-jp/windows/win32/api/heapapi/nf-heapapi-heapalloc</a> <a href="#user-content-fnref-5" data-footnote-backref="" aria-label="Back to reference 5" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-6">
+<p>インサイド Windows 第 7 版 上 P.366 (Pavel Yosifovich, Alex Ionescu, Mark E. Russinovich, David A. Solomon 著 / 山内 和朗 訳 / 日系 BP 社 / 2018 年) <a href="#user-content-fnref-6" data-footnote-backref="" aria-label="Back to reference 6" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-7">
+<p>!heap 拡張機能 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-heap">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-heap</a> <a href="#user-content-fnref-7" data-footnote-backref="" aria-label="Back to reference 7" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-8">
+<p>インサイド Windows 第 7 版 上 P.368 (Pavel Yosifovich, Alex Ionescu, Mark E. Russinovich, David A. Solomon 著 / 山内 和朗 訳 / 日系 BP 社 / 2018 年) <a href="#user-content-fnref-8" data-footnote-backref="" aria-label="Back to reference 8" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-9">
+<p>インサイド Windows 第 7 版 上 P.372 (Pavel Yosifovich, Alex Ionescu, Mark E. Russinovich, David A. Solomon 著 / 山内 和朗 訳 / 日系 BP 社 / 2018 年) <a href="#user-content-fnref-9" data-footnote-backref="" aria-label="Back to reference 9" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-10">
+<p>Advanced Windows Debugging 1st Edition P.276 (Mario Hewardt, Daniel Pravat 著 / Addison-Wesley Professional / 2007 年) <a href="#user-content-fnref-10" data-footnote-backref="" aria-label="Back to reference 10" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-11">
+<p>インサイド Windows 第 7 版 上 P.406 (Pavel Yosifovich, Alex Ionescu, Mark E. Russinovich, David A. Solomon 著 / 山内 和朗 訳 / 日系 BP 社 / 2018 年) <a href="#user-content-fnref-11" data-footnote-backref="" aria-label="Back to reference 11" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-12">
+<p>Windows ダンプの極意 エラーが発生したら、まずダンプ解析！ P.120 (上原 祥市 著 / アスキーメディアワークス / 2008 年) <a href="#user-content-fnref-12" data-footnote-backref="" aria-label="Back to reference 12" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-13">
+<p>!threads 拡張機能 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-thread">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-thread</a> <a href="#user-content-fnref-13" data-footnote-backref="" aria-label="Back to reference 13" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-14">
+<p>!runaway 拡張機能 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-runaway">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-runaway</a> <a href="#user-content-fnref-14" data-footnote-backref="" aria-label="Back to reference 14" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-15">
+<p>PE 形式 <a href="https://learn.microsoft.com/ja-jp/windows/win32/debug/pe-format">https://learn.microsoft.com/ja-jp/windows/win32/debug/pe-format</a> <a href="#user-content-fnref-15" data-footnote-backref="" aria-label="Back to reference 15" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-16">
+<p>s メモリの検索 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/s--search-memory-">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/s--search-memory-</a> <a href="#user-content-fnref-16" data-footnote-backref="" aria-label="Back to reference 16" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-17">
+<p>d、da、db、dc、dd、dD、df、dp、dq、du、dw ディスプレイメモリ <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/d--da--db--dc--dd--dd--df--dp--dq--du--dw--dw--dyb--dyd--display-memor">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/d--da--db--dc--dd--dd--df--dp--dq--du--dw--dw--dyb--dyd--display-memor</a> <a href="#user-content-fnref-17" data-footnote-backref="" aria-label="Back to reference 17" class="data-footnote-backref">↩</a></p>
+</li>
+</ol>
+</section>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="magical-windbg-vol1-06" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

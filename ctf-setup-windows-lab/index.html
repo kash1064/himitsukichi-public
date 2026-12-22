@@ -1,0 +1,972 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Windows で CTF をやりたい人の環境構築手順 | かえるのひみつきち</title><meta name="description" content="CTF 用の仮想マシンをセットアップする手順の備忘録です。"><link rel="canonical" href="https://kashiwaba-yuki.com/ctf-setup-windows-lab/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/ctf-setup-windows-lab/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Windows で CTF をやりたい人の環境構築手順 | かえるのひみつきち"><meta property="og:description" content="CTF 用の仮想マシンをセットアップする手順の備忘録です。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/ctf-setup-windows-lab/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/ctf-setup-windows-lab.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>Windows で CTF をやりたい人の環境構築手順</h1><time datetime="2023-05-19T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2023.05.19</time><div class="chips"><a href="/tag/ctf/">CTF</a><a href="/tag/windows/">Windows</a><a href="/tag/notes/">Notes</a><a href="/tag/備忘録/">備忘録</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#もくじ">もくじ</a><a href="#事前準備">事前準備</a><a class="nested" href="#os-のクリーンインストールとアップデート">OS のクリーンインストールとアップデート</a><a class="nested" href="#nested-virtualization-の有効化">Nested Virtualization の有効化</a><a class="nested" href="#ネットワークアダプタの設定変更">ネットワークアダプタの設定変更</a><a class="nested" href="#回復パーティションの削除">回復パーティションの削除</a><a href="#windows-のセットアップ">Windows のセットアップ</a><a class="nested" href="#エクスプローラで拡張子と隠しファイルを表示する">エクスプローラで拡張子と隠しファイルを表示する</a><a class="nested" href="#windows-の機能を有効化する">Windows の機能を有効化する</a><a class="nested" href="#ime-の設定変更をする">IME の設定変更をする</a><a class="nested" href="#システム音の無効化">システム音の無効化</a><a href="#追記windows-11-のみエクスプローラー右クリックの表示変更">追記(Windows 11 のみ)：エクスプローラー右クリックの表示変更</a><a href="#追記特定のフォルダ配下のすべての-exe-ファイルのショートカットをデスクトップに追加する">追記：特定のフォルダ配下のすべての EXE ファイルのショートカットをデスクトップに追加する</a><a href="#winget-で解析ツールをインストールする">WinGet で解析ツールをインストールする</a><a href="#各種解析ツールを手動でインストールする">各種解析ツールを手動でインストールする</a><a class="nested" href="#windbg">WinDbg</a><a class="nested" href="#sysinternals">Sysinternals</a><a class="nested" href="#net-60-desktop-runtime">.NET 6.0 Desktop Runtime</a><a class="nested" href="#ghidra">Ghidra</a><a class="nested" href="#visual-studio-2019">Visual Studio 2019</a><a class="nested" href="#noriben">Noriben</a><a class="nested" href="#java-17">Java 17</a><a class="nested" href="#java-8">Java 8</a><a class="nested" href="#eclipse-memory-analyzer">Eclipse Memory Analyzer</a><a class="nested" href="#android-studio">Android Studio</a><a class="nested" href="#android--sdk-platform-tools">Android  SDK Platform Tools</a><a class="nested" href="#android-ndk">Android NDK</a><a class="nested" href="#pestudio">pestudio</a><a class="nested" href="#registrychangesview">RegistryChangesView</a><a class="nested" href="#hayabusa">Hayabusa</a><a class="nested" href="#timeline-explorer">Timeline Explorer</a><a class="nested" href="#hasher">Hasher</a><a class="nested" href="#jq">jq</a><a class="nested" href="#frida">Frida</a><a class="nested" href="#eclipse-ide">Eclipse IDE</a><a class="nested" href="#gradle">Gradle</a><a class="nested" href="#peid">PEiD</a><a class="nested" href="#jadx">jadx</a><a class="nested" href="#jd-gui">jd-gui</a><a class="nested" href="#processhacker">ProcessHacker</a><a class="nested" href="#lldb">LLDB</a><a class="nested" href="#npcap">npcap</a><a class="nested" href="#windows-terminal">Windows Terminal</a><a class="nested" href="#hollows_hunter">hollows_hunter</a><a class="nested" href="#apiminer">APIMiner</a><a class="nested" href="#cyberchef">CyberChef</a><a class="nested" href="#upx">UPX</a><a class="nested" href="#ftk-imager">FTK Imager</a><a class="nested" href="#pdfstreamdumper">PDFStreamDumper</a><a class="nested" href="#うさみみハリケーン青空白猫">うさみみハリケーン、青空白猫</a><a class="nested" href="#volatility-26">Volatility 2.6</a><a class="nested" href="#universal-radio-hacker-urh">Universal Radio Hacker (URH)</a><a class="nested" href="#cheat-engine">Cheat Engine</a><a class="nested" href="#sysmon">Sysmon</a><a class="nested" href="#vcxsrv-windows-x-server">VcXsrv Windows X Server</a><a class="nested" href="#pybag">Pybag</a><a class="nested" href="#assetstudio">AssetStudio</a><a class="nested" href="#extremedumper">ExtremeDumper</a><a class="nested" href="#quick-assembler">Quick Assembler</a><a class="nested" href="#cutter">cutter</a><a class="nested" href="#fiddler">Fiddler</a><a href="#chocolatey-でツールをインストールする">Chocolatey でツールをインストールする</a><a href="#環境変数をセットアップする">環境変数をセットアップする</a><a href="#wsl-のセットアップ">WSL のセットアップ</a><a class="nested" href="#wsl2-に変更する">WSL2 に変更する</a><a class="nested" href="#パッケージをインストールする">パッケージをインストールする</a><a class="nested" href="#wsl2-に-libc-database-をインストールする">WSL2 に libc-database をインストールする</a><a class="nested" href="#wsl2-に-rp-をインストールする">WSL2 に rp++ をインストールする</a><a class="nested" href="#wsl2-に-remnux-のツールをインストールする">WSL2 に REMnux のツールをインストールする</a><a class="nested" href="#wsl2-で-gui-ツールを使えるようにする">WSL2 で GUI ツールを使えるようにする</a><a class="nested" href="#kali-のセットアップ">Kali のセットアップ</a><a href="#まとめ">まとめ</a></details><div class="prose"><p>普段 CTF の問題を解くために使用しているマシンの構成がだいぶ把握しきれなくなってきてしまったので、心機一転新しい環境を構築することしました。</p>
+<p>今回は、今後同じような環境を作るときの手間を減らせるように、できるだけコマンドベースでセットアップをしていきたいと思います。</p>
+<p>なお、僕がメインで解く問題が Rev や Forensic のため、インストールしているツールなども若干偏りがあるかと思いますがご容赦ください。</p>
+<!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#%E4%BA%8B%E5%89%8D%E6%BA%96%E5%82%99">事前準備</a>
+<ul>
+<li><a href="#os-%E3%81%AE%E3%82%AF%E3%83%AA%E3%83%BC%E3%83%B3%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB%E3%81%A8%E3%82%A2%E3%83%83%E3%83%97%E3%83%87%E3%83%BC%E3%83%88">OS のクリーンインストールとアップデート</a></li>
+<li><a href="#nested-virtualization-%E3%81%AE%E6%9C%89%E5%8A%B9%E5%8C%96">Nested Virtualization の有効化</a></li>
+<li><a href="#%E3%83%8D%E3%83%83%E3%83%88%E3%83%AF%E3%83%BC%E3%82%AF%E3%82%A2%E3%83%80%E3%83%97%E3%82%BF%E3%81%AE%E8%A8%AD%E5%AE%9A%E5%A4%89%E6%9B%B4">ネットワークアダプタの設定変更</a></li>
+<li><a href="#%E5%9B%9E%E5%BE%A9%E3%83%91%E3%83%BC%E3%83%86%E3%82%A3%E3%82%B7%E3%83%A7%E3%83%B3%E3%81%AE%E5%89%8A%E9%99%A4">回復パーティションの削除</a></li>
+</ul>
+</li>
+<li><a href="#windows-%E3%81%AE%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97">Windows のセットアップ</a>
+<ul>
+<li><a href="#%E3%82%A8%E3%82%AF%E3%82%B9%E3%83%97%E3%83%AD%E3%83%BC%E3%83%A9%E3%81%A7%E6%8B%A1%E5%BC%B5%E5%AD%90%E3%81%A8%E9%9A%A0%E3%81%97%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%82%92%E8%A1%A8%E7%A4%BA%E3%81%99%E3%82%8B">エクスプローラで拡張子と隠しファイルを表示する</a></li>
+<li><a href="#windows-%E3%81%AE%E6%A9%9F%E8%83%BD%E3%82%92%E6%9C%89%E5%8A%B9%E5%8C%96%E3%81%99%E3%82%8B">Windows の機能を有効化する</a></li>
+<li><a href="#ime-%E3%81%AE%E8%A8%AD%E5%AE%9A%E5%A4%89%E6%9B%B4%E3%82%92%E3%81%99%E3%82%8B">IME の設定変更をする</a></li>
+<li><a href="#%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0%E9%9F%B3%E3%81%AE%E7%84%A1%E5%8A%B9%E5%8C%96">システム音の無効化</a></li>
+</ul>
+</li>
+<li><a href="#%E8%BF%BD%E8%A8%98windows-11-%E3%81%AE%E3%81%BF%E3%82%A8%E3%82%AF%E3%82%B9%E3%83%97%E3%83%AD%E3%83%BC%E3%83%A9%E3%83%BC%E5%8F%B3%E3%82%AF%E3%83%AA%E3%83%83%E3%82%AF%E3%81%AE%E8%A1%A8%E7%A4%BA%E5%A4%89%E6%9B%B4">追記(Windows 11 のみ)：エクスプローラー右クリックの表示変更</a></li>
+<li><a href="#%E8%BF%BD%E8%A8%98%E7%89%B9%E5%AE%9A%E3%81%AE%E3%83%95%E3%82%A9%E3%83%AB%E3%83%80%E9%85%8D%E4%B8%8B%E3%81%AE%E3%81%99%E3%81%B9%E3%81%A6%E3%81%AE-exe-%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%81%AE%E3%82%B7%E3%83%A7%E3%83%BC%E3%83%88%E3%82%AB%E3%83%83%E3%83%88%E3%82%92%E3%83%87%E3%82%B9%E3%82%AF%E3%83%88%E3%83%83%E3%83%97%E3%81%AB%E8%BF%BD%E5%8A%A0%E3%81%99%E3%82%8B">追記：特定のフォルダ配下のすべての EXE ファイルのショートカットをデスクトップに追加する</a></li>
+<li><a href="#winget-%E3%81%A7%E8%A7%A3%E6%9E%90%E3%83%84%E3%83%BC%E3%83%AB%E3%82%92%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB%E3%81%99%E3%82%8B">WinGet で解析ツールをインストールする</a></li>
+<li><a href="#%E5%90%84%E7%A8%AE%E8%A7%A3%E6%9E%90%E3%83%84%E3%83%BC%E3%83%AB%E3%82%92%E6%89%8B%E5%8B%95%E3%81%A7%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB%E3%81%99%E3%82%8B">各種解析ツールを手動でインストールする</a>
+<ul>
+<li><a href="#windbg">WinDbg</a></li>
+<li><a href="#sysinternals">Sysinternals</a></li>
+<li><a href="#net-60-desktop-runtime">.NET 6.0 Desktop Runtime</a></li>
+<li><a href="#ghidra">Ghidra</a></li>
+<li><a href="#visual-studio-2019">Visual Studio 2019</a></li>
+<li><a href="#noriben">Noriben</a></li>
+<li><a href="#java-17">Java 17</a></li>
+<li><a href="#java-8">Java 8</a></li>
+<li><a href="#eclipse-memory-analyzer">Eclipse Memory Analyzer</a></li>
+<li><a href="#android-studio">Android Studio</a></li>
+<li><a href="#android--sdk-platform-tools">Android  SDK Platform Tools</a></li>
+<li><a href="#android-ndk">Android NDK</a></li>
+<li><a href="#pestudio">pestudio</a></li>
+<li><a href="#registrychangesview">RegistryChangesView</a></li>
+<li><a href="#hayabusa">Hayabusa</a></li>
+<li><a href="#timeline-explorer">Timeline Explorer</a></li>
+<li><a href="#hasher">Hasher</a></li>
+<li><a href="#jq">jq</a></li>
+<li><a href="#frida">Frida</a></li>
+<li><a href="#eclipse-ide">Eclipse IDE</a></li>
+<li><a href="#gradle">Gradle</a></li>
+<li><a href="#peid">PEiD</a></li>
+<li><a href="#jadx">jadx</a></li>
+<li><a href="#jd-gui">jd-gui</a></li>
+<li><a href="#processhacker">ProcessHacker</a></li>
+<li><a href="#lldb">LLDB</a></li>
+<li><a href="#npcap">npcap</a></li>
+<li><a href="#windows-terminal">Windows Terminal</a></li>
+<li><a href="#hollows_hunter">hollows_hunter</a></li>
+<li><a href="#apiminer">APIMiner</a></li>
+<li><a href="#cyberchef">CyberChef</a></li>
+<li><a href="#upx">UPX</a></li>
+<li><a href="#ftk-imager">FTK Imager</a></li>
+<li><a href="#pdfstreamdumper">PDFStreamDumper</a></li>
+<li><a href="#%E3%81%86%E3%81%95%E3%81%BF%E3%81%BF%E3%83%8F%E3%83%AA%E3%82%B1%E3%83%BC%E3%83%B3%E9%9D%92%E7%A9%BA%E7%99%BD%E7%8C%AB">うさみみハリケーン、青空白猫</a></li>
+<li><a href="#volatility-26">Volatility 2.6</a></li>
+<li><a href="#universal-radio-hacker-urh">Universal Radio Hacker (URH)</a></li>
+<li><a href="#cheat-engine">Cheat Engine</a></li>
+<li><a href="#sysmon">Sysmon</a></li>
+<li><a href="#vcxsrv-windows-x-server">VcXsrv Windows X Server</a></li>
+<li><a href="#pybag">Pybag</a></li>
+<li><a href="#assetstudio">AssetStudio</a></li>
+<li><a href="#extremedumper">ExtremeDumper</a></li>
+<li><a href="#quick-assembler">Quick Assembler</a></li>
+<li><a href="#cutter">cutter</a></li>
+<li><a href="#fiddler">Fiddler</a></li>
+</ul>
+</li>
+<li><a href="#chocolatey-%E3%81%A7%E3%83%84%E3%83%BC%E3%83%AB%E3%82%92%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB%E3%81%99%E3%82%8B">Chocolatey でツールをインストールする</a></li>
+<li><a href="#%E7%92%B0%E5%A2%83%E5%A4%89%E6%95%B0%E3%82%92%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E3%81%99%E3%82%8B">環境変数をセットアップする</a></li>
+<li><a href="#wsl-%E3%81%AE%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97">WSL のセットアップ</a>
+<ul>
+<li><a href="#wsl2-%E3%81%AB%E5%A4%89%E6%9B%B4%E3%81%99%E3%82%8B">WSL2 に変更する</a></li>
+<li><a href="#%E3%83%91%E3%83%83%E3%82%B1%E3%83%BC%E3%82%B8%E3%82%92%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB%E3%81%99%E3%82%8B">パッケージをインストールする</a></li>
+<li><a href="#wsl2-%E3%81%AB-libc-database-%E3%82%92%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB%E3%81%99%E3%82%8B">WSL2 に libc-database をインストールする</a></li>
+<li><a href="#wsl2-%E3%81%AB-rp-%E3%82%92%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB%E3%81%99%E3%82%8B">WSL2 に rp++ をインストールする</a></li>
+<li><a href="#wsl2-%E3%81%AB-remnux-%E3%81%AE%E3%83%84%E3%83%BC%E3%83%AB%E3%82%92%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB%E3%81%99%E3%82%8B">WSL2 に REMnux のツールをインストールする</a></li>
+<li><a href="#wsl2-%E3%81%A7-gui-%E3%83%84%E3%83%BC%E3%83%AB%E3%82%92%E4%BD%BF%E3%81%88%E3%82%8B%E3%82%88%E3%81%86%E3%81%AB%E3%81%99%E3%82%8B">WSL2 で GUI ツールを使えるようにする</a></li>
+<li><a href="#kali-%E3%81%AE%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97">Kali のセットアップ</a></li>
+</ul>
+</li>
+<li><a href="#%E3%81%BE%E3%81%A8%E3%82%81">まとめ</a></li>
+</ul>
+<h2 id="事前準備">事前準備</h2>
+<h3 id="os-のクリーンインストールとアップデート">OS のクリーンインストールとアップデート</h3>
+<p>僕は普段 Windows マシンで CTF の問題を解いているので、作成する VM も Windows で作成していきます。</p>
+<p>また、仮想化基盤には Hyper-V を使用し、以下の構成でマシンを作成しました。</p>
+<p><img src="/media/2023-05-18-ctf-setup-windows-lab/image-20230518141449150.png" alt="image-20230518141449150"></p>
+<p>ストレージ容量は 232 GB に設定しています。</p>
+<p>なお、OS のクリーンインストールとアップデート方法については割愛します。</p>
+<h3 id="nested-virtualization-の有効化">Nested Virtualization の有効化</h3>
+<p>仮想マシンを作成したら、マシンを停止した状態で管理者権限で起動した Power Shell から以下のコマンドレットを実行し、ネストされた仮想化を有効化します。</p>
+<p>これで仮想マシン上で Android Emulator などを起動できるようになります。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-comment)"># Set-VMProcessor -VMName &lt;VMName&gt; -ExposeVirtualizationExtensions $true</span>
+<span style="color:var(--astro-code-token-function)">Set-VMProcessor</span> <span style="color:var(--astro-code-token-keyword)">-</span>VMName <span style="color:var(--astro-code-token-string-expression)">"Win10CTF"</span> <span style="color:var(--astro-code-token-keyword)">-</span>ExposeVirtualizationExtensions <span style="color:var(--astro-code-token-constant)">$true</span>
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/en-us/virtualization/hyper-v-on-windows/user-guide/nested-virtualization">Run Hyper-V in a Virtual Machine with Nested Virtualization | Microsoft Learn</a></p>
+<h3 id="ネットワークアダプタの設定変更">ネットワークアダプタの設定変更</h3>
+<p>管理者権限で起動した Power Shell からネットワークアダプタの設定変更を行います。</p>
+<p>今回は、外部接続する Default Switch には既定値の DHCP 接続、内部ネットワークの Internal には固定アドレス 192.168.50.10/28 を割り当てます。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-comment)"># Get-NetIPAddress で Internal の NIC に対応する InterfaceIndex を特定する</span>
+<span style="color:var(--astro-code-token-function)">Get-NetIPAddress</span>
+<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+IPAddress         : <span style="color:var(--astro-code-token-constant)">169.254</span>.<span style="color:var(--astro-code-token-constant)">116.214</span>
+InterfaceIndex    : <span style="color:var(--astro-code-token-constant)">8</span>
+InterfaceAlias    : Ethernet <span style="color:var(--astro-code-token-constant)">3</span>
+AddressFamily     : IPv4
+
+<span style="color:var(--astro-code-token-comment)"># InterfaceIndex が 8 のネットワークに 192.168.50.10/28 を割り当て</span>
+<span style="color:var(--astro-code-token-function)">New-Netipaddress</span> <span style="color:var(--astro-code-token-keyword)">-</span>InterfaceIndex <span style="color:var(--astro-code-token-constant)">8</span> <span style="color:var(--astro-code-token-keyword)">-</span>IpAddress <span style="color:var(--astro-code-token-constant)">192.168</span>.<span style="color:var(--astro-code-token-constant)">50.10</span> <span style="color:var(--astro-code-token-keyword)">-</span>PrefixLength <span style="color:var(--astro-code-token-constant)">28</span>
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/en-us/powershell/module/nettcpip/new-netipaddress?view=windowsserver2022-ps">New-NetIPAddress (NetTCPIP) | Microsoft Learn</a></p>
+<h3 id="回復パーティションの削除">回復パーティションの削除</h3>
+<p>今回は仮想マシンなので回復パーティションは削除しておくことにします。</p>
+<p>管理者権限で起動したコマンドプロンプトから Diskpart.exe を起動して以下のコマンドを順に実行します。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-function)">Diskpart.exe</span>
+
+<span style="color:var(--astro-code-token-comment)"># ディスクを列挙して選択します。</span>
+DISKPART<span style="color:var(--astro-code-token-keyword)">&gt;</span> list disk
+Disk <span style="color:var(--astro-code-token-constant)">0</span>    Online
+
+DISKPART<span style="color:var(--astro-code-token-keyword)">&gt;</span> select disk <span style="color:var(--astro-code-token-constant)">0</span>
+
+<span style="color:var(--astro-code-token-comment)"># パーティションを列挙して Recovery パーティションの ID を特定します。</span>
+DISKPART<span style="color:var(--astro-code-token-keyword)">&gt;</span> list partition
+
+Partition <span style="color:var(--astro-code-token-comment)">###  Type              Size     Offset</span>
+<span style="color:var(--astro-code-token-keyword)">-------------</span>  <span style="color:var(--astro-code-token-keyword)">----------------</span>  <span style="color:var(--astro-code-token-keyword)">-------</span>  <span style="color:var(--astro-code-token-keyword)">-------</span>
+Partition <span style="color:var(--astro-code-token-constant)">3</span>    Recovery           <span style="color:var(--astro-code-token-constant)">535</span> MB    <span style="color:var(--astro-code-token-constant)">79</span> GB
+
+<span style="color:var(--astro-code-token-comment)"># 特定した Recovery パーティションを選択して削除します。</span>
+DISKPART<span style="color:var(--astro-code-token-keyword)">&gt;</span> select partition <span style="color:var(--astro-code-token-constant)">3</span>
+DISKPART<span style="color:var(--astro-code-token-keyword)">&gt;</span> delete partition override
+</code></pre>
+<h2 id="windows-のセットアップ">Windows のセットアップ</h2>
+<p>作成した仮想マシンを起動したら管理者権限で Power Shell を起動し、各種設定を行います。</p>
+<p>以下のコマンドを実行して一括で設定を実行できます。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-comment)"># ユーザフォルダパスに使用する名前の設定</span>
+$username <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"kash1064"</span>
+
+<span style="color:var(--astro-code-token-comment)"># タイムゾーンを UTC に設定</span>
+<span style="color:var(--astro-code-token-function)">tzutil.exe</span> <span style="color:var(--astro-code-token-keyword)">/</span>s <span style="color:var(--astro-code-token-string-expression)">"UTC"</span>
+
+<span style="color:var(--astro-code-token-comment)"># Power Shell スクリプトの実行権限を変更</span>
+<span style="color:var(--astro-code-token-function)">Set-ExecutionPolicy</span> RemoteSigned
+
+<span style="color:var(--astro-code-token-comment)"># エクスプローラで拡張子と隠しファイルを表示する</span>
+<span style="color:var(--astro-code-token-function)">Set-ItemProperty</span> <span style="color:var(--astro-code-token-string-expression)">"HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced"</span> <span style="color:var(--astro-code-token-keyword)">-</span>name <span style="color:var(--astro-code-token-string-expression)">"HideFileExt"</span> <span style="color:var(--astro-code-token-keyword)">-</span>Value <span style="color:var(--astro-code-token-constant)">0</span>
+<span style="color:var(--astro-code-token-function)">Set-ItemProperty</span> <span style="color:var(--astro-code-token-string-expression)">"HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced"</span> <span style="color:var(--astro-code-token-keyword)">-</span>name <span style="color:var(--astro-code-token-string-expression)">"Hidden"</span> <span style="color:var(--astro-code-token-keyword)">-</span>Value <span style="color:var(--astro-code-token-constant)">1</span>
+
+<span style="color:var(--astro-code-token-comment)"># RDP 接続の有効化</span>
+<span style="color:var(--astro-code-token-function)">Set-ItemProperty</span> <span style="color:var(--astro-code-token-keyword)">-</span>Path <span style="color:var(--astro-code-token-string-expression)">"HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server"</span> <span style="color:var(--astro-code-token-keyword)">-</span>Name <span style="color:var(--astro-code-token-string-expression)">"fDenyTSConnections"</span> <span style="color:var(--astro-code-token-keyword)">-</span>Value <span style="color:var(--astro-code-token-constant)">0</span>
+<span style="color:var(--astro-code-token-function)">Enable-NetFirewallRule</span> <span style="color:var(--astro-code-token-keyword)">-</span>DisplayGroup <span style="color:var(--astro-code-token-string-expression)">"Remote Desktop"</span>
+
+<span style="color:var(--astro-code-token-comment)"># 機能名の一覧を取得：Get-WindowsOptionalFeature -Online</span>
+<span style="color:var(--astro-code-token-comment)"># WSL と仮想マシンプラットフォーム、Hyper-V の有効化</span>
+<span style="color:var(--astro-code-token-function)">Enable-WindowsOptionalFeature</span> <span style="color:var(--astro-code-token-keyword)">-</span>NoRestart <span style="color:var(--astro-code-token-keyword)">-</span>Online <span style="color:var(--astro-code-token-keyword)">-</span>FeatureName Microsoft<span style="color:var(--astro-code-token-keyword)">-</span>Windows<span style="color:var(--astro-code-token-keyword)">-</span>Subsystem<span style="color:var(--astro-code-token-keyword)">-</span>Linux
+<span style="color:var(--astro-code-token-function)">Enable-WindowsOptionalFeature</span> <span style="color:var(--astro-code-token-keyword)">-</span>NoRestart <span style="color:var(--astro-code-token-keyword)">-</span>Online <span style="color:var(--astro-code-token-keyword)">-</span>FeatureName HypervisorPlatform
+<span style="color:var(--astro-code-token-function)">Enable-WindowsOptionalFeature</span> <span style="color:var(--astro-code-token-keyword)">-</span>NoRestart <span style="color:var(--astro-code-token-keyword)">-</span>Online <span style="color:var(--astro-code-token-keyword)">-</span>FeatureName VirtualMachinePlatform
+<span style="color:var(--astro-code-token-function)">Enable-WindowsOptionalFeature</span> <span style="color:var(--astro-code-token-keyword)">-</span>NoRestart <span style="color:var(--astro-code-token-keyword)">-</span>Online <span style="color:var(--astro-code-token-keyword)">-</span>FeatureName Microsoft<span style="color:var(--astro-code-token-keyword)">-</span>Hyper<span style="color:var(--astro-code-token-keyword)">-</span>V<span style="color:var(--astro-code-token-keyword)">-</span>All
+
+<span style="color:var(--astro-code-token-comment)"># デフォルトでインストールされてるいらない Store Package を削除する</span>
+<span style="color:var(--astro-code-token-comment)"># パッケージの一覧は Get-AppxPackage | Select-Object Name で取得できる</span>
+<span style="color:var(--astro-code-token-comment)"># Tiktok、Instagram は手動削除が必要</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>MicrosoftSolitaireCollection<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-Appxpackage</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>MicrosoftStickyNotes<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-Appxpackage</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>Microsoft.People<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-Appxpackage</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>Office.OneNote<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-Appxpackage</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>Microsoft.GetHelp<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-Appxpackage</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>MicrosoftOfficeHub<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-Appxpackage</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>MicrosoftSolitaireCollection<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-Appxpackage</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>MicrosoftStickyNotes<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-Appxpackage</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>Microsoft.People<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-Appxpackage</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>SkypeApp<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-Appxpackage</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>YourPhone<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-Appxpackage</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>SpotifyAB.SpotifyMusic<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-Appxpackage</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>Disney<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-Appxpackage</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>ZuneMusic<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-Appxpackage</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>3DViewer<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-Appxpackage</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>Microsoft.MSPaint<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-Appxpackage</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>Microsoft.WindowsMaps<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-Appxpackage</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>messaging<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-Appxpackage</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>windowscommunicationsapps<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-Appxpackage</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>ZuneVideo<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-Appxpackage</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>BingWeather<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-Appxpackage</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>MicrosoftOfficeHub<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-Appxpackage</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>Microsoft.549981C3F5F10<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-AppxPackage</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>Microsoft.Todo<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-AppxPackage</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>Microsoft.GetHelp<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-AppxPackage</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>Microsoft.GamingApp<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-AppxPackage</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>Microsoft.People<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-AppxPackage</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>Microsoft.WindowsCamera<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-AppxPackage</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>Microsoft.WindowsFeedbackHub<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-AppxPackage</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>Microsoft.YourPhone<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-AppxPackage</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>Microsoft.BingNews<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-AppxPackage</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>Microsoft.BingWeather<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-AppxPackage</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>Microsoft.MicrosoftSolitaireCollection<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-AppxPackage</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>Microsoft.Getstarted<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-AppxPackage</span>
+<span style="color:var(--astro-code-token-function)">Get-AppxPackage</span> <span style="color:var(--astro-code-token-keyword)">-</span>alluser <span style="color:var(--astro-code-token-keyword)">*</span>Microsoft.WindowsNotepad<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Remove-AppxPackage</span>
+
+
+<span style="color:var(--astro-code-token-comment)"># 不要なショートカットの削除</span>
+<span style="color:var(--astro-code-token-comment)"># C:\ProgramData\Microsoft\Windows\Start Menu\Programs</span>
+<span style="color:var(--astro-code-token-comment)"># %USERPROFILE%\AppData\Roaming\Microsoft\Windows\Start Menu\Programs</span>
+<span style="color:var(--astro-code-token-function)">Get-ChildItem</span> <span style="color:var(--astro-code-token-keyword)">-</span>Path <span style="color:var(--astro-code-token-string-expression)">"C:\ProgramData\Microsoft\Windows\Start Menu\Programs"</span>
+<span style="color:var(--astro-code-token-function)">Remove-Item</span> <span style="color:var(--astro-code-token-keyword)">-</span>Path <span style="color:var(--astro-code-token-string-expression)">"C:\ProgramData\Microsoft\Windows\Start Menu\Programs"</span> <span style="color:var(--astro-code-token-keyword)">-</span>Include <span style="color:var(--astro-code-token-keyword)">*</span>.lnk
+
+<span style="color:var(--astro-code-token-comment)"># Desktop のショートカットをすべてスタートメニューにも登録する</span>
+<span style="color:var(--astro-code-token-function)">Copy-Item</span> <span style="color:var(--astro-code-token-keyword)">-</span>Path <span style="color:var(--astro-code-token-string-expression)">"C:\Users\$username\Desktop\*.lnk"</span> <span style="color:var(--astro-code-token-keyword)">-</span>Destination <span style="color:var(--astro-code-token-string-expression)">"C:\ProgramData\Microsoft\Windows\Start Menu\Programs"</span>
+
+<span style="color:var(--astro-code-token-comment)"># Tools フォルダの作成</span>
+<span style="color:var(--astro-code-token-function)">New-Item</span> <span style="color:var(--astro-code-token-keyword)">-</span>ItemType <span style="color:var(--astro-code-token-string-expression)">"directory"</span> <span style="color:var(--astro-code-token-keyword)">-</span>Path <span style="color:var(--astro-code-token-string-expression)">"C:\Tools"</span>
+
+<span style="color:var(--astro-code-token-comment)"># Defender の除外追加</span>
+<span style="color:var(--astro-code-token-function)">Add-MpPreference</span> <span style="color:var(--astro-code-token-keyword)">-</span>ExclusionPath <span style="color:var(--astro-code-token-string-expression)">"C:\Tools\"</span>
+<span style="color:var(--astro-code-token-function)">Add-MpPreference</span> <span style="color:var(--astro-code-token-keyword)">-</span>ExclusionPath  <span style="color:var(--astro-code-token-string-expression)">"C:\Users\kash1064\AppData\Local\Packages\CanonicalGroupLimited.Ubuntu_*\"</span>
+<span style="color:var(--astro-code-token-function)">Add-MpPreference</span> <span style="color:var(--astro-code-token-keyword)">-</span>ExclusionPath <span style="color:var(--astro-code-token-string-expression)">"C:\Users\kash1064\Downloads\"</span>
+
+<span style="color:var(--astro-code-token-comment)"># UAC の設定を 2 段階目(通知のみ)に変更</span>
+<span style="color:var(--astro-code-token-comment)"># Get-ItemProperty HKLM:Software\Microsoft\Windows\CurrentVersion\policies\system</span>
+<span style="color:var(--astro-code-token-function)">Set-ItemProperty</span> <span style="color:var(--astro-code-token-string-expression)">"HKLM:Software\Microsoft\Windows\CurrentVersion\policies\system"</span> <span style="color:var(--astro-code-token-keyword)">-</span>name <span style="color:var(--astro-code-token-string-expression)">"ConsentPromptBehaviorAdmin"</span> <span style="color:var(--astro-code-token-keyword)">-</span>Value <span style="color:var(--astro-code-token-constant)">5</span>
+<span style="color:var(--astro-code-token-function)">Set-ItemProperty</span> <span style="color:var(--astro-code-token-string-expression)">"HKLM:Software\Microsoft\Windows\CurrentVersion\policies\system"</span> <span style="color:var(--astro-code-token-keyword)">-</span>name <span style="color:var(--astro-code-token-string-expression)">"PromptOnSecureDesktop"</span> <span style="color:var(--astro-code-token-keyword)">-</span>Value <span style="color:var(--astro-code-token-constant)">0</span>
+<span style="color:var(--astro-code-token-function)">Set-ItemProperty</span> <span style="color:var(--astro-code-token-string-expression)">"HKLM:Software\Microsoft\Windows\CurrentVersion\policies\system"</span> <span style="color:var(--astro-code-token-keyword)">-</span>name <span style="color:var(--astro-code-token-string-expression)">"EnableLUA"</span> <span style="color:var(--astro-code-token-keyword)">-</span>Value <span style="color:var(--astro-code-token-constant)">1</span>
+
+<span style="color:var(--astro-code-token-comment)"># OS の再起動</span>
+<span style="color:var(--astro-code-token-function)">Start-Sleep</span> <span style="color:var(--astro-code-token-keyword)">-</span>Seconds <span style="color:var(--astro-code-token-constant)">30</span>
+<span style="color:var(--astro-code-token-function)">Restart-Computer</span>
+</code></pre>
+<p>※ 設定の反映には OS の再起動が必要です。</p>
+<h3 id="エクスプローラで拡張子と隠しファイルを表示する">エクスプローラで拡張子と隠しファイルを表示する</h3>
+<p>エクスプローラのオプション設定は<code>HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced</code>以下のレジストリキーで管理できます。</p>
+<p>今回は以下のコマンドレットでエクスプローラで拡張子と隠しファイルを表示する設定を行ってます。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-comment)"># エクスプローラで拡張子と隠しファイルを表示する</span>
+<span style="color:var(--astro-code-token-function)">Set-ItemProperty</span> <span style="color:var(--astro-code-token-string-expression)">"HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced"</span> <span style="color:var(--astro-code-token-keyword)">-</span>name <span style="color:var(--astro-code-token-string-expression)">"HideFileExt"</span> <span style="color:var(--astro-code-token-keyword)">-</span>Value <span style="color:var(--astro-code-token-constant)">0</span>
+<span style="color:var(--astro-code-token-function)">Set-ItemProperty</span> <span style="color:var(--astro-code-token-string-expression)">"HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced"</span> <span style="color:var(--astro-code-token-keyword)">-</span>name <span style="color:var(--astro-code-token-string-expression)">"Hidden"</span> <span style="color:var(--astro-code-token-keyword)">-</span>Value <span style="color:var(--astro-code-token-constant)">1</span>
+</code></pre>
+<h3 id="windows-の機能を有効化する">Windows の機能を有効化する</h3>
+<p>WSL2 や Android Studio のエミュレータなどを使用するため、以下の機能を有効化しています。</p>
+<p><code>-NoRestart</code>を指定しないとコマンド実行時に再起動されてしまうので注意が必要です。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-comment)"># WSL と仮想マシンプラットフォーム、Hyper-V の有効化</span>
+<span style="color:var(--astro-code-token-function)">Enable-WindowsOptionalFeature</span> <span style="color:var(--astro-code-token-keyword)">-</span>NoRestart <span style="color:var(--astro-code-token-keyword)">-</span>Online <span style="color:var(--astro-code-token-keyword)">-</span>FeatureName Microsoft<span style="color:var(--astro-code-token-keyword)">-</span>Windows<span style="color:var(--astro-code-token-keyword)">-</span>Subsystem<span style="color:var(--astro-code-token-keyword)">-</span>Linux
+<span style="color:var(--astro-code-token-function)">Enable-WindowsOptionalFeature</span> <span style="color:var(--astro-code-token-keyword)">-</span>NoRestart <span style="color:var(--astro-code-token-keyword)">-</span>Online <span style="color:var(--astro-code-token-keyword)">-</span>FeatureName HypervisorPlatform
+<span style="color:var(--astro-code-token-function)">Enable-WindowsOptionalFeature</span> <span style="color:var(--astro-code-token-keyword)">-</span>NoRestart <span style="color:var(--astro-code-token-keyword)">-</span>Online <span style="color:var(--astro-code-token-keyword)">-</span>FeatureName VirtualMachinePlatform
+<span style="color:var(--astro-code-token-function)">Enable-WindowsOptionalFeature</span> <span style="color:var(--astro-code-token-keyword)">-</span>NoRestart <span style="color:var(--astro-code-token-keyword)">-</span>Online <span style="color:var(--astro-code-token-keyword)">-</span>FeatureName Microsoft<span style="color:var(--astro-code-token-keyword)">-</span>Hyper<span style="color:var(--astro-code-token-keyword)">-</span>V<span style="color:var(--astro-code-token-keyword)">-</span>All
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/en-us/powershell/module/dism/enable-windowsoptionalfeature?view=windowsserver2022-ps">Enable-WindowsOptionalFeature (DISM) | Microsoft Learn</a></p>
+<h3 id="ime-の設定変更をする">IME の設定変更をする</h3>
+<p>こちらは一旦 GUI から設定しました。</p>
+<p>参考：<a href="/windows-client-setup#ime%E9%85%8D%E5%88%97%E3%82%92%E3%82%AB%E3%82%B9%E3%82%BF%E3%83%9E%E3%82%A4%E3%82%BA%E3%81%99%E3%82%8B">IME配列をカスタマイズする</a></p>
+<h3 id="システム音の無効化">システム音の無効化</h3>
+<p>こちらも一旦 GUI から設定しました。</p>
+<p>コントロールパネルから [Change system sounds] を開き、[No Sounds] を設定します。</p>
+<p><img src="/media/2023-05-18-ctf-setup-windows-lab/image-20230519150525712.png" alt="image-20230519150525712"></p>
+<h2 id="追記windows-11-のみエクスプローラー右クリックの表示変更">追記(Windows 11 のみ)：エクスプローラー右クリックの表示変更</h2>
+<p>以下のコマンドで、エクスプローラーでの右クリック時の動作を Windows 10 のものに変更します。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">reg.exe</span> <span style="color:var(--astro-code-token-string)">add</span> <span style="color:var(--astro-code-token-string-expression)">"HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32"</span> <span style="color:var(--astro-code-token-string)">/f</span> <span style="color:var(--astro-code-token-string)">/ve</span>
+</code></pre>
+<h2 id="追記特定のフォルダ配下のすべての-exe-ファイルのショートカットをデスクトップに追加する">追記：特定のフォルダ配下のすべての EXE ファイルのショートカットをデスクトップに追加する</h2>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">$src<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)">'C:\Tools\AllTools'</span>;$desktop<span style="color:var(--astro-code-token-keyword)">=</span>[<span style="color:var(--astro-code-token-keyword)">Environment</span>]::GetFolderPath(<span style="color:var(--astro-code-token-string-expression)">'Desktop'</span>);$ws<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-function)">New-Object</span> <span style="color:var(--astro-code-token-keyword)">-</span>ComObject WScript.Shell;<span style="color:var(--astro-code-token-function)">Get-ChildItem</span> <span style="color:var(--astro-code-token-keyword)">-</span>Path $src <span style="color:var(--astro-code-token-keyword)">-</span>Filter <span style="color:var(--astro-code-token-keyword)">*</span>.exe <span style="color:var(--astro-code-token-keyword)">-</span>Recurse <span style="color:var(--astro-code-token-keyword)">-</span>File<span style="color:var(--astro-code-token-keyword)">|</span><span style="color:var(--astro-code-token-function)">ForEach-Object</span>{$name<span style="color:var(--astro-code-token-keyword)">=</span>[<span style="color:var(--astro-code-token-keyword)">IO.Path</span>]::GetFileNameWithoutExtension(<span style="color:var(--astro-code-token-constant)">$_.FullName</span>);$lnk<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-function)">Join-Path</span> $desktop ($name<span style="color:var(--astro-code-token-keyword)">+</span><span style="color:var(--astro-code-token-string-expression)">'.lnk'</span>);$s<span style="color:var(--astro-code-token-keyword)">=</span>$ws.CreateShortcut($lnk);$s.TargetPath<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-constant)">$_.FullName</span>;$s.WorkingDirectory<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-constant)">$_.DirectoryName</span>;$s.IconLocation<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-constant)">$_.FullName</span>;$s.Save()}
+</code></pre>
+<h2 id="winget-で解析ツールをインストールする">WinGet で解析ツールをインストールする</h2>
+<p>ツールの管理は可能な限り winget を使っていきます。</p>
+<p>そのため、winget で取得できないツールや、winget で取得しない方が運用が楽なツールは全部以下でインストールしてしまいます。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-comment)"># 各種パッケージのインストール</span>
+<span style="color:var(--astro-code-token-function)">winget.exe</span> install <span style="color:var(--astro-code-token-keyword)">--</span>id Google.Chrome
+<span style="color:var(--astro-code-token-function)">winget.exe</span> install <span style="color:var(--astro-code-token-keyword)">--</span>id Mozilla.Firefox
+<span style="color:var(--astro-code-token-function)">winget.exe</span> install <span style="color:var(--astro-code-token-keyword)">--</span>id Canonical.Ubuntu
+<span style="color:var(--astro-code-token-function)">winget.exe</span> install <span style="color:var(--astro-code-token-keyword)">--</span>id Typora.Typora
+<span style="color:var(--astro-code-token-function)">winget.exe</span> install <span style="color:var(--astro-code-token-keyword)">--</span>id Microsoft.WindowsTerminal
+<span style="color:var(--astro-code-token-function)">winget.exe</span> install <span style="color:var(--astro-code-token-keyword)">--</span>id Git.Git
+<span style="color:var(--astro-code-token-function)">winget.exe</span> install <span style="color:var(--astro-code-token-keyword)">--</span>id WiresharkFoundation.Wireshark
+<span style="color:var(--astro-code-token-function)">winget.exe</span> install <span style="color:var(--astro-code-token-keyword)">--</span>id SoftwareFreedomConservancy.QEMU
+<span style="color:var(--astro-code-token-function)">winget.exe</span> install <span style="color:var(--astro-code-token-keyword)">--</span>id 7zip.7zip
+<span style="color:var(--astro-code-token-function)">winget.exe</span> install <span style="color:var(--astro-code-token-keyword)">--</span>id Microsoft.XMLNotepad
+<span style="color:var(--astro-code-token-function)">winget.exe</span> install <span style="color:var(--astro-code-token-keyword)">--</span>id Brave.Brave
+<span style="color:var(--astro-code-token-function)">winget.exe</span> install <span style="color:var(--astro-code-token-keyword)">--</span>id PortSwigger.BurpSuite.Community
+<span style="color:var(--astro-code-token-function)">winget.exe</span> install <span style="color:var(--astro-code-token-keyword)">--</span>id Google.AndroidStudio
+<span style="color:var(--astro-code-token-function)">winget.exe</span> install <span style="color:var(--astro-code-token-keyword)">--</span>id Hex<span style="color:var(--astro-code-token-keyword)">-</span>Rays.IDA.Free
+<span style="color:var(--astro-code-token-function)">winget.exe</span> install <span style="color:var(--astro-code-token-keyword)">--</span>id icsharpcode.ILSpy
+<span style="color:var(--astro-code-token-function)">winget.exe</span> install <span style="color:var(--astro-code-token-keyword)">--</span>id dnSpyEx.dnSpy
+<span style="color:var(--astro-code-token-function)">winget.exe</span> install <span style="color:var(--astro-code-token-keyword)">--</span>id Notepad<span style="color:var(--astro-code-token-keyword)">++</span>.Notepad<span style="color:var(--astro-code-token-keyword)">++</span>
+<span style="color:var(--astro-code-token-function)">winget.exe</span> install <span style="color:var(--astro-code-token-keyword)">--</span>id WinMerge.WinMerge
+<span style="color:var(--astro-code-token-function)">winget.exe</span> install <span style="color:var(--astro-code-token-keyword)">--</span>id Microsoft.WinDbg
+<span style="color:var(--astro-code-token-function)">winget.exe</span> install <span style="color:var(--astro-code-token-keyword)">--</span>id OliverBetz.ExifTool
+<span style="color:var(--astro-code-token-function)">winget.exe</span> install <span style="color:var(--astro-code-token-keyword)">--</span>id GIMP.GIMP
+<span style="color:var(--astro-code-token-function)">winget.exe</span> install <span style="color:var(--astro-code-token-keyword)">--</span>id Microsoft.Office
+<span style="color:var(--astro-code-token-function)">winget.exe</span> install <span style="color:var(--astro-code-token-keyword)">--</span>id Canonical.Ubuntu.<span style="color:var(--astro-code-token-constant)">2204</span>
+<span style="color:var(--astro-code-token-function)">winget.exe</span> install <span style="color:var(--astro-code-token-keyword)">--</span>id kalilinux.kalilinux
+<span style="color:var(--astro-code-token-function)">winget.exe</span> install <span style="color:var(--astro-code-token-keyword)">--</span>id Chocolatey.ChocolateyGUI
+<span style="color:var(--astro-code-token-function)">winget.exe</span> install <span style="color:var(--astro-code-token-keyword)">--</span>id MHNexus.HxD
+<span style="color:var(--astro-code-token-function)">winget.exe</span> install <span style="color:var(--astro-code-token-keyword)">--</span>id ImageMagick.ImageMagick
+<span style="color:var(--astro-code-token-function)">winget.exe</span> install <span style="color:var(--astro-code-token-keyword)">--</span>id WinsiderSS.SystemInformer
+</code></pre>
+<p>参考：<a href="/windows-winget-setup">Windows Package Manager(winget)でよく使うアプリケーションをインストールする - かえるのひみつきち</a></p>
+<h2 id="各種解析ツールを手動でインストールする">各種解析ツールを手動でインストールする</h2>
+<p>WinGet でインストールできない(もしくはしたくない)ツールをインストールしていきます。</p>
+<p>※ 一部のツール(Visual Studio や JDK など)のバージョンは本記事執筆当時のものであるため、適宜最新のものに読み替えてインストールしてください。</p>
+<h3 id="windbg">WinDbg</h3>
+<p>以下からダウンロードした Windows SDK のインストーラでインストールする。</p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/debugger-download-tools">Debugging Tools for Windows - Windows drivers | Microsoft Learn</a></p>
+<p>また、以下からダウンロードした reg ファイルでワークスペースをセットアップする。</p>
+<p>参考：<a href="https://github.com/kash1064/WinDbg-Classic-Dark/releases">Releases · kash1064/WinDbg-Classic-Dark</a></p>
+<h3 id="sysinternals">Sysinternals</h3>
+<p>以下からダウンロードしたファイルを<code>C:\Tools\SysinternalsSuite</code>に配置する。</p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/sysinternals/downloads/">Sysinternals Utilities - Sysinternals | Microsoft Learn</a></p>
+<p>また、Procmon と Proexp にはシンボルの設定を行う。</p>
+<p><img src="/media/2023-05-18-ctf-setup-windows-lab/image-20230519004530612.png" alt="image-20230519004530612"></p>
+<p>SDK に含まれる <code>C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\dbghelp.dll</code> に変更後、シンボルパスに以下を設定する。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">srv*C:\symbols*https://msdl.microsoft.com/download/symbols</span>
+</code></pre>
+<p>Proexp にも同じ設定を行う。</p>
+<p><img src="/media/2023-05-18-ctf-setup-windows-lab/image-20230519004740181.png" alt="image-20230519004740181"></p>
+<h3 id="net-60-desktop-runtime">.NET 6.0 Desktop Runtime</h3>
+<p>以下からダウンロードした MSI でインストール。</p>
+<p>参考：<a href="https://dotnet.microsoft.com/en-us/download/dotnet/thank-you/runtime-desktop-6.0.16-windows-x64-installer?cid=getdotnetcore">Download .NET 6.0 Desktop Runtime (v6.0.16) - Windows x64 Installer</a></p>
+<h3 id="ghidra">Ghidra</h3>
+<p>以下からファイルをダウンロードして<code>C:\Tools\Ghidra</code>に展開する。</p>
+<p>参考：<a href="https://github.com/NationalSecurityAgency/ghidra/releases">Releases · NationalSecurityAgency/ghidra</a></p>
+<p>以下の手順でセットアップを行う。</p>
+<p>参考：<a href="/ghidra-my-env-setup">CTFのためのGhidra環境構築メモ - かえるのひみつきち</a></p>
+<h3 id="visual-studio-2019">Visual Studio 2019</h3>
+<p>MSDN からインストーラをダウンロードしてインストールします。</p>
+<p>インストールが完了したら、最低限キーボードマッピングを VSCode に統一しておきます。</p>
+<p><img src="/media/2023-05-18-ctf-setup-windows-lab/image-20230519150330086.png" alt="image-20230519150330086"></p>
+<h3 id="noriben">Noriben</h3>
+<p>以下からファイルをダウンロードして<code>C:\Tools\Noriben</code>に展開する。</p>
+<p>参考：<a href="https://github.com/Rurik/Noriben">GitHub - Rurik/Noriben: Noriben - Portable, Simple, Malware Analysis Sandbox</a></p>
+<h3 id="java-17">Java 17</h3>
+<p>以下からファイルをダウンロードして<code>C:\Tools\jdk-17</code>に展開する。</p>
+<p>参考：<a href="https://www.oracle.com/java/technologies/downloads/#jdk17-windows">Java Downloads | Oracle</a></p>
+<h3 id="java-8">Java 8</h3>
+<p>以下からダウンロードし、<code>C:\Tools\jdk-8</code>に展開する。</p>
+<p>参考：<a href="https://adoptium.net/temurin/releases/?version=8">Latest Releases | Adoptium</a></p>
+<h3 id="eclipse-memory-analyzer">Eclipse Memory Analyzer</h3>
+<p>以下からファイルをダウンロードして<code>C:\Tools\MemoryAnalyzer</code>に展開する。</p>
+<p>参考：<a href="https://www.eclipse.org/mat/downloads.php">ｃ Open Source Project | The Eclipse Foundation</a></p>
+<p>以下の手順で Java のパスを指定する。</p>
+<p>参考：<a href="/note-eclips-mat-setup">Eclipse Memory Analyzer をシングルバイナリで起動する際に version 1.8.0_261 of the jvm is not suitable のエラーが出る問題の解決方法 - かえるのひみつきち</a></p>
+<h3 id="android-studio">Android Studio</h3>
+<p>WinGet でインストール済みの Android Studio を起動してセットアップを進める。</p>
+<p>また、デバイスマネージャから x86 と x86_64 のエミュレータを作成しておく。</p>
+<p><img src="/media/2023-05-18-ctf-setup-windows-lab/image-20230518220001103.png" alt="image-20230518220001103"></p>
+<h3 id="android--sdk-platform-tools">Android  SDK Platform Tools</h3>
+<p>以下からファイルをダウンロードして<code>C:\Tools\android-sdk</code>に展開する。</p>
+<p>参考：<a href="https://developer.android.com/tools/releases/platform-tools">SDK Platform Tools release notes  |  Android Studio  |  Android Developers</a></p>
+<h3 id="android-ndk">Android NDK</h3>
+<p>SDK Manger から NDK のインストールを行う。</p>
+<p><img src="/media/2023-05-18-ctf-setup-windows-lab/image-20230518222206294.png" alt="image-20230518222206294"></p>
+<p>参考：<a href="https://developer.android.com/studio/projects/install-ndk">Install and configure the NDK and CMake  |  Android Studio  |  Android Developers</a></p>
+<p>または、ダウンロードした NDK ファイルを直接ビルドする。</p>
+<p>参考：<a href="/ctf-android-apk-debug-tutorial#%E3%83%8D%E3%82%A4%E3%83%86%E3%82%A3%E3%83%96%E3%83%A9%E3%82%A4%E3%83%96%E3%83%A9%E3%83%AA%E3%81%AE-ndk-%E3%83%90%E3%83%BC%E3%82%B8%E3%83%A7%E3%83%B3%E3%82%92%E7%89%B9%E5%AE%9A%E3%81%99%E3%82%8B">ライブラリ関数を dlopen して ELF バイナリとして動的解析を行う</a></p>
+<h3 id="pestudio">pestudio</h3>
+<p>以下からダウンロードして<code>C:\Tools\pestudio</code>に展開する。</p>
+<p>参考：<a href="https://www.winitor.com/download2">Winitor</a></p>
+<h3 id="registrychangesview">RegistryChangesView</h3>
+<p>以下から RegistryChangesView をダウンロードして<code>C:\Tools\RegistryChangesView</code>に展開する。</p>
+<p>参考：<a href="https://www.nirsoft.net/utils/registry_changes_view.html">RegistryChangesView - Compare snapshots of Windows Registry</a></p>
+<h3 id="hayabusa">Hayabusa</h3>
+<p>以下からダウンロードして<code>C:\Tools\Hayabusa</code>に展開する。</p>
+<p>参考：<a href="https://github.com/Yamato-Security/hayabusa/releases">Releases · Yamato-Security/hayabusa · GitHub</a></p>
+<h3 id="timeline-explorer">Timeline Explorer</h3>
+<p>以下からダウンロードして<code>C:\Tools\TimelineExplorer</code>に展開する。</p>
+<p>参考：<a href="https://ericzimmerman.github.io/#!index.md">Eric Zimmerman's tools</a></p>
+<h3 id="hasher">Hasher</h3>
+<p>以下からダウンロードして<code>C:\Tools\Hasher</code>に展開する。</p>
+<p>参考：<a href="https://ericzimmerman.github.io/#!index.md">Eric Zimmerman's tools</a></p>
+<h3 id="jq">jq</h3>
+<p>以下からダウンロードして<code>C:\Tools\jq</code>に配置する。</p>
+<p>参考：<a href="https://stedolan.github.io/jq/download/">Download jq</a></p>
+<h3 id="frida">Frida</h3>
+<p>以下の手順でセットアップし、<code>C:\Tools\Frida</code>に配置する。</p>
+<p>参考：<a href="/ctf-android-apk-debug-tutorial#frida-%E3%81%AE%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97">Frida のセットアップ</a></p>
+<h3 id="eclipse-ide">Eclipse IDE</h3>
+<p>以下からダウンロードしたインストーラでインストールする。</p>
+<p>参考：<a href="https://www.eclipse.org/downloads/">Eclipse Downloads | The Eclipse Foundation</a></p>
+<p><img src="/media/2023-05-18-ctf-setup-windows-lab/image-20230518205120765.png" alt="image-20230518205120765"></p>
+<p>インストール先は<code>C:\Tools\Eclipse</code>に設定する。</p>
+<p>また、ワークスペースは<code>%USERPROFILE%\Documents\eclipse-workspace</code>に作成する。</p>
+<h3 id="gradle">Gradle</h3>
+<p>以下からダウンロードし、<code>C:\Tools\Gradle</code>に展開する。</p>
+<p>参考：<a href="https://gradle.org/releases/">Gradle | Releases</a></p>
+<h3 id="peid">PEiD</h3>
+<p>以下からダウンロードし、<code>C:\Tools\PEiD</code>に展開する。</p>
+<p>参考：<a href="https://www.softpedia.com/get/Programming/Packers-Crypters-Protectors/PEiD-updated.shtml">PEiD (Windows) - Download &amp; Review</a></p>
+<h3 id="jadx">jadx</h3>
+<p>以下からダウンロードし、<code>C:\Tools\jadx</code>に展開する。</p>
+<p>参考：<a href="https://github.com/skylot/jadx/releases">Releases · skylot/jadx · GitHub</a></p>
+<h3 id="jd-gui">jd-gui</h3>
+<p>以下からダウンロードし、<code>C:\Tools\jd-gui</code>に展開する。</p>
+<p>参考：<a href="http://java-decompiler.github.io/">Java Decompiler</a></p>
+<h3 id="processhacker">ProcessHacker</h3>
+<p>以下からダウンロードし、<code>C:\Tools\ProcessHacker</code>に展開する。</p>
+<p>参考：<a href="https://processhacker.sourceforge.io/downloads.php">Downloads - Process Hacker</a></p>
+<h3 id="lldb">LLDB</h3>
+<p>以下からダウンロードしたインストーラで<code>C:\Tools\LLVM</code>にインストールする。</p>
+<p>参考：<a href="https://github.com/llvm/llvm-project/releases">Releases · llvm/llvm-project · GitHub</a></p>
+<h3 id="npcap">npcap</h3>
+<p>以下からダウンロードしたインストーラでインストールする。</p>
+<p>参考：<a href="https://npcap.com/">Npcap: Windows Packet Capture Library &amp; Driver</a></p>
+<h3 id="windows-terminal">Windows Terminal</h3>
+<p>WinGet でインストールしたアプリケーションのセットアップを行う。</p>
+<p>ショートカットキーやスタートアップフォルダを指定しておく。</p>
+<p>また、[elevate] を True にした Power Shell  のプロファイルを追加し、<code>settings.json</code>を以下のように並び変えておく。</p>
+<pre class="astro-code" data-language="json" tabindex="0"><code class="language-json">{省略}
+{
+    <span style="color:var(--astro-code-token-keyword)">"commandline"</span><span style="color:var(--astro-code-token-punctuation)">:</span> <span style="color:var(--astro-code-token-string-expression)">"%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">"guid"</span><span style="color:var(--astro-code-token-punctuation)">:</span> <span style="color:var(--astro-code-token-string-expression)">"{61c54bbd-c2c6-5271-96e7-009a87ff44bf}"</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">"hidden"</span><span style="color:var(--astro-code-token-punctuation)">:</span> <span style="color:var(--astro-code-token-constant)">false</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">"name"</span><span style="color:var(--astro-code-token-punctuation)">:</span> <span style="color:var(--astro-code-token-string-expression)">"Windows PowerShell"</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">"startingDirectory"</span><span style="color:var(--astro-code-token-punctuation)">:</span> <span style="color:var(--astro-code-token-string-expression)">"%USERPROFILE%\\Downloads"</span>
+},
+{
+    <span style="color:var(--astro-code-token-keyword)">"commandline"</span><span style="color:var(--astro-code-token-punctuation)">:</span> <span style="color:var(--astro-code-token-string-expression)">"%SystemRoot%\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">"elevate"</span><span style="color:var(--astro-code-token-punctuation)">:</span> <span style="color:var(--astro-code-token-constant)">true</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">"guid"</span><span style="color:var(--astro-code-token-punctuation)">:</span> <span style="color:var(--astro-code-token-string-expression)">"{61c54bbd-c2c6-5271-96e7-009a87ff44ba}"</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">"hidden"</span><span style="color:var(--astro-code-token-punctuation)">:</span> <span style="color:var(--astro-code-token-constant)">false</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">"name"</span><span style="color:var(--astro-code-token-punctuation)">:</span> <span style="color:var(--astro-code-token-string-expression)">"Elevate Windows PowerShell"</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">"startingDirectory"</span><span style="color:var(--astro-code-token-punctuation)">:</span> <span style="color:var(--astro-code-token-string-expression)">"%USERPROFILE%\\Downloads"</span>
+},
+{
+    <span style="color:var(--astro-code-token-keyword)">"guid"</span><span style="color:var(--astro-code-token-punctuation)">:</span> <span style="color:var(--astro-code-token-string-expression)">"{51855cb2-8cce-5362-8f54-464b92b32386}"</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">"hidden"</span><span style="color:var(--astro-code-token-punctuation)">:</span> <span style="color:var(--astro-code-token-constant)">false</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">"name"</span><span style="color:var(--astro-code-token-punctuation)">:</span> <span style="color:var(--astro-code-token-string-expression)">"Ubuntu"</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">"source"</span><span style="color:var(--astro-code-token-punctuation)">:</span> <span style="color:var(--astro-code-token-string-expression)">"CanonicalGroupLimited.Ubuntu_79rhkp1fndgsc"</span>
+},
+{
+    <span style="color:var(--astro-code-token-keyword)">"guid"</span><span style="color:var(--astro-code-token-punctuation)">:</span> <span style="color:var(--astro-code-token-string-expression)">"{07b52e3e-de2c-5db4-bd2d-ba144ed6c273}"</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">"hidden"</span><span style="color:var(--astro-code-token-punctuation)">:</span> <span style="color:var(--astro-code-token-constant)">false</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">"name"</span><span style="color:var(--astro-code-token-punctuation)">:</span> <span style="color:var(--astro-code-token-string-expression)">"Ubuntu-20.04"</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">"source"</span><span style="color:var(--astro-code-token-punctuation)">:</span> <span style="color:var(--astro-code-token-string-expression)">"Windows.Terminal.Wsl"</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">"tabTitle"</span><span style="color:var(--astro-code-token-punctuation)">:</span> <span style="color:var(--astro-code-token-string-expression)">"Remnux"</span>
+},
+{
+    <span style="color:var(--astro-code-token-keyword)">"commandline"</span><span style="color:var(--astro-code-token-punctuation)">:</span> <span style="color:var(--astro-code-token-string-expression)">"%SystemRoot%\\System32\\cmd.exe"</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">"guid"</span><span style="color:var(--astro-code-token-punctuation)">:</span> <span style="color:var(--astro-code-token-string-expression)">"{0caa0dad-35be-5f56-a8ff-afceeeaa6101}"</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">"hidden"</span><span style="color:var(--astro-code-token-punctuation)">:</span> <span style="color:var(--astro-code-token-constant)">false</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">"name"</span><span style="color:var(--astro-code-token-punctuation)">:</span> <span style="color:var(--astro-code-token-string-expression)">"Command Prompt"</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">"startingDirectory"</span><span style="color:var(--astro-code-token-punctuation)">:</span> <span style="color:var(--astro-code-token-string-expression)">"%USERPROFILE%\\Downloads"</span>
+},
+{省略}
+</code></pre>
+<p>これで、Windows Terminal から簡単に昇格した Power Shell  プロンプトを起動できる。</p>
+<h3 id="hollows_hunter">hollows_hunter</h3>
+<p>以下からダウンロードしたファイルを<code>C:\Tools\hollows_hunter</code>に展開する。</p>
+<p>参考：<a href="https://github.com/hasherezade/hollows_hunter/releases">Releases · hasherezade/hollows_hunter</a></p>
+<h3 id="apiminer">APIMiner</h3>
+<p>以下からダウンロードしたファイルを<code>C:\Tools\APIMiner</code>に展開する。</p>
+<p>参考：<a href="https://github.com/poona/APIMiner/releases/tag/1.0.0">Release APIMiner-v1.0.0 · poona/APIMiner</a></p>
+<h3 id="cyberchef">CyberChef</h3>
+<p>以下からダウンロードしたファイルを<code>C:\Tools\CyberChef</code>に展開してブラウザブックマークしておく。</p>
+<p>参考：<a href="https://github.com/gchq/CyberChef/releases">Releases · gchq/CyberChef · GitHub</a></p>
+<h3 id="upx">UPX</h3>
+<p>以下からダウンロードしたファイルを<code>C:\Tools\upx</code>に展開する。</p>
+<p>参考：<a href="https://github.com/upx/upx/releases">Releases · upx/upx · GitHub</a></p>
+<h3 id="ftk-imager">FTK Imager</h3>
+<p>以下からダウンロードしたインストーラで<code>C:\Tools\AccessData</code>にインストール。</p>
+<p>参考：<a href="https://www.exterro.com/top-10-most-underrated-ftk-features-2">Exterro Thank You Page - Exterro</a></p>
+<h3 id="pdfstreamdumper">PDFStreamDumper</h3>
+<p>以下からダウンロードしたインストーラで<code>C:\Tools\PDFStreamDumper</code>にインストール。</p>
+<p>参考：<a href="https://github.com/dzzie/pdfstreamdumper/releases">Releases · dzzie/pdfstreamdumper</a></p>
+<h3 id="うさみみハリケーン青空白猫">うさみみハリケーン、青空白猫</h3>
+<p>以下からダウンロードしたファイルを<code>C:\Tools\UsaMimi</code>に展開。</p>
+<p>参考：<a href="https://digitaltravesia.jp/usamimihurricane/webhelp/_RESOURCE/MenuItem/another/anotherAoZoraSiroNeko.html">汎用ファイルアナライザ「青い空を見上げればいつもそこに白い猫」</a></p>
+<h3 id="volatility-26">Volatility 2.6</h3>
+<p>以下からダウンロードしたファイルを<code>C:\Tools\volatility2</code>に展開する。</p>
+<p>Volatility 3 は、基本的に WSL 上にインストールしたものを使用する。</p>
+<p>参考：<a href="https://www.volatilityfoundation.org/releases">Release Downloads | Volatility Foundation</a></p>
+<h3 id="universal-radio-hacker-urh">Universal Radio Hacker (URH)</h3>
+<p>以下からダウンロードしたインストーラで<code>C:\Tools\Universal Radio Hacker</code>にインストールする。</p>
+<p>参考：<a href="https://github.com/jopohl/urh/releases">Releases · jopohl/urh</a></p>
+<h3 id="cheat-engine">Cheat Engine</h3>
+<p>以下からダウンロードできる、どうやらインストーラが Adware のようなものを抱き合わせでインストールするらしく、Defender で PUA として検出される。</p>
+<p>特別使用頻度も多くないので普段はインストールせず、どうしても使いたい時だけ導入する。</p>
+<p>参考：<a href="https://www.cheatengine.org/">Cheat Engine</a></p>
+<h3 id="sysmon">Sysmon</h3>
+<p>以下からダウンロードし、<code>sysmon64 -i</code>でインストールする。</p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/sysinternals/downloads/sysmon">Sysmon - Sysinternals | Microsoft Learn</a></p>
+<h3 id="vcxsrv-windows-x-server">VcXsrv Windows X Server</h3>
+<p>以下からダウンロードし、<code>C:\Tools\VcXsrv</code>にインストールする。</p>
+<p>参考：<a href="https://sourceforge.net/projects/vcxsrv/">VcXsrv Windows X Server download | SourceForge.net</a></p>
+<h3 id="pybag">Pybag</h3>
+<p>以下のコマンドでインストールする。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">cd C:\Tools
+
+<span style="color:var(--astro-code-token-comment)"># 公式のリポジトリにはインストール時のバグが存在している(2023/5/24時点)ので、Forkしたリポジトリを clone する</span>
+git clone https:<span style="color:var(--astro-code-token-keyword)">//</span><span style="color:var(--astro-code-token-function)">github.com</span><span style="color:var(--astro-code-token-keyword)">/</span>kash1064<span style="color:var(--astro-code-token-keyword)">/</span>Pybag
+cd .\Pybag\
+<span style="color:var(--astro-code-token-function)">python.exe</span> .<span style="color:var(--astro-code-token-keyword)">/</span>setup.py install
+</code></pre>
+<p>参考：<a href="https://github.com/kash1064/Pybag/">kash1064/Pybag: Python module for Windbg's dbgeng plus additional wrappers.</a></p>
+<h3 id="assetstudio">AssetStudio</h3>
+<p>以下からダウンロードします。</p>
+<p>参考：<a href="https://github.com/Perfare/AssetStudio">GitHub - Perfare/AssetStudio: AssetStudio is a tool for exploring, extracting and exporting assets and assetbundles.</a></p>
+<h3 id="extremedumper">ExtremeDumper</h3>
+<p>以下のリポジトリからダウンロードします。</p>
+<p>参考：<a href="https://github.com/wwh1004/ExtremeDumper/releases">Releases · wwh1004/ExtremeDumper · GitHub</a></p>
+<h3 id="quick-assembler">Quick Assembler</h3>
+<p>以下のリポジトリからバイナリをダウンロードします。</p>
+<p>参考：<a href="https://github.com/zodiacon/AllTools">zodiacon/AllTools: All reasonably stable tools</a></p>
+<h3 id="cutter">cutter</h3>
+<p>以下からダウンロードしたファイルを展開します。</p>
+<p>参考：<a href="https://cutter.re/">Cutter</a></p>
+<h3 id="fiddler">Fiddler</h3>
+<p>以下からダウンロードしたインストーラを使用します。</p>
+<p>参考：<a href="https://www.telerik.com/fiddler">Web Debugging Proxy and Troubleshooting Tools|Fiddler</a></p>
+<h2 id="chocolatey-でツールをインストールする">Chocolatey でツールをインストールする</h2>
+<p>CFF Explorer などを含む一部のツールは、Chocolatey 経由でインストールすることにします。</p>
+<p>ますは、管理者権限で起動した Power Shell で以下のコマンドを実行して Chocolatey  をインストールします。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-function)">Set-ExecutionPolicy</span> Bypass <span style="color:var(--astro-code-token-keyword)">-</span>Scope <span style="color:var(--astro-code-token-keyword)">Process</span> <span style="color:var(--astro-code-token-keyword)">-</span>Force; [<span style="color:var(--astro-code-token-keyword)">System.Net.ServicePointManager</span>]::SecurityProtocol <span style="color:var(--astro-code-token-keyword)">=</span> [<span style="color:var(--astro-code-token-keyword)">System.Net.ServicePointManager</span>]::SecurityProtocol <span style="color:var(--astro-code-token-keyword)">-bor</span> <span style="color:var(--astro-code-token-constant)">3072</span>; iex ((<span style="color:var(--astro-code-token-function)">New-Object</span> System.Net.WebClient).DownloadString(<span style="color:var(--astro-code-token-string-expression)">'https://community.chocolatey.org/install.ps1'</span>))
+</code></pre>
+<p>Chocolatey のインストールが完了したら、以下のコマンドで各ツールのインストールを行います。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-comment)"># ツールのインストール</span>
+choco install apimonitor <span style="color:var(--astro-code-token-keyword)">-</span>y
+choco install hashmyfiles <span style="color:var(--astro-code-token-keyword)">-</span>y
+choco install fakenet <span style="color:var(--astro-code-token-keyword)">-</span>y
+choco install explorersuite <span style="color:var(--astro-code-token-keyword)">-</span>y
+</code></pre>
+<h2 id="環境変数をセットアップする">環境変数をセットアップする</h2>
+<p>以下のコマンドを管理者権限で起動した Power Shell で実行することで環境変数をまとめて設定できます。</p>
+<p>実際のパスは環境に合わせて変更します。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-comment)"># ユーザ環境変数のセットアップ</span>
+$usename <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"kash1064"</span>
+$UserPath <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">@"</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Tools\SysinternalsSuite;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Tools\android-sdk;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Tools\android-ndk;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Tools\Noriben;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Tools\Ghidra;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Tools\MemoryAnalyzer;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Tools\Hayabusa;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Tools\Hasher;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Tools\TimelineExplorer;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Tools\jq;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Tools\Frida;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Tools\Gradle\bin;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Tools\jdk-17\bin;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Tools\LLVM\bin;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Tools\APIMiner;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Tools\hollows_hunter;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Tools\upx;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Tools\UsaMimi;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Tools\volatility2;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Tools\Universal Radio Hacker;</span>
+
+<span style="color:var(--astro-code-token-string-expression)">C:\Program Files\qemu;</span>
+
+<span style="color:var(--astro-code-token-string-expression)">C:\ProgramData\chocolatey\lib\apimonitor;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\ProgramData\chocolatey\lib\hashmyfiles;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Program Files\NTCore\Explorer Suite;</span>
+
+<span style="color:var(--astro-code-token-string-expression)">C:\Users\$usename\AppData\Local\Programs\Python\Python310\Scripts\;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Users\$usename\AppData\Local\Programs\Python\Python310\;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Users\$usename\AppData\Local\Microsoft\WindowsApps;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Users\$usename\AppData\Local\Programs\Microsoft VS Code\bin;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Users\$usename\AppData\Local\Microsoft\WinGet\Links;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Users\$usename\AppData\Local\Programs\ExifTool;</span>
+
+<span style="color:var(--astro-code-token-string-expression)">C:\Python27\Scripts;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Python27;</span>
+<span style="color:var(--astro-code-token-string-expression)">"@</span>
+$UserPath <span style="color:var(--astro-code-token-keyword)">=</span> $UserPath.Replace(<span style="color:var(--astro-code-token-string-expression)">"`n"</span><span style="color:var(--astro-code-token-keyword)">,</span> <span style="color:var(--astro-code-token-string-expression)">""</span>)
+
+[<span style="color:var(--astro-code-token-keyword)">System.Environment</span>]::SetEnvironmentVariable(<span style="color:var(--astro-code-token-string-expression)">"Path"</span><span style="color:var(--astro-code-token-keyword)">,</span> $UserPath<span style="color:var(--astro-code-token-keyword)">,</span> <span style="color:var(--astro-code-token-string-expression)">"User"</span>)
+[<span style="color:var(--astro-code-token-keyword)">System.Environment</span>]::SetEnvironmentVariable(<span style="color:var(--astro-code-token-string-expression)">"NDK_PROJECT_PATH"</span><span style="color:var(--astro-code-token-keyword)">,</span> <span style="color:var(--astro-code-token-string-expression)">"C:\Tools\NDK"</span><span style="color:var(--astro-code-token-keyword)">,</span> <span style="color:var(--astro-code-token-string-expression)">"User"</span>)
+[<span style="color:var(--astro-code-token-keyword)">System.Environment</span>]::SetEnvironmentVariable(<span style="color:var(--astro-code-token-string-expression)">"JAVA_HOME"</span><span style="color:var(--astro-code-token-keyword)">,</span> <span style="color:var(--astro-code-token-string-expression)">"C:\Tools\jdk-17"</span><span style="color:var(--astro-code-token-keyword)">,</span> <span style="color:var(--astro-code-token-string-expression)">"User"</span>)
+
+
+<span style="color:var(--astro-code-token-comment)"># システム環境変数のセットアップ</span>
+$usename <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"kash1064"</span>
+$SytemPath <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">@"</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Users\$usename\AppData\Local\Programs\Python\Python310\Scripts\;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Users\$usename\AppData\Local\Programs\Python\Python310\;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Python27\Scripts;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Python27;</span>
+
+<span style="color:var(--astro-code-token-string-expression)">C:\Windows\system32;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Windows;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Windows\System32\Wbem;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Windows\System32\WindowsPowerShell\v1.0\;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Windows\System32\OpenSSH\;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Program Files\Microsoft SQL Server\130\Tools\Binn\;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Program Files\dotnet\;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\ProgramData\chocolatey\bin;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Program Files\Git\cmd;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Tools\SysinternalsSuite;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Tools\APIMiner;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Tools\hollows_hunter;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Tools\UsaMimi;</span>
+<span style="color:var(--astro-code-token-string-expression)">C:\Tools\volatility2;</span>
+
+<span style="color:var(--astro-code-token-string-expression)">C:\Program Files\qemu;</span>
+<span style="color:var(--astro-code-token-string-expression)">"@</span>
+$SytemPath <span style="color:var(--astro-code-token-keyword)">=</span> $SytemPath.Replace(<span style="color:var(--astro-code-token-string-expression)">"`n"</span><span style="color:var(--astro-code-token-keyword)">,</span> <span style="color:var(--astro-code-token-string-expression)">""</span>)
+[<span style="color:var(--astro-code-token-keyword)">System.Environment</span>]::SetEnvironmentVariable(<span style="color:var(--astro-code-token-string-expression)">"Path"</span><span style="color:var(--astro-code-token-keyword)">,</span> $SytemPath<span style="color:var(--astro-code-token-keyword)">,</span> <span style="color:var(--astro-code-token-string-expression)">"Machine"</span>)
+
+<span style="color:var(--astro-code-token-comment)"># OS の再起動</span>
+<span style="color:var(--astro-code-token-function)">Restart-Computer</span>
+</code></pre>
+<h2 id="wsl-のセットアップ">WSL のセットアップ</h2>
+<h3 id="wsl2-に変更する">WSL2 に変更する</h3>
+<p>まず、以下からダウンロードした wsl_update_x64.msi をインストールします。</p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows/wsl/install-manual#step-4---download-the-linux-kernel-update-package">Manual installation steps for older versions of WSL | Microsoft Learn</a></p>
+<p>続いて、管理者権限で起動した Power Shell  から以下のコマンドを実行して WSL2 を有効化します。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">wsl <span style="color:var(--astro-code-token-keyword)">--</span><span style="color:var(--astro-code-token-function)">set-version</span> Ubuntu <span style="color:var(--astro-code-token-constant)">2</span>
+wsl <span style="color:var(--astro-code-token-keyword)">--</span><span style="color:var(--astro-code-token-function)">set-version</span> Ubuntu<span style="color:var(--astro-code-token-keyword)">-</span><span style="color:var(--astro-code-token-constant)">20.04</span> <span style="color:var(--astro-code-token-constant)">2</span>
+</code></pre>
+<p>WSL2 の有効化コマンドを 2 回実行しているのは、WinGet を使ったインストール時に以下の 2 つのパッケージをインストールしているためです。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-function)">winget.exe</span> install <span style="color:var(--astro-code-token-keyword)">--</span>id Canonical.Ubuntu.<span style="color:var(--astro-code-token-constant)">2204</span>
+<span style="color:var(--astro-code-token-function)">winget.exe</span> install <span style="color:var(--astro-code-token-keyword)">--</span>id Canonical.Ubuntu.<span style="color:var(--astro-code-token-constant)">2004</span>
+</code></pre>
+<p><code>Ubuntu 20.04</code>の方は、後述する SHIFT と REMnux の前提要件を満たすために必要なバージョンです。</p>
+<p>また、<code>Ubuntu 20.04</code>だと依存関係の glib のバージョンの関係で最近の問題バイナリを実行できなくなるため、メインで使用する CTF 用の環境としては<code>Ubuntu 22.04</code>の方を使用します。</p>
+<h3 id="パッケージをインストールする">パッケージをインストールする</h3>
+<p>以下のコマンドでパッケージなどをインストールします。</p>
+<p>こちらの環境はメインの解析に使用する方なので、<code>Ubuntu 22.04</code>を使用します。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># 更新</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">update</span> <span style="color:var(--astro-code-token-punctuation)">&amp;&amp;</span> <span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">upgrade</span> <span style="color:var(--astro-code-token-string)">-y</span>
+
+<span style="color:var(--astro-code-token-comment)"># Docker のインストール</span>
+<span style="color:var(--astro-code-token-comment)"># https://docs.docker.com/engine/install/ubuntu/</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">install</span> \
+    <span style="color:var(--astro-code-token-string)">ca-certificates</span> \
+    <span style="color:var(--astro-code-token-string)">curl</span> \
+    <span style="color:var(--astro-code-token-string)">gnupg</span> \
+    <span style="color:var(--astro-code-token-string)">lsb-release</span> \
+    <span style="color:var(--astro-code-token-string)">-y</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">mkdir</span> <span style="color:var(--astro-code-token-string)">-p</span> <span style="color:var(--astro-code-token-string)">/etc/apt/keyrings</span>
+<span style="color:var(--astro-code-token-function)">curl</span> <span style="color:var(--astro-code-token-string)">-fsSL</span> <span style="color:var(--astro-code-token-string)">https://download.docker.com/linux/ubuntu/gpg</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">gpg</span> <span style="color:var(--astro-code-token-string)">--dearmor</span> <span style="color:var(--astro-code-token-string)">-o</span> <span style="color:var(--astro-code-token-string)">/etc/apt/keyrings/docker.gpg</span>
+<span style="color:var(--astro-code-token-function)">echo</span> \
+  <span style="color:var(--astro-code-token-string-expression)">"deb [arch=$(</span><span style="color:var(--astro-code-token-function)">dpkg</span><span style="color:var(--astro-code-token-string-expression)"> </span><span style="color:var(--astro-code-token-string)">--print-architecture</span><span style="color:var(--astro-code-token-string-expression)">) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu \</span>
+<span style="color:var(--astro-code-token-string-expression)">  $(</span><span style="color:var(--astro-code-token-function)">lsb_release</span><span style="color:var(--astro-code-token-string-expression)"> </span><span style="color:var(--astro-code-token-string)">-cs</span><span style="color:var(--astro-code-token-string-expression)">) stable"</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">tee</span> <span style="color:var(--astro-code-token-string)">/etc/apt/sources.list.d/docker.list</span> <span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-string)">/dev/null</span>
+
+<span style="color:var(--astro-code-token-comment)"># パッケージのインストール</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">update</span> <span style="color:var(--astro-code-token-punctuation)">&amp;&amp;</span> <span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">install</span> \
+	<span style="color:var(--astro-code-token-string)">apktool</span> \
+    <span style="color:var(--astro-code-token-string)">bash-completion</span> \
+    <span style="color:var(--astro-code-token-string)">build-essential</span> \
+    <span style="color:var(--astro-code-token-string)">binwalk</span> \
+    <span style="color:var(--astro-code-token-string)">cifs-utils</span> \
+    <span style="color:var(--astro-code-token-string)">containerd.io</span> \
+    <span style="color:var(--astro-code-token-string)">docker-ce</span> \
+    <span style="color:var(--astro-code-token-string)">docker-ce-cli</span> \
+    <span style="color:var(--astro-code-token-string)">docker-compose</span> \
+    <span style="color:var(--astro-code-token-string)">docker-compose-plugin</span> \
+    <span style="color:var(--astro-code-token-string)">elfutils</span> \
+    <span style="color:var(--astro-code-token-string)">exiftool</span> \
+    <span style="color:var(--astro-code-token-string)">foremost</span> \
+    <span style="color:var(--astro-code-token-string)">gdb</span> \
+    <span style="color:var(--astro-code-token-string)">gdbserver</span> \
+    <span style="color:var(--astro-code-token-string)">glibc-source</span> \
+    <span style="color:var(--astro-code-token-string)">golang-go</span> \
+    <span style="color:var(--astro-code-token-string)">git</span> \
+    <span style="color:var(--astro-code-token-string)">hexedit</span> \
+    <span style="color:var(--astro-code-token-string)">hprof-conv</span> \
+    <span style="color:var(--astro-code-token-string)">libc6-dbg</span> \
+    <span style="color:var(--astro-code-token-string)">lldb</span> \
+    <span style="color:var(--astro-code-token-string)">libbpf-dev</span> \
+    <span style="color:var(--astro-code-token-string)">libseccomp-dev</span> \
+    <span style="color:var(--astro-code-token-string)">libfuzzy-dev</span> \
+    <span style="color:var(--astro-code-token-string)">maven</span> \
+    <span style="color:var(--astro-code-token-string)">make</span> \
+    <span style="color:var(--astro-code-token-string)">mingw-w64-*</span> \
+    <span style="color:var(--astro-code-token-string)">nasm</span> \
+    <span style="color:var(--astro-code-token-string)">netcat</span> \
+    <span style="color:var(--astro-code-token-string)">net-tools</span> \
+    <span style="color:var(--astro-code-token-string)">openjdk-17-jdk</span> \
+    <span style="color:var(--astro-code-token-string)">patchelf</span> \
+    <span style="color:var(--astro-code-token-string)">pdftohtml</span> \
+    <span style="color:var(--astro-code-token-string)">pngcheck</span> \
+    <span style="color:var(--astro-code-token-string)">python2.7</span> \
+    <span style="color:var(--astro-code-token-string)">python3-pip</span> \
+    <span style="color:var(--astro-code-token-string)">python3.10</span> \
+    <span style="color:var(--astro-code-token-string)">python3.10-dev</span> \
+    <span style="color:var(--astro-code-token-string)">qemu</span> \
+    <span style="color:var(--astro-code-token-string)">rar</span> \
+    <span style="color:var(--astro-code-token-string)">ruby-rubygems</span> \
+    <span style="color:var(--astro-code-token-string)">snapd</span> \
+    <span style="color:var(--astro-code-token-string)">steghide</span> \
+    <span style="color:var(--astro-code-token-string)">ssh</span> \
+    <span style="color:var(--astro-code-token-string)">tmux</span> \
+    <span style="color:var(--astro-code-token-string)">tshark</span> \
+    <span style="color:var(--astro-code-token-string)">ufw</span> \
+    <span style="color:var(--astro-code-token-string)">unzip</span> \
+    <span style="color:var(--astro-code-token-string)">upx-ucl</span> \
+    <span style="color:var(--astro-code-token-string)">vim</span> \
+    <span style="color:var(--astro-code-token-string)">yara</span> \
+    <span style="color:var(--astro-code-token-string)">7zip</span> \
+    <span style="color:var(--astro-code-token-string)">-y</span>
+
+<span style="color:var(--astro-code-token-comment)"># 2024/06 時点で docker-compose を動かすのに必要</span>
+<span style="color:var(--astro-code-token-function)">pip3</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">requests==</span><span style="color:var(--astro-code-token-constant)">2.29.0</span>
+
+<span style="color:var(--astro-code-token-comment)"># /usr/sbin/iptables-legacy を指定する</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">update-alternatives</span> <span style="color:var(--astro-code-token-string)">--config</span> <span style="color:var(--astro-code-token-string)">iptables</span>
+
+<span style="color:var(--astro-code-token-comment)"># rust のインストール</span>
+<span style="color:var(--astro-code-token-function)">curl</span> <span style="color:var(--astro-code-token-string)">--proto</span> <span style="color:var(--astro-code-token-string-expression)">'=https'</span> <span style="color:var(--astro-code-token-string)">--tlsv1.2</span> <span style="color:var(--astro-code-token-string)">-sSf</span> <span style="color:var(--astro-code-token-string)">https://sh.rustup.rs</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">sh</span>
+
+<span style="color:var(--astro-code-token-comment)"># SageMath のインストール(サイズが大きいので不要なら入れない)</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">sagemath</span> <span style="color:var(--astro-code-token-string)">-y</span>
+
+<span style="color:var(--astro-code-token-comment)"># Docker を通常ユーザで使用する</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">gpasswd</span> <span style="color:var(--astro-code-token-string)">-a</span> $USER <span style="color:var(--astro-code-token-string)">docker</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">service</span> <span style="color:var(--astro-code-token-string)">docker</span> <span style="color:var(--astro-code-token-string)">start</span> <span style="color:var(--astro-code-token-string)">--enable</span>
+
+<span style="color:var(--astro-code-token-comment)"># SSH キーを作成して Github に登録</span>
+<span style="color:var(--astro-code-token-function)">ssh-keygen</span>
+
+<span style="color:var(--astro-code-token-comment)"># Tool のインストール</span>
+<span style="color:var(--astro-code-token-function)">mkdir</span> <span style="color:var(--astro-code-token-string)">~/Tools</span>
+
+<span style="color:var(--astro-code-token-comment)"># gdb peda と pwndbg のインストール</span>
+<span style="color:var(--astro-code-token-function)">git</span> <span style="color:var(--astro-code-token-string)">clone</span> <span style="color:var(--astro-code-token-string)">https://github.com/longld/peda.git</span> <span style="color:var(--astro-code-token-string)">~/Tools/peda</span>
+<span style="color:var(--astro-code-token-function)">git</span> <span style="color:var(--astro-code-token-string)">clone</span> <span style="color:var(--astro-code-token-string)">https://github.com/scwuaptx/Pwngdb.git</span> <span style="color:var(--astro-code-token-string)">~/Tools/Pwngdb</span>
+
+<span style="color:var(--astro-code-token-function)">cat</span> <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> EOF <span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-string)">~/.gdbinit</span>
+<span style="color:var(--astro-code-token-string)">source ~/Tools/peda/peda.py</span>
+<span style="color:var(--astro-code-token-string)">source ~/Tools/Pwngdb/pwngdb.py</span>
+<span style="color:var(--astro-code-token-string)">source ~/Tools/Pwngdb/angelheap/gdbinit.py</span>
+
+<span style="color:var(--astro-code-token-string)">define hook-run</span>
+<span style="color:var(--astro-code-token-string)">python</span>
+<span style="color:var(--astro-code-token-string)">import angelheap</span>
+<span style="color:var(--astro-code-token-string)">angelheap.init_angelheap()</span>
+<span style="color:var(--astro-code-token-string)">end</span>
+<span style="color:var(--astro-code-token-string)">end</span>
+EOF
+
+<span style="color:var(--astro-code-token-comment)"># zsteg</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">gem</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">zsteg</span>
+
+<span style="color:var(--astro-code-token-comment)"># stegsolve</span>
+<span style="color:var(--astro-code-token-function)">mkdir</span> <span style="color:var(--astro-code-token-string)">-p</span> <span style="color:var(--astro-code-token-string)">~/Tools/stegsolve</span>
+<span style="color:var(--astro-code-token-function)">cd</span> <span style="color:var(--astro-code-token-string)">~/Tools/stegsolve</span>
+<span style="color:var(--astro-code-token-function)">wget</span> <span style="color:var(--astro-code-token-string)">http://www.caesum.com/handbook/Stegsolve.jar</span> <span style="color:var(--astro-code-token-string)">-O</span> <span style="color:var(--astro-code-token-string)">stegsolve.jar</span>
+<span style="color:var(--astro-code-token-function)">chmod</span> <span style="color:var(--astro-code-token-string)">+x</span> <span style="color:var(--astro-code-token-string)">stegsolve.jar</span>
+
+<span style="color:var(--astro-code-token-comment)"># pwninit</span>
+<span style="color:var(--astro-code-token-function)">mkdir</span> <span style="color:var(--astro-code-token-string)">-p</span> <span style="color:var(--astro-code-token-string)">~/Tools/pwninit</span>
+<span style="color:var(--astro-code-token-function)">cd</span> <span style="color:var(--astro-code-token-string)">~/Tools/pwninit</span>
+<span style="color:var(--astro-code-token-function)">wget</span> <span style="color:var(--astro-code-token-string)">https://github.com/io12/pwninit/releases/download/3.3.0/pwninit</span>
+<span style="color:var(--astro-code-token-function)">chmod</span> <span style="color:var(--astro-code-token-string)">+x</span> <span style="color:var(--astro-code-token-string)">./pwninit</span>
+
+<span style="color:var(--astro-code-token-comment)"># pip2 のインストール</span>
+<span style="color:var(--astro-code-token-function)">curl</span> <span style="color:var(--astro-code-token-string)">https://bootstrap.pypa.io/pip/2.7/get-pip.py</span> <span style="color:var(--astro-code-token-string)">-o</span> <span style="color:var(--astro-code-token-string)">~/Tools/get-pip.py</span>
+<span style="color:var(--astro-code-token-function)">python2.7</span> <span style="color:var(--astro-code-token-string)">~/Tools/get-pip.py</span>
+<span style="color:var(--astro-code-token-function)">/home/ubuntu/.local/bin/pip2</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">--upgrade</span> <span style="color:var(--astro-code-token-string)">setuptools</span>
+<span style="color:var(--astro-code-token-function)">/home/ubuntu/.local/bin/pip2</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">pipenv</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">python2-dev</span> <span style="color:var(--astro-code-token-string)">--fix-missing</span>
+
+<span style="color:var(--astro-code-token-comment)"># piptool</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">pip3</span> <span style="color:var(--astro-code-token-string)">install</span> \
+	<span style="color:var(--astro-code-token-string)">angr</span> \
+	<span style="color:var(--astro-code-token-string)">ciphey</span> \
+    <span style="color:var(--astro-code-token-string)">pipenv</span> \
+    <span style="color:var(--astro-code-token-string)">python-magic</span> \
+    <span style="color:var(--astro-code-token-string)">pycryptodome</span> \
+    <span style="color:var(--astro-code-token-string)">pwntools</span> \
+    <span style="color:var(--astro-code-token-string)">yara-python</span>
+
+<span style="color:var(--astro-code-token-comment)"># volatility3</span>
+<span style="color:var(--astro-code-token-function)">cd</span> <span style="color:var(--astro-code-token-string)">~/Tools</span>
+<span style="color:var(--astro-code-token-function)">git</span> <span style="color:var(--astro-code-token-string)">clone</span> <span style="color:var(--astro-code-token-string)">https://github.com/volatilityfoundation/volatility3.git</span>
+
+<span style="color:var(--astro-code-token-comment)"># extract-vmlinux のダウンロード</span>
+<span style="color:var(--astro-code-token-function)">cd</span> <span style="color:var(--astro-code-token-string)">~/Tools</span>
+<span style="color:var(--astro-code-token-function)">wget</span> <span style="color:var(--astro-code-token-string)">https://raw.githubusercontent.com/torvalds/linux/master/scripts/extract-vmlinux</span>
+<span style="color:var(--astro-code-token-function)">chmod</span> <span style="color:var(--astro-code-token-string)">+x</span> <span style="color:var(--astro-code-token-string)">extract-vmlinux</span>
+
+<span style="color:var(--astro-code-token-comment)"># ropr のインストール</span>
+<span style="color:var(--astro-code-token-function)">cargo</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">ropr</span>
+
+<span style="color:var(--astro-code-token-comment)"># Steganography のインストール</span>
+<span style="color:var(--astro-code-token-function)">cd</span> <span style="color:var(--astro-code-token-string)">~/Tools</span>
+<span style="color:var(--astro-code-token-function)">git</span> <span style="color:var(--astro-code-token-string)">clone</span> <span style="color:var(--astro-code-token-string)">https://github.com/ragibson/Steganography</span>
+<span style="color:var(--astro-code-token-function)">cd</span> <span style="color:var(--astro-code-token-string)">Steganography</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">python3</span> <span style="color:var(--astro-code-token-string)">setup.py</span> <span style="color:var(--astro-code-token-string)">install</span>
+
+<span style="color:var(--astro-code-token-comment)"># stegoveritas のセットアップ</span>
+<span style="color:var(--astro-code-token-function)">pip3</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">stegoveritas</span>
+<span style="color:var(--astro-code-token-function)">stegoveritas_install_deps</span>
+
+<span style="color:var(--astro-code-token-comment)"># daring のインストール(依存関係もセットでインストールする)</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">cmake</span> <span style="color:var(--astro-code-token-string)">clang</span> <span style="color:var(--astro-code-token-string)">bison</span> <span style="color:var(--astro-code-token-string)">flex</span> <span style="color:var(--astro-code-token-string)">libfuse-dev</span> <span style="color:var(--astro-code-token-string)">libudev-dev</span> <span style="color:var(--astro-code-token-string)">pkg-config</span> <span style="color:var(--astro-code-token-string)">libc6-dev-i386</span> \
+gcc-multilib <span style="color:var(--astro-code-token-string)">libcairo2-dev</span> <span style="color:var(--astro-code-token-string)">libgl1-mesa-dev</span> <span style="color:var(--astro-code-token-string)">libglu1-mesa-dev</span> <span style="color:var(--astro-code-token-string)">libtiff5-dev</span> \
+libfreetype6-dev <span style="color:var(--astro-code-token-string)">git</span> <span style="color:var(--astro-code-token-string)">git-lfs</span> <span style="color:var(--astro-code-token-string)">libelf-dev</span> <span style="color:var(--astro-code-token-string)">libxml2-dev</span> <span style="color:var(--astro-code-token-string)">libegl1-mesa-dev</span> <span style="color:var(--astro-code-token-string)">libfontconfig1-dev</span> \
+libbsd-dev <span style="color:var(--astro-code-token-string)">libxrandr-dev</span> <span style="color:var(--astro-code-token-string)">libxcursor-dev</span> <span style="color:var(--astro-code-token-string)">libgif-dev</span> <span style="color:var(--astro-code-token-string)">libavutil-dev</span> <span style="color:var(--astro-code-token-string)">libpulse-dev</span> \
+libavformat-dev <span style="color:var(--astro-code-token-string)">libavcodec-dev</span> <span style="color:var(--astro-code-token-string)">libswresample-dev</span> <span style="color:var(--astro-code-token-string)">libdbus-1-dev</span> <span style="color:var(--astro-code-token-string)">libxkbfile-dev</span> \
+libssl-dev <span style="color:var(--astro-code-token-string)">python2</span> <span style="color:var(--astro-code-token-string)">-y</span>
+<span style="color:var(--astro-code-token-function)">wget</span> <span style="color:var(--astro-code-token-string)">https://github.com/darlinghq/darling/releases/download/v0.1.20220704/darling_0.1.20220704.focal_amd64.deb</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">dpkg</span> <span style="color:var(--astro-code-token-string)">-i</span> <span style="color:var(--astro-code-token-string)">darling_0.1.20220704.focal_amd64.deb</span>
+<span style="color:var(--astro-code-token-function)">rm</span> <span style="color:var(--astro-code-token-string)">darling_0.1.20220704.focal_amd64.deb</span>
+
+<span style="color:var(--astro-code-token-comment)"># qemu 系のツールをインストール</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">qemu-user-binfmt</span> <span style="color:var(--astro-code-token-string)">qemu-efi</span> <span style="color:var(--astro-code-token-string)">qemu-efi-aarch64</span> <span style="color:var(--astro-code-token-string)">qemu-efi-arm</span> <span style="color:var(--astro-code-token-string)">qemu-system</span> <span style="color:var(--astro-code-token-string)">qemu-system-arm</span> <span style="color:var(--astro-code-token-string)">qemu-system-common</span> <span style="color:var(--astro-code-token-string)">qemu-system-x86</span> <span style="color:var(--astro-code-token-string)">qemu-system-misc</span> <span style="color:var(--astro-code-token-string)">qemu-utils</span> <span style="color:var(--astro-code-token-string)">g++-arm-linux-gnueabihf</span> <span style="color:var(--astro-code-token-string)">gdb-multiarch</span> <span style="color:var(--astro-code-token-string)">-y</span>
+
+<span style="color:var(--astro-code-token-comment)"># wabt のインストール</span>
+<span style="color:var(--astro-code-token-function)">wget</span> <span style="color:var(--astro-code-token-string)">https://github.com/WebAssembly/wabt/releases/download/1.0.33/wabt-1.0.33-ubuntu.tar.gz</span>
+
+<span style="color:var(--astro-code-token-comment)"># smali2java と jadx のインストール https://github.com/skylot/jadx/releases</span>
+
+<span style="color:var(--astro-code-token-comment)"># one_gadget のインストール</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">gem</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">one_gadget</span>
+
+<span style="color:var(--astro-code-token-comment)"># seccomp-tools のインストール</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">ruby-dev</span> <span style="color:var(--astro-code-token-string)">-y</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">gem</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">seccomp-tools</span>
+
+<span style="color:var(--astro-code-token-comment)"># Risc-V</span>
+<span style="color:var(--astro-code-token-function)">git</span> <span style="color:var(--astro-code-token-string)">clone</span> <span style="color:var(--astro-code-token-string)">https://github.com/riscv-collab/riscv-gnu-toolchain</span>
+<span style="color:var(--astro-code-token-function)">cd</span> <span style="color:var(--astro-code-token-string)">riscv-gnu-toolchain</span>
+<span style="color:var(--astro-code-token-function)">git</span> <span style="color:var(--astro-code-token-string)">checkout</span> <span style="color:var(--astro-code-token-string)">origin/extra-multi-lib-test</span>
+
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt-get</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">autoconf</span> <span style="color:var(--astro-code-token-string)">automake</span> <span style="color:var(--astro-code-token-string)">autotools-dev</span> <span style="color:var(--astro-code-token-string)">curl</span> <span style="color:var(--astro-code-token-string)">python3</span> <span style="color:var(--astro-code-token-string)">python3-pip</span> <span style="color:var(--astro-code-token-string)">libmpc-dev</span> <span style="color:var(--astro-code-token-string)">libmpfr-dev</span> <span style="color:var(--astro-code-token-string)">libgmp-dev</span> <span style="color:var(--astro-code-token-string)">gawk</span> <span style="color:var(--astro-code-token-string)">build-essential</span> <span style="color:var(--astro-code-token-string)">bison</span> <span style="color:var(--astro-code-token-string)">flex</span> <span style="color:var(--astro-code-token-string)">texinfo</span> <span style="color:var(--astro-code-token-string)">gperf</span> <span style="color:var(--astro-code-token-string)">libtool</span> <span style="color:var(--astro-code-token-string)">patchutils</span> <span style="color:var(--astro-code-token-string)">bc</span> <span style="color:var(--astro-code-token-string)">zlib1g-dev</span> <span style="color:var(--astro-code-token-string)">libexpat-dev</span> <span style="color:var(--astro-code-token-string)">ninja-build</span> <span style="color:var(--astro-code-token-string)">git</span> <span style="color:var(--astro-code-token-string)">cmake</span> <span style="color:var(--astro-code-token-string)">libglib2.0-dev</span> <span style="color:var(--astro-code-token-string)">python-is-python3</span> <span style="color:var(--astro-code-token-string)">-y</span>
+
+<span style="color:var(--astro-code-token-comment)"># root に gef のインストール</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">su</span>
+<span style="color:var(--astro-code-token-function)">wget</span> <span style="color:var(--astro-code-token-string)">-O</span> <span style="color:var(--astro-code-token-string)">~/.gdbinit-gef.py</span> <span style="color:var(--astro-code-token-string)">-q</span> <span style="color:var(--astro-code-token-string)">https://gef.blah.cat/py</span>
+
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">su</span>
+<span style="color:var(--astro-code-token-function)">./configure</span> <span style="color:var(--astro-code-token-string)">--prefix=/home/ubuntu/Tools/riscv</span>
+<span style="color:var(--astro-code-token-function)">make</span> <span style="color:var(--astro-code-token-string)">linux</span>
+
+<span style="color:var(--astro-code-token-comment)"># glibc のソースのクローン</span>
+<span style="color:var(--astro-code-token-function)">cd</span> <span style="color:var(--astro-code-token-string)">~/Tools</span>
+<span style="color:var(--astro-code-token-function)">git</span> <span style="color:var(--astro-code-token-string)">clone</span> <span style="color:var(--astro-code-token-string)">https://github.com/bminor/glibc</span>
+<span style="color:var(--astro-code-token-function)">echo</span> <span style="color:var(--astro-code-token-string)">source</span> <span style="color:var(--astro-code-token-string)">~/.gdbinit-gef.py</span> <span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-string)">~/.gdbinit</span>
+
+<span style="color:var(--astro-code-token-comment)"># Alias のセットアップ</span>
+<span style="color:var(--astro-code-token-function)">echo</span> <span style="color:var(--astro-code-token-string)">-e</span> <span style="color:var(--astro-code-token-string-expression)">"</span>
+<span style="color:var(--astro-code-token-string-expression)">alias tarbz2='tar -jxvf'</span>
+<span style="color:var(--astro-code-token-string-expression)">alias targz='tar -zxvf'</span>
+<span style="color:var(--astro-code-token-string-expression)">alias tarxz='tar -Jxvf'</span>
+<span style="color:var(--astro-code-token-string-expression)">alias aptupgrade='sudo apt update &amp;&amp; sudo apt upgrade -y &amp;&amp; sudo apt autoremove -y'</span>
+<span style="color:var(--astro-code-token-string-expression)">alias checksec='pwn checksec'</span>
+
+<span style="color:var(--astro-code-token-string-expression)">alias run_python2='docker run --net host --rm -it -v $PWD:/app python2 bash'</span>
+<span style="color:var(--astro-code-token-string-expression)">alias run_python3='docker run --net host --rm -it -v `</span><span style="color:var(--astro-code-token-function)">pwd</span><span style="color:var(--astro-code-token-string-expression)">`:/app python3 bash'</span>
+<span style="color:var(--astro-code-token-string-expression)">alias run_wine='docker run --rm -it --user ubuntu -v $PWD:/usr/app wine32 bash'</span>
+<span style="color:var(--astro-code-token-string-expression)">alias run_php='docker run --net host --rm -it -v $PWD:/root php bash'</span>
+<span style="color:var(--astro-code-token-string-expression)">alias run_impacker='docker run --net host --rm -it -v `</span><span style="color:var(--astro-code-token-function)">pwd</span><span style="color:var(--astro-code-token-string-expression)">`:/root impacket'</span>
+<span style="color:var(--astro-code-token-string-expression)">alias pince='cd /home/parrot/Tools/PINCE &amp;&amp; sh PINCE.sh'</span>
+
+<span style="color:var(--astro-code-token-string-expression)">alias aptupgrade='sudo apt update &amp;&amp; sudo apt upgrade -y &amp;&amp; sudo apt autoremove -y'</span>
+<span style="color:var(--astro-code-token-string-expression)">alias sample2zip='zip -P infected -r'</span>
+
+<span style="color:var(--astro-code-token-string-expression)">sudo /etc/init.d/docker start &gt; /dev/null</span>
+
+<span style="color:var(--astro-code-token-string-expression)">export PATH=$PATH:/home/ubuntu/.local/bin:/home/ubuntu/Tools:/home/ubuntu/Tools/stegsolve:/home/ubuntu/Tools/wabt:/home/ubuntu/Tools/pwninit</span>
+<span style="color:var(--astro-code-token-string-expression)">export DISPLAY=$(</span><span style="color:var(--astro-code-token-function)">cat</span><span style="color:var(--astro-code-token-string-expression)"> </span><span style="color:var(--astro-code-token-string)">/etc/resolv.conf</span><span style="color:var(--astro-code-token-string-expression)"> </span><span style="color:var(--astro-code-token-keyword)">|</span><span style="color:var(--astro-code-token-string-expression)"> </span><span style="color:var(--astro-code-token-function)">grep</span><span style="color:var(--astro-code-token-string-expression)"> </span><span style="color:var(--astro-code-token-string)">nameserver</span><span style="color:var(--astro-code-token-string-expression)"> </span><span style="color:var(--astro-code-token-keyword)">|</span><span style="color:var(--astro-code-token-string-expression)"> </span><span style="color:var(--astro-code-token-function)">awk</span><span style="color:var(--astro-code-token-string-expression)"> '{print $2}'):0"</span> <span style="color:var(--astro-code-token-keyword)">&gt;&gt;</span> <span style="color:var(--astro-code-token-string)">~/.bashrc</span>
+
+<span style="color:var(--astro-code-token-comment)"># ホストマシンへのシンボリックリンクを作成</span>
+<span style="color:var(--astro-code-token-function)">ln</span> <span style="color:var(--astro-code-token-string)">-s</span> <span style="color:var(--astro-code-token-string)">/mnt/c/Users/kash1064/Downloads/</span> <span style="color:var(--astro-code-token-string)">win</span>
+
+<span style="color:var(--astro-code-token-comment)"># よく使うコマンドのパスワード入力を不要にする</span>
+<span style="color:var(--astro-code-token-function)">echo</span> $USER <span style="color:var(--astro-code-token-string)">ALL=NOPASSWD:</span> <span style="color:var(--astro-code-token-string)">/usr/bin/apt</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">tee</span> <span style="color:var(--astro-code-token-string)">/etc/sudoers.d/apt</span>
+<span style="color:var(--astro-code-token-function)">echo</span> $USER <span style="color:var(--astro-code-token-string)">ALL=NOPASSWD:</span> <span style="color:var(--astro-code-token-string)">/etc/init.d/docker</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">tee</span> <span style="color:var(--astro-code-token-string)">/etc/sudoers.d/docker</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">chmod</span> <span style="color:var(--astro-code-token-constant)">440</span> <span style="color:var(--astro-code-token-string)">/etc/sudoers.d/*</span>
+
+<span style="color:var(--astro-code-token-comment)"># 32bit のバイナリを実行するためのライブラリを追加</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">dpkg</span> <span style="color:var(--astro-code-token-string)">--add-architecture</span> <span style="color:var(--astro-code-token-string)">i386</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">update</span>
+
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">libncurses6:i386</span>
+
+<span style="color:var(--astro-code-token-comment)"># ripgrep のインストール</span>
+<span style="color:var(--astro-code-token-comment)"># pcre2 を有効化する場合は cargo install ripgrep --features 'pcre2'</span>
+<span style="color:var(--astro-code-token-function)">rustup</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">stable</span>
+<span style="color:var(--astro-code-token-function)">cargo</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">ripgrep</span>
+
+<span style="color:var(--astro-code-token-comment)"># クリーンアップ</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">autoremove</span> <span style="color:var(--astro-code-token-string)">-y</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">rm</span> <span style="color:var(--astro-code-token-string)">/var/crash/*</span>
+</code></pre>
+<h3 id="wsl2-に-libc-database-をインストールする">WSL2 に libc-database をインストールする</h3>
+<p>libc のオフセットを調べることができる libc-database ですが、オンラインのツールだと情報が更新されていない場合などがあり、必要なバージョンを特定することができません。</p>
+<p>そのため、ローカルで libc-database を使用できるようにします。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># libc-database の Clone</span>
+<span style="color:var(--astro-code-token-function)">cd</span> <span style="color:var(--astro-code-token-string)">~/Tools</span>
+<span style="color:var(--astro-code-token-function)">git</span> <span style="color:var(--astro-code-token-string)">clone</span> <span style="color:var(--astro-code-token-string)">https://github.com/niklasb/libc-database</span>
+
+<span style="color:var(--astro-code-token-comment)"># 依存関係のインストール</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">update</span> <span style="color:var(--astro-code-token-punctuation)">&amp;&amp;</span> <span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">-y</span> \
+  <span style="color:var(--astro-code-token-string)">binutils</span> <span style="color:var(--astro-code-token-string)">file</span> \
+  <span style="color:var(--astro-code-token-string)">wget</span> \
+  <span style="color:var(--astro-code-token-string)">rpm2cpio</span> <span style="color:var(--astro-code-token-string)">cpio</span> \
+  <span style="color:var(--astro-code-token-string)">zstd</span> <span style="color:var(--astro-code-token-string)">jq</span> <span style="color:var(--astro-code-token-string)">-y</span>
+
+<span style="color:var(--astro-code-token-comment)"># 各プラットフォームの libc 情報を取得(時間とストレージを消費します)</span>
+<span style="color:var(--astro-code-token-function)">cd</span> <span style="color:var(--astro-code-token-string)">~/Tools/libc-database</span>
+<span style="color:var(--astro-code-token-function)">./get</span> <span style="color:var(--astro-code-token-string)">ubuntu</span> <span style="color:var(--astro-code-token-string)">debian</span> <span style="color:var(--astro-code-token-string)">rpm</span> <span style="color:var(--astro-code-token-string)">centos</span> <span style="color:var(--astro-code-token-string)">alpine</span>
+</code></pre>
+<p>参考：<a href="https://github.com/niklasb/libc-database">GitHub - niklasb/libc-database: Build a database of libc offsets to simplify exploitation</a></p>
+<h3 id="wsl2-に-rp-をインストールする">WSL2 に rp++ をインストールする</h3>
+<p>以下からダウンロード。</p>
+<p>参考：<a href="https://github.com/0vercl0k/rp/releases">Releases · 0vercl0k/rp</a></p>
+<h3 id="wsl2-に-remnux-のツールをインストールする">WSL2 に REMnux のツールをインストールする</h3>
+<p>続いて、<code>Ubuntu 20.04</code>の方の WSL2 に REMnux のアドオンをインストールします。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">update</span> <span style="color:var(--astro-code-token-punctuation)">&amp;&amp;</span> <span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">upgrade</span> <span style="color:var(--astro-code-token-string)">-y</span>
+
+<span style="color:var(--astro-code-token-comment)"># インストーラの配置</span>
+<span style="color:var(--astro-code-token-function)">wget</span> <span style="color:var(--astro-code-token-string)">https://REMnux.org/remnux-cli</span>
+<span style="color:var(--astro-code-token-function)">mv</span> <span style="color:var(--astro-code-token-string)">remnux-cli</span> <span style="color:var(--astro-code-token-string)">remnux</span>
+<span style="color:var(--astro-code-token-function)">chmod</span> <span style="color:var(--astro-code-token-string)">+x</span> <span style="color:var(--astro-code-token-string)">remnux</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">mv</span> <span style="color:var(--astro-code-token-string)">remnux</span> <span style="color:var(--astro-code-token-string)">/usr/local/bin</span>
+
+<span style="color:var(--astro-code-token-comment)"># インストール</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">remnux</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">--mode=addon</span>
+</code></pre>
+<p>参考：<a href="https://docs.remnux.org/install-distro/install-from-scratch">Install from Scratch - REMnux Documentation</a></p>
+<p>参考：<a href="https://qiita.com/ninja400/items/47a08e71ddf1309d1c1b#remnux%E3%81%AE%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB">Windowsの環境でもLinuxのフォレンジックツールを使いたい！ - Qiita</a></p>
+<h3 id="wsl2-で-gui-ツールを使えるようにする">WSL2 で GUI ツールを使えるようにする</h3>
+<p>REMnux のアドオンには多くの GUI ツールが含まれてるため、これを使えるようにしたいと思います。</p>
+<p>まず、すでにインストール済みの VcXsrv Windows X Server を起動します。</p>
+<p>ここは既定値のままにし、次の設定も [Start no client] を選択します。</p>
+<p><img src="/media/2023-05-18-ctf-setup-windows-lab/image-20230519220135087.png" alt="image-20230519220135087"></p>
+<p>Extra Settings は以下のように設定します。</p>
+<p>パラメータには <code>-ac</code> と入力しています。</p>
+<p><img src="/media/2023-05-18-ctf-setup-windows-lab/image-20230519220224276.png" alt="image-20230519220224276"></p>
+<p>これで作成した<code>config.xlaunch</code>を<code>%USERPROFILE%\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Startup</code>に保存します。</p>
+<p>次に、REMnux をセットアップした WSL の .bashrc に以下のコマンドを追加し、ディスプレイ設定を登録します。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-keyword)">export</span> DISPLAY<span style="color:var(--astro-code-token-keyword)">=</span>$(<span style="color:var(--astro-code-token-function)">cat</span> <span style="color:var(--astro-code-token-string)">/etc/resolv.conf</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">grep</span> <span style="color:var(--astro-code-token-string)">nameserver</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">awk</span> <span style="color:var(--astro-code-token-string-expression)">'{print $2}'</span>):0
+</code></pre>
+<p>OS の再起動後、WSL で起動した GUI アプリが Windows 側で使用できるようになれば設定は完了です。</p>
+<p><img src="/media/2023-05-18-ctf-setup-windows-lab/image-20230519222129404.png" alt="image-20230519222129404"></p>
+<h3 id="kali-のセットアップ">Kali のセットアップ</h3>
+<p>WSL でインストールした Kali Linux もセットアップしていきます。</p>
+<p>Kali は事前に WSL2 に変更しておきます。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">wsl <span style="color:var(--astro-code-token-keyword)">--</span><span style="color:var(--astro-code-token-function)">set-version</span> kali<span style="color:var(--astro-code-token-keyword)">-</span>linux <span style="color:var(--astro-code-token-constant)">2</span>
+</code></pre>
+<p>Ubuntu に kali-tools で入れてもいいですが、msfvenom などのツールを楽に使うために最低限のセットアップだけしておきます。</p>
+<p>まずは、<code>EXPKEYSIG ED444FF07D8D0BF6 Kali Linux Repository</code>のエラーの解消のために以下のリポジトリからダウンロードした kali-archive-keyring_2022.1_all.deb を WSL の Kali に配置してインストールします。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># https://http.kali.org/kali/pool/main/k/kali-archive-keyring/</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">dpkg</span> <span style="color:var(--astro-code-token-string)">-i</span> <span style="color:var(--astro-code-token-string)">kali-archive-keyring_2022.1_all.deb</span>
+</code></pre>
+<p>参考：<a href="https://http.kali.org/kali/pool/main/k/kali-archive-keyring/">Index of /kali/pool/main/k/kali-archive-keyring</a></p>
+<p>参考：<a href="https://www.techtutsonline.com/the-following-signatures-were-invalid-expkeysig-ed444ff07d8d0bf6-kali-linux-repository/">The following signatures were invalid: EXPKEYSIG ED444FF07D8D0BF6 Kali Linux Repository</a></p>
+<p>これで apt によるパッケージ更新ができるようになります。</p>
+<p>続いて、以下のコマンドでパッケージの更新とセットアップを進めます。(いきなり dist-upgrade をかけると apt が壊れるので注意)</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Install Tools</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">update</span> <span style="color:var(--astro-code-token-punctuation)">&amp;&amp;</span> <span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">kali-linux-large</span> <span style="color:var(--astro-code-token-string)">-y</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">install</span> \
+	<span style="color:var(--astro-code-token-string)">bash-completion</span> \
+	<span style="color:var(--astro-code-token-string)">vim</span> \
+	<span style="color:var(--astro-code-token-string)">sox</span> \
+	<span style="color:var(--astro-code-token-string)">multimon-ng</span> \
+	<span style="color:var(--astro-code-token-string)">-y</span>
+</code></pre>
+<p>参考：<a href="https://www.kali.org/docs/wsl/win-kex/#window-mode">Win-KeX | Kali Linux Documentation</a></p>
+<p>また、Kali のツールには GUI アプリが多く含まれます。</p>
+<p>これらを使えるようにするために、Kali 側の .bashrc にも以下を追記しておきます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-keyword)">export</span> DISPLAY<span style="color:var(--astro-code-token-keyword)">=</span>$(<span style="color:var(--astro-code-token-function)">cat</span> <span style="color:var(--astro-code-token-string)">/etc/resolv.conf</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">grep</span> <span style="color:var(--astro-code-token-string)">nameserver</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">awk</span> <span style="color:var(--astro-code-token-string-expression)">'{print $2}'</span>):0
+</code></pre>
+<p>なお、WSL 側で問題が起きてアクセスできなくなった場合は、Power Shell から以下のコマンドを実行することで root ユーザとしてシェルにアクセスできます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">wsl</span> <span style="color:var(--astro-code-token-string)">--distribution</span> <span style="color:var(--astro-code-token-string)">kali-linux</span> <span style="color:var(--astro-code-token-string)">-u</span> <span style="color:var(--astro-code-token-string)">root</span>
+</code></pre>
+<h2 id="まとめ">まとめ</h2>
+<p>3 年ほど使ってきた CTF 用の環境をリビルドしてみました。</p>
+<p>しばらく使っていると構成がわけわからなくなってきてしまうので、今後更新する際はこの記事をアップデートしようかと思います。</p>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="ctf-setup-windows-lab" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

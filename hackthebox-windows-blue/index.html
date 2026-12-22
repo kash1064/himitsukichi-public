@@ -1,0 +1,370 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HackTheBox 「Blue」で学ぶ EternalBlue 脆弱性 | かえるのひみつきち</title><meta name="description" content="HackTheBox の Retired Machine [Blue] を通して、 について学びます。"><link rel="canonical" href="https://kashiwaba-yuki.com/hackthebox-windows-blue/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/hackthebox-windows-blue/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="HackTheBox 「Blue」で学ぶ EternalBlue 脆弱性 | かえるのひみつきち"><meta property="og:description" content="HackTheBox の Retired Machine [Blue] を通して、 について学びます。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/hackthebox-windows-blue/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/no-image.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>HackTheBox 「Blue」で学ぶ EternalBlue 脆弱性</h1><time datetime="2021-10-04T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2021.10.04</time><div class="chips"><a href="/tag/hack-the-box/">HackTheBox</a><a href="/tag/windows/">Windows</a><a href="/tag/easy-box/">EasyBox</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#本記事について">本記事について</a><a href="#もくじ">もくじ</a><a class="nested" href="#本記事のテーマ">本記事のテーマ</a><a href="#eternalblueとは">EternalBlueとは</a><a href="#eternalblueのメカニズム">EternalBlueのメカニズム</a><a href="#file-extendedattribute拡張ファイル属性feaとは">File ExtendedAttribute（拡張ファイル属性、FEA）とは</a><a class="nested" href="#srvsrvos2fealistsizetont-関数">srv!SrvOs2FeaListSizeToNt 関数</a><a href="#smbプロトコルについて">SMBプロトコルについて</a><a href="#eternalblueの検証環境">EternalBlueの検証環境</a><a class="nested" href="#ターゲットマシン仮想マシン">ターゲットマシン（仮想マシン）</a><a class="nested" href="#攻撃マシン仮想マシン">攻撃マシン（仮想マシン）</a><a class="nested" href="#デバッグマシンホスト">デバッグマシン（ホスト）</a><a href="#ターゲットマシンの準備">ターゲットマシンの準備</a><a class="nested" href="#カーネルモードデバッグの有効化">カーネルモードデバッグの有効化</a><a class="nested" href="#smvv1の稼働確認">SMVv1の稼働確認</a><a href="#windbgを利用したカーネルデバッグ">WinDbgを利用したカーネルデバッグ</a><a class="nested" href="#インストール">インストール</a><a class="nested" href="#windbgによるターゲットマシンへの接続">WinDbgによるターゲットマシンへの接続</a><a href="#脆弱性を悪用してリバースシェルを取得">脆弱性を悪用してリバースシェルを取得</a><a href="#windbgでカーネルデバッグを実践">WinDbgで、カーネルデバッグを実践</a><a class="nested" href="#悪用時の通信を追う">悪用時の通信を追う</a><a class="nested" href="#攻撃サーバからのsmb通信">攻撃サーバからのSMB通信</a><a class="nested" href="#バッファオーバーフロー時のカーネルデバッグ">バッファオーバーフロー時のカーネルデバッグ</a><a href="#まとめ">まとめ</a><a href="#参考">参考</a><a class="nested" href="#book">Book</a><a class="nested" href="#web">Web</a></details><div class="prose"><p>「Hack The Box」という、ペネトレーションテストの学習プラットフォームを利用してセキュリティについて学んでいます。
+「Hack The Box」のランクは、本記事執筆時点でProHackerです。</p>
+<img src="http://www.hackthebox.eu/badge/image/327080" alt="Hack The Box">
+<p>この記事では、HackTheBoxのマシン攻略を通して「EternalBlue」に関連した攻撃方法について勉強したことをまとめていきます。</p>
+<p>社会的に大きな被害を与えた「EternalBlue」に関連した攻撃について理解すべく、勉強したことをまとめていきます。</p>
+<p>「EternalBlue」は、世界中で猛威を奮ったランサムウェア「WannaCry」の拡散の要因となったことでも知られています。</p>
+<!-- omit in toc -->
+<h2 id="本記事について">本記事について</h2>
+<p><strong>本記事の内容は社会秩序に反する行為を推奨することを目的としたものではございません。</strong></p>
+<p>自身の所有する環境、もしくは許可された環境以外への攻撃の試行は、「不正アクセス行為の禁止等に関する法律（不正アクセス禁止法）」に違反する可能性があること、予めご留意ください。</p>
+<p>またすべての発言は所属団体ではなく個人に帰属します。</p>
+<!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#eternalblue%E3%81%A8%E3%81%AF">EternalBlueとは</a></li>
+<li><a href="#eternalblue%E3%81%AE%E3%83%A1%E3%82%AB%E3%83%8B%E3%82%BA%E3%83%A0">EternalBlueのメカニズム</a></li>
+<li><a href="#file-extendedattribute%E6%8B%A1%E5%BC%B5%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E5%B1%9E%E6%80%A7fea%E3%81%A8%E3%81%AF">File ExtendedAttribute（拡張ファイル属性、FEA）とは</a>
+<ul>
+<li><a href="#srvsrvos2fealistsizetont-%E9%96%A2%E6%95%B0">srv!SrvOs2FeaListSizeToNt 関数</a></li>
+</ul>
+</li>
+<li><a href="#smb%E3%83%97%E3%83%AD%E3%83%88%E3%82%B3%E3%83%AB%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6">SMBプロトコルについて</a></li>
+<li><a href="#eternalblue%E3%81%AE%E6%A4%9C%E8%A8%BC%E7%92%B0%E5%A2%83">EternalBlueの検証環境</a>
+<ul>
+<li><a href="#%E3%82%BF%E3%83%BC%E3%82%B2%E3%83%83%E3%83%88%E3%83%9E%E3%82%B7%E3%83%B3%E4%BB%AE%E6%83%B3%E3%83%9E%E3%82%B7%E3%83%B3">ターゲットマシン（仮想マシン）</a></li>
+<li><a href="#%E6%94%BB%E6%92%83%E3%83%9E%E3%82%B7%E3%83%B3%E4%BB%AE%E6%83%B3%E3%83%9E%E3%82%B7%E3%83%B3">攻撃マシン（仮想マシン）</a></li>
+<li><a href="#%E3%83%87%E3%83%90%E3%83%83%E3%82%B0%E3%83%9E%E3%82%B7%E3%83%B3%E3%83%9B%E3%82%B9%E3%83%88">デバッグマシン（ホスト）</a></li>
+</ul>
+</li>
+<li><a href="#%E3%82%BF%E3%83%BC%E3%82%B2%E3%83%83%E3%83%88%E3%83%9E%E3%82%B7%E3%83%B3%E3%81%AE%E6%BA%96%E5%82%99">ターゲットマシンの準備</a>
+<ul>
+<li><a href="#%E3%82%AB%E3%83%BC%E3%83%8D%E3%83%AB%E3%83%A2%E3%83%BC%E3%83%89%E3%83%87%E3%83%90%E3%83%83%E3%82%B0%E3%81%AE%E6%9C%89%E5%8A%B9%E5%8C%96">カーネルモードデバッグの有効化</a></li>
+<li><a href="#smvv1%E3%81%AE%E7%A8%BC%E5%83%8D%E7%A2%BA%E8%AA%8D">SMVv1の稼働確認</a></li>
+</ul>
+</li>
+<li><a href="#windbg%E3%82%92%E5%88%A9%E7%94%A8%E3%81%97%E3%81%9F%E3%82%AB%E3%83%BC%E3%83%8D%E3%83%AB%E3%83%87%E3%83%90%E3%83%83%E3%82%B0">WinDbgを利用したカーネルデバッグ</a>
+<ul>
+<li><a href="#%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB">インストール</a></li>
+<li><a href="#windbg%E3%81%AB%E3%82%88%E3%82%8B%E3%82%BF%E3%83%BC%E3%82%B2%E3%83%83%E3%83%88%E3%83%9E%E3%82%B7%E3%83%B3%E3%81%B8%E3%81%AE%E6%8E%A5%E7%B6%9A">WinDbgによるターゲットマシンへの接続</a></li>
+</ul>
+</li>
+<li><a href="#%E8%84%86%E5%BC%B1%E6%80%A7%E3%82%92%E6%82%AA%E7%94%A8%E3%81%97%E3%81%A6%E3%83%AA%E3%83%90%E3%83%BC%E3%82%B9%E3%82%B7%E3%82%A7%E3%83%AB%E3%82%92%E5%8F%96%E5%BE%97">脆弱性を悪用してリバースシェルを取得</a></li>
+<li><a href="#windbg%E3%81%A7%E3%82%AB%E3%83%BC%E3%83%8D%E3%83%AB%E3%83%87%E3%83%90%E3%83%83%E3%82%B0%E3%82%92%E5%AE%9F%E8%B7%B5">WinDbgで、カーネルデバッグを実践</a>
+<ul>
+<li><a href="#%E6%82%AA%E7%94%A8%E6%99%82%E3%81%AE%E9%80%9A%E4%BF%A1%E3%82%92%E8%BF%BD%E3%81%86">悪用時の通信を追う</a></li>
+<li><a href="#%E6%94%BB%E6%92%83%E3%82%B5%E3%83%BC%E3%83%90%E3%81%8B%E3%82%89%E3%81%AEsmb%E9%80%9A%E4%BF%A1">攻撃サーバからのSMB通信</a></li>
+<li><a href="#%E3%83%90%E3%83%83%E3%83%95%E3%82%A1%E3%82%AA%E3%83%BC%E3%83%90%E3%83%BC%E3%83%95%E3%83%AD%E3%83%BC%E6%99%82%E3%81%AE%E3%82%AB%E3%83%BC%E3%83%8D%E3%83%AB%E3%83%87%E3%83%90%E3%83%83%E3%82%B0">バッファオーバーフロー時のカーネルデバッグ</a></li>
+</ul>
+</li>
+<li><a href="#%E3%81%BE%E3%81%A8%E3%82%81">まとめ</a></li>
+<li><a href="#%E5%8F%82%E8%80%83">参考</a>
+<ul>
+<li><a href="#book">Book</a></li>
+<li><a href="#web">Web</a></li>
+</ul>
+</li>
+</ul>
+<h3 id="本記事のテーマ">本記事のテーマ</h3>
+<p>今回のテーマは、「EternalBlue」の再現を通して、脆弱性の詳細と悪用方法について学び、セキュリティ対策に活用することです。</p>
+<h2 id="eternalblueとは">EternalBlueとは</h2>
+<p>EternalBlueは、Windows SMB1.0に存在したセキュリティ上の欠陥を利用した攻撃ツールを指します。</p>
+<p>EternalBlueでは、「Windows SMB1.0（SMBv1）」の欠陥を悪用することで、攻撃者が任意のコードを実行できるようにします。</p>
+<p>EternalBlueは、2017 年 3 月に公開された更新プログラム「MS17-010」によって解決されています。
+参考：<a href="https://docs.microsoft.com/ja-jp/security-updates/securitybulletins/2017/ms17-010">マイクロソフト セキュリティ情報 MS17-010 - 緊急 | Microsoft Docs</a></p>
+<p>EternalBlueは、世界中で猛威を振るったランサムウェア「WannaCry」に利用され、世界中で約230,000台ものコンピューターに被害を及ぼし、世界中で猛威を振るった「WannaCry」による被害額は、合計で40億ドルに及んだと推計されているようです。</p>
+<p>日本国内でも、日立製作所など、多くの企業が被害にあっています。</p>
+<p>参考：<a href="https://www.kaspersky.co.jp/resource-center/threats/ransomware-wannacry">ランサムウェア「WannaCry」 のすべて | カスペルスキー</a>
+参考：<a href="https://monoist.atmarkit.co.jp/mn/articles/1807/04/news042.html">日立は「WannaCry」被害から何を学んだのか、IoTセキュリティサービスに昇華：IoTセキュリティ（1/2 ページ） - MONOist</a></p>
+<p>EternalBlueは、「Shadow Brokers」と呼ばれるハッカー集団が流出された攻撃ツールに含まれていました。
+これらの攻撃ツールは米国のNSAから流出したものと言われているようですが、真偽は不明です。</p>
+<p>また、インターネットで検索すると、EternalBlueを脆弱性としているページとEternalBlueを脆弱性としているページが混在していますが、ESETやTrendmiroのレポートから、EternalBlueは「MS17-010」に関連した脆弱性を悪用するエクスプロイトという認識が正しそうです。</p>
+<p>参考：<a href="https://www.welivesecurity.com/2018/05/10/one-year-later-eternalblue-exploit-wannacryptor/">One year later: EternalBlue exploit more popular now than during WannaCryptor outbreak | WeLiveSecurity</a>
+参考：<a href="https://blog.trendmicro.co.jp/archives/15154">トレンドマイクロ セキュリティブログ「WannaCry」を拡散させた脆弱性攻撃「EternalBlue」の仕組みを解説 | トレンドマイクロ セキュリティブログ</a></p>
+<p>興味深い点としては、EternalBlueが公に流出した時点ではすでに「MS17-010」のパッチが提供されていたことです。</p>
+<p>参考：<a href="https://msrc-blog.microsoft.com/2017/04/14/protecting-customers-and-evaluating-risk/">Protecting customers and evaluating risk – Microsoft Security Response Center</a></p>
+<p>脆弱性の修正パッチが提供されていたにも関わらず、EternalBlueは世界中で悪用されてしまいました。
+また、<a href="https://press.avast.com/ja-jp/avast-wannacry">Avastの調査</a>によると、「WannaCry」の流行後一年が経過しても、全世界のWindowsPCの29%にパッチが適用されておらず、脆弱性が残存していたようです。</p>
+<p>Criticalな脆弱性に対するパッチを適用さえしていれば、自端末の感染、もしくは少なくとも感染拡大については抑制が可能であったことを考えると、教訓とすべき事例なのかもしれません。</p>
+<h2 id="eternalblueのメカニズム">EternalBlueのメカニズム</h2>
+<p>さて、ではEternalBlueの攻撃メカニズムについて詳細を見ていきたいと思います。</p>
+<p>EternalBlueは、「Windows SMB1.0（SMBv1）」のカーネル関数「srv!SrvOs2FeaListToNt」による「File ExtendedAttribute（拡張ファイル属性、FEA）」処理時に「Large Non-PagedPool（ラージ非ページプール）領域」のバッファオーバーフローを発生させる脆弱性です。</p>
+<p>具体的には、カーネル関数「srv!SrvOs2FeaListToNt」にて、FEA（拡張ファイル属性） を「NTFEA（Windows NT FEA）」に変換する際、関数「srv!SrvOs2FeaListSizeToNt」を呼び出して FEA（拡張ファイル属性）リストのサイズを計算する際の不具合に起因したオーバーフローが発生します。</p>
+<p>Trendmiroの調査によると、以下のフローでオーバーフローが発生するようです。</p>
+<blockquote>
+<ol>
+<li>関数「srv!SrvOs2FeaListSizeToNt」がFEA リストのサイズを計算し、受け取った FEA リストのサイズを更新する。</li>
+<li>この時、間違ったデータ型（WORD型、2 バイトの符号なし整数を扱う C 言語のデータ型）への型変換により、FEA のサイズが元の値より大きくなる。</li>
+<li>不正確なリストサイズにより、FEA リストを NTFEA リストに変換する繰り返し処理時、非ページプール上でオーバーフローが発生する。</li>
+</ol>
+<p>引用：<a href="https://blog.trendmicro.co.jp/archives/15154">トレンドマイクロ セキュリティブログ「WannaCry」を拡散させた脆弱性攻撃「EternalBlue」の仕組みを解説 | トレンドマイクロ セキュリティブログ</a></p>
+</blockquote>
+<h2 id="file-extendedattribute拡張ファイル属性feaとは">File ExtendedAttribute（拡張ファイル属性、FEA）とは</h2>
+<p>さて、EternalBuleで悪用される脆弱性を持つFEA（拡張ファイル属性）とはそもそも何でしょうか。</p>
+<p>RFC8276によると、この拡張ファイル属性は、ファイルシステムによって解釈されない不透明なメタデータをファイルおよびディレクトリに関連付けるために提供されるもののようです。</p>
+<p>つまり、ファイルシステムが解釈しないメタデータをユーザ側がファイルと紐づけることができる仕組みというイメージでしょうか。</p>
+<p>一方で、ファイルの権限やatime、ctimeなどの属性は、通常の属性としてファイルシステムにより厳密に定義されているものとしてFEAとは区別されているようです。</p>
+<p>参考：</p>
+<ul>
+<li><a href="https://ja.wikipedia.org/wiki/%E6%8B%A1%E5%BC%B5%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E5%B1%9E%E6%80%A7">拡張ファイル属性 - Wikipedia</a></li>
+<li><a href="https://tex2e.github.io/rfc-translater/html/rfc8276.html">RFC 8276 - File System Extended Attributes in NFSv4 日本語訳</a></li>
+</ul>
+<h3 id="srvsrvos2fealistsizetont-関数">srv!SrvOs2FeaListSizeToNt 関数</h3>
+<p>EternalBuleでは、<code>srv!SrvOs2FeaListSizeToNt</code>関数が計算したFEAリストのサイズを処理した際に生じるバッファオーバーフローの脆弱性を悪用します。</p>
+<p><code>srv!SrvOs2FeaListSizeToNt</code>関数は、SMBプロトコルのためのカーネルドライバである<code>SRV.sys</code>に含まれる関数で、OS/2 FEAリストをNT FEAリスト変換するための機能を持っています。</p>
+<p>参考：</p>
+<ul>
+<li><a href="https://medium.com/@singhavijeet1994/eternal-series-part-1-eternal-blue-and-analysis-windows-7-and-8-1-c631572e549b">Eternal Series — Part 1 | Eternal Blue and Analysis | Windows 7 and 8.1 Exploitation | Hack Windows 7 and 8.1 Remotely | by Abhijeet Singh | Medium</a></li>
+</ul>
+<h2 id="smbプロトコルについて">SMBプロトコルについて</h2>
+<p>EternalBuleで悪用される、<code>srv!SrvOs2FeaListSizeToNt</code>関数は、SMBプロトコルが利用する<code>SRV.sys</code>というカーネルドライバに存在することがわかりました。</p>
+<p>しかし、そもそもSMBプロトコルとはなんでしょうか（知らない）。
+よく名前は聞きますが、いまいち実態がつかめないプロトコルです。</p>
+<p>SMBプロトコルは、<strong>Windowsを中心とした環境において、ファイル共有やプリンタ共有などに使用される通信プロトコルの総称</strong>、だそうです。</p>
+<p>SMBプロトコルは、複数のプロトコル上で動作することが可能で、SMBv1はダイレクトホスティングSMBという機能により、ポート445を利用してTCP上で直接動作することも可能になりました。</p>
+<p><strong>SMBプロトコルはもともと、OS/2ベースのファイルサーバーOSで動作していたファイルサーバのファイル共有用プロトコル</strong>でしたが、Windows 3.xや9xからファイルサーバー機能が搭載されるようになったことで、一般的に利用されるようになりました。</p>
+<p><code>srv!SrvOs2FeaListSizeToNt</code>がOS/2 FEAリストをNT FEAリスト変換する処理を行っているのは、こういう歴史的な背景もありそうです。</p>
+<p>参考：</p>
+<ul>
+<li><a href="https://ja.wikipedia.org/wiki/Server_Message_Block">Server Message Block - Wikipedia</a></li>
+<li><a href="https://www.atmarkit.co.jp/ait/articles/1507/02/news026.html">第7回　ファイル共有プロトコルSMBの概要：Windowsネットワークの基礎 - ＠IT</a></li>
+<li><a href="https://docs.oracle.com/cd/E19253-01/820-5121/gfhaq/index.html">SMB プロトコルの説明</a></li>
+</ul>
+<h2 id="eternalblueの検証環境">EternalBlueの検証環境</h2>
+<p>さて、EternalBuleの悪用方法や環境についてのリサーチが大体できたところで、実際に攻撃手法を検証していきたいと思います。</p>
+<p>今回はEternalBuleの検証のため、次の環境を準備しました。</p>
+<h3 id="ターゲットマシン仮想マシン">ターゲットマシン（仮想マシン）</h3>
+<ul>
+<li>
+<p>Windows7 64bit （IP:169.254.100.60）</p>
+<pre><code>kd&gt; vertarget
+
+Windows 7 Kernel Version 7601 (Service Pack 1) MP (1 procs) Free x64
+Built by: 7601.17514.amd64fre.win7sp1_rtm.101119-1850
+Machine Name:
+Kernel base = 0xfffff800`02e1f000 PsLoadedModuleList = 0xfffff800`03064e90
+Debug session time: Mon Apr 26 01:19:52.742 2021 (UTC + 9:00)
+System Uptime: 0 days 0:08:03.468
+</code></pre>
+</li>
+</ul>
+<h3 id="攻撃マシン仮想マシン">攻撃マシン（仮想マシン）</h3>
+<ul>
+<li>Parrot OS（IP:169.254.100.10）</li>
+<li>WireShark</li>
+</ul>
+<h3 id="デバッグマシンホスト">デバッグマシン（ホスト）</h3>
+<ul>
+<li>Windows 10 Pro 20H2</li>
+<li>Hyper-V</li>
+<li>WinDbg 10.0.19041.685 X86</li>
+</ul>
+<h2 id="ターゲットマシンの準備">ターゲットマシンの準備</h2>
+<h3 id="カーネルモードデバッグの有効化">カーネルモードデバッグの有効化</h3>
+<p>まずはターゲットマシンのWindows7にて、カーネルデバッグを有効にします。</p>
+<p>今回のターゲットマシンはHyper-Vで構築した仮想マシンなので、デバッグのためのシリアルポートを名前付きパイプとして設定します。</p>
+<p><img src="/media/2021-10-04-hackthebox-windows-blue/blue.png" alt="image-20210425142147502"></p>
+<p>次に、ターゲットマシンにログインして、カーネルモードのデバッグを有効にします。</p>
+<p>管理者権限で起動したコマンドプロンプトで以下のコマンドを実行することで有効化できます。</p>
+<pre class="astro-code" data-language="cmd" tabindex="0"><code class="language-cmd"><span style="color:var(--astro-code-token-keyword)">bcdedit</span> /debug on
+<span style="color:var(--astro-code-token-keyword)">bcdedit</span> /dbgsettings serial debugport:1 baudrate:115200
+<span style="color:var(--astro-code-token-keyword)">shutdown</span> /r /t <span style="color:var(--astro-code-token-constant)">0</span>
+</code></pre>
+<p><code>Msconfig.exe</code>を起動して、詳細オプションからCOM1ポートを指定してデバッグを有効した後に再起動してもOKです。</p>
+<h3 id="smvv1の稼働確認">SMVv1の稼働確認</h3>
+<p>次に、ターゲットホストのWindows7にて、SMVv1が有効になっていることを確認します。</p>
+<p>以下のコマンドの出力結果に、<code>DEPENDENCIES: MRxSmb10</code>存在するとSMB1.0が有効になっていると判断できます。</p>
+<pre class="astro-code" data-language="cmd" tabindex="0"><code class="language-cmd">sc.exe qc lanmanworkstation
+</code></pre>
+<p><img src="/media/2021-10-04-hackthebox-windows-blue/2.png" alt="image-20210425111203549"></p>
+<p>これでターゲットマシン側の準備は完了しました。</p>
+<h2 id="windbgを利用したカーネルデバッグ">WinDbgを利用したカーネルデバッグ</h2>
+<h3 id="インストール">インストール</h3>
+<p>ホスト側のWindows10にWinDbgをセットアップして、ターゲットマシンのカーネルデバッグを行います。</p>
+<p>WinDbgは、Debugging Tools for Windowsに含まれるカーネルモードおよびユーザーモードのデバッガです。
+WinDbgを利用することで、Windowsシステムドライバのデバッグも可能になります。</p>
+<p>本記事執筆時点でWinDbgをセットアップする方法は、大きく以下の2通りあります。</p>
+<ol>
+<li>Microsoft Storeから、Download WinDbg(Preview)のUWPアプリを入手する</li>
+<li><a href="https://developer.microsoft.com/en-us/windows/downloads/windows-10-sdk/">Windows 10 SDK</a>から、Debugging Tools for Windowsが含まれるWindows SDKを入手する</li>
+</ol>
+<p>参考：<a href="https://docs.microsoft.com/en-us/windows-hardware/drivers/debugger/debugger-download-tools">Download Debugging Tools for Windows - WinDbg - Windows drivers | Microsoft Docs</a></p>
+<p>簡単なのはMicrosoft Storeから、プレビュービルドのWinDbgを入手する方法ですが、まだ正式リリース前ということもあり、不具合が多いためWindows SDKをインストールする方が無難に使用可能です。</p>
+<p>Debugging Tools for Windowsのチェックボックスを有効化した状態でWindows SDKのインストールが完了すると、<code>C:\Program Files (x86)\Windows Kits\</code>というフォルダが作成されます。</p>
+<p>WinDbgは、この中に含まれます。</p>
+<p>今回のターゲットマシンは64bit版のWindow7なので、<code>C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\</code>内にあるWinDbgを使用します。</p>
+<h3 id="windbgによるターゲットマシンへの接続">WinDbgによるターゲットマシンへの接続</h3>
+<p>ダウンロードした<code>C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\</code>内のWinDbgを、<strong>管理者権限で起動</strong>します。</p>
+<p>この際、一般ユーザ権限で起動すると、ターゲットマシンのカーネルデバッグ接続時に<code>Kernel debugger failed initialization, Win32 error 5 アクセス拒否されました</code>というエラーが発生して、カーネルデバッグに失敗するので注意してください。</p>
+<p>WinDbgを管理者権限で起動したら、[File]&gt;[Kernel Debug]を選択し、以下の画像のように名前付きパイプを利用してターゲットマシンに接続させます。</p>
+<p><img src="/media/2021-10-04-hackthebox-windows-blue/3.png" alt="image-20210425143834960"></p>
+<p>プロンプトが起動し、<code>dt nt!_*</code>を実行したときに以下のようにシンボルリストが出力されれば接続は成功です。</p>
+<p><img src="/media/2021-10-04-hackthebox-windows-blue/4.png" alt="image-20210425144046592"></p>
+<p>初回接続時にはまだターゲットマシンのカーネルが稼働しているため、Busy状態と表示され、コマンドが入力できない状態になっているかと思います。</p>
+<p>WinDbgからコマンド操作ができるようにするためには、<code>Ctrl+Break(Breakキーがない場合は、Ctrl+Fn+Bなど)</code>か、Breakボタンをクリックします。</p>
+<p>なお、カーネルデバッグ実行中は、ターゲットマシンの操作は不可能になるため、ターゲットマシンを再度操作する場合は、<code>F5</code>キーかGoボタンをクリックします。</p>
+<p><img src="/media/2021-10-04-hackthebox-windows-blue/5.png" alt="image-20210425144334695"></p>
+<h2 id="脆弱性を悪用してリバースシェルを取得">脆弱性を悪用してリバースシェルを取得</h2>
+<p>カーネルドライバの動きを確認する準備ができたところで、さっそくEternalBuleの攻撃を再現していきます。</p>
+<p>攻撃には、Metasploitの<code>windows/smb/ms17_010_eternalblue</code>を使用します。</p>
+<p>攻撃サーバからエクスプロイトを実行すると、Root権限のシェルを取得することができました。</p>
+<p><img src="/media/2021-10-04-hackthebox-windows-blue/5-165352297411874.png" alt="image-20210426105539203"></p>
+<p>これで、今回構築した環境でEternalBuleの攻撃が再現できることが確認できました。</p>
+<h2 id="windbgでカーネルデバッグを実践">WinDbgで、カーネルデバッグを実践</h2>
+<p>さて、それではいよいよエクスプロイト実行時のSRV.sysの動きをWinDbgで見てみます。</p>
+<p>カーネルドライバのデバッグを行うので、<a href="https://docs.microsoft.com/ja-jp/windows-hardware/drivers/debugger/debug-universal-drivers---step-by-step-lab--echo-kernel-mode-">Windows ドライバーのデバッグ</a>の手順を参考に進めました。</p>
+<p>まずは、<strong>デバッガーマークアップ言語 (DML) を有効</strong>にした後に、コマンドリファレンスヘルプを表示します。</p>
+<p>このヘルプが非常に役に立ちます。</p>
+<pre><code>kd&gt; .prefer_dml 1
+kd&gt; .hh .prefer_dml
+</code></pre>
+<p>次に、読み込まれているカーネルモジュールの一覧を<code>lm</code>コマンドで表示します。</p>
+<p>モジュールがいくつも表示されますが、この中から、今回のターゲットであるSRV.sysを特定します。
+<code>Ctrl+f</code>で文字列検索ができます。</p>
+<p><img src="/media/2021-10-04-hackthebox-windows-blue/7.png" alt="image-20210425201017305"></p>
+<p>SRV.sysらしきものが見つかったので、クリックしてみると次のような詳細が表示されました。</p>
+<pre><code>kd&gt; lmDvmsrv
+Browse full module list
+start    end        module name
+93269000 932ba000   srv        (deferred)             
+    Image path: \SystemRoot\System32\DRIVERS\srv.sys
+    Image name: srv.sys
+    Browse all global symbols  functions  data
+    Timestamp:        Sat Nov 20 17:45:29 2010 (4CE78AA9)
+    CheckSum:         0005542B
+    ImageSize:        00051000
+    Translations:     0000.04b0 0000.04e4 0409.04b0 0409.04e4
+    Information from resource tables
+</code></pre>
+<p>どうやら<code>93269000</code>からのアドレスにSRV.sysが配置されているようです。</p>
+<p>次に、SRV.sysの中から、問題のある関数のアドレスを特定していきます。
+<code>srv!a*</code>コマンドを実行すると、SRV.sysの持つ関数がアルファベット別に表示されました。</p>
+<p>脆弱性のある関数は<code>SrvOs2FeaListSizeToNt</code>ですが、問題の関数は<code>srv!SrvSmbOpen2</code>から呼び出されるため、まずは<code>srv!SrvSmbOpen2</code>のアドレスを特定しました。</p>
+<p><img src="/media/2021-10-04-hackthebox-windows-blue/8.png" alt="image-20210425201740669"></p>
+<p><code>932a156f </code>に<code>srv!SrvSmbOpen2</code>が配置されていることがわかったので、以下のコマンドで関数にブレークポイントを仕掛けます。</p>
+<pre><code>bp srv!SrvSmbOpen2
+</code></pre>
+<p>ブレークポイントは、<code>bl</code>コマンドか、Disassemblyウィンドウから確認可能です。</p>
+<p><code>Alt+Shift+7</code>キーでDisassemblyウィンドウを開くと、ブレークポイントが設定されたアドレスがハイライトされます。</p>
+<p><img src="/media/2021-10-04-hackthebox-windows-blue/9.png" alt="image-20210426012153835"></p>
+<p>ここで、エクスプロイトを再実行すると、ブレークポイントに設定したカーネル関数が呼び出されたタイミングで、処理を停止し、デバッグモードに移行することが確認できました。</p>
+<p><img src="/media/2021-10-04-hackthebox-windows-blue/10.png" alt="image-20210426012304866"></p>
+<p>これで、WinDbgによるカーネルデバッグの準備は完了です。</p>
+<h3 id="悪用時の通信を追う">悪用時の通信を追う</h3>
+<p>EternalBule攻撃時のメモリの動きを追う前に、どのような攻撃パケットが送り込まれているのか、通信の中身をのぞいてみようと思います。</p>
+<h3 id="攻撃サーバからのsmb通信">攻撃サーバからのSMB通信</h3>
+<p>意外なことに、攻撃サーバから送り込まれてきたSMBパケットは40件程度と少なかったので、まずはここから見ていきます。</p>
+<p><img src="/media/2021-10-04-hackthebox-windows-blue/11.png" alt="image-20210426110622437"></p>
+<p>まず着目したのは、攻撃サーバからの不審な<code>NT Trans Request</code>です。</p>
+<p>パケット情報を見ると、<code>Total Data Count</code>が<code>66512</code>に設定されています。
+そして、SMBヘッダー直後のデータが<code>0x00010000</code>に設定され、それ以降大量のデータが連続して送信されています。</p>
+<p><img src="/media/2021-10-04-hackthebox-windows-blue/12.png" alt="image-20210426132307955"></p>
+<p>この値、<code>0x00010000</code>は、EternalBlueが悪用するバッファオーバーフロー脆弱性のポイントになる<code>SizeOfListInBytes</code>であり、それ以降の空のデータは加工されたFEAリストのようです。</p>
+<p>この<code>SizeOfListInBytes</code>の情報から、SMB ドライバが FEA リストを NTFEA リストに変換する際に必要なメモリのバッファ領域を確保します。</p>
+<p>このバッファ領域の確保のために、脆弱性を持つ<code>srv!SrvOs2FeaListSizeToNt</code>が呼び出されるようです。</p>
+<p>参考：<a href="https://www.virusbulletin.com/virusbulletin/2018/06/eternalblue-prominent-threat-actor-20172018/">Virus Bulletin :: EternalBlue: a prominent threat actor of 2017–2018</a></p>
+<p>次に、<code>Total Data Count</code>が<code>4096</code>である <code>Trans2 Secondary Request</code>が15回連続で送信されています。</p>
+<p>これ、最初は何をしているのかさっぱりわからなかったのですが、どうやら脆弱性の悪用のために、先ほどの空のFEAレコードを605個送ったあと、加工された<code>0xf383 + 5</code>の大きさの606個目のFEAレコードと、<code>0xa8 + 5</code>の大きさの607個目のFEAレコードを送付する必要があるようです。</p>
+<p><img src="/media/2021-10-04-hackthebox-windows-blue/13.png" alt="image-20210426133625120"></p>
+<p>606個目のFEAレコードと、607個目のFEAレコードのサイズを合計すると、10進数で<code>62517</code>となり、ちょうど<code>4096</code>バイトのパケット15個分になりました。</p>
+<p>ここで、607個目のFEAレコードが送信された時点で、<code>SizeOfListInBytes</code>で指定した<code>0x10000</code>の領域を超えて、次のメモリ領域である「SRVNET.sys」のプールを上書きすることでバッファオーバーフローが成立する流れのようです。</p>
+<h3 id="バッファオーバーフロー時のカーネルデバッグ">バッファオーバーフロー時のカーネルデバッグ</h3>
+<p>では最後に、この607個目のレコードの送付によって、SRVNET バッファと SRVNET の一部が上書きされるところをカーネルデバッグで観察してみたいと思います。</p>
+<p>ブレークポイントは、こんな感じで設定してみました。</p>
+<pre><code>bp srv!SrvOs2FeaToNt+04d “.printf \”MOV2: dst: %p src: %p size:%p\\n\”,ebx,eax,poi(esp+8);g;”
+
+bp srv!SrvOs2FeaListToNt+0xd4
+</code></pre>
+<p><img src="/media/2021-10-04-hackthebox-windows-blue/14.png" alt="image-20210426140721254"></p>
+<p>ブレークポイントで止まるタイミングで<code>dd</code>コマンドを使ってメモリの中身をのぞいてみると、0で埋まっています。</p>
+<p><img src="/media/2021-10-04-hackthebox-windows-blue/15.png" alt="image-20210426143302073"></p>
+<p>アドレスの番地も+5ずつ増えていることから、これが空のFEAレコードで埋められている部分と考えてよさそうです（多分）</p>
+<p>これが605回続くと結構大変なので、一旦<code>srv!SrvOs2FeaListToNt+0xd4</code>のブレークポイントを解除して、関数終了前の<code>srv!SrvOs2FeaListToNt+0x120</code>に設定しなおしました。</p>
+<p>そのまま最後までエクスプロイトを実行させたあと607回上記の処理が実行されたことを確認し、出力結果を取得しました。</p>
+<p>最終的に607回目のレコードが<code>fffffa8001c9b000</code>という、ひとつ前のアドレスに<code>0xf383 + 0x5 + 0x5</code>した値からコピーされており、ここから607個目のFEAによるオーバーフローが実行されていそうです。</p>
+<p><img src="/media/2021-10-04-hackthebox-windows-blue/16.png" alt="image-20210426175537572"></p>
+<p>最後にこのアドレスから<code>+a8</code>内のメモリ情報を出力することで、オーバーフローによるエクスプロイトが成功したことを確認したかったのですが、いかんせんバイナリ列を見ても上書きが成功しているかどうかの判断がつかず、断念しました。。。</p>
+<p>そのうちカーネルデバッグの知識が身についてから再トライしようと思います。</p>
+<h2 id="まとめ">まとめ</h2>
+<p>今回は、「EternalBlue」の再現を通して、脆弱性の詳細と悪用方法について学ぶことを目的に色々検証した結果についてまとめました。</p>
+<p>Windowsのカーネルデバッグについては全くの初めてだったこともあり、手探りで進めたため結構時間がかかりました。</p>
+<p>HackTheBoxのマシンを攻略するだけでなく、そこで利用した脆弱性について深堀りしてみることは非常に学びになるなと思います。</p>
+<p>特に今回テーマにした「EternalBlue」は、MetasploitやExploitDBのコードを使うと簡単に再現できてしまうため、マシン攻略としての難易度は非常に低いのですが、脆弱性の詳細をちゃんと理解することは結構難しいと感じました。</p>
+<p>脆弱性の深堀り記事は今後も書いていきたいと思います。
+通信プロトコル系はまだちょっと難しいということを改めて実感したので、もっとライトに検証できるOSSなどから攻めてみようかと感じています。</p>
+<h2 id="参考">参考</h2>
+<h3 id="book">Book</h3>
+<ul>
+<li><a href="https://amzn.to/3nuJxo5">インサイド Windows 第7版</a></li>
+<li><a href="https://amzn.to/2RTn9J1">Windows Sysinternals徹底解説</a></li>
+</ul>
+<h3 id="web">Web</h3>
+<ul>
+<li>
+<p><a href="https://blog.trendmicro.co.jp/archives/15154">トレンドマイクロ セキュリティブログ「WannaCry」を拡散させた脆弱性攻撃「EternalBlue」の仕組みを解説 | トレンドマイクロ セキュリティブログ</a></p>
+</li>
+<li>
+<p><a href="https://www.welivesecurity.com/2018/05/10/one-year-later-eternalblue-exploit-wannacryptor/">One year later: EternalBlue exploit more popular now than during WannaCryptor outbreak | WeLiveSecurity</a></p>
+</li>
+<li>
+<p><a href="https://docs.microsoft.com/ja-jp/security-updates/securitybulletins/2017/ms17-010">マイクロソフト セキュリティ情報 MS17-010 - 緊急 | Microsoft Docs</a></p>
+</li>
+<li>
+<p><a href="https://japan.zdnet.com/article/35137511/">NSAから流出のハッキングツール、米都市への攻撃に悪用の可能性 - ZDNet Japan</a></p>
+</li>
+<li>
+<p><a href="https://msrc-blog.microsoft.com/2017/04/14/protecting-customers-and-evaluating-risk/">Protecting customers and evaluating risk – Microsoft Security Response Center</a></p>
+</li>
+<li>
+<p><a href="https://www.kaspersky.co.jp/resource-center/threats/ransomware-wannacry">ランサムウェア「WannaCry」 のすべて | カスペルスキー</a></p>
+</li>
+<li>
+<p><a href="https://monoist.atmarkit.co.jp/mn/articles/1807/04/news042.html">日立は「WannaCry」被害から何を学んだのか、IoTセキュリティサービスに昇華：IoTセキュリティ（1/2 ページ） - MONOist</a></p>
+</li>
+<li>
+<p><a href="https://press.avast.com/ja-jp/avast-wannacry">Avast Press | Avast、WannaCry騒動から1年経っても 日本の約10％のPCが引き続き感染のリスクに さらされていることを公表</a></p>
+</li>
+<li>
+<p><a href="https://www.exploit-db.com/exploits/42315">Microsoft Windows 7/8.1/2008 R2/2012 R2/2016 R2 - 'EternalBlue' SMB Remote Code Execution (MS17-010) - Windows remote Exploit</a></p>
+</li>
+<li>
+<p><a href="https://docs.microsoft.com/en-us/windows-hardware/drivers/debugger/debugger-download-tools">Download Debugging Tools for Windows - WinDbg - Windows drivers | Microsoft Docs</a></p>
+</li>
+<li>
+<p><a href="https://docs.microsoft.com/ja-jp/windows-hardware/drivers/debugger/debug-universal-drivers---step-by-step-lab--echo-kernel-mode-#kernelmodedebuggingcommandsandtechniques">Windows ドライバーのデバッグ-ステップバイステップラボ (Echo カーネルモード) - Windows drivers | Microsoft Docs</a></p>
+</li>
+<li>
+<p><a href="https://docs.microsoft.com/en-us/windows-hardware/drivers/debugger/u--unassemble-">u, ub, uu (Unassemble) - Windows drivers | Microsoft Docs</a></p>
+</li>
+<li>
+<p><a href="https://tex2e.github.io/rfc-translater/html/rfc8276.html">RFC 8276 - File System Extended Attributes in NFSv4 日本語訳</a></p>
+</li>
+<li>
+<p><a href="https://ja.wikipedia.org/wiki/%E6%8B%A1%E5%BC%B5%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E5%B1%9E%E6%80%A7">拡張ファイル属性 - Wikipedia</a></p>
+</li>
+<li>
+<p><a href="https://medium.com/@singhavijeet1994/eternal-series-part-1-eternal-blue-and-analysis-windows-7-and-8-1-c631572e549b">Eternal Series — Part 1 | Eternal Blue and Analysis | Windows 7 and 8.1 Exploitation | Hack Windows 7 and 8.1 Remotely | by Abhijeet Singh | Medium</a></p>
+</li>
+<li>
+<p><a href="https://ja.wikipedia.org/wiki/Server_Message_Block">Server Message Block - Wikipedia</a></p>
+</li>
+<li>
+<p><a href="https://www.atmarkit.co.jp/ait/articles/1507/02/news026.html">第7回　ファイル共有プロトコルSMBの概要：Windowsネットワークの基礎 - ＠IT</a></p>
+</li>
+<li>
+<p><a href="https://docs.oracle.com/cd/E19253-01/820-5121/gfhaq/index.html">SMB プロトコルの説明</a></p>
+</li>
+<li>
+<p><a href="https://www.exploit-db.com/exploits/42315">Microsoft Windows 7/8.1/2008 R2/2012 R2/2016 R2 - 'EternalBlue' SMB Remote Code Execution (MS17-010) - Windows remote Exploit</a></p>
+</li>
+<li>
+<p><a href="https://github.com/worawit/MS17-010/blob/master/mysmb.py">MS17-010/mysmb.py at master · worawit/MS17-010</a></p>
+</li>
+<li>
+<p><a href="https://docs.microsoft.com/ja-jp/windows-hardware/drivers/debugger/debug-universal-drivers---step-by-step-lab--echo-kernel-mode-">Windows ドライバーのデバッグ-ステップバイステップラボ (Echo カーネルモード) - Windows drivers | Microsoft Docs</a></p>
+</li>
+<li>
+<p><a href="https://docs.microsoft.com/ja-jp/windows-hardware/drivers/debugger/disassembly-window">WinDbg でのアセンブリ コードのデバッグ - Windows drivers | Microsoft Docs</a></p>
+</li>
+<li>
+<p><a href="https://research.checkpoint.com/2017/eternalblue-everything-know/">EternalBlue – Everything There Is To Know</a></p>
+</li>
+<li>
+<p><a href="https://www.virusbulletin.com/virusbulletin/2018/06/eternalblue-prominent-threat-actor-20172018/">Virus Bulletin :: EternalBlue: a prominent threat actor of 2017–2018</a></p>
+</li>
+</ul>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="hackthebox-windows-blue" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

@@ -1,0 +1,405 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>【Reversing解説】Infinity Gauntlet (ångstromCTF 2021) | かえるのひみつきち</title><meta name="description" content="今回は解けた問題の中から特に学びになった点の多いInfinity GauntletについてWriteUpを書きます。"><link rel="canonical" href="https://kashiwaba-yuki.com/ctf-angstromctf-2021/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/ctf-angstromctf-2021/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="【Reversing解説】Infinity Gauntlet (ångstromCTF 2021) | かえるのひみつきち"><meta property="og:description" content="今回は解けた問題の中から特に学びになった点の多いInfinity GauntletについてWriteUpを書きます。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/ctf-angstromctf-2021/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/no-image.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>【Reversing解説】Infinity Gauntlet (ångstromCTF 2021)</h1><time datetime="2021-10-04T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2021.10.04</time><div class="chips"><a href="/tag/ctf/">CTF</a><a href="/tag/reversing/">Reversing</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#本記事について">本記事について</a><a class="nested" href="#ctf解説シリーズについて">CTF解説シリーズについて</a><a href="#問題概要">問題概要</a><a href="#今回学んだこと">今回学んだこと</a><a href="#解法">解法</a><a href="#1flagの文字列の格納先と格納方法を理解する">1．FLAGの文字列の格納先と格納方法を理解する</a><a href="#2foo関数とbar関数の詳細を理解する">2．foo関数とbar関数の詳細を理解する</a><a href="#3flagの取得方法を理解する">3．FLAGの取得方法を理解する</a><a href="#4-問題の解答とflagの取得を自動化するsolverを書く">4． 問題の解答とFLAGの取得を自動化するSolverを書く</a><a class="nested" href="#プログラムを起動する">プログラムを起動する</a><a class="nested" href="#任意のタイミングで入力を与える">任意のタイミングで入力を与える</a><a href="#作成したsolver">作成したSolver</a><a href="#まとめ">まとめ</a><a class="nested" href="#参考問題を解く際に使った書籍">参考＆問題を解く際に使った書籍</a><a class="nested" href="#books">Books</a><a class="nested" href="#web">Web</a></details><div class="prose"><p>ångstromctf2021に参加しました。
+今回もReversing全完を目指して参加したものの、残念ながら11問中3問しか解けず…。</p>
+<p>今回は何とか解けた問題の中から特に学びになった点の多い<code>Infinity Gauntlet</code>についてWriteUpを書きます。</p>
+<h2 id="本記事について">本記事について</h2>
+<p><strong>本記事の内容は社会秩序に反する行為を推奨することを目的としたものではございません。</strong></p>
+<p>自身の所有する環境、もしくは許可された環境以外への攻撃の試行は、「不正アクセス行為の禁止等に関する法律（不正アクセス禁止法）」に違反する可能性があること、予めご留意ください。</p>
+<p>またすべての発言は所属団体ではなく個人に帰属します。</p>
+<h3 id="ctf解説シリーズについて">CTF解説シリーズについて</h3>
+<p>自分の勉強も兼ねて、CTFの問題を初心者でも解るように丁寧に解説していきます。</p>
+<p>というのも、CTFは正直、初めての人がいきなりチャレンジするには結構難しいジャンルだと思ってます。
+僕自身、初めて参加したコンテストでは一問も解けなかった上、ベテランCTFerの方のWriteUpを読んでもなお、何も理解できない状態でした。</p>
+<p>そこでこのシリーズでは自分の勉強も兼ねて、Flag取得までのステップが分かりやすいように可能な限り丁寧に解説することを目指しています。</p>
+<p>一方で僕自身まだCTF歴は浅い身なので、もし誤った記載などあれば、ぜひご指摘いただけるとありがたいです。</p>
+<h2 id="問題概要">問題概要</h2>
+<blockquote>
+<p>All clam needs to do is snap and finite will turn into infinit...</p>
+<p><a href="https://2021.%C3%A5ngstromctf.com/challenges">https://2021.ångstromctf.com/challenges</a></p>
+</blockquote>
+<p>問題文の意味はよくわかりませんが、ダウンロードした実行ファイルを起動すると、下記のような問題文が表示され、入力を要求されます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">$./infinity_gauntlet</span> 
+
+<span style="color:var(--astro-code-token-function)">Welcome</span> <span style="color:var(--astro-code-token-string)">to</span> <span style="color:var(--astro-code-token-string)">the</span> <span style="color:var(--astro-code-token-string)">infinity</span> <span style="color:var(--astro-code-token-string)">gauntlet!</span>
+<span style="color:var(--astro-code-token-function)">If</span> <span style="color:var(--astro-code-token-string)">you</span> <span style="color:var(--astro-code-token-string)">complete</span> <span style="color:var(--astro-code-token-string)">the</span> <span style="color:var(--astro-code-token-string)">gauntlet,</span> <span style="color:var(--astro-code-token-string)">you</span><span style="color:var(--astro-code-token-string-expression)">'ll get the flag!</span>
+<span style="color:var(--astro-code-token-string-expression)">=== ROUND 1 ===</span>
+<span style="color:var(--astro-code-token-string-expression)">bar(?, 108, 377) = 102484</span>
+<span style="color:var(--astro-code-token-string-expression)">100</span>
+<span style="color:var(--astro-code-token-string-expression)">Wrong!</span>
+</code></pre>
+<p>出題される問題は次の7パターンがあります。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">//</span> <span style="color:var(--astro-code-token-string)">foo関数</span>
+<span style="color:var(--astro-code-token-function)">foo(?,</span> <span style="color:var(--astro-code-token-string)">%u</span>) = %u
+<span style="color:var(--astro-code-token-function)">foo(%u,</span> <span style="color:var(--astro-code-token-string)">?</span>) = %u
+<span style="color:var(--astro-code-token-function)">foo(%u,</span> <span style="color:var(--astro-code-token-string)">%u</span>) = <span style="color:var(--astro-code-token-keyword)">?</span>
+
+<span style="color:var(--astro-code-token-function)">//</span> <span style="color:var(--astro-code-token-string)">bar関数</span>
+<span style="color:var(--astro-code-token-function)">bar(?,</span> <span style="color:var(--astro-code-token-string)">%u,</span> <span style="color:var(--astro-code-token-string)">%u</span>) = %u
+<span style="color:var(--astro-code-token-function)">bar(%u,</span> <span style="color:var(--astro-code-token-string)">?,</span> <span style="color:var(--astro-code-token-string)">%u</span>) = %u
+<span style="color:var(--astro-code-token-function)">bar(%u,</span> <span style="color:var(--astro-code-token-string)">%u,</span> <span style="color:var(--astro-code-token-string)">?</span>) = %u
+<span style="color:var(--astro-code-token-function)">bar(%u,</span> <span style="color:var(--astro-code-token-string)">%u,</span> <span style="color:var(--astro-code-token-string)">%u</span>) = <span style="color:var(--astro-code-token-keyword)">?</span>
+</code></pre>
+<p>この問題に正解するとROUNDの値が更新されて、次の問題が出題されます。</p>
+<h2 id="今回学んだこと">今回学んだこと</h2>
+<ol>
+<li>Pythonを使って対話的なプログラムの実行を自動化する</li>
+<li>アセンブリがちょっと読めるようになる</li>
+</ol>
+<h2 id="解法">解法</h2>
+<p>先に問題全体の解法を記載しておきます。
+特に3番のFLAGの取得に関しては今回苦戦しました。</p>
+<ol>
+<li>与えられた実行ファイルを静的解析して、FLAGの文字列の格納先と格納方法を理解する</li>
+<li>GDBを使って、foo関数とbar関数の詳細を理解する</li>
+<li>与えられた実行ファイルを静的解析して、FLAGの取得方法を理解する</li>
+<li>問題の解答とFLAGの取得を自動化するSolverを書く</li>
+</ol>
+<h2 id="1flagの文字列の格納先と格納方法を理解する">1．FLAGの文字列の格納先と格納方法を理解する</h2>
+<p>まず、与えられた実行ファイルをローカルで動かそうとすると、次のようなエラーが返ってきます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">$./infinity_gauntlet</span> 
+<span style="color:var(--astro-code-token-function)">Couldn</span><span style="color:var(--astro-code-token-function)">'t find a flag file.</span>
+</code></pre>
+<p>Ghidraでデコンパイルしてみると、どうやら実行時に同一ディレクトリ内のflag.txtを読み込んでいることが分かります。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">local_40 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">*</span>(<span style="color:var(--astro-code-token-keyword)">long</span> <span style="color:var(--astro-code-token-keyword)">*</span>)(in_FS_OFFSET <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">28</span>);
+<span style="color:var(--astro-code-token-function)">setvbuf</span>(stdout<span style="color:var(--astro-code-token-punctuation)">,</span>(<span style="color:var(--astro-code-token-keyword)">char</span> <span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-constant)">2</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-constant)">0</span>);
+__stream <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">fopen</span>(<span style="color:var(--astro-code-token-string-expression)">"flag.txt"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">"r"</span>);
+
+<span style="color:var(--astro-code-token-comment)">// flag.txtの読み込みに失敗した場合</span>
+<span style="color:var(--astro-code-token-keyword)">if</span> (__stream <span style="color:var(--astro-code-token-keyword)">==</span> (FILE <span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">0</span>) {
+  <span style="color:var(--astro-code-token-function)">puts(</span><span style="color:var(--astro-code-token-string-expression)">"Couldn\'t find a flag file."</span><span style="color:var(--astro-code-token-function)">)</span>;
+  uVar6 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">1</span>;
+}
+</code></pre>
+<p>flag.txtの読み込みに成功すると、次のような処理を実行するようです。
+※変数名は適当に修正してます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">__s <span style="color:var(--astro-code-token-keyword)">=</span> FLAG;
+<span style="color:var(--astro-code-token-function)">fgets</span>((<span style="color:var(--astro-code-token-keyword)">char</span> <span style="color:var(--astro-code-token-keyword)">*</span>)__s<span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">100</span><span style="color:var(--astro-code-token-punctuation)">,</span>__stream);
+<span style="color:var(--astro-code-token-function)">fclose</span>(__stream);
+sVar4 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">strcspn</span>((<span style="color:var(--astro-code-token-keyword)">char</span> <span style="color:var(--astro-code-token-keyword)">*</span>)__s<span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">"\n"</span>);
+iVar1 <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">int</span>)sVar4;
+FLAG[iVar1] <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+<span style="color:var(--astro-code-token-keyword)">if</span> (iVar1 <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">0</span>) {
+  bVar7 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+  <span style="color:var(--astro-code-token-keyword)">do</span> {
+    <span style="color:var(--astro-code-token-keyword)">*</span>__s <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">*</span>__s <span style="color:var(--astro-code-token-keyword)">^</span> bVar7;
+    bVar7 <span style="color:var(--astro-code-token-keyword)">=</span> bVar7 <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">11</span>;
+    __s <span style="color:var(--astro-code-token-keyword)">=</span> __s <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">1</span>;
+  } <span style="color:var(--astro-code-token-keyword)">while</span> (bVar7 <span style="color:var(--astro-code-token-keyword)">!=</span> (byte)((<span style="color:var(--astro-code-token-keyword)">char</span>)sVar4 <span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-string-expression)">'\x11'</span>));
+    
+・・・
+}
+</code></pre>
+<p>デコンパイルされたコードを読めばわかる通り、以下のような処理を実行しているようです。</p>
+<ol>
+<li>flag.txtから取得した文字列を一文字ずつ取得</li>
+<li>flagの一文字 XOR (0x11 * (文字の添え字 - 1))を計算</li>
+<li>暗号化されたflagの格納先に保存</li>
+</ol>
+<p>この格納先のアドレスは、後々再登場するので覚えておくとよいです。
+Ghidraでラベル名を付けておくとわかりやすいと思います。</p>
+<h2 id="2foo関数とbar関数の詳細を理解する">2．foo関数とbar関数の詳細を理解する</h2>
+<p>次に出される問題を解くために、問題の性質を把握していきます。
+便宜上関数と呼んでますが、処理自体はmain関数の内部に書かれてました。</p>
+<p>どちらも、アセンブリソースから追っていくと大変なので、GDBを使って解析していきます。</p>
+<p>まず、ディスアセンブルした結果から、以下の処理が入力値の受け取りと正解不正解の判定を行っていることがわかります。
+そのため、このアドレスにbreakpointを仕掛けてGDBで解析していきます。</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-assembly">0010125a e8 <span style="color:var(--astro-code-token-constant)">71</span> fe        <span style="color:var(--astro-code-token-keyword)">CALL</span>       __isoc99_scanf                                   undefined __isoc99_scanf()
+          ff ff
+0010125f <span style="color:var(--astro-code-token-constant)">39</span> 5c <span style="color:var(--astro-code-token-constant)">24</span> 0c     <span style="color:var(--astro-code-token-keyword)">CMP</span>        <span style="color:var(--astro-code-token-keyword)">dword</span> ptr [<span style="color:var(--astro-code-token-constant)">RSP</span> + local_14c],<span style="color:var(--astro-code-token-constant)">EBX</span>
+<span style="color:var(--astro-code-token-constant)">00101263</span> 0f <span style="color:var(--astro-code-token-constant)">85</span> c7        <span style="color:var(--astro-code-token-keyword)">JNZ</span>        LAB_00101430
+          <span style="color:var(--astro-code-token-constant)">01</span> <span style="color:var(--astro-code-token-constant)">00</span> <span style="color:var(--astro-code-token-constant)">00</span>
+<span style="color:var(--astro-code-token-constant)">00101269</span> <span style="color:var(--astro-code-token-constant)">83</span> c5 <span style="color:var(--astro-code-token-constant)">01</span>        <span style="color:var(--astro-code-token-keyword)">ADD</span>        <span style="color:var(--astro-code-token-constant)">ebp</span>,<span style="color:var(--astro-code-token-constant)">0x1</span>
+0010126c <span style="color:var(--astro-code-token-constant)">48</span> <span style="color:var(--astro-code-token-constant)">8d</span> <span style="color:var(--astro-code-token-constant)">3d</span>        <span style="color:var(--astro-code-token-keyword)">LEA</span>        <span style="color:var(--astro-code-token-constant)">RDI</span>,[s_Correct!_Maybe_round_%d_will_get_001021   = "Correct! Maybe round %d will 
+          bd 0e <span style="color:var(--astro-code-token-constant)">00</span> <span style="color:var(--astro-code-token-constant)">00</span>
+<span style="color:var(--astro-code-token-constant)">00101273</span> <span style="color:var(--astro-code-token-constant)">31</span> c0           <span style="color:var(--astro-code-token-keyword)">XOR</span>        <span style="color:var(--astro-code-token-constant)">EAX</span>,<span style="color:var(--astro-code-token-constant)">EAX</span>
+<span style="color:var(--astro-code-token-constant)">00101275</span> <span style="color:var(--astro-code-token-constant)">89</span> ee           <span style="color:var(--astro-code-token-keyword)">MOV</span>        <span style="color:var(--astro-code-token-constant)">ESI</span>,<span style="color:var(--astro-code-token-constant)">ebp</span>
+<span style="color:var(--astro-code-token-constant)">00101277</span> e8 e4 fd        <span style="color:var(--astro-code-token-keyword)">CALL</span>       printf                                           <span style="color:var(--astro-code-token-keyword)">int</span> printf(char * __format, ...)
+
+</code></pre>
+<p>各問題の正解不正解を判断する部分をゼロフラグの書き換えで突破しながら何度か動かしてみると、上のアセンブルソースと合わせて次のことがわかります。</p>
+<ol>
+<li>0x0010125f で、入力された値とEBXレジスタの値を比較して、正解か不正解かを判定している。</li>
+<li>正解した場合は、EBPレジスタの値に1が加算される。</li>
+</ol>
+<p>ここで、GDBを使って問題の正誤判定時のEBXレジスタの値を読むことで、問題の正解を知ることができ、各関数のルールを見つける手がかりとすることができます。
+(残念ながら各計算式を逆算していく流れはボリュームが大きくなるので割愛します。)</p>
+<p>なんやかんやすると、foo関数とbar関数がどのようなロジックで問題文の各要素の値を決定しているか知ることができました。</p>
+<pre><code>foo(A, B) = C
+C = A ^ (B + 1) ^ 0x539
+</code></pre>
+<pre><code>bar(A, B, C) = D
+D = B * (C + 1) + A
+</code></pre>
+<p>プログラムから与えられる問題は、すべてfooかbarのどちらかの式の虫食い問題なので、この式を使用することで、すべての問題に正解することができます。</p>
+<p>自動化スクリプトを作成して問題を解いてみました。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-string)">===</span> <span style="color:var(--astro-code-token-string)">ROUND</span> <span style="color:var(--astro-code-token-constant)">44</span> <span style="color:var(--astro-code-token-string)">===</span>
+<span style="color:var(--astro-code-token-function)">bar(1160,</span> <span style="color:var(--astro-code-token-string)">?,</span> <span style="color:var(--astro-code-token-constant)">58</span>) = 124529
+<span style="color:var(--astro-code-token-function)">2091</span>
+<span style="color:var(--astro-code-token-function)">Correct!</span> <span style="color:var(--astro-code-token-string)">Maybe</span> <span style="color:var(--astro-code-token-string)">round</span> <span style="color:var(--astro-code-token-constant)">45</span> <span style="color:var(--astro-code-token-string)">will</span> <span style="color:var(--astro-code-token-string)">get</span> <span style="color:var(--astro-code-token-string)">you</span> <span style="color:var(--astro-code-token-string)">the</span> <span style="color:var(--astro-code-token-string)">flag</span> ;)
+
+<span style="color:var(--astro-code-token-string)">===</span> <span style="color:var(--astro-code-token-string)">ROUND</span> <span style="color:var(--astro-code-token-constant)">45</span> <span style="color:var(--astro-code-token-string)">===</span>
+<span style="color:var(--astro-code-token-function)">foo(?,</span> <span style="color:var(--astro-code-token-constant)">355</span>) = 38988
+<span style="color:var(--astro-code-token-function)">39953</span>
+<span style="color:var(--astro-code-token-function)">Correct!</span> <span style="color:var(--astro-code-token-string)">Maybe</span> <span style="color:var(--astro-code-token-string)">round</span> <span style="color:var(--astro-code-token-constant)">46</span> <span style="color:var(--astro-code-token-string)">will</span> <span style="color:var(--astro-code-token-string)">get</span> <span style="color:var(--astro-code-token-string)">you</span> <span style="color:var(--astro-code-token-string)">the</span> <span style="color:var(--astro-code-token-string)">flag</span> ;)
+
+<span style="color:var(--astro-code-token-string)">===</span> <span style="color:var(--astro-code-token-string)">ROUND</span> <span style="color:var(--astro-code-token-constant)">46</span> <span style="color:var(--astro-code-token-string)">===</span>
+<span style="color:var(--astro-code-token-function)">foo(39,</span> <span style="color:var(--astro-code-token-string)">?</span>) = 41440
+<span style="color:var(--astro-code-token-function)">42237</span>
+<span style="color:var(--astro-code-token-function)">Correct!</span> <span style="color:var(--astro-code-token-string)">Maybe</span> <span style="color:var(--astro-code-token-string)">round</span> <span style="color:var(--astro-code-token-constant)">47</span> <span style="color:var(--astro-code-token-string)">will</span> <span style="color:var(--astro-code-token-string)">get</span> <span style="color:var(--astro-code-token-string)">you</span> <span style="color:var(--astro-code-token-string)">the</span> <span style="color:var(--astro-code-token-string)">flag</span> ;)
+</code></pre>
+<p>しかし、10000問以上の問題に正解しても、FLAGが取得できませんでしたので、さらにプログラムの解析を進めて、FLAGがどのように取得できるのかを考える必要がありました。</p>
+<h2 id="3flagの取得方法を理解する">3．FLAGの取得方法を理解する</h2>
+<p>さて、どうしたらFLAGが取得できるかというのを考えていきます。</p>
+<p>問題に正解するとebpレジスタがインクリメントされることを先ほど確認したので、これが関係しているとあたりを付けてコードを追っていきました。</p>
+<p>すると、ebpレジスタの値と0x31を比較して、大きい時に0x1504にジャンプすることがわかりました。</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-assembly"><span style="color:var(--astro-code-token-constant)">0x00001291</span>      83fd31         <span style="color:var(--astro-code-token-keyword)">cmp</span> <span style="color:var(--astro-code-token-constant)">ebp</span>, <span style="color:var(--astro-code-token-constant)">0x31</span>
+<span style="color:var(--astro-code-token-constant)">0x00001294</span>      0f8f6a020000   <span style="color:var(--astro-code-token-keyword)">jg</span> <span style="color:var(--astro-code-token-constant)">0x1504</span>
+</code></pre>
+<p>そこで、0x1504以降の処理を見てみます。
+どうやら、本来はランダムに生成されるはずの問題の解答(EBXレジスタの値)が、50問以上正解するとランダムではなく、以下の処理によって作成されるようになるようです！</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-assembly"><span style="color:var(--astro-code-token-constant)">0x00001504</span>      <span style="color:var(--astro-code-token-constant)">99</span>             <span style="color:var(--astro-code-token-keyword)">cdq</span>
+<span style="color:var(--astro-code-token-constant)">0x00001505</span>      41f7fe         <span style="color:var(--astro-code-token-keyword)">idiv</span> <span style="color:var(--astro-code-token-constant)">r14d</span>
+<span style="color:var(--astro-code-token-constant)">0x00001508</span>      8d1c2a         <span style="color:var(--astro-code-token-keyword)">lea</span> <span style="color:var(--astro-code-token-constant)">ebx</span>, [<span style="color:var(--astro-code-token-constant)">rdx</span> + <span style="color:var(--astro-code-token-constant)">rbp</span>]
+<span style="color:var(--astro-code-token-constant)">0x0000150b</span>      4863d2         <span style="color:var(--astro-code-token-keyword)">movsxd</span> <span style="color:var(--astro-code-token-constant)">rdx</span>, <span style="color:var(--astro-code-token-constant)">edx</span>
+<span style="color:var(--astro-code-token-constant)">0x0000150e</span>      0fb6441410     <span style="color:var(--astro-code-token-keyword)">movzx</span> <span style="color:var(--astro-code-token-constant)">eax</span>, <span style="color:var(--astro-code-token-keyword)">byte</span> [<span style="color:var(--astro-code-token-constant)">rsp</span> + <span style="color:var(--astro-code-token-constant)">rdx</span> + <span style="color:var(--astro-code-token-constant)">0x10</span>]
+<span style="color:var(--astro-code-token-constant)">0x00001513</span>      0fb6db         <span style="color:var(--astro-code-token-keyword)">movzx</span> <span style="color:var(--astro-code-token-constant)">ebx</span>, <span style="color:var(--astro-code-token-constant)">bl</span>
+<span style="color:var(--astro-code-token-constant)">0x00001516</span>      c1e308         <span style="color:var(--astro-code-token-keyword)">shl</span> <span style="color:var(--astro-code-token-constant)">ebx</span>, <span style="color:var(--astro-code-token-constant)">8</span>
+<span style="color:var(--astro-code-token-constant)">0x00001519</span>      09c3           <span style="color:var(--astro-code-token-keyword)">or</span> <span style="color:var(--astro-code-token-constant)">ebx</span>, <span style="color:var(--astro-code-token-constant)">eax</span>
+<span style="color:var(--astro-code-token-constant)">0x0000151b</span>      e98bfdffff     <span style="color:var(--astro-code-token-keyword)">jmp</span> <span style="color:var(--astro-code-token-constant)">0x12ab</span> <span style="color:var(--astro-code-token-comment)">;次の問題の準備開始地点</span>
+</code></pre>
+<p>このままだと読みづらいので、Ghidraのデコンパイル結果を見てみます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">EBX <span style="color:var(--astro-code-token-keyword)">=</span> (FlagLength <span style="color:var(--astro-code-token-keyword)">%</span> iVar1 <span style="color:var(--astro-code-token-keyword)">+</span> 現在の正解数 <span style="color:var(--astro-code-token-keyword)">&amp;</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">ff</span>) <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> <span style="color:var(--astro-code-token-constant)">8</span> <span style="color:var(--astro-code-token-keyword)">|</span> \
+	(<span style="color:var(--astro-code-token-keyword)">uint</span>)FLAGARR[FlagLength <span style="color:var(--astro-code-token-keyword)">%</span> iVar1];
+</code></pre>
+<p>どうやら、初めに暗号化したflagの文字列を利用してEBXに値を格納しているようです。
+具体的には、<code>「現在までの正解数 + flag文字の位置」下位8ビットを取り出し、左に8bitシフトしたもの</code>と<code>「暗号化されたフラグをint変換したもの」</code>のORを取ったものがEBXに格納されています。</p>
+<p>つまり、EBXが<code>0x9c3f</code>で、現在までの正解数が152回である時は、以下のようにしてFlagの文字を求めることができます。</p>
+<pre><code>EBX   0x9c3f
+正解数 0x98(152) のとき
+
+1. 0x9c - 0x98 = 4 から、下位バイトは4番目の文字
+2. 下位の1バイトは3fなので、Flagの4番目の暗号化された文字は 0x3f とわかる
+3. 暗号化は Flagの文字 XOR (0x11 * Flagの添え字)なので4番目の場合は 
+   0x3f XOR 0x33 となる
+4. 4番目のFlagの文字は { であるとわかる
+</code></pre>
+<p>ここまでわかればあとは簡単で、<code>現在までの正解数</code>を保持しつつ自動的に問題を解くスクリプトを作成し、正解数が50問を超えたタイミングから上記のデコード処理を実施していくだけで、Flagの文字列が取得できます。</p>
+<p>・・・、嘘でした！！
+このままだと、16番目以降の文字が文字化けしてしまいます。</p>
+<p>これ、最初なんでこんな事態になるのか全く分からなくて結構ハマりました。</p>
+<p>しばらく悩んだ結果、Flagの文字を0x11の倍数でXOR暗号化するこの部分で、実際に暗号化に使っているのがclレジスタであることに気づきました。</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-assembly"><span style="color:var(--astro-code-token-constant)">0x00001190</span>      300a           <span style="color:var(--astro-code-token-keyword)">xor</span> <span style="color:var(--astro-code-token-keyword)">byte</span> [<span style="color:var(--astro-code-token-constant)">rdx</span>], <span style="color:var(--astro-code-token-constant)">cl</span>
+<span style="color:var(--astro-code-token-constant)">0x00001192</span>      83c111         <span style="color:var(--astro-code-token-keyword)">add</span> <span style="color:var(--astro-code-token-constant)">ecx</span>, <span style="color:var(--astro-code-token-constant)">0x11</span>
+</code></pre>
+<p>clレジスタはecxレジスタの下位8bitのレジスタなので、ここでXOR演算に使用しているのも1Byteの値ということが分かります。</p>
+<p>0x11の倍数について計算したところ、ちょうど15倍目が0xFFであり、16倍以降は8bitに収まらない桁数になります。
+最初にSolverを回した段階でFlagの文字数が26文字なのはわかっていたので、16文字目から26文字目までの文字化けが発生しないように、256でXORを取ってあげるようにSolverを修正することでFlagが取得できました。</p>
+<h2 id="4-問題の解答とflagの取得を自動化するsolverを書く">4． 問題の解答とFLAGの取得を自動化するSolverを書く</h2>
+<p>ここからは完全にWriteUpとしては蛇足ですが、PythonスクリプトでELFの対話的な実行を自動化するのは今回が初めてだったので追記しておきます。</p>
+<p>Pythonでプログラムの対話的な実行を実現するには、<a href="https://pexpect.readthedocs.io/en/stable/">pyexpect</a>を使います。</p>
+<p>使い方は非常に簡単で、CLIコマンドを指定して実行するプロセスを呼び出し、特定の文字列が出力されるタイミングで、任意の入力を与えることができます。</p>
+<p>以下に今回利用したTipsについてまとめます。</p>
+<h3 id="プログラムを起動する">プログラムを起動する</h3>
+<pre class="astro-code" data-language="python" tabindex="0"><code class="language-python">child <span style="color:var(--astro-code-token-keyword)">=</span> pexpect<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">spawn </span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">'起動するコマンド'</span><span style="color:var(--astro-code-token-punctuation)">, logfile</span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-punctuation)">sys.stdout.buffer)</span>
+・・・
+child<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">close</span><span style="color:var(--astro-code-token-punctuation)">()</span>
+</code></pre>
+<p><code>起動するコマンド</code>の欄に、<code>nc shell.actf.co 21700</code>や<code>./実行ファイル名</code>を入力することで、対話的なコマンド処理を自動化するためのプロセスを立ち上げます。</p>
+<p>このとき、<code>logfile=sys.stdout.buffer</code>で出力を吐き出す先を標準出力にしておくことで、普通にコンソールからプログラムを実行したときと近い使用感で処理を自動化できます。</p>
+<h3 id="任意のタイミングで入力を与える">任意のタイミングで入力を与える</h3>
+<pre class="astro-code" data-language="python" tabindex="0"><code class="language-python">child<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">expect</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-keyword)">r</span><span style="color:var(--astro-code-token-string-expression)">'待ち受ける文字（正規表現）'</span><span style="color:var(--astro-code-token-punctuation)">)</span>
+child<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">sendline</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">'送信する文字'</span><span style="color:var(--astro-code-token-punctuation)">)</span>
+</code></pre>
+<p><code>expect()</code>に与えた正規表現にマッチする文字列が現れるまで、プログラムを待機します。</p>
+<p><code>sendline</code>は、プロセスに文字列を改行付きで送信します。</p>
+<p><code>expect()</code>は、マッチする文字列が現れると以下の</p>
+<ol>
+<li>before: 正規表現にマッチした文字列より前に標準出力されていた文字列</li>
+<li>after: 正規表現にマッチした文字列</li>
+<li>buffer: 正規表現マッチ時、マッチした文字列より後に標準出力されていた文字列</li>
+</ol>
+<p>今回作成したSolverでは、<code>\n</code>ですべての行にマッチさせた上で、直前に表示されていた文字列（問題文）にfooかbarが含まれるかで条件分岐し、処理を設定しています。</p>
+<h2 id="作成したsolver">作成したSolver</h2>
+<pre class="astro-code" data-language="python" tabindex="0"><code class="language-python"><span style="color:var(--astro-code-token-keyword)">import</span> io
+<span style="color:var(--astro-code-token-keyword)">import</span> os
+<span style="color:var(--astro-code-token-keyword)">import</span> sys
+<span style="color:var(--astro-code-token-keyword)">import</span> time
+<span style="color:var(--astro-code-token-keyword)">import</span> re
+<span style="color:var(--astro-code-token-keyword)">import</span> pexpect
+
+arr <span style="color:var(--astro-code-token-keyword)">=</span> [<span style="color:var(--astro-code-token-string-expression)">"-1"</span> <span style="color:var(--astro-code-token-keyword)">for</span> i <span style="color:var(--astro-code-token-keyword)">in</span> <span style="color:var(--astro-code-token-function)">range</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-constant)">50</span><span style="color:var(--astro-code-token-punctuation)">)</span>]
+x11 <span style="color:var(--astro-code-token-keyword)">=</span> [i <span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-constant)">17</span> <span style="color:var(--astro-code-token-keyword)">for</span> i <span style="color:var(--astro-code-token-keyword)">in</span> <span style="color:var(--astro-code-token-function)">range</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-constant)">50</span><span style="color:var(--astro-code-token-punctuation)">)</span>]
+
+<span style="color:var(--astro-code-token-keyword)">def</span> <span style="color:var(--astro-code-token-function)">revflag</span>(<span style="color:var(--astro-code-token-parameter)">ans</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-parameter)">rounds</span>):
+    pos <span style="color:var(--astro-code-token-keyword)">=</span> (ans <span style="color:var(--astro-code-token-keyword)">&gt;&gt;</span> <span style="color:var(--astro-code-token-constant)">8</span>) <span style="color:var(--astro-code-token-keyword)">-</span> rounds
+    pos <span style="color:var(--astro-code-token-keyword)">=</span> pos
+    flag <span style="color:var(--astro-code-token-keyword)">=</span> (ans <span style="color:var(--astro-code-token-keyword)">&amp;</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">00ff</span>)
+    <span style="color:var(--astro-code-token-keyword)">if</span> pos <span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-constant)">15</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+        flag <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">chr</span><span style="color:var(--astro-code-token-punctuation)">(flag </span><span style="color:var(--astro-code-token-keyword)">^</span><span style="color:var(--astro-code-token-punctuation)"> x11[pos] </span><span style="color:var(--astro-code-token-keyword)">^</span><span style="color:var(--astro-code-token-punctuation)"> </span><span style="color:var(--astro-code-token-constant)">256</span><span style="color:var(--astro-code-token-punctuation)">)</span>
+    <span style="color:var(--astro-code-token-keyword)">else</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+        flag <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">chr</span><span style="color:var(--astro-code-token-punctuation)">(flag </span><span style="color:var(--astro-code-token-keyword)">^</span><span style="color:var(--astro-code-token-punctuation)"> x11[pos])</span>
+
+    <span style="color:var(--astro-code-token-function)">print</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">"ans </span><span style="color:var(--astro-code-token-constant)">{}</span><span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">format</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-function)">hex</span><span style="color:var(--astro-code-token-punctuation)">(ans)))</span>
+    <span style="color:var(--astro-code-token-function)">print</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">"pos </span><span style="color:var(--astro-code-token-constant)">{}</span><span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">format</span><span style="color:var(--astro-code-token-punctuation)">(pos))</span>
+    <span style="color:var(--astro-code-token-function)">print</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">"flag </span><span style="color:var(--astro-code-token-constant)">{}</span><span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">format</span><span style="color:var(--astro-code-token-punctuation)">(flag))</span>
+
+    arr<span style="color:var(--astro-code-token-punctuation)">[</span>pos<span style="color:var(--astro-code-token-punctuation)">]</span> <span style="color:var(--astro-code-token-keyword)">=</span> flag
+    <span style="color:var(--astro-code-token-keyword)">return</span>
+
+<span style="color:var(--astro-code-token-keyword)">def</span> <span style="color:var(--astro-code-token-function)">getfoo</span>(<span style="color:var(--astro-code-token-parameter)">S</span>):
+    <span style="color:var(--astro-code-token-comment)"># foo(?, 13) = 11231</span>
+    reA <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">r</span><span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-constant)">^</span><span style="color:var(--astro-code-token-string-expression)">foo\(</span><span style="color:var(--astro-code-token-constant)">(</span><span style="color:var(--astro-code-token-string-expression)">[0-9]</span><span style="color:var(--astro-code-token-keyword)">{1,9}|</span><span style="color:var(--astro-code-token-string-expression)">\?</span><span style="color:var(--astro-code-token-constant)">)</span><span style="color:var(--astro-code-token-string-expression)">,"</span>
+    reB <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">r</span><span style="color:var(--astro-code-token-string-expression)">",</span><span style="color:var(--astro-code-token-constant)">\s(</span><span style="color:var(--astro-code-token-string-expression)">[0-9]</span><span style="color:var(--astro-code-token-keyword)">{1,9}|</span><span style="color:var(--astro-code-token-string-expression)">\?</span><span style="color:var(--astro-code-token-constant)">)</span><span style="color:var(--astro-code-token-string-expression)">\)"</span>
+    reC <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">r</span><span style="color:var(--astro-code-token-string-expression)">"=</span><span style="color:var(--astro-code-token-constant)">\s(</span><span style="color:var(--astro-code-token-string-expression)">[0-9]</span><span style="color:var(--astro-code-token-keyword)">{1,9}|</span><span style="color:var(--astro-code-token-string-expression)">\?</span><span style="color:var(--astro-code-token-constant)">)</span><span style="color:var(--astro-code-token-string-expression)">"</span>
+
+    A <span style="color:var(--astro-code-token-keyword)">=</span> re<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">findall</span><span style="color:var(--astro-code-token-punctuation)">(reA, S)</span>[<span style="color:var(--astro-code-token-constant)">0</span>]
+    B <span style="color:var(--astro-code-token-keyword)">=</span> re<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">findall</span><span style="color:var(--astro-code-token-punctuation)">(reB, S)</span>[<span style="color:var(--astro-code-token-constant)">0</span>]
+    C <span style="color:var(--astro-code-token-keyword)">=</span> re<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">findall</span><span style="color:var(--astro-code-token-punctuation)">(reC, S)</span>[<span style="color:var(--astro-code-token-constant)">0</span>]
+
+    <span style="color:var(--astro-code-token-keyword)">return</span> A<span style="color:var(--astro-code-token-punctuation)">,</span> B<span style="color:var(--astro-code-token-punctuation)">,</span> C
+
+<span style="color:var(--astro-code-token-keyword)">def</span> <span style="color:var(--astro-code-token-function)">getbar</span>(<span style="color:var(--astro-code-token-parameter)">S</span>):
+    <span style="color:var(--astro-code-token-comment)"># bar(?, 305, 449) = 138744</span>
+    reA <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">r</span><span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-constant)">^</span><span style="color:var(--astro-code-token-string-expression)">bar\(</span><span style="color:var(--astro-code-token-constant)">(</span><span style="color:var(--astro-code-token-string-expression)">[0-9]</span><span style="color:var(--astro-code-token-keyword)">{1,9}|</span><span style="color:var(--astro-code-token-string-expression)">\?</span><span style="color:var(--astro-code-token-constant)">)</span><span style="color:var(--astro-code-token-string-expression)">,"</span>
+    reB <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">r</span><span style="color:var(--astro-code-token-string-expression)">",</span><span style="color:var(--astro-code-token-constant)">\s(</span><span style="color:var(--astro-code-token-string-expression)">[0-9]</span><span style="color:var(--astro-code-token-keyword)">{1,9}|</span><span style="color:var(--astro-code-token-string-expression)">\?</span><span style="color:var(--astro-code-token-constant)">)</span><span style="color:var(--astro-code-token-string-expression)">,"</span>
+    reC <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">r</span><span style="color:var(--astro-code-token-string-expression)">",</span><span style="color:var(--astro-code-token-constant)">\s(</span><span style="color:var(--astro-code-token-string-expression)">[0-9]</span><span style="color:var(--astro-code-token-keyword)">{1,9}|</span><span style="color:var(--astro-code-token-string-expression)">\?</span><span style="color:var(--astro-code-token-constant)">)</span><span style="color:var(--astro-code-token-string-expression)">\)"</span>
+    reD <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">r</span><span style="color:var(--astro-code-token-string-expression)">"=</span><span style="color:var(--astro-code-token-constant)">\s(</span><span style="color:var(--astro-code-token-string-expression)">[0-9]</span><span style="color:var(--astro-code-token-keyword)">{1,9}|</span><span style="color:var(--astro-code-token-string-expression)">\?</span><span style="color:var(--astro-code-token-constant)">)</span><span style="color:var(--astro-code-token-string-expression)">"</span>
+
+    A <span style="color:var(--astro-code-token-keyword)">=</span> re<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">findall</span><span style="color:var(--astro-code-token-punctuation)">(reA, S)</span>[<span style="color:var(--astro-code-token-constant)">0</span>]
+    B <span style="color:var(--astro-code-token-keyword)">=</span> re<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">findall</span><span style="color:var(--astro-code-token-punctuation)">(reB, S)</span>[<span style="color:var(--astro-code-token-constant)">0</span>]
+    C <span style="color:var(--astro-code-token-keyword)">=</span> re<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">findall</span><span style="color:var(--astro-code-token-punctuation)">(reC, S)</span>[<span style="color:var(--astro-code-token-constant)">0</span>]
+    D <span style="color:var(--astro-code-token-keyword)">=</span> re<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">findall</span><span style="color:var(--astro-code-token-punctuation)">(reD, S)</span>[<span style="color:var(--astro-code-token-constant)">0</span>]
+
+    <span style="color:var(--astro-code-token-keyword)">return</span> A<span style="color:var(--astro-code-token-punctuation)">,</span> B<span style="color:var(--astro-code-token-punctuation)">,</span> C<span style="color:var(--astro-code-token-punctuation)">,</span> D
+
+<span style="color:var(--astro-code-token-keyword)">def</span> <span style="color:var(--astro-code-token-function)">foo</span>(<span style="color:var(--astro-code-token-parameter)">A</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-parameter)">B</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-parameter)">C</span>):
+    ans <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>    
+    <span style="color:var(--astro-code-token-keyword)">if</span> A <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-string-expression)">'?'</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+        cd <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">int</span><span style="color:var(--astro-code-token-punctuation)">(C)</span> <span style="color:var(--astro-code-token-keyword)">^</span> <span style="color:var(--astro-code-token-constant)">1337</span>
+        ans <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-constant)">int</span><span style="color:var(--astro-code-token-punctuation)">(B)</span> <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">1</span>) <span style="color:var(--astro-code-token-keyword)">^</span> cd
+         
+    <span style="color:var(--astro-code-token-keyword)">if</span> B <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-string-expression)">'?'</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+        cd <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">int</span><span style="color:var(--astro-code-token-punctuation)">(C)</span> <span style="color:var(--astro-code-token-keyword)">^</span> <span style="color:var(--astro-code-token-constant)">1337</span>
+        ans <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-constant)">int</span><span style="color:var(--astro-code-token-punctuation)">(A)</span> <span style="color:var(--astro-code-token-keyword)">^</span> cd) <span style="color:var(--astro-code-token-keyword)">-</span> <span style="color:var(--astro-code-token-constant)">1</span>
+
+    <span style="color:var(--astro-code-token-keyword)">if</span> C <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-string-expression)">'?'</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+        ans <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">int</span><span style="color:var(--astro-code-token-punctuation)">(A)</span> <span style="color:var(--astro-code-token-keyword)">^</span> (<span style="color:var(--astro-code-token-constant)">int</span><span style="color:var(--astro-code-token-punctuation)">(B)</span> <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">1</span>) <span style="color:var(--astro-code-token-keyword)">^</span> <span style="color:var(--astro-code-token-constant)">1337</span>
+
+    <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">int</span><span style="color:var(--astro-code-token-punctuation)">(ans)</span>  
+
+
+<span style="color:var(--astro-code-token-keyword)">def</span> <span style="color:var(--astro-code-token-function)">bar</span>(<span style="color:var(--astro-code-token-parameter)">A</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-parameter)">B</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-parameter)">C</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-parameter)">D</span>):
+    ans <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>
+    <span style="color:var(--astro-code-token-keyword)">if</span> A <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-string-expression)">'?'</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+        bd <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">int</span><span style="color:var(--astro-code-token-punctuation)">(B)</span> <span style="color:var(--astro-code-token-keyword)">*</span> (<span style="color:var(--astro-code-token-constant)">int</span><span style="color:var(--astro-code-token-punctuation)">(C)</span> <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">1</span>)
+        ans <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">int</span><span style="color:var(--astro-code-token-punctuation)">(D)</span> <span style="color:var(--astro-code-token-keyword)">-</span> bd
+         
+    <span style="color:var(--astro-code-token-keyword)">if</span> B <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-string-expression)">'?'</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+        dd <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">int</span><span style="color:var(--astro-code-token-punctuation)">(D)</span> <span style="color:var(--astro-code-token-keyword)">-</span> <span style="color:var(--astro-code-token-constant)">int</span><span style="color:var(--astro-code-token-punctuation)">(A)</span>
+        ans <span style="color:var(--astro-code-token-keyword)">=</span> (dd <span style="color:var(--astro-code-token-keyword)">//</span> (<span style="color:var(--astro-code-token-constant)">int</span><span style="color:var(--astro-code-token-punctuation)">(C)</span> <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">1</span>))
+         
+    <span style="color:var(--astro-code-token-keyword)">if</span> C <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-string-expression)">'?'</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+        dd <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">int</span><span style="color:var(--astro-code-token-punctuation)">(D)</span> <span style="color:var(--astro-code-token-keyword)">-</span> <span style="color:var(--astro-code-token-constant)">int</span><span style="color:var(--astro-code-token-punctuation)">(A)</span>
+        ans <span style="color:var(--astro-code-token-keyword)">=</span> (dd <span style="color:var(--astro-code-token-keyword)">//</span> <span style="color:var(--astro-code-token-constant)">int</span><span style="color:var(--astro-code-token-punctuation)">(B)</span>) <span style="color:var(--astro-code-token-keyword)">-</span> <span style="color:var(--astro-code-token-constant)">1</span>
+         
+    <span style="color:var(--astro-code-token-keyword)">if</span> D <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-string-expression)">'?'</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+        ans <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">int</span><span style="color:var(--astro-code-token-punctuation)">(B)</span> <span style="color:var(--astro-code-token-keyword)">*</span> (<span style="color:var(--astro-code-token-constant)">int</span><span style="color:var(--astro-code-token-punctuation)">(C)</span><span style="color:var(--astro-code-token-keyword)">+</span><span style="color:var(--astro-code-token-constant)">1</span>) <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">int</span><span style="color:var(--astro-code-token-punctuation)">(A)</span>
+
+    <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">int</span><span style="color:var(--astro-code-token-punctuation)">(ans)</span>
+
+
+child <span style="color:var(--astro-code-token-keyword)">=</span> pexpect<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">spawn </span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">'nc shell.actf.co 21700'</span><span style="color:var(--astro-code-token-punctuation)">, logfile</span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-punctuation)">sys.stdout.buffer)</span>
+
+counter <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">1</span>
+<span style="color:var(--astro-code-token-keyword)">while</span>(<span style="color:var(--astro-code-token-constant)">True</span>)<span style="color:var(--astro-code-token-punctuation)">:</span>
+    <span style="color:var(--astro-code-token-keyword)">try</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+        child<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">expect</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-keyword)">r</span><span style="color:var(--astro-code-token-string-expression)">'\n'</span><span style="color:var(--astro-code-token-punctuation)">)</span>
+        S <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">str</span><span style="color:var(--astro-code-token-punctuation)">(child.before)</span>
+        <span style="color:var(--astro-code-token-comment)"># print(S[2:-3])</span>
+
+        <span style="color:var(--astro-code-token-keyword)">if</span> counter <span style="color:var(--astro-code-token-keyword)">&lt;</span> <span style="color:var(--astro-code-token-constant)">50</span><span style="color:var(--astro-code-token-punctuation)">:</span>            
+            <span style="color:var(--astro-code-token-keyword)">if</span> <span style="color:var(--astro-code-token-string-expression)">"bar"</span> <span style="color:var(--astro-code-token-keyword)">in</span> S<span style="color:var(--astro-code-token-punctuation)">:</span>
+                counter <span style="color:var(--astro-code-token-keyword)">+=</span> <span style="color:var(--astro-code-token-constant)">1</span>
+                A<span style="color:var(--astro-code-token-punctuation)">,</span> B<span style="color:var(--astro-code-token-punctuation)">,</span> C<span style="color:var(--astro-code-token-punctuation)">,</span> D <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">getbar</span><span style="color:var(--astro-code-token-punctuation)">(S[</span><span style="color:var(--astro-code-token-constant)">2</span><span style="color:var(--astro-code-token-punctuation)">:</span><span style="color:var(--astro-code-token-keyword)">-</span><span style="color:var(--astro-code-token-constant)">3</span><span style="color:var(--astro-code-token-punctuation)">])</span>
+                <span style="color:var(--astro-code-token-comment)"># print(A, B, C, D)</span>
+
+                ans <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">bar</span><span style="color:var(--astro-code-token-punctuation)">(A, B, C, D)</span>
+                child<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">sendline</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-constant)">str</span><span style="color:var(--astro-code-token-punctuation)">(ans))</span>
+                
+            <span style="color:var(--astro-code-token-keyword)">if</span> <span style="color:var(--astro-code-token-string-expression)">"foo"</span> <span style="color:var(--astro-code-token-keyword)">in</span> S<span style="color:var(--astro-code-token-punctuation)">:</span>
+                counter <span style="color:var(--astro-code-token-keyword)">+=</span> <span style="color:var(--astro-code-token-constant)">1</span>
+                A<span style="color:var(--astro-code-token-punctuation)">,</span> B<span style="color:var(--astro-code-token-punctuation)">,</span> C <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">getfoo</span><span style="color:var(--astro-code-token-punctuation)">(S[</span><span style="color:var(--astro-code-token-constant)">2</span><span style="color:var(--astro-code-token-punctuation)">:</span><span style="color:var(--astro-code-token-keyword)">-</span><span style="color:var(--astro-code-token-constant)">3</span><span style="color:var(--astro-code-token-punctuation)">])</span>
+
+                ans <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">foo</span><span style="color:var(--astro-code-token-punctuation)">(A, B, C)</span>
+                child<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">sendline</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-constant)">str</span><span style="color:var(--astro-code-token-punctuation)">(ans))</span>
+        
+        <span style="color:var(--astro-code-token-keyword)">else</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+            <span style="color:var(--astro-code-token-keyword)">if</span> <span style="color:var(--astro-code-token-string-expression)">"bar"</span> <span style="color:var(--astro-code-token-keyword)">in</span> S<span style="color:var(--astro-code-token-punctuation)">:</span>
+                A<span style="color:var(--astro-code-token-punctuation)">,</span> B<span style="color:var(--astro-code-token-punctuation)">,</span> C<span style="color:var(--astro-code-token-punctuation)">,</span> D <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">getbar</span><span style="color:var(--astro-code-token-punctuation)">(S[</span><span style="color:var(--astro-code-token-constant)">2</span><span style="color:var(--astro-code-token-punctuation)">:</span><span style="color:var(--astro-code-token-keyword)">-</span><span style="color:var(--astro-code-token-constant)">3</span><span style="color:var(--astro-code-token-punctuation)">])</span>
+                <span style="color:var(--astro-code-token-comment)"># print(A, B, C, D)</span>
+
+                ans <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">bar</span><span style="color:var(--astro-code-token-punctuation)">(A, B, C, D)</span>
+                <span style="color:var(--astro-code-token-function)">revflag</span><span style="color:var(--astro-code-token-punctuation)">(ans, counter)</span>
+                <span style="color:var(--astro-code-token-function)">print</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">"Count : </span><span style="color:var(--astro-code-token-constant)">{}</span><span style="color:var(--astro-code-token-string-expression)"> Ans : </span><span style="color:var(--astro-code-token-constant)">{}</span><span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">format</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-function)">hex</span><span style="color:var(--astro-code-token-punctuation)">(counter), </span><span style="color:var(--astro-code-token-function)">hex</span><span style="color:var(--astro-code-token-punctuation)">(ans)))</span>
+
+                child<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">sendline</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-constant)">str</span><span style="color:var(--astro-code-token-punctuation)">(ans))</span>
+                counter <span style="color:var(--astro-code-token-keyword)">+=</span> <span style="color:var(--astro-code-token-constant)">1</span>
+                
+            <span style="color:var(--astro-code-token-keyword)">if</span> <span style="color:var(--astro-code-token-string-expression)">"foo"</span> <span style="color:var(--astro-code-token-keyword)">in</span> S<span style="color:var(--astro-code-token-punctuation)">:</span>
+                A<span style="color:var(--astro-code-token-punctuation)">,</span> B<span style="color:var(--astro-code-token-punctuation)">,</span> C <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">getfoo</span><span style="color:var(--astro-code-token-punctuation)">(S[</span><span style="color:var(--astro-code-token-constant)">2</span><span style="color:var(--astro-code-token-punctuation)">:</span><span style="color:var(--astro-code-token-keyword)">-</span><span style="color:var(--astro-code-token-constant)">3</span><span style="color:var(--astro-code-token-punctuation)">])</span>
+
+                ans <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">foo</span><span style="color:var(--astro-code-token-punctuation)">(A, B, C)</span>
+                <span style="color:var(--astro-code-token-function)">revflag</span><span style="color:var(--astro-code-token-punctuation)">(ans, counter)</span>
+                <span style="color:var(--astro-code-token-function)">print</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">"Count : </span><span style="color:var(--astro-code-token-constant)">{}</span><span style="color:var(--astro-code-token-string-expression)"> Ans : </span><span style="color:var(--astro-code-token-constant)">{}</span><span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">format</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-function)">hex</span><span style="color:var(--astro-code-token-punctuation)">(counter), </span><span style="color:var(--astro-code-token-function)">hex</span><span style="color:var(--astro-code-token-punctuation)">(ans)))</span>
+
+                child<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">sendline</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-constant)">str</span><span style="color:var(--astro-code-token-punctuation)">(ans))</span>
+                counter <span style="color:var(--astro-code-token-keyword)">+=</span> <span style="color:var(--astro-code-token-constant)">1</span>
+
+        <span style="color:var(--astro-code-token-keyword)">if</span> counter <span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-constant)">254</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+            <span style="color:var(--astro-code-token-keyword)">break</span>
+
+    <span style="color:var(--astro-code-token-keyword)">except</span> <span style="color:var(--astro-code-token-constant)">Exception</span> <span style="color:var(--astro-code-token-keyword)">as</span> e<span style="color:var(--astro-code-token-punctuation)">:</span>
+        <span style="color:var(--astro-code-token-function)">print</span><span style="color:var(--astro-code-token-punctuation)">(e)</span>
+        <span style="color:var(--astro-code-token-keyword)">break</span>
+
+child<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">close</span><span style="color:var(--astro-code-token-punctuation)">()</span>
+<span style="color:var(--astro-code-token-function)">print</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">""</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">join</span><span style="color:var(--astro-code-token-punctuation)">(arr))</span>
+</code></pre>
+<h2 id="まとめ">まとめ</h2>
+<p>というわけで、ångstromCTF 2021のReversing問題から、Infinite Gauntletに挑戦したWriteUpを書きました。</p>
+<p>解き切るまでに結構時間がかかりました（5時間くらい）が、この問題にじっくり取り組んだことで、アセンブリやレジスタなどの知識と理解がかなり深まったように感じます。</p>
+<p>今後もいろんなReversing問題にチャレンジしていこうと思います。</p>
+<h3 id="参考問題を解く際に使った書籍">参考＆問題を解く際に使った書籍</h3>
+<h3 id="books">Books</h3>
+<ul>
+<li><a href="https://amzn.to/3mceJHH">大熱血！ アセンブラ入門</a>
+<ul>
+<li>アセンブリ読むときはとりあえずこの本を適宜参照してます。</li>
+</ul>
+</li>
+<li><a href="https://amzn.to/2PsWQbI">解析魔法少女 美咲ちゃん マジカル・オープン!</a>
+<ul>
+<li>PEモジュール向けですが、プログラムの流れを追うのにいつも参考にしてます。</li>
+<li>2004年の本なので内容が少し古いことに注意。</li>
+</ul>
+</li>
+<li><a href="https://amzn.to/3t4Lolh">リバースエンジニアリングツールGhidra実践ガイド <del>セキュリティコンテスト入門からマルウェア解析まで</del></a>
+<ul>
+<li>Ghidraについて日本語で書かれた書籍としてはほぼ唯一の書籍。</li>
+<li>CTFつよつよのメンバーが書いていて、内容も非常にわかりやすい(わかるとは言ってない)。</li>
+</ul>
+</li>
+</ul>
+<h3 id="web">Web</h3>
+<ul>
+<li>
+<p><a href="https://takuzoo3868.hatenablog.com/entry/radare2_love">radare2 覚書 - /var/log/Sawada.log</a></p>
+</li>
+<li>
+<p><a href="https://pexpect.readthedocs.io/en/stable/">Pexpect version 4.8 — Pexpect 4.8 documentation</a></p>
+</li>
+</ul>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="ctf-angstromctf-2021" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

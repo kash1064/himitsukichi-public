@@ -1,0 +1,551 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Magical WinDbg VOL.1 [Chapter 6: Investigating a User-Mode Application Memory Leak from a Process Dump] | かえるのひみつきち</title><meta name="description" content="This is the web edition of Magical WinDbg - Enjoying Windows Dump Analysis and Troubleshooting by Feel - VOL.1, distributed at Tech Book Fest 15."><link rel="canonical" href="https://kashiwaba-yuki.com/magical-windbg-vol1-06-en/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/magical-windbg-vol1-06-en/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Magical WinDbg VOL.1 [Chapter 6: Investigating a User-Mode Application Memory Leak from a Process Dump] | かえるのひみつきち"><meta property="og:description" content="This is the web edition of Magical WinDbg - Enjoying Windows Dump Analysis and Troubleshooting by Feel - VOL.1, distributed at Tech Book Fest 15."><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/magical-windbg-vol1-06-en/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/magical-windbg-vol1.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="Main"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="Search articles" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Search articles</span><kbd>/</kbd></button><a class="language" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>日本語</a><button class="icon-button theme" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> All articles</a><header><h1>Magical WinDbg VOL.1 [Chapter 6: Investigating a User-Mode Application Memory Leak from a Process Dump]</h1><time datetime="2023-11-15T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2023.11.15</time><div class="chips"><a href="/tag/magical-win-dbg-en/">Magical WinDbg (en)</a><a href="/tag/windows-en/">Windows (en)</a><a href="/tag/win-dbg-en/">WinDbg (en)</a><a href="/tag/english/">English</a></div></header><details class="toc" open><summary>Contents</summary><a href="#table-of-contents">Table of contents</a><a href="#reproducing-the-memory-leak-issue">Reproducing the memory leak issue</a><a href="#obtaining-a-process-dump">Obtaining a process dump</a><a href="#examining-the-exception-code-in-the-process-dump">Examining the exception code in the process dump</a><a href="#preparation-before-investigating-the-memory-leak-in-the-dump-file">Preparation before investigating the memory leak in the dump file</a><a href="#investigating-the-heap-region-in-the-process-dump">Investigating the Heap region in the process dump</a><a href="#identifying-the-code-responsible-for-the-memory-leak">Identifying the code responsible for the memory leak</a><a href="#analyzing-what-each-thread-is-doing">Analyzing what each thread is doing</a><a href="#summary-of-chapter-6">Summary of Chapter 6</a><a href="#links-to-each-chapter">Links to each chapter</a><a href="#footnote-label">Footnotes</a></details><div class="prose"><blockquote>
+<p>This page has been machine-translated from the <a href="/magical-windbg-vol1-06">original page</a>.</p>
+</blockquote>
+<p>In Chapters 4 and 5, we investigated the causes of process and system crashes using application crash dumps and full memory dumps.</p>
+<p>As we have seen in the chapters so far, dump files normally contain information about the exception that caused the crash when the dump was created.</p>
+<p>For that reason, by looking at the exception information recorded at dump creation with commands such as <code>!analyze -v</code>, it is relatively easy to identify the direct cause of a crash (the exception).</p>
+<p>However, when you investigate the cause of a problem other than a crash from a dump file, the exception information collected when the dump was created is no longer helpful, so the analysis becomes a little more difficult.</p>
+<p>In Chapters 6 and 7, we will use a user-mode application memory leak as an example of investigating a non-crash problem from a dump file.</p>
+<p>In this chapter, we will analyze a process dump from an application that is causing a memory leak.</p>
+<!-- omit in toc -->
+<h2 id="table-of-contents">Table of contents</h2>
+<ul>
+<li><a href="#reproducing-the-memory-leak-issue">Reproducing the memory leak issue</a></li>
+<li><a href="#obtaining-a-process-dump">Obtaining a process dump</a></li>
+<li><a href="#examining-the-exception-code-in-the-process-dump">Examining the exception code in the process dump</a></li>
+<li><a href="#preparation-before-investigating-the-memory-leak-in-the-dump-file">Preparation before investigating the memory leak in the dump file</a></li>
+<li><a href="#investigating-the-heap-region-in-the-process-dump">Investigating the Heap region in the process dump</a></li>
+<li><a href="#identifying-the-code-responsible-for-the-memory-leak">Identifying the code responsible for the memory leak</a></li>
+<li><a href="#analyzing-what-each-thread-is-doing">Analyzing what each thread is doing</a></li>
+<li><a href="#summary-of-chapter-6">Summary of Chapter 6</a></li>
+<li><a href="#links-to-each-chapter">Links to each chapter</a></li>
+</ul>
+<h2 id="reproducing-the-memory-leak-issue">Reproducing the memory leak issue</h2>
+<p>First, let's trigger the memory leak so that we can obtain the process dump to analyze.</p>
+<p>As in the previous chapters, we will use <code>D4C.exe</code> to reproduce the problem.</p>
+<p>Start <code>D4C.exe</code>, then enter <code>2</code> at the first menu to begin reproducing the memory leak issue.</p>
+<p><img src="/media/MagicalWinDbgv1/mem-leak-001.png" alt="Reproducing a user-mode memory leak with D4C.exe"></p>
+<p>Once execution begins, private memory for the <code>D4C.exe</code> process is allocated one after another, causing the process's virtual memory<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref="" aria-describedby="footnote-label">1</a></sup> space to keep growing due to the leak.</p>
+<p>If the application's virtual memory region balloons, it can eventually lead to serious problems such as the RDP session blacking out and disconnecting, or delays in system operations and desktop GUI rendering.</p>
+<p>Incidentally, after starting <code>D4C.exe</code>, you can use Process Explorer from Sysinternals to watch the process's virtual memory keep growing.</p>
+<p>You can also use Task Manager to confirm that the amount of virtual memory allocated across the whole system is increasing.</p>
+<p>The following screenshot shows Process Explorer and Task Manager launched while a user-mode memory leak issue was actually being reproduced.</p>
+<p><img src="/media/MagicalWinDbgv1/mem-leak-002.png" alt="Memory resources during a user-mode memory leak"></p>
+<p>In Process Explorer, you can see the size in the <code>[Private Bytes]</code> column for the <code>D4C.exe</code> row steadily increasing over time.</p>
+<p>On the <code>[Performance]</code> tab in Task Manager, you can also confirm that the amount of committed virtual memory is increasing.</p>
+<p>You can investigate a process's memory consumption with many tools besides Process Explorer and Task Manager, such as Resource Monitor, VMMap, and Process Hacker.</p>
+<p>So when you suspect a memory leak, it is a good idea to use whichever tool fits your environment and preferences.</p>
+<h2 id="obtaining-a-process-dump">Obtaining a process dump</h2>
+<p>Now that we have reproduced the application's memory leak issue with <code>D4C.exe</code>, the next step is to obtain a process dump for analysis.</p>
+<p>For problems such as memory leaks that do not involve an application crash, an application crash dump is not generated automatically as in Chapter 4.</p>
+<p>Therefore, you need to use a tool of your choice to capture a process dump file while the problem is occurring.</p>
+<p>There are many tools that can capture process dump files, but in this book we will use Process Explorer and Procdump, both included in Sysinternals.</p>
+<p>First, let's obtain a dump file with Process Explorer.</p>
+<p>Just as when we checked the process's memory usage earlier, launch Process Explorer with administrator privileges.</p>
+<p>Next, right-click the <code>D4C.exe</code> row in the process list and click <code>[Create Dump] &gt; [Create Full Dump...]</code>.</p>
+<p><img src="/media/MagicalWinDbgv1/mem-leak-003.png" alt="Capturing a process dump with Process Explorer"></p>
+<p>A File Explorer window will open, so save the dump file to any folder you like.</p>
+<p>If the full process dump is captured successfully, a dump file will be created in the specified folder with nearly the same size as the process memory size you saw in Process Explorer's <code>[Private Bytes]</code> column.</p>
+<p>When you capture a dump with Process Explorer, the <code>D4C.exe</code> application is not terminated, so press <code>[Ctrl+C]</code> to stop the application manually.</p>
+<p>Now we have obtained a process dump for analysis, but you can also capture an equivalent dump file with Procdump.</p>
+<p>Using Procdump is very simple.</p>
+<p>To capture a process dump of <code>D4C.exe</code>, run the following command in an elevated Command Prompt.</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-function)">procdump.exe</span> <span style="color:var(--astro-code-token-keyword)">-</span>ma <span style="color:var(--astro-code-token-keyword)">-</span>w <span style="color:var(--astro-code-token-function)">D4C.exe</span>
+</code></pre>
+<p>When you run the command above, a process dump is created in the current folder.</p>
+<p>The <code>-ma</code> option specifies that the dump type to capture is a full dump.</p>
+<p>The <code>-w</code> option specifies the name of the process for which the dump file should be captured.</p>
+<p>Although we will not use it in this book, when you capture an application process dump with Procdump, you can define dump collection conditions in detail, such as an application hang or thresholds for CPU usage and memory size.</p>
+<p>So if the timing or reproduction conditions of the problem are unclear, you can use Procdump to capture a process dump under whatever conditions you need and smoothly obtain the dump file required for the investigation.</p>
+<p>For a list of Procdump options, refer to the published documentation.</p>
+<br>
+<p>ProcDump:</p>
+<p><a href="https://learn.microsoft.com/ja-jp/sysinternals/downloads/procdump">https://learn.microsoft.com/ja-jp/sysinternals/downloads/procdump</a></p>
+<br>
+<h2 id="examining-the-exception-code-in-the-process-dump">Examining the exception code in the process dump</h2>
+<p>Now that we have the process dump for analysis, let's start investigating the memory leak issue.</p>
+<p>As in Chapter 4, we will begin by loading the process dump in WinDbg and examining the exception code.</p>
+<p>It does not matter whether you use the dump file captured with Process Explorer or the one captured with Procdump.</p>
+<p>As shown below, the exception information you can obtain from either kind of process dump with the <code>.exr -1</code> command is the same.</p>
+<pre><code># Exception code from a process dump captured with Process Explorer
+0:000&gt; .exr -1
+ExceptionAddress: 0000000000000000
+   ExceptionCode: 80000003 (Break instruction exception)
+  ExceptionFlags: 00000000
+NumberParameters: 0
+
+# Exception code from a process dump captured with Procdump
+0:000&gt; .exr -1
+ExceptionAddress: 0000000000000000
+   ExceptionCode: 80000003 (Break instruction exception)
+  ExceptionFlags: 00000000
+NumberParameters: 0
+</code></pre>
+<p>From this, we can see that the exception code recorded in the captured process dump is <code>0x80000003</code>.</p>
+<p>If you refer to the official documentation<sup><a href="#user-content-fn-2" id="user-content-fnref-2" data-footnote-ref="" aria-describedby="footnote-label">2</a></sup>, you can see that this exception code relates to breakpoint detection.</p>
+<p>Also, as the output of the <code>.exr -1</code> command itself says, <code>Break instruction exception</code>, we can tell that this exception is related to a breakpoint.</p>
+<p>Of course, <code>D4C.exe</code> does not have a hardcoded breakpoint.</p>
+<p>In other words, we can conclude that this exception was forcibly raised by Process Explorer or Procdump in order to generate the dump file.</p>
+<p>In this way, when you generate a dump file to investigate a problem that does not involve a crash, the tool intentionally raises an exception.</p>
+<p>Therefore, when you analyze a dump file for a non-crash problem such as the memory leak issue in this chapter, you need to keep in mind that the exception information you can obtain with <code>.exr -1</code> and <code>!analyze -v</code> is not useful.</p>
+<h2 id="preparation-before-investigating-the-memory-leak-in-the-dump-file">Preparation before investigating the memory leak in the dump file</h2>
+<p>So if the exception information in the dump file is not useful, how should we proceed with the analysis?</p>
+<p>In general, before analyzing a dump file, it is important to narrow down the likely source of the problem to some extent.</p>
+<p>For example, in this case we assume that, before analyzing the dump file, we have already identified with Process Explorer, Task Manager, or Resource Monitor that <code>D4C.exe</code> is experiencing a memory leak.</p>
+<p>Also, before analyzing the dump file, it is helpful to identify exactly which region of the memory allocated to the <code>D4C.exe</code> process is ballooning.</p>
+<p>For each section allocated in a user-mode process's virtual address space, Sysinternals VMMap lets you confirm that they are classified as follows.<sup><a href="#user-content-fn-3" id="user-content-fnref-3" data-footnote-ref="" aria-describedby="footnote-label">3</a></sup></p>
+<ul>
+<li>Image</li>
+<li>Mapped File</li>
+<li>Shareable</li>
+<li>Heap</li>
+<li>Managed Heap</li>
+<li>Stack</li>
+<li>Private Data</li>
+</ul>
+<p>The Image region is allocated to map executable images and similar content.</p>
+<p>The Mapped File region is allocated for data files mapped into memory.</p>
+<p>The Shareable region contains sharable memory that is not mapped into the Image or Mapped File regions.</p>
+<p>The Heap region is the memory area used for heaps owned by the process. (Managed Heap is allocated by the CLR, so nothing is shown for processes that do not use .NET.)</p>
+<p>In general, when a user-mode application suffers a memory leak, the size of this Heap region increases.</p>
+<p>The Stack region is the area for the stack owned by each executing thread in the process, and the Private Data region is used for memory allocations other than stacks and heaps.</p>
+<p>The following is the result of inspecting the <code>D4C.exe</code> process with VMMap before the application's memory leak occurs.</p>
+<p><img src="/media/MagicalWinDbgv1/mem-leak-004.png" alt="Inspecting the process right after launch with VMMap"></p>
+<p>After selecting menu item <code>2</code> and reproducing the application's memory leak issue, refresh the VMMap display and you can confirm that the Heap region (the orange region) has grown significantly within the process's memory space, as shown below.</p>
+<p><img src="/media/MagicalWinDbgv1/mem-leak-005.png" alt="Inspecting the process after the memory leak occurs with VMMap"></p>
+<p>If you need to check the process's memory usage from the dump file in WinDbg, you can use the <code>!address</code> extension.</p>
+<p><img src="/media/MagicalWinDbgv1/mem-leak-007.png" alt="Output of the !address command"></p>
+<p>As shown above, the output of the <code>!address</code> command also tells us that a very large number of Heap regions have been allocated in the process.</p>
+<p>Incidentally, the output of <code>!address</code> is very large, so it is often easier to investigate with the <code>!address -summary</code> command, which can collect statistical information.</p>
+<p><img src="/media/MagicalWinDbgv1/mem-leak-008.png" alt="Output of the !address -summary command"></p>
+<p>In this way, by running <code>!address -summary</code> in WinDbg after loading the process dump, we can also confirm that the Heap region allocated inside the process has ballooned.</p>
+<p>At this point, we have identified that the <code>D4C.exe</code> memory leak issue is likely being caused by the growth of the Heap region.</p>
+<h2 id="investigating-the-heap-region-in-the-process-dump">Investigating the Heap region in the process dump</h2>
+<p>In the previous section, we confirmed that the cause of the <code>D4C.exe</code> memory leak issue is the ballooning of the Heap region inside the user-mode process.</p>
+<p>Applications running on Windows are managed by a component called the heap manager, and generally create heaps and allocate memory by using Windows API functions such as <code>HeapCreate</code><sup><a href="#user-content-fn-4" id="user-content-fnref-4" data-footnote-ref="" aria-describedby="footnote-label">4</a></sup> and <code>HeapAlloc</code><sup><a href="#user-content-fn-5" id="user-content-fnref-5" data-footnote-ref="" aria-describedby="footnote-label">5</a></sup>.<sup><a href="#user-content-fn-6" id="user-content-fnref-6" data-footnote-ref="" aria-describedby="footnote-label">6</a></sup></p>
+<p>When analyzing the Heap region of an application's process dump in WinDbg, you can use the <code>!heap</code> extension.<sup><a href="#user-content-fn-7" id="user-content-fnref-7" data-footnote-ref="" aria-describedby="footnote-label">7</a></sup></p>
+<p>After loading the process dump captured during the memory leak issue into WinDbg and running the <code>!heap</code> command, we can confirm that three NT Heaps exist in the process, as shown below.</p>
+<pre><code>0:000&gt; !heap
+        Heap Address      NT/Segment Heap
+         1f1adb90000              NT Heap
+         1f1ada70000              NT Heap
+         1f1adf50000              NT Heap
+</code></pre>
+<p>NT Heap is the default heap used by Windows applications.</p>
+<p>In addition to NT Heap, heaps used by Windows applications include the segment heap added in Windows 10 / Windows Server 2016<sup><a href="#user-content-fn-8" id="user-content-fnref-8" data-footnote-ref="" aria-describedby="footnote-label">8</a></sup>, but this book does not use the segment heap, so from here on all heaps refer to NT Heaps.</p>
+<p>Now that the <code>!heap</code> command has shown us that three heaps exist in the process, next we will use the <code>-S</code> option to display summary information for each heap.</p>
+<p><img src="/media/MagicalWinDbgv1/app-heap-001.png" alt="Displaying heap summary information with the !heap -S command"></p>
+<p>Looking at the output of the <code>!heap -S</code> command, we can see that among the three heaps, the heap at <code>0x1f1adb90000</code> is extremely large and is the one that has ballooned.</p>
+<p>To gather information from a different angle, let's also run the <code>!heap -a</code> command.</p>
+<p><img src="/media/MagicalWinDbgv1/app-heap-002.png" alt="Displaying heap segment information with the !heap -a command"></p>
+<p>Running <code>!heap -a</code> confirms that the heap at <code>0x1f1adb90000</code> we identified with <code>!heap -S</code> contains 84 segments. (Each line beginning with <code>Segment at</code> corresponds to one segment.)</p>
+<p>On Windows systems, NT Heap is managed by the <code>ntdll!_HEAP</code> structure.<sup><a href="#user-content-fn-9" id="user-content-fnref-9" data-footnote-ref="" aria-describedby="footnote-label">9</a></sup></p>
+<p>Let's run <code>dt ntdll!_HEAP</code> in WinDbg after loading the process dump and inspect the structure information for <code>ntdll!_HEAP</code>.</p>
+<pre><code>0:000&gt; dt ntdll!_HEAP
+  +0x000 Segment          : _HEAP_SEGMENT
+  +0x000 Entry            : _HEAP_ENTRY
+  +0x010 SegmentSignature : Uint4B
+  +0x014 SegmentFlags     : Uint4B
+  +0x018 SegmentListEntry : _LIST_ENTRY
+  +0x028 Heap             : Ptr64 _HEAP
+  +0x030 BaseAddress      : Ptr64 Void
+  +0x038 NumberOfPages    : Uint4B
+  +0x040 FirstEntry       : Ptr64 _HEAP_ENTRY
+  +0x048 LastValidEntry   : Ptr64 _HEAP_ENTRY
+{{ omitted }}
+</code></pre>
+<p>As shown above, the <code>ntdll!_HEAP</code> structure starts with the <code>ntdll!_HEAP_SEGMENT</code> and <code>ntdll!_HEAP_ENTRY</code> structures.</p>
+<p>Next, let's inspect the information for the <code>ntdll!_HEAP_SEGMENT</code> and <code>ntdll!_HEAP_ENTRY</code> structures.</p>
+<pre><code># Dump structure information for ntdll!_HEAP_SEGMENT
+0:000&gt; dt ntdll!_HEAP_SEGMENT
+ +0x000 Entry            : _HEAP_ENTRY
+ +0x010 SegmentSignature : Uint4B
+ +0x014 SegmentFlags     : Uint4B
+ +0x018 SegmentListEntry : _LIST_ENTRY
+ +0x028 Heap             : Ptr64 _HEAP
+ +0x030 BaseAddress      : Ptr64 Void
+ +0x038 NumberOfPages    : Uint4B
+ +0x040 FirstEntry       : Ptr64 _HEAP_ENTRY
+ +0x048 LastValidEntry   : Ptr64 _HEAP_ENTRY
+ +0x050 NumberOfUnCommittedPages : Uint4B
+ +0x054 NumberOfUnCommittedRanges : Uint4B
+ +0x058 SegmentAllocatorBackTraceIndex : Uint2B
+ +0x05a Reserved         : Uint2B
+ +0x060 UCRSegmentList   : _LIST_ENTRY
+
+# Dump structure information for ntdll!_HEAP_ENTRY
+0:000&gt; dt ntdll!_HEAP_ENTRY 
+ +0x000 UnpackedEntry    : _HEAP_UNPACKED_ENTRY
+ +0x000 PreviousBlockPrivateData : Ptr64 Void
+ +0x008 Size             : Uint2B
+ +0x00a Flags            : UChar
+ +0x00b SmallTagIndex    : UChar
+ +0x008 SubSegmentCode   : Uint4B
+ +0x00c PreviousSize     : Uint2B
+ +0x00e SegmentOffset    : UChar
+ +0x00e LFHFlags         : UChar
+ +0x00f UnusedBytes      : UChar
+ +0x008 CompactHeader    : Uint8B
+ +0x000 ExtendedEntry    : _HEAP_EXTENDED_ENTRY
+ +0x000 Reserved         : Ptr64 Void
+ +0x008 FunctionIndex    : Uint2B
+ +0x00a ContextValue     : Uint2B
+ +0x008 InterceptorValue : Uint4B
+ +0x00c UnusedBytesLength : Uint2B
+ +0x00e EntryOffset      : UChar
+ +0x00f ExtendedBlockSignature : UChar
+ +0x000 ReservedForAlignment : Ptr64 Void
+ +0x008 Code1            : Uint4B
+ +0x00c Code2            : Uint2B
+ +0x00e Code3            : UChar
+ +0x00f Code4            : UChar
+ +0x00c Code234          : Uint4B
+ +0x008 AgregateCode     : Uint8B
+</code></pre>
+<p>From the information above, we can see that the <code>ntdll!_HEAP</code> structure is composed of <code>ntdll!_HEAP_SEGMENT</code> structures that include <code>ntdll!_HEAP_ENTRY</code> structures.</p>
+<p>On Windows XP and earlier, you can traverse the <code>ntdll!_HEAP_ENTRY</code> structures inside a specific heap segment in a process by repeatedly advancing by the <code>Size</code> value of <code>ntdll!_HEAP_ENTRY</code> multiplied by 8.<sup><a href="#user-content-fn-10" id="user-content-fnref-10" data-footnote-ref="" aria-describedby="footnote-label">10</a></sup></p>
+<p>However, this method cannot be used on Vista and later, because ASLR randomizes the process heap.<sup><a href="#user-content-fn-11" id="user-content-fnref-11" data-footnote-ref="" aria-describedby="footnote-label">11</a></sup></p>
+<p>Therefore, to traverse the <code>ntdll!_HEAP_ENTRY</code> structures inside a heap segment, we will use the <code>!heap</code> extension.</p>
+<p>First, we specified <code>0x1f1adb90000</code>, the address of the heap that has ballooned this time, and retrieved the information inside that heap with the <code>!heap -a 0x1f1adb90000</code> command. (You can get equivalent output by using the heap ID and running <code>!heap -a 1</code>.)</p>
+<p>The output of this command is extremely long, so as needed, it is a good idea to enable output to a file with the <code>.logopen</code> command. (The <code>.logopen</code> command is described in this book's "Appendix A: WinDbg Tips".)</p>
+<p>When we actually ran <code>!heap -a 0x1f1adb90000</code> in WinDbg with the process dump loaded, we were able to enumerate the 84 heap segments in this heap and the heap entries within them.</p>
+<p>The following is an excerpt showing only the output for the 84th heap segment and the heap entries inside it.</p>
+<pre><code># Excerpt showing only the output for the 84th heap segment and its heap entries
+Segment83 at fbec0000:
+  Flags:           00000000
+  Base:            1f1fbec0000
+  First Entry:     fbec0070
+  Last Entry:      1f1fce8f000
+  Total Pages:     00000fcf
+  Total UnCommit:  00000b5b
+  Largest UnCommit:00000000
+  UnCommitted Ranges: (1)
+
+Heap entries for Segment83 in Heap 000001f1adb90000
+  address: psize . size  flags   state (requested size)
+  000001f1fbec0000: 00000 . 00070 [101] - busy (6f)
+  000001f1fbec0070: 00070 . 41f90 [101] - busy (41f80) Internal 
+  000001f1fbf02000: 41f90 . 42010 [101] - busy (41ff0) Internal 
+  000001f1fbf44010: 42010 . 41ff0 [101] - busy (41fe0) Internal 
+  000001f1fbf86000: 41ff0 . 42010 [101] - busy (41ff0) Internal 
+  000001f1fbfc8010: 42010 . 41ff0 [101] - busy (41fe0) Internal 
+  000001f1fc00a000: 41ff0 . 42010 [101] - busy (41ff0) Internal 
+  000001f1fc04c010: 42010 . 00400 [101] - busy (3f0) Internal 
+  000001f1fc04c410: 00400 . 41bf0 [101] - busy (41be0) Internal 
+  000001f1fc08e000: 41bf0 . 42010 [101] - busy (41ff0) Internal 
+  000001f1fc0d0010: 42010 . 41ff0 [101] - busy (41fe0) Internal 
+  000001f1fc112000: 41ff0 . 42010 [101] - busy (41ff0) Internal 
+  000001f1fc154010: 42010 . 41ff0 [101] - busy (41fe0) Internal 
+  000001f1fc196000: 41ff0 . 42010 [101] - busy (41ff0) Internal 
+  000001f1fc1d8010: 42010 . 41ff0 [101] - busy (41fe0) Internal 
+  000001f1fc21a000: 41ff0 . 42010 [101] - busy (41ff0) Internal 
+  000001f1fc25c010: 42010 . 41ff0 [101] - busy (41fe0) Internal 
+  000001f1fc29e000: 41ff0 . 42010 [101] - busy (41ff0) Internal 
+  000001f1fc2e0010: 42010 . 41ff0 [101] - busy (41fe0) Internal 
+  000001f1fc322000: 41ff0 . 11fc0 [100]
+  000001f1fc333fc0: 11fc0 . 00040 [111] - busy (3d)
+  000001f1fc334000:      00b5b000      - uncommitted bytes.
+</code></pre>
+<p>When a program writes information into heap memory allocated by the process, the written data is recorded in the memory region after the header of each heap entry.<sup><a href="#user-content-fn-12" id="user-content-fnref-12" data-footnote-ref="" aria-describedby="footnote-label">12</a></sup></p>
+<p>If we actually specify the addresses of several heap entries identified with <code>!heap -a 0x1f1adb90000</code> and dump around <code>0x100</code> bytes of memory, we can confirm that the string <code>==&gt; Allocated addr: &lt;Address&gt;</code> is written in each heap entry as shown below.</p>
+<p><img src="/media/MagicalWinDbgv1/app-heap-003.png" alt="Dumping memory at heap entry addresses"></p>
+<h2 id="identifying-the-code-responsible-for-the-memory-leak">Identifying the code responsible for the memory leak</h2>
+<p>By analyzing the allocated heap regions from the dump file, we identified that the memory leak is very likely occurring because heap regions containing the string <code>==&gt; Allocated addr: &lt;Address&gt;</code> have not been freed.</p>
+<p>For issues such as memory leaks, unless allocations occur extremely intermittently, it is rare for the call stack at the time the dump file is captured to contain useful information.</p>
+<p>So in many cases, live debugging, inspecting the source code, or reverse-engineering the application is more efficient than analyzing the dump file.</p>
+<p>That said, in this book we will try, as much as possible, to identify the code responsible for the memory leak by analyzing the dump file.</p>
+<p>First, with the process dump file loaded in WinDbg, run the <code>k</code> command to output a stack backtrace.</p>
+<pre><code>0:000&gt; k
+ # Child-SP          RetAddr               Call Site
+00 0000003d`d1eff6e8 00007ffa`382d30ce     ntdll!NtWaitForSingleObject+0x14
+01 0000003d`d1eff6f0 00007ff6`dfe213b9     KERNELBASE!WaitForSingleObjectEx+0x8e
+02 0000003d`d1eff790 00007ff6`dfe21a40     D4C+0x13b9
+03 0000003d`d1effa50 00007ffa`38b17344     D4C+0x1a40
+04 0000003d`d1effa90 00007ffa`3a9c26b1     kernel32!BaseThreadInitThunk+0x14
+05 0000003d`d1effac0 00000000`00000000     ntdll!RtlUserThreadStart+0x21
+</code></pre>
+<p>Unfortunately, calls to functions such as <code>HeapAlloc</code>, which are used for heap allocation, were not recorded in this stack backtrace.</p>
+<p>However, although we did not deal with this in Chapters 4 and 5, many ordinary applications run as multi-threaded programs.</p>
+<p>The information you get by running the <code>k</code> command after loading a process dump into WinDbg is only the stack backtrace of the process's main thread, so just to be safe, let's investigate the stack backtraces of the other threads as well.</p>
+<p>Threads running inside a user-mode process can be enumerated with the <code>!threads</code> extension.<sup><a href="#user-content-fn-13" id="user-content-fnref-13" data-footnote-ref="" aria-describedby="footnote-label">13</a></sup></p>
+<p><img src="/media/MagicalWinDbgv1/app-memleak-thread-001.png" alt="Output of the !threads command"></p>
+<p>When we run <code>!threads</code> with the process dump we are analyzing loaded, we can confirm, as shown above, that in addition to the main thread (thread ID: 0), two more threads have been created. (If <code>No export threads found</code> appears when you run <code>!threads</code>, try running <code>!analyze -v</code> once.)</p>
+<p>If you want to see the stack backtraces of all threads running in the current process context, use the <code>~*k</code> command.</p>
+<p>You can also specify the index of a particular thread, such as <code>~1k</code> or <code>~2k</code>.</p>
+<p>Furthermore, by specifying a particular thread index and running <code>~1s</code> or <code>~2s</code>, you can switch the current thread context.</p>
+<p>In other words, running <code>~1s; k</code> also lets you see the stack backtrace of thread index 1, just like <code>~1k</code>.</p>
+<br>
+<p>~s (set the current thread):</p>
+<p><a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-s--set-current-thread-">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-s--set-current-thread-</a></p>
+<br>
+<p>This time, we will use the <code>~*k</code> command to output the stack backtraces of all threads together.</p>
+<pre><code>0:000&gt; ~*k
+
+.  0  Id: 159c.10d4 Suspend: 0 Teb: 0000003d`d1ce8000 Unfrozen
+ # Child-SP          RetAddr               Call Site
+00 0000003d`d1eff6e8 00007ffa`382d30ce     ntdll!NtWaitForSingleObject+0x14
+01 0000003d`d1eff6f0 00007ff6`dfe213b9     KERNELBASE!WaitForSingleObjectEx+0x8e
+02 0000003d`d1eff790 00007ff6`dfe21a40     D4C+0x13b9
+03 0000003d`d1effa50 00007ffa`38b17344     D4C+0x1a40
+04 0000003d`d1effa90 00007ffa`3a9c26b1     kernel32!BaseThreadInitThunk+0x14
+05 0000003d`d1effac0 00000000`00000000     ntdll!RtlUserThreadStart+0x21
+
+   1  Id: 159c.2390 Suspend: 0 Teb: 0000003d`d1cf0000 Unfrozen
+ # Child-SP          RetAddr               Call Site
+00 0000003d`d22fe838 00007ffa`382fb4ee     ntdll!NtDelayExecution+0x14
+01 0000003d`d22fe840 00007ff6`dfe21680     KERNELBASE!SleepEx+0x9e
+02 0000003d`d22fe8e0 00007ffa`38b17344     D4C+0x1680
+03 0000003d`d22ff930 00007ffa`3a9c26b1     kernel32!BaseThreadInitThunk+0x14
+04 0000003d`d22ff960 00000000`00000000     ntdll!RtlUserThreadStart+0x21
+
+   2  Id: 159c.1018 Suspend: 0 Teb: 0000003d`d1cf2000 Unfrozen
+ # Child-SP          RetAddr               Call Site
+00 0000003d`d23fea68 00007ffa`382fb4ee     ntdll!NtDelayExecution+0x14
+01 0000003d`d23fea70 00007ff6`dfe21680     KERNELBASE!SleepEx+0x9e
+02 0000003d`d23feb10 00007ffa`38b17344     D4C+0x1680
+03 0000003d`d23ffb60 00007ffa`3a9c26b1     kernel32!BaseThreadInitThunk+0x14
+04 0000003d`d23ffb90 00000000`00000000     ntdll!RtlUserThreadStart+0x21
+</code></pre>
+<p>From the output above, we can see that threads with indexes 1 and 2 are both calling <code>KERNELBASE!SleepEx</code> from <code>D4C+0x1680</code> in the same way.</p>
+<p>However, from this alone we still cannot decide which thread we should investigate first.</p>
+<p>So let's examine the information for each thread from a slightly different angle.</p>
+<p>In WinDbg, the <code>!runaway</code> extension<sup><a href="#user-content-fn-14" id="user-content-fnref-14" data-footnote-ref="" aria-describedby="footnote-label">14</a></sup> lets you obtain information about the amount of time consumed by each thread.</p>
+<p>If we run <code>!runaway 7</code> in WinDbg after loading the dump file captured this time, we get the following output. (<code>7</code> is an option flag that tells the <code>!runaway</code> extension to output all information about user-mode time consumed, kernel-mode time consumed, and elapsed time since each thread was created.)</p>
+<pre><code>0:000&gt; !runaway 7
+
+User Mode Time
+Thread       Time
+  1:2390     0 days 0:00:27.031
+  2:1018     0 days 0:00:11.093
+  0:10d4     0 days 0:00:00.000
+
+Kernel Mode Time
+Thread       Time
+  1:2390     0 days 0:01:38.703
+  2:1018     0 days 0:00:01.703
+  0:10d4     0 days 0:00:00.000
+
+Elapsed Time
+Thread       Time
+  0:10d4     0 days 0:30:53.547
+  1:2390     0 days 0:30:45.242
+  2:1018     0 days 0:30:45.242
+</code></pre>
+<p>Looking at the output of <code>!runaway 7</code>, we can see that the thread with index 1 has consumed an unusually large amount of kernel time.</p>
+<p>In general, problems that affect system performance, such as memory leaks, are often caused by the behavior of threads that consume more system resources (= threads that consume more execution time).</p>
+<p>Also, processing related to memory operations such as heap allocation generally involves kernel-mode execution.</p>
+<p>Therefore, the thread with index 1, which is consuming more kernel time, is likely the cause of the problem, so we will prioritize investigating it.</p>
+<p>Incidentally, you can investigate the number of threads running in a process and their execution time with tools such as Process Explorer even without using WinDbg.</p>
+<p>When using Process Explorer, just as when you captured the dump file, launch Process Explorer with administrator privileges and right-click the <code>D4C.exe</code> process.</p>
+<p>Then click <code>[Properties..]</code> and open the <code>[Threads]</code> tab to inspect information about the threads running in the process, as shown below.</p>
+<p><img src="/media/MagicalWinDbgv1/app-memleak-proexp-001.png" alt="Viewing thread information in Process Explorer"></p>
+<h2 id="analyzing-what-each-thread-is-doing">Analyzing what each thread is doing</h2>
+<p>By this point in the investigation, we have identified the following information about the <code>D4C.exe</code> memory leak issue.</p>
+<ul>
+<li>The heap region in the <code>D4C.exe</code> process has ballooned.</li>
+<li>The memory of many heap entries that were allocated and never freed contains the string <code>==&gt; Allocated addr: &lt;Address&gt;</code>.</li>
+<li>Three threads are running in the <code>D4C.exe</code> process, and in particular the thread with index 1 has consumed an unusually large amount of kernel-mode execution time.</li>
+</ul>
+<p>From here, we will identify the code that is actually causing the process's heap region to balloon and triggering the memory leak.</p>
+<p>However, unlike the crash analyses we have performed so far, a dump file captured by the user at an arbitrary timing does not necessarily contain convenient information about the execution of the code that caused the problem.</p>
+<p>This is because the information contained in a dump file is, after all, nothing more than the state of memory at the moment the dump was captured.</p>
+<p>In such cases, if you want to identify the code that writes to the heap region, it is often more effective to do live debugging or source-code analysis, or to use a decompiler such as Ghidra, which we used in Chapters 4 and 5.</p>
+<p>There are multiple possible ways to identify the code that writes to the heap region, but in this book we will proceed with the following approach.</p>
+<ol>
+<li>Identify the offset in the application's data region where the string <code>==&gt; Allocated addr:</code> is hardcoded.</li>
+<li>Use a decompiler to identify the code that references the data at the offset found in step 1, and thereby identify the code that writes the string <code>==&gt; Allocated addr: &lt;Address&gt;</code> into memory.</li>
+</ol>
+<p>As we confirmed in the sections above, the memory inside the heap regions allocated this time contains the string <code>==&gt; Allocated addr: &lt;Address&gt;</code>, and the <code>==&gt; Allocated addr:</code> part was the same in every heap region.</p>
+<p>In other words, unless the program is obfuscated, it is reasonable to assume that the text <code>==&gt; Allocated addr:</code> is hardcoded in the program.</p>
+<p>Data such as text hardcoded in a program is typically placed in the <code>.rdata</code> region (initialized read-only data) of the running process.<sup><a href="#user-content-fn-15" id="user-content-fnref-15" data-footnote-ref="" aria-describedby="footnote-label">15</a></sup></p>
+<p>So first, in WinDbg with the process dump file loaded, we will scan the <code>.rdata</code> region to identify the address where the text <code>==&gt; Allocated addr:</code> is hardcoded.</p>
+<p>To scan the <code>.rdata</code> region, we first need to identify the target address range, so let's display the section header information for <code>D4C.exe</code> with the <code>!dh -s</code> command.</p>
+<pre><code>0:000&gt; !dh -s !D4C
+
+SECTION HEADER #1
+ .text name
+  15EC virtual size
+  1000 virtual address
+  1600 size of raw data
+   400 file pointer to raw data
+     0 file pointer to relocation table
+     0 file pointer to line numbers
+     0 number of relocations
+     0 number of line numbers
+60000020 flags
+       Code
+       (no align specified)
+       Execute Read
+
+SECTION HEADER #2
+.rdata name
+  343A virtual size
+  3000 virtual address
+  3600 size of raw data
+  1A00 file pointer to raw data
+     0 file pointer to relocation table
+     0 file pointer to line numbers
+     0 number of relocations
+     0 number of line numbers
+40000040 flags
+       Initialized Data
+       (no align specified)
+       Read Only
+
+{{ omitted }}
+
+SECTION HEADER #3
+ .data name
+   638 virtual size
+  7000 virtual address
+   200 size of raw data
+  5000 file pointer to raw data
+     0 file pointer to relocation table
+     0 file pointer to line numbers
+     0 number of relocations
+     0 number of line numbers
+C0000040 flags
+       Initialized Data
+       (no align specified)
+       Read Write
+
+{{ omitted }}
+</code></pre>
+<p>When we ran <code>!dh -s !D4C</code> in WinDbg with this process dump loaded, we found, as shown above, that the <code>.rdata</code> section had a <code>virtual address</code> of <code>0x3000</code> and an aligned size of <code>0x3600</code>.</p>
+<p>In other words, we can conclude that the <code>.rdata</code> section in this process dump exists in the range starting at <code>!D4C+0x3000</code> (the address obtained by adding <code>0x3000</code> to the image base address of <code>D4C.exe</code>) and extending for <code>0x3600</code> bytes.</p>
+<p>Now that we know the address range of the <code>.rdata</code> section, next let's use the <code>s</code> command to search for text within that range.<sup><a href="#user-content-fn-16" id="user-content-fnref-16" data-footnote-ref="" aria-describedby="footnote-label">16</a></sup></p>
+<p>When using the <code>s</code> command to search for ASCII text within a specified address range, run <code>s -a &lt;search start address&gt; L&lt;search size&gt; "&lt;ASCII text to search for&gt;"</code>.
+(<code>-a</code> specifies that the search target is an ASCII string. If you want to search for a Unicode string, use the <code>-u</code> option.)</p>
+<p>To search for the text <code>==&gt; Allocated addr:</code> in the <code>.rdata</code> section inside the <code>D4C.exe</code> process, run <code>s -a !D4C+0x3000 L0x3600 "==&gt; Allocated addr:"</code>.</p>
+<p>When we actually ran that command, we confirmed that the target string was defined at address <code>0x7ff6dfe236b0</code>, as shown below.</p>
+<pre><code>0:000&gt; s -a !D4C+0x3000 L0x3600 "==&gt; Allocated addr:" 
+00007ff6`dfe236b0  3d 3d 3e 20 41 6c 6c 6f-63 61 74 65 64 20 61 64  ==&gt; Allocated ad
+</code></pre>
+<p>The output of the <code>s</code> command above did not show the full text that was defined, so next let's use the <code>da</code> command to display the text stored at that address.<sup><a href="#user-content-fn-17" id="user-content-fnref-17" data-footnote-ref="" aria-describedby="footnote-label">17</a></sup></p>
+<pre><code>0:000&gt; da 00007ff6dfe236b0
+00007ff6`dfe236b0  "==&gt; Allocated addr: 0x%08x."
+</code></pre>
+<p>This confirms that the hardcoded text <code>==&gt; Allocated addr: 0x%08x.</code> exists at address <code>0x7ff6dfe236b0</code>.</p>
+<p>Finally, we will identify the relative virtual address (RVA) where this text is hardcoded.</p>
+<p>You can identify the RVA by subtracting the image base address of <code>D4C.exe</code> from the address <code>0x7ff6dfe236b0</code>, where this text is hardcoded.</p>
+<pre><code>0:000&gt; ? 0x7ff6dfe236b0 - !D4C
+Evaluate expression: 14000 = 00000000`000036b0
+</code></pre>
+<p>By calculating the address with the command above, we can identify that the RVA where the target text is defined is <code>0x36b0</code>.</p>
+<p>Now that we know the offset where the string <code>==&gt; Allocated addr:</code> is hardcoded, we will continue by using the Ghidra decompiler to identify the code that writes this text to the heap region.</p>
+<p>After launching Ghidra and loading <code>D4C.exe</code> using the same procedure as in Chapters 4 and 5, press <code>[g]</code> on the keyboard to open the GoTo window.</p>
+<p>Next, enter the value obtained by adding the offset <code>0x36b0</code> we identified earlier to the default image base address <code>0x140000000</code> that Ghidra uses when loading <code>D4C.exe</code>, and click <code>[OK]</code>.</p>
+<p><img src="/media/MagicalWinDbgv1/app-leak-ghidra-001.png" alt="Jumping to the specified address in Ghidra&#x27;s GoTo window"></p>
+<p>This jumps to address <code>0x1400036b0</code>, where we can confirm in Ghidra as well that the text <code>==&gt; Allocated addr: 0x%08x.</code> is hardcoded.</p>
+<p>If you inspect the text at address <code>0x1400036b0</code> in Ghidra's Listing window, you can also see <code>XREF[1]: FUN_1400015a0:14000161d(*)</code> displayed on the right side.</p>
+<p>This indicates the address of the code that references this data.</p>
+<p>If you double-click <code>XREF[1]: FUN_1400015a0:14000161d(*)</code> in Ghidra, you can jump to address <code>0x14000161d</code>, which loads the text at <code>0x1400036b0</code>, as shown below.</p>
+<p><img src="/media/MagicalWinDbgv1/app-leak-ghidra-002.png" alt="Identifying the code that writes to the heap"></p>
+<p>As a result of decompiling the code around this address in Ghidra, we obtained the following pseudocode.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">while</span>( <span style="color:var(--astro-code-token-constant)">true</span> ) {
+   _Dst <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">char</span> <span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-function)">malloc((longlong)(</span><span style="color:var(--astro-code-token-keyword)">int</span><span style="color:var(--astro-code-token-function)">)param_1)</span>;
+   <span style="color:var(--astro-code-token-keyword)">if</span> (_Dst <span style="color:var(--astro-code-token-keyword)">==</span> (<span style="color:var(--astro-code-token-keyword)">char</span> <span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">0</span>) <span style="color:var(--astro-code-token-keyword)">break</span>;
+      <span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-string-expression)">"Count: </span><span style="color:var(--astro-code-token-constant)">%d</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">(ulonglong)uVar2</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">param_3</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">param_4)</span>;
+
+   param_4 <span style="color:var(--astro-code-token-keyword)">=</span> (ulonglong)_Dst <span style="color:var(--astro-code-token-keyword)">&amp;</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">ffffffff</span>;
+   _SizeInBytes <span style="color:var(--astro-code-token-keyword)">=</span> (ulonglong)(<span style="color:var(--astro-code-token-keyword)">int</span>)(param_1 <span style="color:var(--astro-code-token-keyword)">-</span> <span style="color:var(--astro-code-token-constant)">1</span>)
+
+   pcVar3 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"==&gt; Allocated addr: 0x</span><span style="color:var(--astro-code-token-constant)">%08x</span><span style="color:var(--astro-code-token-string-expression)">\n"</span>;
+   <span style="color:var(--astro-code-token-function)">FUN_140001540(local_1030</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">_SizeInBytes</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">"==&gt; Allocated addr: 0x</span><span style="color:var(--astro-code-token-constant)">%08x</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">param_4)</span>;
+
+   <span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">DAT_1400036cc</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">local_1030</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">pcVar3</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">param_4)</span>;
+   <span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-string-expression)">"==&gt; Total allocated size: 0x</span><span style="color:var(--astro-code-token-constant)">%08x</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">(ulonglong)uVar1</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">pcVar3</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">param_4)</span>;
+
+   param_3 <span style="color:var(--astro-code-token-keyword)">=</span> local_1030;
+   <span style="color:var(--astro-code-token-function)">strcpy_s(_Dst</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">_SizeInBytes</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">param_3)</span>;
+
+   <span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">1fffffff</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span> (<span style="color:var(--astro-code-token-keyword)">int</span>)uVar1) {
+      <span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-string-expression)">"==&gt; Slow Down...\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">_SizeInBytes</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">param_3</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">param_4)</span>;
+      <span style="color:var(--astro-code-token-function)">Sleep(</span><span style="color:var(--astro-code-token-constant)">1000</span><span style="color:var(--astro-code-token-function)">)</span>;
+   }
+
+   uVar2 <span style="color:var(--astro-code-token-keyword)">=</span> uVar2 <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">1</span>;
+   uVar1 <span style="color:var(--astro-code-token-keyword)">=</span> uVar1 <span style="color:var(--astro-code-token-keyword)">+</span> param_1;
+}
+</code></pre>
+<p>By analyzing this pseudocode, we can see that inside the <code>while</code> loop, the program repeatedly allocates heap memory with the <code>malloc</code> function and writes to it with the <code>strcpy_s</code> function, yet no code is defined to free the allocated heap.</p>
+<p>With that, we have identified the code responsible for the user-mode memory leak in <code>D4C.exe</code>.</p>
+<h2 id="summary-of-chapter-6">Summary of Chapter 6</h2>
+<p>In this chapter, as an example of investigating the cause of a non-crash problem from a dump file, we analyzed a user-mode application memory leak issue.</p>
+<p>In Chapter 7, the final chapter of this book, we will investigate the same memory leak issue covered in this chapter, this time from a full system memory dump.</p>
+<p>Even though we casually refer to both of them as "dump files," the analysis methods and investigative approach differ greatly between a user-mode process dump and a full system memory dump.</p>
+<p>Compared with the crash-dump analysis covered in Chapters 4 and 5, this chapter may have felt a little more difficult, but I think investigating problems like this is one of the real pleasures of dump analysis, so I hope you will enjoy reading through to the very end.</p>
+<h2 id="links-to-each-chapter">Links to each chapter</h2>
+<ul>
+<li><a href="/magical-windbg-vol1-00-en">Preface</a></li>
+<li><a href="/magical-windbg-vol1-01-en">Chapter 1: Environment Setup</a></li>
+<li><a href="/magical-windbg-vol1-02-en">Chapter 2: Basic WinDbg Operations</a></li>
+<li><a href="/magical-windbg-vol1-03-en">Chapter 3: Prerequisites for Analysis</a></li>
+<li><a href="/magical-windbg-vol1-04-en">Chapter 4: Analyzing an Application Crash Dump</a></li>
+<li><a href="/magical-windbg-vol1-05-en">Chapter 5: Analyzing a Full Memory Dump from a System Crash</a></li>
+<li><a href="/magical-windbg-vol1-06-en">Chapter 6: Investigating a User-Mode Application Memory Leak from a Process Dump</a></li>
+<li><a href="/magical-windbg-vol1-07-en">Chapter 7: Investigating a User-Mode Memory Leak from a Full Memory Dump</a></li>
+<li><a href="/magical-windbg-vol1-50-en">Appendix A: WinDbg Tips</a></li>
+<li><a href="/magical-windbg-vol1-51-en">Appendix B: Analyzing Crash Dumps with Volatility 3</a></li>
+<li><a href="/magical-windbg-vol1-99">Afterword</a></li>
+</ul>
+<section data-footnotes="" class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2>
+<ol>
+<li id="user-content-fn-1">
+<p>Virtual memory and physical memory <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/virtual-and-physical-memory">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/virtual-and-physical-memory</a> <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-2">
+<p>Bug Check <code>0x8E: KERNEL_MODE_EXCEPTION_NOT_HANDLED</code> <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/bug-check-0x8e--kernel-mode-exception-not-handled">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/bug-check-0x8e--kernel-mode-exception-not-handled</a> <a href="#user-content-fnref-2" data-footnote-backref="" aria-label="Back to reference 2" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-3">
+<p><em>Windows Internals, 7th Edition, Part 1</em>, p.402 (by Pavel Yosifovich, Alex Ionescu, Mark E. Russinovich, David A. Solomon / translated by 山内 和朗 / 日系 BP 社 / 2018) <a href="#user-content-fnref-3" data-footnote-backref="" aria-label="Back to reference 3" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-4">
+<p><code>HeapCreate</code> function <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/heapapi/nf-heapapi-heapcreate">https://learn.microsoft.com/ja-jp/windows/win32/api/heapapi/nf-heapapi-heapcreate</a> <a href="#user-content-fnref-4" data-footnote-backref="" aria-label="Back to reference 4" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-5">
+<p><code>HeapAlloc</code> function <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/heapapi/nf-heapapi-heapalloc">https://learn.microsoft.com/ja-jp/windows/win32/api/heapapi/nf-heapapi-heapalloc</a> <a href="#user-content-fnref-5" data-footnote-backref="" aria-label="Back to reference 5" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-6">
+<p><em>Windows Internals, 7th Edition, Part 1</em>, p.366 (by Pavel Yosifovich, Alex Ionescu, Mark E. Russinovich, David A. Solomon / translated by 山内 和朗 / 日系 BP 社 / 2018) <a href="#user-content-fnref-6" data-footnote-backref="" aria-label="Back to reference 6" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-7">
+<p><code>!heap</code> extension <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-heap">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-heap</a> <a href="#user-content-fnref-7" data-footnote-backref="" aria-label="Back to reference 7" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-8">
+<p><em>Windows Internals, 7th Edition, Part 1</em>, p.368 (by Pavel Yosifovich, Alex Ionescu, Mark E. Russinovich, David A. Solomon / translated by 山内 和朗 / 日系 BP 社 / 2018) <a href="#user-content-fnref-8" data-footnote-backref="" aria-label="Back to reference 8" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-9">
+<p><em>Windows Internals, 7th Edition, Part 1</em>, p.372 (by Pavel Yosifovich, Alex Ionescu, Mark E. Russinovich, David A. Solomon / translated by 山内 和朗 / 日系 BP 社 / 2018) <a href="#user-content-fnref-9" data-footnote-backref="" aria-label="Back to reference 9" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-10">
+<p><em>Advanced Windows Debugging, 1st Edition</em>, p.276 (by Mario Hewardt, Daniel Pravat / Addison-Wesley Professional / 2007) <a href="#user-content-fnref-10" data-footnote-backref="" aria-label="Back to reference 10" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-11">
+<p><em>Windows Internals, 7th Edition, Part 1</em>, p.406 (by Pavel Yosifovich, Alex Ionescu, Mark E. Russinovich, David A. Solomon / translated by 山内 和朗 / 日系 BP 社 / 2018) <a href="#user-content-fnref-11" data-footnote-backref="" aria-label="Back to reference 11" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-12">
+<p><em>Windows Dump no Gokui: When an Error Occurs, Start with Dump Analysis!</em>, p.120 (by 上原 祥市 / ASCII Media Works / 2008) <a href="#user-content-fnref-12" data-footnote-backref="" aria-label="Back to reference 12" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-13">
+<p><code>!threads</code> extension <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-thread">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-thread</a> <a href="#user-content-fnref-13" data-footnote-backref="" aria-label="Back to reference 13" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-14">
+<p><code>!runaway</code> extension <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-runaway">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-runaway</a> <a href="#user-content-fnref-14" data-footnote-backref="" aria-label="Back to reference 14" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-15">
+<p>PE format <a href="https://learn.microsoft.com/ja-jp/windows/win32/debug/pe-format">https://learn.microsoft.com/ja-jp/windows/win32/debug/pe-format</a> <a href="#user-content-fnref-15" data-footnote-backref="" aria-label="Back to reference 15" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-16">
+<p><code>s</code> (search memory) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/s--search-memory-">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/s--search-memory-</a> <a href="#user-content-fnref-16" data-footnote-backref="" aria-label="Back to reference 16" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-17">
+<p><code>d</code>, <code>da</code>, <code>db</code>, <code>dc</code>, <code>dd</code>, <code>dD</code>, <code>df</code>, <code>dp</code>, <code>dq</code>, <code>du</code>, <code>dw</code>, <code>dyb</code>, <code>dyd</code> (display memory) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/d--da--db--dc--dd--dd--df--dp--dq--du--dw--dw--dyb--dyd--display-memor">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/d--da--db--dc--dd--dd--df--dp--dq--du--dw--dw--dyb--dyd--display-memor</a> <a href="#user-content-fnref-17" data-footnote-backref="" aria-label="Back to reference 17" class="data-footnote-backref">↩</a></p>
+</li>
+</ol>
+</section>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>Comments</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>Sign in with GitHub to comment.</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="magical-windbg-vol1-06-en" data-strict="1" data-lang="en" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="About the author" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>I used to work in reverse engineering. Now I’m exploring local LLMs. I’m a fan of WinDbg and antivirus software.</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="Search articles" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="Keyword" placeholder="Title, description or tag"><form method="dialog"><button class="icon-button" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

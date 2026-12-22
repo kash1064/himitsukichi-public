@@ -1,0 +1,717 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Seriously Reading the xv6 OS to Fully Understand the Kernel — Linker and Paging Edition | かえるのひみつきち</title><meta name="description" content="Reading the source code of the educational xv6 OS to learn about the kernel. This article traces how the xv6 kernel is loaded — covering the linker script and paging setup."><link rel="canonical" href="https://kashiwaba-yuki.com/unix-xv6-002-load-kernel-en/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/unix-xv6-002-load-kernel-en/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Seriously Reading the xv6 OS to Fully Understand the Kernel — Linker and Paging Edition | かえるのひみつきち"><meta property="og:description" content="Reading the source code of the educational xv6 OS to learn about the kernel. This article traces how the xv6 kernel is loaded — covering the linker script and paging setup."><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/unix-xv6-002-load-kernel-en/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/unix-xv6-002-load-kernel.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="Main"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="Search articles" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Search articles</span><kbd>/</kbd></button><a class="language" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>日本語</a><button class="icon-button theme" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> All articles</a><header><h1>Seriously Reading the xv6 OS to Fully Understand the Kernel — Linker and Paging Edition</h1><time datetime="2022-01-16T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2022.01.16</time><div class="chips"><a href="/tag/unix-en/">Unix (en)</a><a href="/tag/xv6-en/">xv6 (en)</a><a href="/tag/kernel-en/">Kernel (en)</a><a href="/tag/os-en/">OS (en)</a><a href="/tag/english/">English</a></div></header><details class="toc" open><summary>Contents</summary><a href="#table-of-contents">Table of Contents</a><a href="#loading-the-kernel">Loading the Kernel</a><a href="#building-the-kernel-program">Building the Kernel Program</a><a class="nested" href="#linker-script">Linker Script</a><a class="nested" href="#linker-script-structure">Linker Script Structure</a><a class="nested" href="#defining-the-entry-point">Defining the Entry Point</a><a class="nested" href="#sections-defining-the-text-section">SECTIONS: Defining the text Section</a><a class="nested" href="#sections-defining-the-rodata-section">SECTIONS: Defining the rodata Section</a><a class="nested" href="#sections-defining-the-stab-and-stabstr-sections">SECTIONS: Defining the stab and stabstr Sections</a><a class="nested" href="#sections-defining-the-data-section">SECTIONS: Defining the data Section</a><a class="nested" href="#sections-defining-the-bss-section">SECTIONS: Defining the bss Section</a><a class="nested" href="#sections-discard">SECTIONS: DISCARD</a><a href="#kernel-entry-point">Kernel Entry Point</a><a class="nested" href="#multiboot-header">Multiboot Header</a><a class="nested" href="#defining-the-physical-address-of-the-entry-point">Defining the Physical Address of the Entry Point</a><a class="nested" href="#loading-the-kernel-entry-point">Loading the Kernel Entry Point</a><a class="nested" href="#what-is-paging">What Is Paging?</a><a class="nested" href="#setting-the-stack-pointer">Setting the Stack Pointer</a><a class="nested" href="#transferring-to-the-main-function">Transferring to the main Function</a><a href="#summary">Summary</a><a href="#references">References</a></details><div class="prose"><blockquote>
+<p>This page has been machine-translated from the <a href="/unix-xv6-002-load-kernel">original page</a>.</p>
+</blockquote>
+<p>I have been reading <a href="https://github.com/mit-pdos/xv6-public">xv6 OS</a>, inspired by the book <a href="https://amzn.to/3q8TU3K">はじめてのOSコードリーディング ~UNIX V6で学ぶカーネルのしくみ</a>.</p>
+<p>I want to get better at reverse engineering and deepen my understanding of kernels and operating systems.</p>
+<p><a href="https://amzn.to/3I6fkVt">詳解 Linuxカーネル</a> felt a bit heavy, so I was looking for somewhere lighter to start. I came across UNIX V6 — an OS with a total of around 10,000 lines of code, which is just barely comprehensible for a human — and became interested.</p>
+<p>However, UNIX V6 itself does not run on x86 CPUs, so I decided to read the source code of <a href="https://github.com/kash1064/xv6-public">kash1064/xv6-public: xv6 OS</a>, a fork of <a href="https://github.com/mit-pdos/xv6-public">xv6 OS</a> — which is UNIX V6 adapted to run on x86 architecture.</p>
+<p>Continuing from <a href="/unix-xv6-001-bootstrap-en">the previous article</a>, I will keep reading the xv6 OS source code.</p>
+<p>In the previous article, I read through the xv6 OS bootstrap code and traced it up to the point just before the kernel body is loaded.</p>
+<p>This time, I will trace what actually happens when the kernel is loaded.</p>
+<!-- omit in toc -->
+<h2 id="table-of-contents">Table of Contents</h2>
+<ul>
+<li><a href="#loading-the-kernel">Loading the Kernel</a></li>
+<li><a href="#building-the-kernel-program">Building the Kernel Program</a>
+<ul>
+<li><a href="#linker-script">Linker Script</a></li>
+<li><a href="#linker-script-structure">Linker Script Structure</a></li>
+<li><a href="#defining-the-entry-point">Defining the Entry Point</a></li>
+<li><a href="#sections-defining-the-text-section">SECTIONS: Defining the text Section</a></li>
+<li><a href="#sections-defining-the-rodata-section">SECTIONS: Defining the rodata Section</a></li>
+<li><a href="#sections-defining-the-stab-and-stabstr-sections">SECTIONS: Defining the stab and stabstr Sections</a></li>
+<li><a href="#sections-defining-the-data-section">SECTIONS: Defining the data Section</a></li>
+<li><a href="#sections-defining-the-bss-section">SECTIONS: Defining the bss Section</a></li>
+<li><a href="#sections-discard">SECTIONS: DISCARD</a></li>
+</ul>
+</li>
+<li><a href="#kernel-entry-point">Kernel Entry Point</a>
+<ul>
+<li><a href="#multiboot-header">Multiboot Header</a></li>
+<li><a href="#defining-the-physical-address-of-the-entry-point">Defining the Physical Address of the Entry Point</a></li>
+<li><a href="#loading-the-kernel-entry-point">Loading the Kernel Entry Point</a></li>
+<li><a href="#what-is-paging">What Is Paging?</a></li>
+<li><a href="#setting-the-stack-pointer">Setting the Stack Pointer</a></li>
+<li><a href="#transferring-to-the-main-function">Transferring to the main Function</a></li>
+</ul>
+</li>
+<li><a href="#summary">Summary</a></li>
+<li><a href="#references">References</a></li>
+</ul>
+<h2 id="loading-the-kernel">Loading the Kernel</h2>
+<p>Let me first review where the kernel was being loaded during the bootstrap phase.</p>
+<p>The kernel was read into memory at address <code>0x10000</code>, as shown below.</p>
+<p>After that, the program headers were loaded and the <code>entry()</code> function was called, transferring control to the kernel.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">bootmain</span>(<span style="color:var(--astro-code-token-keyword)">void</span>)
+{
+  <span style="color:var(--astro-code-token-keyword)">struct</span> elfhdr <span style="color:var(--astro-code-token-keyword)">*</span>elf;
+  <span style="color:var(--astro-code-token-keyword)">struct</span> proghdr <span style="color:var(--astro-code-token-keyword)">*</span>ph<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">*</span>eph;
+  <span style="color:var(--astro-code-token-keyword)">void</span><span style="color:var(--astro-code-token-function)"> (</span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-function)">entry)</span>(<span style="color:var(--astro-code-token-keyword)">void</span>);
+  uchar<span style="color:var(--astro-code-token-keyword)">*</span> pa;
+
+  elf <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">struct</span> elfhdr<span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">10000</span>;<span style="color:var(--astro-code-token-comment)">  // scratch space</span>
+
+  <span style="color:var(--astro-code-token-comment)">// Read 1st page off disk</span>
+  <span style="color:var(--astro-code-token-function)">readseg((uchar</span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-function)">)elf</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">4096</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-function)">)</span>;
+
+  <span style="color:var(--astro-code-token-comment)">// Is this an ELF executable?</span>
+  <span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-constant)">elf</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>magic <span style="color:var(--astro-code-token-keyword)">!=</span> ELF_MAGIC)
+    <span style="color:var(--astro-code-token-keyword)">return</span>;<span style="color:var(--astro-code-token-comment)">  // let bootasm.S handle error</span>
+
+  <span style="color:var(--astro-code-token-comment)">// Load each program segment (ignores ph flags).</span>
+  ph <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">struct</span> proghdr<span style="color:var(--astro-code-token-keyword)">*</span>)((uchar<span style="color:var(--astro-code-token-keyword)">*</span>)elf <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">elf</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>phoff);
+  eph <span style="color:var(--astro-code-token-keyword)">=</span> ph <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">elf</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>phnum;
+  <span style="color:var(--astro-code-token-keyword)">for</span>(; ph <span style="color:var(--astro-code-token-keyword)">&lt;</span> eph; ph<span style="color:var(--astro-code-token-keyword)">++</span>){
+    pa <span style="color:var(--astro-code-token-keyword)">=</span> (uchar<span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-constant)">ph</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>paddr;
+    <span style="color:var(--astro-code-token-function)">readseg(pa</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">ph</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">filesz</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">ph</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">off)</span>;
+    <span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-constant)">ph</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>memsz <span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-constant)">ph</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>filesz)
+      <span style="color:var(--astro-code-token-function)">stosb(pa </span><span style="color:var(--astro-code-token-keyword)">+</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">ph</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">filesz</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">ph</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">memsz </span><span style="color:var(--astro-code-token-keyword)">-</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">ph</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">filesz)</span>;
+  }
+
+  <span style="color:var(--astro-code-token-comment)">// Call the entry point from the ELF header.</span>
+  <span style="color:var(--astro-code-token-comment)">// Does not return!</span>
+  entry <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">void</span><span style="color:var(--astro-code-token-function)">(</span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-function)">)</span>(<span style="color:var(--astro-code-token-keyword)">void</span>))(<span style="color:var(--astro-code-token-constant)">elf</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>entry);
+  <span style="color:var(--astro-code-token-function)">entry()</span>;
+}
+</code></pre>
+<p>So this time I want to start by tracking down the <code>entry()</code> function.</p>
+<h2 id="building-the-kernel-program">Building the Kernel Program</h2>
+<p>Let me trace through how the kernel program is built.</p>
+<p>The final image file <code>xv6.img</code> is generated with the following commands.</p>
+<p><code>xv6.img</code> is produced by embedding <code>bootblock</code> and <code>kernel</code> into a <code>0x10000</code>-byte blank area.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">xv6.img:</span> <span style="color:var(--astro-code-token-string)">bootblock</span> <span style="color:var(--astro-code-token-string)">kernel</span>
+<span style="color:var(--astro-code-token-function)">dd</span> <span style="color:var(--astro-code-token-string)">if=/dev/zero</span> <span style="color:var(--astro-code-token-string)">of=xv6.img</span> <span style="color:var(--astro-code-token-string)">count=</span><span style="color:var(--astro-code-token-constant)">10000</span>
+<span style="color:var(--astro-code-token-function)">dd</span> <span style="color:var(--astro-code-token-string)">if=bootblock</span> <span style="color:var(--astro-code-token-string)">of=xv6.img</span> <span style="color:var(--astro-code-token-string)">conv=notrunc</span>
+<span style="color:var(--astro-code-token-function)">dd</span> <span style="color:var(--astro-code-token-string)">if=kernel</span> <span style="color:var(--astro-code-token-string)">of=xv6.img</span> <span style="color:var(--astro-code-token-string)">seek=</span><span style="color:var(--astro-code-token-constant)">1</span> <span style="color:var(--astro-code-token-string)">conv=notrunc</span>
+</code></pre>
+<p>We already traced <code>bootblock</code> in the previous article, so this time let's focus on <code>kernel</code>.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">kernel:</span> $(<span style="color:var(--astro-code-token-function)">OBJS</span>) <span style="color:var(--astro-code-token-string)">entry.o</span> <span style="color:var(--astro-code-token-string)">entryother</span> <span style="color:var(--astro-code-token-string)">initcode</span> <span style="color:var(--astro-code-token-string)">kernel.ld</span>
+$(<span style="color:var(--astro-code-token-function)">LD</span>) $(<span style="color:var(--astro-code-token-function)">LDFLAGS</span>) -T kernel.ld -o kernel entry.o $(<span style="color:var(--astro-code-token-function)">OBJS</span>) -b binary initcode entryother
+$(<span style="color:var(--astro-code-token-function)">OBJDUMP</span>) -S kernel <span style="color:var(--astro-code-token-keyword)">&gt;</span> kernel.asm
+$(<span style="color:var(--astro-code-token-function)">OBJDUMP</span>) -t kernel <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">sed</span> <span style="color:var(--astro-code-token-string-expression)">'1,/SYMBOL TABLE/d; s/ .* / /; /^$$/d'</span> <span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-string)">kernel.sym</span>
+</code></pre>
+<p>The dependencies for <code>kernel</code> are <code>$(OBJS) entry.o entryother initcode kernel.ld</code>.</p>
+<p>The list of <code>$(OBJS)</code> is quite long, so I will skip it. It includes kernel modules such as <code>main.o</code>.</p>
+<p>The last two lines only output the binary's disassembly and symbol information; the actual binary is built by the line <code>$(LD) $(LDFLAGS) -T kernel.ld -o kernel entry.o $(OBJS) -b binary initcode entryother</code>.</p>
+<p><code>LD</code> is used in the form <code>$(TOOLPREFIX)ld</code>, just like the <code>GCC</code> described in the previous article.</p>
+<p>Since we are not cross-compiling this time, the plain <code>ld</code> command is used.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">LD</span> <span style="color:var(--astro-code-token-string)">=</span> $(<span style="color:var(--astro-code-token-function)">TOOLPREFIX</span>)<span style="color:var(--astro-code-token-string)">ld</span>
+
+<span style="color:var(--astro-code-token-comment)"># FreeBSD ld wants ``elf_i386_fbsd''</span>
+<span style="color:var(--astro-code-token-function)">LDFLAGS</span> <span style="color:var(--astro-code-token-string)">+=</span> <span style="color:var(--astro-code-token-string)">-m</span> $(<span style="color:var(--astro-code-token-function)">shell</span> $(<span style="color:var(--astro-code-token-function)">LD</span>) <span style="color:var(--astro-code-token-string)">-V</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">grep</span> <span style="color:var(--astro-code-token-string)">elf_i386</span> <span style="color:var(--astro-code-token-keyword)">2&gt;</span><span style="color:var(--astro-code-token-string)">/dev/null</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">head</span> <span style="color:var(--astro-code-token-string)">-n</span> <span style="color:var(--astro-code-token-constant)">1</span>)
+</code></pre>
+<p><code>LDFLAGS</code> extracts <code>elf_i386</code> from the output of <code>ld -V</code> and passes it as the <code>-m elf_i386</code> option.</p>
+<p><code>ld -V</code> is the version-check command for <code>ld</code> with an option that lists the supported emulators.</p>
+<p>The actual command executed at build time looks like this:</p>
+<p>The <code>-T</code> option, like the <code>-c</code> option, reads link commands from a linker script (<code>kernel.ld</code>).</p>
+<p>The <code>-b</code> option specifies the binary format of the subsequently listed input object files; here <code>binary</code> is specified.</p>
+<p>The <code>initcode</code> and <code>entryother</code> that follow are binaries assembled from assembly files.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">ld</span> <span style="color:var(--astro-code-token-string)">-m</span> <span style="color:var(--astro-code-token-string)">elf_i386</span> <span style="color:var(--astro-code-token-string)">-T</span> <span style="color:var(--astro-code-token-string)">kernel.ld</span> <span style="color:var(--astro-code-token-string)">-o</span> <span style="color:var(--astro-code-token-string)">kernel</span> \
+entry.o <span style="color:var(--astro-code-token-string)">bio.o</span> <span style="color:var(--astro-code-token-string)">console.o</span> <span style="color:var(--astro-code-token-string)">exec.o</span> <span style="color:var(--astro-code-token-string)">file.o</span> <span style="color:var(--astro-code-token-string)">fs.o</span> <span style="color:var(--astro-code-token-string)">ide.o</span> <span style="color:var(--astro-code-token-string)">ioapic.o</span> <span style="color:var(--astro-code-token-string)">kalloc.o</span> <span style="color:var(--astro-code-token-string)">kbd.o</span> <span style="color:var(--astro-code-token-string)">lapic.o</span> <span style="color:var(--astro-code-token-string)">log.o</span> <span style="color:var(--astro-code-token-string)">main.o</span> <span style="color:var(--astro-code-token-string)">mp.o</span> <span style="color:var(--astro-code-token-string)">picirq.o</span> <span style="color:var(--astro-code-token-string)">pipe.o</span> <span style="color:var(--astro-code-token-string)">proc.o</span> <span style="color:var(--astro-code-token-string)">sleeplock.o</span> <span style="color:var(--astro-code-token-string)">spinlock.o</span> <span style="color:var(--astro-code-token-string)">string.o</span> <span style="color:var(--astro-code-token-string)">swtch.o</span> <span style="color:var(--astro-code-token-string)">syscall.o</span> <span style="color:var(--astro-code-token-string)">sysfile.o</span> <span style="color:var(--astro-code-token-string)">sysproc.o</span> <span style="color:var(--astro-code-token-string)">trapasm.o</span> <span style="color:var(--astro-code-token-string)">trap.o</span> <span style="color:var(--astro-code-token-string)">uart.o</span> <span style="color:var(--astro-code-token-string)">vectors.o</span> <span style="color:var(--astro-code-token-string)">vm.o</span>  \
+-b <span style="color:var(--astro-code-token-string)">binary</span> <span style="color:var(--astro-code-token-string)">initcode</span> <span style="color:var(--astro-code-token-string)">entryother</span>
+</code></pre>
+<p>Reference: <a href="https://ftp.gnu.org/old-gnu/Manuals/ld-2.9.1/html_node/ld_3.html">LD, the GNU linker - Options</a></p>
+<p>Next, let's look inside the linker script <code>kernel.ld</code>.</p>
+<h3 id="linker-script">Linker Script</h3>
+<p>First, what is a linker script? It is a file that specifies the memory layout of objects when the linker links object files to produce an executable.</p>
+<p>Normally the linker's built-in default linker script is used, so you do not need to specify one explicitly.</p>
+<p>Incidentally, the default linker script built into the linker can be printed by running <code>ld</code> with the <code>--verbose</code> option.</p>
+<p>However, for programs like an OS or embedded systems where the general-purpose OS management facilities are unavailable, a custom linker script must be configured.</p>
+<p>Reference: <a href="https://sourceware.org/binutils/docs/ld/Scripts.html#Scripts">Scripts (LD)</a></p>
+<p>Reference: <a href="https://sourceware.org/binutils/docs/ld/Basic-Script-Concepts.html">Basic Script Concepts (LD)</a></p>
+<p>Reference: <a href="https://www.computex.co.jp/article/use_gcc_1.htm">GNU Cを使いこなそう | 株式会社コンピューテックス</a></p>
+<p>The full linker script used to build the xv6 OS kernel is as follows.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">/* Simple linker script for the JOS kernel.</span>
+<span style="color:var(--astro-code-token-comment)">   See the GNU ld 'info' manual ("info ld") to learn the syntax. */</span>
+
+<span style="color:var(--astro-code-token-function)">OUTPUT_FORMAT</span>(<span style="color:var(--astro-code-token-string-expression)">"elf32-i386"</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-string-expression)">"elf32-i386"</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-string-expression)">"elf32-i386"</span>)
+<span style="color:var(--astro-code-token-function)">OUTPUT_ARCH</span>(i386)
+<span style="color:var(--astro-code-token-function)">ENTRY</span>(_start)
+
+SECTIONS
+{
+<span style="color:var(--astro-code-token-comment)">/* Link the kernel at this address: "." means the current address */</span>
+<span style="color:var(--astro-code-token-comment)">        /* Must be equal to KERNLINK */</span>
+. <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">80100000</span>;
+
+.text : <span style="color:var(--astro-code-token-function)">AT(</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">100000</span><span style="color:var(--astro-code-token-function)">)</span> {
+<span style="color:var(--astro-code-token-keyword)">*</span>(.<span style="color:var(--astro-code-token-constant)">text </span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">stub </span><span style="color:var(--astro-code-token-punctuation)">.</span>text.<span style="color:var(--astro-code-token-keyword)">*</span> .<span style="color:var(--astro-code-token-constant)">gnu</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">linkonce</span><span style="color:var(--astro-code-token-punctuation)">.</span>t.<span style="color:var(--astro-code-token-keyword)">*</span>)
+}
+
+<span style="color:var(--astro-code-token-function)">PROVIDE(etext </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-function)"> .)</span>;<span style="color:var(--astro-code-token-comment)">/* Define the 'etext' symbol to this value */</span>
+
+.rodata : {
+<span style="color:var(--astro-code-token-keyword)">*</span>(.<span style="color:var(--astro-code-token-constant)">rodata </span><span style="color:var(--astro-code-token-punctuation)">.</span>rodata.<span style="color:var(--astro-code-token-keyword)">*</span> .<span style="color:var(--astro-code-token-constant)">gnu</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">linkonce</span><span style="color:var(--astro-code-token-punctuation)">.</span>r.<span style="color:var(--astro-code-token-keyword)">*</span>)
+}
+
+<span style="color:var(--astro-code-token-comment)">/* Include debugging information in kernel memory */</span>
+.stab : {
+<span style="color:var(--astro-code-token-function)">PROVIDE(__STAB_BEGIN__ </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-function)"> .)</span>;
+<span style="color:var(--astro-code-token-keyword)">*</span>(.stab);
+<span style="color:var(--astro-code-token-function)">PROVIDE(__STAB_END__ </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-function)"> .)</span>;
+}
+
+.stabstr : {
+<span style="color:var(--astro-code-token-function)">PROVIDE(__STABSTR_BEGIN__ </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-function)"> .)</span>;
+<span style="color:var(--astro-code-token-keyword)">*</span>(.stabstr);
+<span style="color:var(--astro-code-token-function)">PROVIDE(__STABSTR_END__ </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-function)"> .)</span>;
+}
+
+<span style="color:var(--astro-code-token-comment)">/* Adjust the address for the data segment to the next page */</span>
+. <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">ALIGN(</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">1000</span><span style="color:var(--astro-code-token-function)">)</span>;
+
+<span style="color:var(--astro-code-token-comment)">/* Conventionally, Unix linkers provide pseudo-symbols</span>
+<span style="color:var(--astro-code-token-comment)"> * etext, edata, and end, at the end of the text, data, and bss.</span>
+<span style="color:var(--astro-code-token-comment)"> * For the kernel mapping, we need the address at the beginning</span>
+<span style="color:var(--astro-code-token-comment)"> * of the data section, but that's not one of the conventional</span>
+<span style="color:var(--astro-code-token-comment)"> * symbols, because the convention started before there was a</span>
+<span style="color:var(--astro-code-token-comment)"> * read-only rodata section between text and data. */</span>
+<span style="color:var(--astro-code-token-function)">PROVIDE(data </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-function)"> .)</span>;
+
+<span style="color:var(--astro-code-token-comment)">/* The data segment */</span>
+.data : {
+<span style="color:var(--astro-code-token-keyword)">*</span>(.data)
+}
+
+<span style="color:var(--astro-code-token-function)">PROVIDE(edata </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-function)"> .)</span>;
+
+.bss : {
+<span style="color:var(--astro-code-token-keyword)">*</span>(.bss)
+}
+
+<span style="color:var(--astro-code-token-function)">PROVIDE(end </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-function)"> .)</span>;
+
+<span style="color:var(--astro-code-token-keyword)">/</span>DISCARD<span style="color:var(--astro-code-token-keyword)">/</span> : {
+<span style="color:var(--astro-code-token-keyword)">*</span>(.<span style="color:var(--astro-code-token-constant)">eh_frame </span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">note</span><span style="color:var(--astro-code-token-punctuation)">.</span>GNU<span style="color:var(--astro-code-token-keyword)">-</span>stack)
+}
+}
+</code></pre>
+<h3 id="linker-script-structure">Linker Script Structure</h3>
+<p>The minimum required element in a linker script is the <code>SECTIONS</code> element.</p>
+<p>A <code>MEMORY</code> element is often defined, but it is not required.</p>
+<p>The <code>SECTIONS</code> element defines sections and places them at arbitrary addresses.</p>
+<p>Both physical addresses and virtual addresses can be defined for these addresses.</p>
+<p>Reference: <a href="https://www.computex.co.jp/article/use_gcc_1.htm">Mastering GNU C | Computex Co., Ltd.</a></p>
+<p>Reference: <a href="http://blueeyes.sakura.ne.jp/2018/10/31/1676/">リンカスクリプトの書き方</a></p>
+<p>The simplest linker script with only the <code>SECTIONS</code> element looks like the following example.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">SECTIONS
+{
+  . <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">10000</span>;
+  .text : { <span style="color:var(--astro-code-token-keyword)">*</span>(.text) }
+  . <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">8000000</span>;
+  .data : { <span style="color:var(--astro-code-token-keyword)">*</span>(.data) }
+  .bss : { <span style="color:var(--astro-code-token-keyword)">*</span>(.bss) }
+}
+</code></pre>
+<p>Reference: <a href="https://sourceware.org/binutils/docs/ld/Simple-Example.html">Simple Example (LD)</a></p>
+<p>In the xv6 OS linker script, the following sections are defined:</p>
+<ul>
+<li><code>.text</code> : Where the executable binary is placed. Typically read/execute permission only.</li>
+<li><code>.rodata</code> : Where read-only data is placed.</li>
+<li><code>.stab</code> : Where an array of fixed-length structures called stabs is placed.</li>
+<li><code>.stabstr</code> : Where variable-length strings referenced from stabs are placed.</li>
+<li><code>.data</code> : Where readable and writable data is placed.</li>
+<li><code>.bss</code> : Where block starting symbols (objects that are declared but have not yet been assigned a value) are placed.</li>
+</ul>
+<p>Reference: <a href="https://opensource.apple.com/source/gdb/gdb-292/doc/stabs.html/stabs_13.html">STABS - Using Stabs in Their Own Sections</a></p>
+<p>Reference: <a href="https://doc.ecoscentric.com/gnutools/doc/stabs/Stab-Section-Basics.html">STABS: Stab Section Basics</a></p>
+<p>Reference: <a href="https://en.wikipedia.org/wiki/.bss">.bss - Wikipedia</a></p>
+<p>Let me now walk through the contents of the linker script in order.</p>
+<h3 id="defining-the-entry-point">Defining the Entry Point</h3>
+<p>Looking at the first lines of the linker script, three things are defined.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">/* Simple linker script for the JOS kernel.</span>
+<span style="color:var(--astro-code-token-comment)">   See the GNU ld 'info' manual ("info ld") to learn the syntax. */</span>
+
+<span style="color:var(--astro-code-token-function)">OUTPUT_FORMAT</span>(<span style="color:var(--astro-code-token-string-expression)">"elf32-i386"</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-string-expression)">"elf32-i386"</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-string-expression)">"elf32-i386"</span>)
+<span style="color:var(--astro-code-token-function)">OUTPUT_ARCH</span>(i386)
+<span style="color:var(--astro-code-token-function)">ENTRY</span>(_start)
+</code></pre>
+<p><code>OUTPUT_FORMAT</code> defines the format of the output binary.</p>
+<p><code>OUTPUT_ARCH</code> specifies the architecture that the output binary targets.</p>
+<p><code>ENTRY</code> specifies the symbol name of the function that will be executed first.</p>
+<p>Reference: <a href="https://sourceware.org/binutils/docs/ld/Entry-Point.html">Entry Point (LD)</a></p>
+<p>The <code>_start</code> specified here is defined in <code>entry.S</code> as follows.</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-assembly"><span style="color:var(--astro-code-token-comment)"># By convention, the _start symbol specifies the ELF entry point.</span>
+<span style="color:var(--astro-code-token-comment)"># Since we haven't set up virtual memory yet, our entry point is</span>
+<span style="color:var(--astro-code-token-comment)"># the physical address of 'entry'.</span>
+.globl _start
+_start = V2P_WO(entry)
+
+<span style="color:var(--astro-code-token-comment)"># Entering xv6 on boot processor, with paging off.</span>
+.globl entry
+<span style="color:var(--astro-code-token-function)">entry</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+ <span style="color:var(--astro-code-token-comment)"> # Turn on page size extension for 4Mbyte pages</span>
+  movl    %<span style="color:var(--astro-code-token-constant)">cr4</span>, %<span style="color:var(--astro-code-token-constant)">eax</span>
+  orl     $(CR4_PSE), %<span style="color:var(--astro-code-token-constant)">eax</span>
+  movl    %<span style="color:var(--astro-code-token-constant)">eax</span>, %<span style="color:var(--astro-code-token-constant)">cr4</span>
+ <span style="color:var(--astro-code-token-comment)"> # Set page directory</span>
+  movl    $(V2P_WO(entrypgdir)), %<span style="color:var(--astro-code-token-constant)">eax</span>
+  movl    %<span style="color:var(--astro-code-token-constant)">eax</span>, %<span style="color:var(--astro-code-token-constant)">cr3</span>
+ <span style="color:var(--astro-code-token-comment)"> # Turn on paging.</span>
+  movl    %<span style="color:var(--astro-code-token-constant)">cr0</span>, %<span style="color:var(--astro-code-token-constant)">eax</span>
+  orl     $(CR0_PG|CR0_WP), %<span style="color:var(--astro-code-token-constant)">eax</span>
+  movl    %<span style="color:var(--astro-code-token-constant)">eax</span>, %<span style="color:var(--astro-code-token-constant)">cr0</span>
+
+ <span style="color:var(--astro-code-token-comment)"> # Set up the stack pointer.</span>
+  movl $(stack + KSTACKSIZE), %<span style="color:var(--astro-code-token-constant)">esp</span>
+
+ <span style="color:var(--astro-code-token-comment)"> # Jump to main(), and switch to executing at</span>
+ <span style="color:var(--astro-code-token-comment)"> # high addresses. The indirect call is needed because</span>
+ <span style="color:var(--astro-code-token-comment)"> # the assembler produces a PC-relative instruction</span>
+ <span style="color:var(--astro-code-token-comment)"> # for a direct jump.</span>
+  <span style="color:var(--astro-code-token-keyword)">mov</span> $main, %<span style="color:var(--astro-code-token-constant)">eax</span>
+  <span style="color:var(--astro-code-token-keyword)">jmp</span> *%<span style="color:var(--astro-code-token-constant)">eax</span>
+
+.comm stack, KSTACKSIZE
+</code></pre>
+<p>The details of <code>entry.S</code> will be described later.</p>
+<p>Reference: <a href="https://yohei.codes/ja/post/xv6-memory-1/#kernelld">xv6: OSはどうメモリを参照、管理するのか（前編） - yohei.codes</a></p>
+<h3 id="sections-defining-the-text-section">SECTIONS: Defining the text Section</h3>
+<p>First, let's look at the part that defines the text section.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">/* Link the kernel at this address: "." means the current address */</span>
+<span style="color:var(--astro-code-token-comment)">/* Must be equal to KERNLINK */</span>
+. <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">80100000</span>;
+
+.text : <span style="color:var(--astro-code-token-function)">AT</span>(<span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">100000</span>) {
+<span style="color:var(--astro-code-token-keyword)">*</span>(.<span style="color:var(--astro-code-token-constant)">text </span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">stub </span><span style="color:var(--astro-code-token-punctuation)">.</span>text.<span style="color:var(--astro-code-token-keyword)">*</span> .<span style="color:var(--astro-code-token-constant)">gnu</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">linkonce</span><span style="color:var(--astro-code-token-punctuation)">.</span>t.<span style="color:var(--astro-code-token-keyword)">*</span>)
+}
+
+<span style="color:var(--astro-code-token-function)">PROVIDE</span>(etext <span style="color:var(--astro-code-token-keyword)">=</span> .);<span style="color:var(--astro-code-token-comment)">/* Define the 'etext' symbol to this value */</span>
+</code></pre>
+<p>The first line, <code>. = 0x80100000;</code>, sets the value of the special symbol <code>.</code>.</p>
+<p>This is used as the location counter.</p>
+<p>Sections defined afterward start at the address pointed to by the location counter.</p>
+<p>When a section is defined, the location counter is incremented by that section's size.</p>
+<p>Reference: <a href="https://sourceware.org/binutils/docs/ld/Simple-Example.html">Simple Example (LD)</a></p>
+<p>In xv6 OS, the initial value of the location counter is set to <code>0x80100000</code>.</p>
+<p>This means that the instruction addresses in the binary produced by the linker start from <code>0x80100000</code>.</p>
+<p>Section definitions use the following structure:</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">section [address] [(type)] :
+  [<span style="color:var(--astro-code-token-function)">AT</span>(lma)]
+  [<span style="color:var(--astro-code-token-function)">ALIGN</span>(section_align) <span style="color:var(--astro-code-token-keyword)">|</span> ALIGN_WITH_INPUT]
+  [<span style="color:var(--astro-code-token-function)">SUBALIGN</span>(subsection_align)]
+  [constraint]
+  {
+    output<span style="color:var(--astro-code-token-keyword)">-</span>section<span style="color:var(--astro-code-token-keyword)">-</span>command
+    output<span style="color:var(--astro-code-token-keyword)">-</span>section<span style="color:var(--astro-code-token-keyword)">-</span>command
+    …
+  } [<span style="color:var(--astro-code-token-keyword)">&gt;</span>region] [AT<span style="color:var(--astro-code-token-keyword)">&gt;</span>lma_region] [:phdr :phdr …] [<span style="color:var(--astro-code-token-keyword)">=</span>fillexp] [<span style="color:var(--astro-code-token-punctuation)">,</span>]
+</code></pre>
+<p>Reference: <a href="https://sourceware.org/binutils/docs/ld/Output-Section-Description.html">Output Section Description (LD)</a></p>
+<p><code>AT(0x100000)</code> defines the load address of the section as <code>0x100000</code>.</p>
+<p>Reference: <a href="https://ftp.gnu.org/old-gnu/Manuals/ld-2.9.1/html_node/ld_21.html">Using LD, the GNU linker - Section Options</a></p>
+<p>To be honest, I had no idea at all what <code>*(.text .stub .text.* .gnu.linkonce.t.*)</code> was doing, but it appears to be a line that defines the contents of the section.</p>
+<p>There are several ways to define the contents, but the basic form is <code>filename(symbol)</code>.</p>
+<p>Multiple definitions can span multiple lines.</p>
+<p>When <code>*</code> is used in place of a filename, as in <code>*()</code>, all object files provided at link time are targeted.</p>
+<p>In other words, <code>*(.text .stub .text.* .gnu.linkonce.t.*)</code> is an instruction telling the linker to place the data from the <code>.text .stub .text.* .gnu.linkonce.t.*</code> sections of each input object file into the <code>.text</code> section of the output executable.</p>
+<p>Reference: <a href="https://ftp.gnu.org/old-gnu/Manuals/ld-2.9.1/html_node/ld_19.html#SEC19">Using LD, the GNU linker - Section Placement</a></p>
+<p>Files such as <code>entry.o</code> and <code>bio.o</code> given as linker inputs are all compiled as 32-bit ELF format, so each of them has a header and a <code>.text</code> section.</p>
+<p>That is why the definition above is needed — to merge them all into a single executable.</p>
+<p>Once the <code>.text</code> section definition is complete, we need to define <code>etext</code> to mark the end of the segment.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-function)">PROVIDE</span>(etext <span style="color:var(--astro-code-token-keyword)">=</span> .);<span style="color:var(--astro-code-token-comment)">/* Define the 'etext' symbol to this value */</span>
+</code></pre>
+<p>Reference: <a href="https://linuxjm.osdn.jp/html/LDP_man-pages/man3/end.3.html">Man page of END</a></p>
+<p>Here, <code>PROVIDE</code> is used to set <code>etext</code> at the current location.</p>
+<p><code>PROVIDE</code> is a directive that creates a symbol only when that symbol is undefined in the code.</p>
+<p>Reference: <a href="https://sourceware.org/binutils/docs/ld/PROVIDE.html">PROVIDE (LD)</a></p>
+<h3 id="sections-defining-the-rodata-section">SECTIONS: Defining the rodata Section</h3>
+<p>Next, the <code>.rodata</code> section is defined.</p>
+<p><code>rodata</code> stands for Read Only Data.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">.rodata : {
+<span style="color:var(--astro-code-token-keyword)">*</span>(.<span style="color:var(--astro-code-token-constant)">rodata </span><span style="color:var(--astro-code-token-punctuation)">.</span>rodata.<span style="color:var(--astro-code-token-keyword)">*</span> .<span style="color:var(--astro-code-token-constant)">gnu</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">linkonce</span><span style="color:var(--astro-code-token-punctuation)">.</span>r.<span style="color:var(--astro-code-token-keyword)">*</span>)
+}
+</code></pre>
+<p>The linker definition uses the same syntax as the <code>.text</code> section, so I will skip the explanation.</p>
+<h3 id="sections-defining-the-stab-and-stabstr-sections">SECTIONS: Defining the stab and stabstr Sections</h3>
+<p>Next, the debug-purpose <code>stab</code> sections are defined.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">/* Include debugging information in kernel memory */</span>
+.stab : {
+<span style="color:var(--astro-code-token-function)">PROVIDE(__STAB_BEGIN__ </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-function)"> .)</span>;
+<span style="color:var(--astro-code-token-keyword)">*</span>(.stab);
+<span style="color:var(--astro-code-token-function)">PROVIDE(__STAB_END__ </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-function)"> .)</span>;
+}
+
+.stabstr : {
+<span style="color:var(--astro-code-token-function)">PROVIDE(__STABSTR_BEGIN__ </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-function)"> .)</span>;
+<span style="color:var(--astro-code-token-keyword)">*</span>(.stabstr);
+<span style="color:var(--astro-code-token-function)">PROVIDE(__STABSTR_END__ </span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-function)"> .)</span>;
+}
+</code></pre>
+<p><code>ld</code> does not create sections whose defined contents turn out to be empty.</p>
+<p>In the default code, each binary does not have a <code>.stab</code> section, so there was no <code>.stab</code> section in <code>kernel</code> either.</p>
+<p>However, I confirmed that adding <code>-gstabs</code> to the gcc compile options defined in the Makefile causes a <code>.stab</code> section to be created, and that section then appears in the linked <code>kernel</code> as well.</p>
+<h3 id="sections-defining-the-data-section">SECTIONS: Defining the data Section</h3>
+<p>The <code>.data</code> section holds readable and writable data.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">/* Adjust the address for the data segment to the next page */</span>
+. <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">ALIGN</span>(<span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">1000</span>);
+
+<span style="color:var(--astro-code-token-comment)">/* Conventionally, Unix linkers provide pseudo-symbols</span>
+<span style="color:var(--astro-code-token-comment)">* etext, edata, and end, at the end of the text, data, and bss.</span>
+<span style="color:var(--astro-code-token-comment)">* For the kernel mapping, we need the address at the beginning</span>
+<span style="color:var(--astro-code-token-comment)">* of the data section, but that's not one of the conventional</span>
+<span style="color:var(--astro-code-token-comment)">* symbols, because the convention started before there was a</span>
+<span style="color:var(--astro-code-token-comment)">* read-only rodata section between text and data. */</span>
+<span style="color:var(--astro-code-token-function)">PROVIDE</span>(data <span style="color:var(--astro-code-token-keyword)">=</span> .);
+
+<span style="color:var(--astro-code-token-comment)">/* The data segment */</span>
+.data : {
+<span style="color:var(--astro-code-token-keyword)">*</span>(.data)
+}
+
+<span style="color:var(--astro-code-token-function)">PROVIDE</span>(edata <span style="color:var(--astro-code-token-keyword)">=</span> .);
+</code></pre>
+<p>First, the line <code>. = ALIGN(0x1000);</code> aligns the current location to a <code>0x1000</code> boundary.</p>
+<p>This line is not assigning a specific address to the location counter like <code>. = 0x80100000;</code> did earlier.</p>
+<p>Instead, <code>ALIGN</code> aligns the current location to the boundary of the specified value, starting from the current location at the time <code>ALIGN</code> is executed.</p>
+<p>Looking at the actual generated <code>kernel</code> binary, we can see that the binary data was continuous up to <code>0x80107aa9</code>, and then the starting address of the <code>.data</code> section becomes <code>0x80108000</code>.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">objdump</span> <span style="color:var(--astro-code-token-string)">-D</span> <span style="color:var(--astro-code-token-string)">kernel</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">grep</span> <span style="color:var(--astro-code-token-string)">-5</span> <span style="color:var(--astro-code-token-string-expression)">"Disassembly of section .data:"</span>
+<span style="color:var(--astro-code-token-function)">80107aa6:67</span> <span style="color:var(--astro-code-token-string)">6e</span>                <span style="color:var(--astro-code-token-string)">outsb</span>  <span style="color:var(--astro-code-token-string)">%ds:</span>(<span style="color:var(--astro-code-token-function)">%si</span>)<span style="color:var(--astro-code-token-string)">,</span>(<span style="color:var(--astro-code-token-function)">%dx</span>)
+<span style="color:var(--astro-code-token-function)">80107aa8:65</span>                   <span style="color:var(--astro-code-token-string)">gs</span>
+<span style="color:var(--astro-code-token-function)">80107aa9:64</span>                   <span style="color:var(--astro-code-token-string)">fs</span>
+<span style="color:var(--astro-code-token-function)">...</span>
+
+<span style="color:var(--astro-code-token-function)">Disassembly</span> <span style="color:var(--astro-code-token-string)">of</span> <span style="color:var(--astro-code-token-string)">section</span> <span style="color:var(--astro-code-token-string)">.data:</span>
+
+<span style="color:var(--astro-code-token-function)">80108000</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">ctlma</span>p<span style="color:var(--astro-code-token-keyword)">&gt;</span><span style="color:var(--astro-code-token-string)">:</span>
+<span style="color:var(--astro-code-token-function)">...</span>
+<span style="color:var(--astro-code-token-function)">80108010:11</span> <span style="color:var(--astro-code-token-constant)">17</span>                <span style="color:var(--astro-code-token-string)">adc</span>    <span style="color:var(--astro-code-token-string)">%edx,</span>(<span style="color:var(--astro-code-token-function)">%edi</span>)
+<span style="color:var(--astro-code-token-function)">80108012:05</span> <span style="color:var(--astro-code-token-constant)">12</span> <span style="color:var(--astro-code-token-constant)">14</span> <span style="color:var(--astro-code-token-constant)">19</span> <span style="color:var(--astro-code-token-constant)">15</span>       <span style="color:var(--astro-code-token-string)">add</span>    $0x15191412<span style="color:var(--astro-code-token-string)">,%eax</span>
+</code></pre>
+<p>This is the result of aligning to the <code>0x1000</code> boundary from the point where the current location counter had been incremented to <code>0x80107aaa</code>.</p>
+<p>Reference: <a href="https://ftp.gnu.org/old-gnu/Manuals/ld-2.9.1/html_node/ld_14.html#IDX239">Using LD, the GNU linker - Arithmetic Functions</a></p>
+<p>The rest of the definitions are the same as those already covered, so I will skip them.</p>
+<h3 id="sections-defining-the-bss-section">SECTIONS: Defining the bss Section</h3>
+<p>The <code>.bss</code> section is defined as follows.</p>
+<p>This is the same as what we have already seen, so I will skip the explanation.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-function)">PROVIDE</span>(edata <span style="color:var(--astro-code-token-keyword)">=</span> .);
+.bss : {
+<span style="color:var(--astro-code-token-keyword)">*</span>(.bss)
+}
+<span style="color:var(--astro-code-token-function)">PROVIDE</span>(end <span style="color:var(--astro-code-token-keyword)">=</span> .);
+</code></pre>
+<h3 id="sections-discard">SECTIONS: DISCARD</h3>
+<p>Sections listed under <code>/DISCARD/</code> are not linked into the generated object.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">/</span>DISCARD<span style="color:var(--astro-code-token-keyword)">/</span> : {
+<span style="color:var(--astro-code-token-keyword)">*</span>(.<span style="color:var(--astro-code-token-constant)">eh_frame </span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">note</span><span style="color:var(--astro-code-token-punctuation)">.</span>GNU<span style="color:var(--astro-code-token-keyword)">-</span>stack)
+}
+</code></pre>
+<p><code>.eh_frame</code> is a section generated by gcc that stores information for obtaining a stack backtrace.</p>
+<p><code>.note.GNU-stack</code> is used in Linux object files to declare stack attributes.</p>
+<h2 id="kernel-entry-point">Kernel Entry Point</h2>
+<p>Next, let's look at the <code>_start</code> function that was defined as the kernel's entry point at link time.</p>
+<p>The <code>entry.S</code> file where <code>_start</code> is defined contains the following code.</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-assembly"><span style="color:var(--astro-code-token-comment)"># The xv6 kernel starts executing in this file. This file is linked with</span>
+<span style="color:var(--astro-code-token-comment)"># the kernel C code, so it can refer to kernel symbols such as main().</span>
+<span style="color:var(--astro-code-token-comment)"># The boot block (bootasm.S and bootmain.c) jumps to entry below.</span>
+        
+<span style="color:var(--astro-code-token-comment)"># Multiboot header, for multiboot boot loaders like GNU Grub.</span>
+<span style="color:var(--astro-code-token-comment)"># http://www.gnu.org/software/grub/manual/multiboot/multiboot.html</span>
+<span style="color:var(--astro-code-token-comment)">#</span>
+<span style="color:var(--astro-code-token-comment)"># Using GRUB 2, you can boot xv6 from a file stored in a</span>
+<span style="color:var(--astro-code-token-comment)"># Linux file system by copying kernel or kernelmemfs to /boot</span>
+<span style="color:var(--astro-code-token-comment)"># and then adding this menu entry:</span>
+<span style="color:var(--astro-code-token-comment)">#</span>
+<span style="color:var(--astro-code-token-comment)"># menuentry "xv6" {</span>
+<span style="color:var(--astro-code-token-comment)"># insmod ext2</span>
+<span style="color:var(--astro-code-token-comment)"># set root='(hd0,msdos1)'</span>
+<span style="color:var(--astro-code-token-comment)"># set kernel='/boot/kernel'</span>
+<span style="color:var(--astro-code-token-comment)"># echo "Loading ${kernel}..."</span>
+<span style="color:var(--astro-code-token-comment)"># multiboot ${kernel} ${kernel}</span>
+<span style="color:var(--astro-code-token-comment)"># boot</span>
+<span style="color:var(--astro-code-token-comment)"># }</span>
+
+#<span style="color:var(--astro-code-token-keyword)">include</span> <span style="color:var(--astro-code-token-string-expression)">"asm.h"</span>
+#<span style="color:var(--astro-code-token-keyword)">include</span> <span style="color:var(--astro-code-token-string-expression)">"memlayout.h"</span>
+#<span style="color:var(--astro-code-token-keyword)">include</span> <span style="color:var(--astro-code-token-string-expression)">"mmu.h"</span>
+#<span style="color:var(--astro-code-token-keyword)">include</span> <span style="color:var(--astro-code-token-string-expression)">"param.h"</span>
+
+<span style="color:var(--astro-code-token-comment)"># Multiboot header.  Data to direct multiboot loader.</span>
+.p2align <span style="color:var(--astro-code-token-constant)">2</span>
+.text
+.globl multiboot_header
+<span style="color:var(--astro-code-token-function)">multiboot_header</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+  #<span style="color:var(--astro-code-token-keyword)">define</span> magic 0x1badb002
+  #<span style="color:var(--astro-code-token-keyword)">define</span> flags 0
+  .long magic
+  .long <span style="color:var(--astro-code-token-constant)">flags</span>
+  .long (-magic-<span style="color:var(--astro-code-token-constant)">flags</span>)
+
+<span style="color:var(--astro-code-token-comment)"># By convention, the _start symbol specifies the ELF entry point.</span>
+<span style="color:var(--astro-code-token-comment)"># Since we haven't set up virtual memory yet, our entry point is</span>
+<span style="color:var(--astro-code-token-comment)"># the physical address of 'entry'.</span>
+.globl _start
+_start = V2P_WO(entry)
+
+<span style="color:var(--astro-code-token-comment)"># Entering xv6 on boot processor, with paging off.</span>
+.globl entry
+<span style="color:var(--astro-code-token-function)">entry</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+ <span style="color:var(--astro-code-token-comment)"> # Turn on page size extension for 4Mbyte pages</span>
+  movl    %<span style="color:var(--astro-code-token-constant)">cr4</span>, %<span style="color:var(--astro-code-token-constant)">eax</span>
+  orl     $(CR4_PSE), %<span style="color:var(--astro-code-token-constant)">eax</span>
+  movl    %<span style="color:var(--astro-code-token-constant)">eax</span>, %<span style="color:var(--astro-code-token-constant)">cr4</span>
+ <span style="color:var(--astro-code-token-comment)"> # Set page directory</span>
+  movl    $(V2P_WO(entrypgdir)), %<span style="color:var(--astro-code-token-constant)">eax</span>
+  movl    %<span style="color:var(--astro-code-token-constant)">eax</span>, %<span style="color:var(--astro-code-token-constant)">cr3</span>
+ <span style="color:var(--astro-code-token-comment)"> # Turn on paging.</span>
+  movl    %<span style="color:var(--astro-code-token-constant)">cr0</span>, %<span style="color:var(--astro-code-token-constant)">eax</span>
+  orl     $(CR0_PG|CR0_WP), %<span style="color:var(--astro-code-token-constant)">eax</span>
+  movl    %<span style="color:var(--astro-code-token-constant)">eax</span>, %<span style="color:var(--astro-code-token-constant)">cr0</span>
+
+ <span style="color:var(--astro-code-token-comment)"> # Set up the stack pointer.</span>
+  movl $(stack + KSTACKSIZE), %<span style="color:var(--astro-code-token-constant)">esp</span>
+
+ <span style="color:var(--astro-code-token-comment)"> # Jump to main(), and switch to executing at</span>
+ <span style="color:var(--astro-code-token-comment)"> # high addresses. The indirect call is needed because</span>
+ <span style="color:var(--astro-code-token-comment)"> # the assembler produces a PC-relative instruction</span>
+ <span style="color:var(--astro-code-token-comment)"> # for a direct jump.</span>
+  <span style="color:var(--astro-code-token-keyword)">mov</span> $main, %<span style="color:var(--astro-code-token-constant)">eax</span>
+  <span style="color:var(--astro-code-token-keyword)">jmp</span> *%<span style="color:var(--astro-code-token-constant)">eax</span>
+
+.comm stack, KSTACKSIZE
+</code></pre>
+<h3 id="multiboot-header">Multiboot Header</h3>
+<p>Reading through <code>entry.S</code> from the top, we find the following code.</p>
+<p>First, <code>.p2align 2</code> on the first line aligns the binary to a 4-byte boundary.</p>
+<p>Reference: <a href="https://sourceware.org/binutils/docs/as/P2align.html#P2align">P2align (Using as)</a></p>
+<p>Reference: <a href="https://stackoverflow.com/questions/21546946/what-does-p2align-do-in-asm-code">gcc - What does .p2align do in asm code? - Stack Overflow</a></p>
+<p>Immediately under the <code>.text</code> directive, <code>multiboot_header</code> is defined.</p>
+<p>Here, the multiboot header is defined to support the multiboot specification.</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-assembly"><span style="color:var(--astro-code-token-comment)"># Multiboot header.  Data to direct multiboot loader.</span>
+.p2align <span style="color:var(--astro-code-token-constant)">2</span>
+.text
+.globl multiboot_header
+<span style="color:var(--astro-code-token-function)">multiboot_header</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+  #<span style="color:var(--astro-code-token-keyword)">define</span> magic 0x1badb002
+  #<span style="color:var(--astro-code-token-keyword)">define</span> flags 0
+  .long magic
+  .long <span style="color:var(--astro-code-token-constant)">flags</span>
+  .long (-magic-<span style="color:var(--astro-code-token-constant)">flags</span>)
+</code></pre>
+<p>The multiboot specification standardizes how a bootloader loads an x86 operating system kernel.</p>
+<p>In the <a href="https://yukituna.com/3850/">previous article</a>, I examined the xv6 OS bootloader code; if you want to boot the xv6 OS kernel with GRUB, for example, the kernel must comply with this multiboot specification.</p>
+<p>Bootloaders such as GRUB are adopted as the standard in Linux systems and others. (GRUB2 is normally used.)</p>
+<p>Reference: <a href="https://wiki2th.com/ja/Multiboot_Specification">マルチブート仕様</a></p>
+<p>Reference: <a href="https://wocota.hatenadiary.org/entry/20090607/1244389534">GRUBでOSを起動する - OSのようなもの</a></p>
+<p>Reference: <a href="https://inaz2.hatenablog.com/entry/2015/12/31/221319">Trying to Run a Simple OS Kernel with GRUB - Momoiro Technology</a></p>
+<p>I am planning to actually try booting the xv6 OS with GRUB after I have finished reading through the kernel, so I will move on without tracing the code in detail.</p>
+<h3 id="defining-the-physical-address-of-the-entry-point">Defining the Physical Address of the Entry Point</h3>
+<p>The next piece of code is as follows.</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-assembly"><span style="color:var(--astro-code-token-comment)"># By convention, the _start symbol specifies the ELF entry point.</span>
+<span style="color:var(--astro-code-token-comment)"># Since we haven't set up virtual memory yet, our entry point is</span>
+<span style="color:var(--astro-code-token-comment)"># the physical address of 'entry'.</span>
+.globl _start
+_start = V2P_WO(entry)
+</code></pre>
+<p>The <code>.globl</code> directive is a declaration that makes a symbol accessible from all linked files.</p>
+<p><code>_start</code> is the symbol that was referenced as the entry point from the linker script and elsewhere, and this declaration enables it to be called from outside <code>entry.S</code>.</p>
+<p>Reference: <a href="https://www.google.com/search?q=.globl&amp;rlz=1C1GCEA_enJP959JP959&amp;oq=.globl&amp;aqs=chrome..69i57j0i512j0i10i512j0i10l7.483j0j7&amp;sourceid=chrome&amp;ie=UTF-8">.globl - Google Search</a></p>
+<p>Next, let's look at the line <code>_start = V2P_WO(entry)</code>.</p>
+<p><code>V2P_WO</code> is the following macro defined in <code>memlayout.h</code>.</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-assembly">// Memory layout
+
+#<span style="color:var(--astro-code-token-keyword)">define</span> EXTMEM  0x100000            // Start of extended memory
+#<span style="color:var(--astro-code-token-keyword)">define</span> PHYSTOP 0xE000000           // Top physical memory
+#<span style="color:var(--astro-code-token-keyword)">define</span> DEVSPACE 0xFE000000         // Other devices are at high addresses
+
+// Key addresses for address space layout (see kmap <span style="color:var(--astro-code-token-keyword)">in</span> vm.c for layout)
+#<span style="color:var(--astro-code-token-keyword)">define</span> KERNBASE 0x80000000         // First kernel virtual address
+#<span style="color:var(--astro-code-token-keyword)">define</span> KERNLINK (KERNBASE+EXTMEM)  // Address where kernel is linked
+
+#<span style="color:var(--astro-code-token-keyword)">define</span> V2P(a) (((uint) (a)) - KERNBASE)
+#<span style="color:var(--astro-code-token-keyword)">define</span> P2V(a) ((void *)(((char *) (a)) + KERNBASE))
+
+#<span style="color:var(--astro-code-token-keyword)">define</span> V2P_WO(x) ((x) - KERNBASE)    // same as V2P, but without casts
+#<span style="color:var(--astro-code-token-keyword)">define</span> P2V_WO(x) ((x) + KERNBASE)    // same as P2V, but without casts
+</code></pre>
+<p>This is simply a macro that takes an address as an argument and subtracts <code>KERNBASE</code>, which is set to <code>0x80000000</code>.</p>
+<p>Originally, the linker had linked the kernel's <code>.text</code> section using <code>0x80100000</code> as its base.</p>
+<p>This is a mechanism that separates the virtual memory ranges for user mode and kernel mode, allowing the CPU to load the kernel's virtual addresses via x86 CPU paging.</p>
+<p>Reference: <a href="https://yohei.codes/ja/post/xv6-memory-1/">xv6: OSはどうメモリを参照、管理するのか（前編） - yohei.codes</a></p>
+<p>However, at the point where <code>_start = V2P_WO(entry)</code> is executed, virtual memory has not yet been configured on the kernel side, so <code>0x80100000</code> is subtracted to assign the entry point <code>_start</code> to a physical address.</p>
+<h3 id="loading-the-kernel-entry-point">Loading the Kernel Entry Point</h3>
+<p>Let's continue tracing the rest of <code>entry.S</code>.</p>
+<p>First, <code>.globl entry</code> makes <code>entry</code> a symbol accessible from outside.</p>
+<p>What <code>entry</code> does can be summarized simply: it loads the kernel's virtual address using paging.</p>
+<p>When the <code>entry</code> label is called, the paging mechanism has not yet been enabled, so the first thing we do here is enable it.</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-assembly"><span style="color:var(--astro-code-token-comment)"># Entering xv6 on boot processor, with paging off.</span>
+.globl entry
+<span style="color:var(--astro-code-token-function)">entry</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+ <span style="color:var(--astro-code-token-comment)"> # Turn on page size extension for 4Mbyte pages</span>
+  movl    %<span style="color:var(--astro-code-token-constant)">cr4</span>, %<span style="color:var(--astro-code-token-constant)">eax</span>
+  orl     $(CR4_PSE), %<span style="color:var(--astro-code-token-constant)">eax</span>
+  movl    %<span style="color:var(--astro-code-token-constant)">eax</span>, %<span style="color:var(--astro-code-token-constant)">cr4</span>
+ <span style="color:var(--astro-code-token-comment)"> # Set page directory</span>
+  movl    $(V2P_WO(entrypgdir)), %<span style="color:var(--astro-code-token-constant)">eax</span>
+  movl    %<span style="color:var(--astro-code-token-constant)">eax</span>, %<span style="color:var(--astro-code-token-constant)">cr3</span>
+ <span style="color:var(--astro-code-token-comment)"> # Turn on paging.</span>
+  movl    %<span style="color:var(--astro-code-token-constant)">cr0</span>, %<span style="color:var(--astro-code-token-constant)">eax</span>
+  orl     $(CR0_PG|CR0_WP), %<span style="color:var(--astro-code-token-constant)">eax</span>
+  movl    %<span style="color:var(--astro-code-token-constant)">eax</span>, %<span style="color:var(--astro-code-token-constant)">cr0</span>
+
+ <span style="color:var(--astro-code-token-comment)"> # Set up the stack pointer.</span>
+  movl $(stack + KSTACKSIZE), %<span style="color:var(--astro-code-token-constant)">esp</span>
+
+ <span style="color:var(--astro-code-token-comment)"> # Jump to main(), and switch to executing at</span>
+ <span style="color:var(--astro-code-token-comment)"> # high addresses. The indirect call is needed because</span>
+ <span style="color:var(--astro-code-token-comment)"> # the assembler produces a PC-relative instruction</span>
+ <span style="color:var(--astro-code-token-comment)"> # for a direct jump.</span>
+  <span style="color:var(--astro-code-token-keyword)">mov</span> $main, %<span style="color:var(--astro-code-token-constant)">eax</span>
+  <span style="color:var(--astro-code-token-keyword)">jmp</span> *%<span style="color:var(--astro-code-token-constant)">eax</span>
+
+.comm stack, KSTACKSIZE
+</code></pre>
+<h3 id="what-is-paging">What Is Paging?</h3>
+<p>Before tracing the code, let me briefly summarize what paging is.</p>
+<p>Paging is a method of managing memory by dividing it into fixed-size chunks called pages.</p>
+<p>This allows the divided memory regions to be treated as a linear address space. It also allows auxiliary storage devices such as SSDs to provide a virtual page area, making it possible to handle more memory than the physical RAM capacity.</p>
+<p>In paging, writing a page from main memory to auxiliary storage is called a "page-out," while writing a page back from auxiliary storage to main memory is called a "page-in" or "swap-in."</p>
+<p>Through the paging mechanism, unused memory regions are saved to auxiliary storage via page-out.</p>
+<p>The next time that memory region is needed, the OS raises an exception called a "page fault" for the address that does not exist in physical memory, and an interrupt triggers a swap-in to write the page back to physical memory.</p>
+<p>Reference: <a href="https://babyron64.hatenablog.com/entry/2017/12/22/210124">x86_64アーキテクチャ - ばびろん's すたっく メモリアクセス</a></p>
+<p>Reference: <a href="https://babyron64.hatenablog.com/entry/2017/12/22/232423">x86_64アーキテクチャ - ばびろん's すたっく メモリアクセス(続き)</a></p>
+<p>Reference: <a href="https://e-words.jp/w/%E3%83%9A%E3%83%BC%E3%82%B8%E3%83%B3%E3%82%B0.html">What Is Paging? - e-Words IT Dictionary</a></p>
+<p>To enable the paging mechanism on an x86 CPU, the PG flag of <code>CR0 (Control Register 0)</code> must be set to 1.</p>
+<p>Let's look at the part that actually enables paging.</p>
+<p>In the <a href="https://yukituna.com/3850/">previous article</a>, I set the PE flag of <code>CR0 (Control Register 0)</code> when transitioning to protected mode — the approach here is almost identical.</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-assembly"><span style="color:var(--astro-code-token-function)">entry</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+ <span style="color:var(--astro-code-token-comment)"> # Turn on page size extension for 4Mbyte pages</span>
+  movl    %<span style="color:var(--astro-code-token-constant)">cr4</span>, %<span style="color:var(--astro-code-token-constant)">eax</span>
+  orl     $(CR4_PSE), %<span style="color:var(--astro-code-token-constant)">eax</span>
+  movl    %<span style="color:var(--astro-code-token-constant)">eax</span>, %<span style="color:var(--astro-code-token-constant)">cr4</span>
+ <span style="color:var(--astro-code-token-comment)"> # Set page directory</span>
+  movl    $(V2P_WO(entrypgdir)), %<span style="color:var(--astro-code-token-constant)">eax</span>
+  movl    %<span style="color:var(--astro-code-token-constant)">eax</span>, %<span style="color:var(--astro-code-token-constant)">cr3</span>
+ <span style="color:var(--astro-code-token-comment)"> # Turn on paging.</span>
+  movl    %<span style="color:var(--astro-code-token-constant)">cr0</span>, %<span style="color:var(--astro-code-token-constant)">eax</span>
+  orl     $(CR0_PG|CR0_WP), %<span style="color:var(--astro-code-token-constant)">eax</span>
+  movl    %<span style="color:var(--astro-code-token-constant)">eax</span>, %<span style="color:var(--astro-code-token-constant)">cr0</span>
+</code></pre>
+<p>The processing after <code># Turn on paging.</code> at the end is where the PG flag of <code>CR0 (Control Register 0)</code> is set.</p>
+<p>The constants used for the flag operations are each defined as follows.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// Control Register flags</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">CR0_PE</span>          <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">00000001</span><span style="color:var(--astro-code-token-comment)">      // Protection Enable</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">CR0_WP</span>          <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">00010000</span><span style="color:var(--astro-code-token-comment)">      // Write Protect</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">CR0_PG</span>          <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">80000000</span><span style="color:var(--astro-code-token-comment)">      // Paging</span>
+
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">CR4_PSE</span>         <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">00000010</span><span style="color:var(--astro-code-token-comment)">      // Page size extension</span>
+</code></pre>
+<p>From this we can see that not only the PG flag but also the WP flag is being set.</p>
+<p>When the WP flag is set, the CPU can prevent ring-0 supervisor-level procedures from writing to read-only pages.</p>
+<p>This makes it easier to implement the copy-on-write mechanism when creating new processes in the OS.</p>
+<p>I will write about this in a future article.</p>
+<p>However, I do wonder why it is being set explicitly here, since the WP flag should be set by default on x86 CPUs.</p>
+<p>Reference: <a href="https://en.wikipedia.org/wiki/Control_register">Control register - Wikipedia</a></p>
+<p>Reference: <a href="https://stackoverflow.com/questions/15275059/whats-the-purpose-of-x86-cr0-wp-bit">assembly - whats the purpose of x86 cr0 WP bit? - Stack Overflow</a></p>
+<p>Next, let's look at the following code, which comes slightly before the CR0 setup.</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-assembly"><span style="color:var(--astro-code-token-comment)"># Turn on page size extension for 4Mbyte pages</span>
+movl    %<span style="color:var(--astro-code-token-constant)">cr4</span>, %<span style="color:var(--astro-code-token-constant)">eax</span>
+orl     $(CR4_PSE), %<span style="color:var(--astro-code-token-constant)">eax</span>
+movl    %<span style="color:var(--astro-code-token-constant)">eax</span>, %<span style="color:var(--astro-code-token-constant)">cr4</span>
+</code></pre>
+<p>Here, the PSE flag of <code>CR4 (Control Register 4)</code> is being set.</p>
+<p>This flag controls the size of a single page.</p>
+<p>When the PSE flag of CR4 is not set (the default), the page size is 4 KiB.</p>
+<p>Conversely, when the PSE flag is set, the page size is extended to 4 MiB.</p>
+<p>Reference: <a href="https://en.wikipedia.org/wiki/Control_register">Control register - Wikipedia</a></p>
+<p>I will cover the detailed background of why two page sizes exist in a separate article if the opportunity arises.</p>
+<p>We now know that xv6 OS uses a page size of 4 MiB.</p>
+<p>Finally, let's look at the following:</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-assembly"><span style="color:var(--astro-code-token-comment)"># Set page directory</span>
+movl    $(V2P_WO(entrypgdir)), %<span style="color:var(--astro-code-token-constant)">eax</span>
+movl    %<span style="color:var(--astro-code-token-constant)">eax</span>, %<span style="color:var(--astro-code-token-constant)">cr3</span>
+</code></pre>
+<p>The paging mechanism in xv6 OS is enabled on the very next line, so paging is not yet active at this point.</p>
+<p>Therefore, the <code>$(V2P_WO(entrypgdir))</code> macro is used to convert the address of <code>entrypgdir</code> to a physical address before writing it to CR3.</p>
+<p>CR3 is a register used when the paging mechanism is active; the x86 CPU uses it to reference the page directory and page table and convert linear addresses to physical addresses.</p>
+<p><code>entrypgdir</code> is a struct array defined in <code>main.c</code>.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// main.c</span>
+<span style="color:var(--astro-code-token-constant)">pde_t</span> entrypgdir<span style="color:var(--astro-code-token-keyword)">[]</span>;<span style="color:var(--astro-code-token-comment)">  // For entry.S</span>
+
+<span style="color:var(--astro-code-token-comment)">// The boot page table used in entry.S and entryother.S.</span>
+<span style="color:var(--astro-code-token-comment)">// Page directories (and page tables) must start on page boundaries,</span>
+<span style="color:var(--astro-code-token-comment)">// hence the __aligned__ attribute.</span>
+<span style="color:var(--astro-code-token-comment)">// PTE_PS in a page directory entry enables 4Mbyte pages.</span>
+
+<span style="color:var(--astro-code-token-function)">__attribute__</span>((<span style="color:var(--astro-code-token-function)">__aligned__</span>(PGSIZE)))
+<span style="color:var(--astro-code-token-constant)">pde_t</span> entrypgdir[NPDENTRIES] <span style="color:var(--astro-code-token-keyword)">=</span> {
+  <span style="color:var(--astro-code-token-comment)">// Map VA's [0, 4MB) to PA's [0, 4MB)</span>
+  [<span style="color:var(--astro-code-token-constant)">0</span>] <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-constant)">0</span>) <span style="color:var(--astro-code-token-keyword)">|</span> PTE_P <span style="color:var(--astro-code-token-keyword)">|</span> PTE_W <span style="color:var(--astro-code-token-keyword)">|</span> PTE_PS<span style="color:var(--astro-code-token-punctuation)">,</span>
+   
+  <span style="color:var(--astro-code-token-comment)">// Map VA's [KERNBASE, KERNBASE+4MB) to PA's [0, 4MB)</span>
+  [KERNBASE<span style="color:var(--astro-code-token-keyword)">&gt;&gt;</span>PDXSHIFT] <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-constant)">0</span>) <span style="color:var(--astro-code-token-keyword)">|</span> PTE_P <span style="color:var(--astro-code-token-keyword)">|</span> PTE_W <span style="color:var(--astro-code-token-keyword)">|</span> PTE_PS<span style="color:var(--astro-code-token-punctuation)">,</span>
+};
+</code></pre>
+<p>The array size is <code>NPDENTRIES</code>, which is defined in <code>mmu.h</code> as 1024:</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// Page directory and page table constants.</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">NPDENTRIES</span>      <span style="color:var(--astro-code-token-constant)">1024</span><span style="color:var(--astro-code-token-comment)">    // # directory entries per page directory</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">NPTENTRIES</span>      <span style="color:var(--astro-code-token-constant)">1024</span><span style="color:var(--astro-code-token-comment)">    // # PTEs per page table</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">PGSIZE</span>          <span style="color:var(--astro-code-token-constant)">4096</span><span style="color:var(--astro-code-token-comment)">    // bytes mapped by a page</span>
+</code></pre>
+<p><code>entrypgdir</code> has two elements.</p>
+<p>Honestly, I only have a rough sense of what is happening here, but it appears to simply initialize the page directory entries.</p>
+<p>First, the line <code>(0) | PTE_P | PTE_W | PTE_PS</code>, which is common to both elements, defines the following:</p>
+<ul>
+<li><code>0</code> — set all bits to 0</li>
+<li><code>PTE_P</code> — set present</li>
+<li><code>PTE_W</code> — set read/write</li>
+<li><code>PTE_PS</code> — set the 4 MiB page size bit</li>
+</ul>
+<p>The first element, <code>[0] = (0) | PTE_P | PTE_W | PTE_PS,</code>, initializes the 0th page directory entry to this value.</p>
+<p>The next element initializes the <code>KERNBASE&gt;&gt;PDXSHIFT</code> = <code>0x80000000 &gt;&gt; 22</code> = 512nd page directory entry to this value.</p>
+<p>This initialization appears to be used when paging is subsequently enabled and execution transfers to the main function.</p>
+<p>Reference: <a href="https://yohei.codes/ja/post/xv6-memory-1/">xv6: OSはどうメモリを参照、管理するのか（前編） - yohei.codes</a></p>
+<p>Reference: <a href="https://stackoverflow.com/questions/58576065/what-does-this-code-mean-in-xv6-entrypgdir">what does this code mean in xv6 entrypgdir? - Stack Overflow</a></p>
+<h3 id="setting-the-stack-pointer">Setting the Stack Pointer</h3>
+<p>Finally, the stack pointer is set up before transferring to the main function.</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-assembly"><span style="color:var(--astro-code-token-comment)"># Set up the stack pointer.</span>
+movl $(stack + KSTACKSIZE), %<span style="color:var(--astro-code-token-constant)">esp</span>
+</code></pre>
+<p><code>KSTACKSIZE</code> is defined as 4096 in <code>param.h</code>.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">NPROC</span>        <span style="color:var(--astro-code-token-constant)">64</span><span style="color:var(--astro-code-token-comment)">  // maximum number of processes</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">KSTACKSIZE</span> <span style="color:var(--astro-code-token-constant)">4096</span><span style="color:var(--astro-code-token-comment)">  // size of per-process kernel stack</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">NCPU</span>          <span style="color:var(--astro-code-token-constant)">8</span><span style="color:var(--astro-code-token-comment)">  // maximum number of CPUs</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">NOFILE</span>       <span style="color:var(--astro-code-token-constant)">16</span><span style="color:var(--astro-code-token-comment)">  // open files per process</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">NFILE</span>       <span style="color:var(--astro-code-token-constant)">100</span><span style="color:var(--astro-code-token-comment)">  // open files per system</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">NINODE</span>       <span style="color:var(--astro-code-token-constant)">50</span><span style="color:var(--astro-code-token-comment)">  // maximum number of active i-nodes</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">NDEV</span>         <span style="color:var(--astro-code-token-constant)">10</span><span style="color:var(--astro-code-token-comment)">  // maximum major device number</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">ROOTDEV</span>       <span style="color:var(--astro-code-token-constant)">1</span><span style="color:var(--astro-code-token-comment)">  // device number of file system root disk</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">MAXARG</span>       <span style="color:var(--astro-code-token-constant)">32</span><span style="color:var(--astro-code-token-comment)">  // max exec arguments</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">MAXOPBLOCKS</span>  <span style="color:var(--astro-code-token-constant)">10</span><span style="color:var(--astro-code-token-comment)">  // max # of blocks any FS op writes</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">LOGSIZE</span>      (MAXOPBLOCKS<span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-constant)">3</span>)<span style="color:var(--astro-code-token-comment)">  // max data blocks in on-disk log</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">NBUF</span>         (MAXOPBLOCKS<span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-constant)">3</span>)<span style="color:var(--astro-code-token-comment)">  // size of disk block cache</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">FSSIZE</span>       <span style="color:var(--astro-code-token-constant)">1000</span><span style="color:var(--astro-code-token-comment)">  // size of file system in blocks</span>
+</code></pre>
+<p>Setting the stack pointer is necessary to transfer to C code, but I honestly could not fully understand this part.</p>
+<p>The reason is that the variable <code>stack</code> is defined in <code>main.c</code>, and at this point no value has been stored in it yet.</p>
+<p>As a result, it appears to be defined as a <code>.comm</code> symbol, intended to be redefined later.</p>
+<p>Reference: <a href="https://stackoverflow.com/questions/29008035/assembly-mov-unitialized-variable">c - assembly - mov unitialized variable? - Stack Overflow</a></p>
+<p>Quite tricky…</p>
+<h3 id="transferring-to-the-main-function">Transferring to the main Function</h3>
+<p>The series of processing that began during bootstrap finally comes to an end here, and execution transfers to the <code>main.c</code> function, which is the kernel body.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"># Jump to <span style="color:var(--astro-code-token-function)">main</span>()<span style="color:var(--astro-code-token-punctuation)">,</span> and <span style="color:var(--astro-code-token-keyword)">switch</span> to executing at
+# high addresses. The indirect call is needed because
+# the assembler produces a PC<span style="color:var(--astro-code-token-keyword)">-</span>relative instruction
+# <span style="color:var(--astro-code-token-keyword)">for</span> a direct jump.
+mov $main<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">%</span>eax
+jmp <span style="color:var(--astro-code-token-keyword)">*%</span>eax
+
+.comm stack<span style="color:var(--astro-code-token-punctuation)">,</span> KSTACKSIZE
+</code></pre>
+<p>This has gotten quite long, so I will continue in the next article.</p>
+<h2 id="summary">Summary</h2>
+<p>In this article, I traced through the kernel program build process, the linker script, and the flow of execution at the entry point.</p>
+<p>Next time, we should finally be able to trace the behavior of the kernel body itself.</p>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://amzn.to/3qZSCY7">30日でできる! OS自作入門</a></li>
+<li><a href="https://amzn.to/3qXYsZX">ゼロからのOS自作入門</a></li>
+<li><a href="https://amzn.to/3q8TU3K">はじめてのOSコードリーディング ~UNIX V6で学ぶカーネルのしくみ</a></li>
+<li><a href="https://amzn.to/3I6fkVt">詳解 Linuxカーネル</a></li>
+<li><a href="https://amzn.to/3JRUdI2">作って理解するOS x86系コンピュータを動かす理論と実装</a></li>
+</ul>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>Comments</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>Sign in with GitHub to comment.</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="unix-xv6-002-load-kernel-en" data-strict="1" data-lang="en" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="About the author" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>I used to work in reverse engineering. Now I’m exploring local LLMs. I’m a fan of WinDbg and antivirus software.</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="Search articles" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="Keyword" placeholder="Title, description or tag"><form method="dialog"><button class="icon-button" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

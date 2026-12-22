@@ -1,0 +1,320 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Windowsカーネルドライバを自作してWinDbgで解析してみる | かえるのひみつきち</title><meta name="description" content="リバースエンジニアリングや CTF、日々の技術メモ。"><link rel="canonical" href="https://kashiwaba-yuki.com/windows-windriver-001-tutorial/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/windows-windriver-001-tutorial/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Windowsカーネルドライバを自作してWinDbgで解析してみる | かえるのひみつきち"><meta property="og:description" content="リバースエンジニアリングや CTF、日々の技術メモ。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/windows-windriver-001-tutorial/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/windows-windriver-001-tutorial.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>Windowsカーネルドライバを自作してWinDbgで解析してみる</h1><time datetime="2021-12-22T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2021.12.22</time><div class="chips"><a href="/tag/win-dbg/">WinDbg</a><a href="/tag/kernel/">Kernel</a><a href="/tag/kernel-driver/">KernelDriver</a><a href="/tag/reversing/">Reversing</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#もくじ">もくじ</a><a href="#最初のドライバを作る">最初のドライバを作る</a><a class="nested" href="#wdmとは">WDMとは</a><a class="nested" href="#シンプルなコード">シンプルなコード</a><a class="nested" href="#driverentry">DriverEntry</a><a class="nested" href="#firstdriverunload">FirstDriverUnload</a><a class="nested" href="#システムスレッドカーネルモードシステムスレッド">システムスレッド（カーネルモードシステムスレッド）</a><a class="nested" href="#ドライバをビルドする">ドライバをビルドする</a><a class="nested" href="#対象プラットフォームの設定">対象プラットフォームの設定</a><a class="nested" href="#カーネルドライバをロードする">カーネルドライバをロードする</a><a class="nested" href="#サービスの停止ができない問題">サービスの停止ができない問題</a><a class="nested" href="#サービスを再読み込みする">サービスを再読み込みする</a><a class="nested" href="#サービスの確認">サービスの確認</a><a class="nested" href="#ドライバがシステムに読み込まれていることを確認">ドライバがシステムに読み込まれていることを確認</a><a class="nested" href="#kdprintマクロを追加する">KdPrintマクロを追加する</a><a class="nested" href="#debugviewを設定する">DebugViewを設定する</a><a href="#カーネルデバッグで自作ドライバを解析してみる">カーネルデバッグで自作ドライバを解析してみる</a><a href="#まとめ">まとめ</a></details><div class="prose"><p>Windowsのカーネルデバッグを試す上で壁になったのが、詳細な仕様が公開されているカーネルドライバが少ないという壁にぶつかりました。</p>
+<p>なければ作ってしまおう、と思いカーネルドライバの開発を始めました。</p>
+<p>カーネルドライバの開発にあたっては、基本的に以下の書籍を参考にしつつ進めてます。</p>
+<p>参考：<a href="https://amzn.to/3H3WMoe">Windowsカーネルドライバプログラミング</a></p>
+<p>カーネルデバッグの設定方法については以下の記事でまとめてあります。</p>
+<p>参考：<a href="/windows-windbg-004-kernel-debug">WinDbgでWindows10環境のカーネルデバッグを行う最初の一歩</a></p>
+<!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#%E6%9C%80%E5%88%9D%E3%81%AE%E3%83%89%E3%83%A9%E3%82%A4%E3%83%90%E3%82%92%E4%BD%9C%E3%82%8B">最初のドライバを作る</a>
+<ul>
+<li><a href="#wdm%E3%81%A8%E3%81%AF">WDMとは</a></li>
+<li><a href="#%E3%82%B7%E3%83%B3%E3%83%97%E3%83%AB%E3%81%AA%E3%82%B3%E3%83%BC%E3%83%89">シンプルなコード</a></li>
+<li><a href="#driverentry">DriverEntry</a></li>
+<li><a href="#firstdriverunload">FirstDriverUnload</a></li>
+<li><a href="#%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0%E3%82%B9%E3%83%AC%E3%83%83%E3%83%89%E3%82%AB%E3%83%BC%E3%83%8D%E3%83%AB%E3%83%A2%E3%83%BC%E3%83%89%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0%E3%82%B9%E3%83%AC%E3%83%83%E3%83%89">システムスレッド（カーネルモードシステムスレッド）</a></li>
+<li><a href="#%E3%83%89%E3%83%A9%E3%82%A4%E3%83%90%E3%82%92%E3%83%93%E3%83%AB%E3%83%89%E3%81%99%E3%82%8B">ドライバをビルドする</a></li>
+<li><a href="#%E5%AF%BE%E8%B1%A1%E3%83%97%E3%83%A9%E3%83%83%E3%83%88%E3%83%95%E3%82%A9%E3%83%BC%E3%83%A0%E3%81%AE%E8%A8%AD%E5%AE%9A">対象プラットフォームの設定</a></li>
+<li><a href="#%E3%82%AB%E3%83%BC%E3%83%8D%E3%83%AB%E3%83%89%E3%83%A9%E3%82%A4%E3%83%90%E3%82%92%E3%83%AD%E3%83%BC%E3%83%89%E3%81%99%E3%82%8B">カーネルドライバをロードする</a></li>
+<li><a href="#%E3%82%B5%E3%83%BC%E3%83%93%E3%82%B9%E3%81%AE%E5%81%9C%E6%AD%A2%E3%81%8C%E3%81%A7%E3%81%8D%E3%81%AA%E3%81%84%E5%95%8F%E9%A1%8C">サービスの停止ができない問題</a></li>
+<li><a href="#%E3%82%B5%E3%83%BC%E3%83%93%E3%82%B9%E3%82%92%E5%86%8D%E8%AA%AD%E3%81%BF%E8%BE%BC%E3%81%BF%E3%81%99%E3%82%8B">サービスを再読み込みする</a></li>
+<li><a href="#%E3%82%B5%E3%83%BC%E3%83%93%E3%82%B9%E3%81%AE%E7%A2%BA%E8%AA%8D">サービスの確認</a></li>
+<li><a href="#%E3%83%89%E3%83%A9%E3%82%A4%E3%83%90%E3%81%8C%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0%E3%81%AB%E8%AA%AD%E3%81%BF%E8%BE%BC%E3%81%BE%E3%82%8C%E3%81%A6%E3%81%84%E3%82%8B%E3%81%93%E3%81%A8%E3%82%92%E7%A2%BA%E8%AA%8D">ドライバがシステムに読み込まれていることを確認</a></li>
+<li><a href="#kdprint%E3%83%9E%E3%82%AF%E3%83%AD%E3%82%92%E8%BF%BD%E5%8A%A0%E3%81%99%E3%82%8B">KdPrintマクロを追加する</a></li>
+<li><a href="#debugview%E3%82%92%E8%A8%AD%E5%AE%9A%E3%81%99%E3%82%8B">DebugViewを設定する</a></li>
+</ul>
+</li>
+<li><a href="#%E3%82%AB%E3%83%BC%E3%83%8D%E3%83%AB%E3%83%87%E3%83%90%E3%83%83%E3%82%B0%E3%81%A7%E8%87%AA%E4%BD%9C%E3%83%89%E3%83%A9%E3%82%A4%E3%83%90%E3%82%92%E8%A7%A3%E6%9E%90%E3%81%97%E3%81%A6%E3%81%BF%E3%82%8B">カーネルデバッグで自作ドライバを解析してみる</a></li>
+<li><a href="#%E3%81%BE%E3%81%A8%E3%82%81">まとめ</a></li>
+</ul>
+<h2 id="最初のドライバを作る">最初のドライバを作る</h2>
+<p>とりあえず最初のドライバを作っていきます。</p>
+<p>VisualStudioからWDMプロジェクトを作成します。</p>
+<p>この時、本記事を執筆した2021/12/01時点では、VisualStudio 2022はカーネルドライバの開発に非対応でした。</p>
+<p>そのため、VisualStudio 2022以降にアップデートしていると、WDMプロジェクトを作成することができませんので注意が必要です。</p>
+<p>今回はVisualStudio 2019を使用しています。</p>
+<h3 id="wdmとは">WDMとは</h3>
+<p>WDMは<code>Microsoft Windows Driver Model</code>の略称で、Windows 2000以降のデバイスドライバーのアーキテクチャです。</p>
+<p>現在では非推奨のドライバモデルです。</p>
+<p>現在カーネルドライバを作成する場合は、<code>Windows Driver Foundation(WDF)</code>かユニバーサルWindowsドライバが主流になっているのかな？</p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/windows-hardware/drivers/kernel/introduction-to-wdm">WDM の概要 - Windows drivers | Microsoft Docs</a></p>
+<p>WDMドライバには、以下の3つの種類があります。</p>
+<ul>
+<li>bus driver</li>
+<li>function driver</li>
+<li>filter drivers</li>
+</ul>
+<p>参考：<a href="https://docs.microsoft.com/en-us/windows-hardware/drivers/kernel/bus-drivers">Bus Drivers - Windows drivers | Microsoft Docs</a></p>
+<p>参考：<a href="https://docs.microsoft.com/en-us/windows-hardware/drivers/kernel/function-drivers">Function Drivers - Windows drivers | Microsoft Docs</a></p>
+<p>参考：<a href="https://docs.microsoft.com/en-us/windows-hardware/drivers/kernel/filter-drivers">Filter Drivers - Windows drivers | Microsoft Docs</a></p>
+<h3 id="シンプルなコード">シンプルなコード</h3>
+<p>VisualStudioでWDMプロジェクトを作成したら、適当な名前のC++ソースファイルを追加して以下のコードを追加します。</p>
+<pre class="astro-code" data-language="c++" tabindex="0"><code class="language-c++"><span style="color:var(--astro-code-token-keyword)">#include</span> <span style="color:var(--astro-code-token-string-expression)">&lt;ntddk.h&gt;</span>
+
+<span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">FirstDriverUnload</span>(<span style="color:var(--astro-code-token-function)">_In_</span> <span style="color:var(--astro-code-token-function)">PDRIVER_OBJECT</span> DriverObject)
+{
+	<span style="color:var(--astro-code-token-function)">UNREFERENCED_PARAMETER</span>(DriverObject);
+}
+
+<span style="color:var(--astro-code-token-keyword)">extern</span> <span style="color:var(--astro-code-token-string-expression)">"C"</span>
+NTSTATUS
+<span style="color:var(--astro-code-token-function)">DriverEntry</span>(_In_ PDRIVER_OBJECT DriverObject<span style="color:var(--astro-code-token-punctuation)">,</span> _In_ PUNICODE_STRING RegistryPath)
+{
+	<span style="color:var(--astro-code-token-function)">UNREFERENCED_PARAMETER</span>(DriverObject);
+	<span style="color:var(--astro-code-token-function)">UNREFERENCED_PARAMETER</span>(RegistryPath);
+
+	<span style="color:var(--astro-code-token-keyword)">return</span> STATUS_SUCCESS;
+}
+</code></pre>
+<h3 id="driverentry">DriverEntry</h3>
+<p><code>DriverEntry</code>は、ドライバモジュールのエントリポイントになります。</p>
+<p><code>DriverEntry</code>は、システムスレッド（カーネルモードシステムスレッド）から<code>IRQL_PASSIVE_LEVEL(0)</code>のIRQLで呼び出されます。</p>
+<h3 id="firstdriverunload">FirstDriverUnload</h3>
+<p><code>FirstDriverUnload</code>は、ドライバのアンロードルーチンを定義します。</p>
+<p>関数名は<code>FirstDriverUnload</code>以外に変更しても問題ありません。</p>
+<p>上記のサンプルコードではまだ定義されていませんが、<code>DriverObject</code>の<code>DriverUnload</code>に指定することでドライバモジュールのアンロード時に呼び出す関数を定義します。</p>
+<pre class="astro-code" data-language="c++" tabindex="0"><code class="language-c++"><span style="color:var(--astro-code-token-comment)">// アンロードルーチンを定義</span>
+DriverObject<span style="color:var(--astro-code-token-punctuation)">-&gt;</span>DriverUnload <span style="color:var(--astro-code-token-keyword)">=</span> FirstDriverUnload;
+</code></pre>
+<p>カーネルドライバの場合はアンロードされるタイミングでメモリリソースなどの解放が必要となるため、このアンロードルーチンでクリーンアップの処理を定義します。</p>
+<h3 id="システムスレッドカーネルモードシステムスレッド">システムスレッド（カーネルモードシステムスレッド）</h3>
+<p>システムプロセス(プロセスID 4)が実行しているスレッドがシステムスレッドであり、カーネルモードで実行されています。</p>
+<p>システムスレッドは、<code>Ntoskrnl.exe</code>か、ロードされているデバイスドライバのカーネルモードコードを実行します。</p>
+<p>参考：<a href="https://amzn.to/3ei56Eg">インサイドWindows 第7版 上</a></p>
+<h3 id="ドライバをビルドする">ドライバをビルドする</h3>
+<p>最低限のコードが作成できたらカーネルドライバをビルドします。</p>
+<p>とりあえずデバッグビルドで作成するので、[Ctrl+Shift+B]を押してビルドします。</p>
+<h3 id="対象プラットフォームの設定">対象プラットフォームの設定</h3>
+<p>今回はx64環境向けのドライバモジュールをビルドするので、VisualStudioのプロジェクトのプロパティから、[アクティブソリューションプラットフォーム]の設定を[x64]にしておきます。</p>
+<p><img src="/media/2021-12-22-windows-windriver-001-tutorial/image-58.png" alt="image-58.png"></p>
+<p>ここがデフォルトの設定のままだとx86環境向けのドライバモジュールがビルドされるので、64bit Windowsで起動しようとしても失敗する問題が発生します。</p>
+<h3 id="カーネルドライバをロードする">カーネルドライバをロードする</h3>
+<p>ドライバのビルドができたら、ビルドしたドライバモジュールを仮想マシンの<code>Z:\FirstDriverSample.sys</code>として配置します。</p>
+<p>※ここは任意のフォルダ、ドライバ名でOKです。</p>
+<p>次に<code>sc</code>コマンドで、作成したドライバを<code>001_sample</code>サービスとしてロードします。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">sc create 001_sample type<span style="color:var(--astro-code-token-keyword)">=</span> kernel binPath<span style="color:var(--astro-code-token-keyword)">=</span> Z:\FirstDriverSample.sys
+</code></pre>
+<p>成功すると次のような画面になり、レジストリの<code>HKLM\SYSTEM\CurrentControlSet\Services</code>配下に追加したサービスが登録されています。</p>
+<p><img src="/media/2021-12-22-windows-windriver-001-tutorial/image-22.png" alt="image-22.png"></p>
+<p>次に、追加したサービスを起動します。</p>
+<p><code>sc start 001_sample</code>コマンドを実行すると、起動に失敗します。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-keyword)">&gt;</span> sc start 001_sample
+[<span style="color:var(--astro-code-token-keyword)">SC</span>] StartService FAILED <span style="color:var(--astro-code-token-constant)">1275</span>:
+このドライバーの読み込みはブロックされています
+</code></pre>
+<p>これは、64bitのシステムドライバには署名が必要なのに対して、自分で作成したドライバには署名が付与されていないためです。</p>
+<p>このエラーを回避するため、ドライバを検証する仮想マシンをテスト署名モードで起動します。</p>
+<p>以下のコマンドを実行し、再起動すればOKです。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">bcdedit <span style="color:var(--astro-code-token-keyword)">/</span>set testsigning on
+</code></pre>
+<p>※ OSを再起動するまで、テスト署名モードには移行しません。</p>
+<p>※ セキュアブート環境の場合、テスト署名モードへの移行に失敗します。</p>
+<p>再起動には、管理者権限で起動したコマンドプロンプトで以下のコマンドを実行します。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">shutdown <span style="color:var(--astro-code-token-keyword)">/</span>r <span style="color:var(--astro-code-token-keyword)">/</span>t <span style="color:var(--astro-code-token-constant)">0</span>
+</code></pre>
+<p>再起動後、再びサービス起動を実行すると、登録したサービスが起動しました。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-keyword)">&gt;</span> sc start 001_sample
+SERVICE_NAME: sample
+        TYPE               : <span style="color:var(--astro-code-token-constant)">1</span>  KERNEL_DRIVER
+        STATE              : <span style="color:var(--astro-code-token-constant)">4</span>  RUNNING
+                                (STOPPABLE<span style="color:var(--astro-code-token-keyword)">,</span> NOT_PAUSABLE<span style="color:var(--astro-code-token-keyword)">,</span> IGNORES_SHUTDOWN)
+        WIN32_EXIT_CODE    : <span style="color:var(--astro-code-token-constant)">0</span>  (<span style="color:var(--astro-code-token-constant)">0x0</span>)
+        SERVICE_EXIT_CODE  : <span style="color:var(--astro-code-token-constant)">0</span>  (<span style="color:var(--astro-code-token-constant)">0x0</span>)
+        CHECKPOINT         : <span style="color:var(--astro-code-token-constant)">0x0</span>
+        WAIT_HINT          : <span style="color:var(--astro-code-token-constant)">0x0</span>
+        PID                : <span style="color:var(--astro-code-token-constant)">0</span>
+        FLAGS              :
+</code></pre>
+<p>次はサービスの停止を実行します。</p>
+<h3 id="サービスの停止ができない問題">サービスの停止ができない問題</h3>
+<p>ここまでのドライバモジュールでサービスの停止を実行しようとしても、停止に失敗します。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-keyword)">&gt;</span> sc stop 001_sample
+[<span style="color:var(--astro-code-token-keyword)">SC</span>] ControlService FAILED <span style="color:var(--astro-code-token-constant)">1052</span>:s
+要求された制御はこのサービスに対して無効です。
+</code></pre>
+<p>また、ProcessHackerなどのツールを利用してサービスの停止を実行しても同様になります。</p>
+<p><img src="/media/2021-12-22-windows-windriver-001-tutorial/image-62-1024x756.png" alt="image-62-1024x756.png"></p>
+<p>これは、前述したアンロードルーチンをデバイスドライバに実装していないことに起因します。</p>
+<p>参考：<a href="https://proc-cpuinfo.fixstars.com/2017/06/windows-device-driver-1/">Windowsデバイスドライバの基本動作を確認する (1) - Fixstars Tech Blog /proc/cpuinfo</a></p>
+<p>そのため、コードを以下のように修正しました。</p>
+<pre class="astro-code" data-language="c++" tabindex="0"><code class="language-c++"><span style="color:var(--astro-code-token-keyword)">#include</span> <span style="color:var(--astro-code-token-string-expression)">&lt;ntddk.h&gt;</span>
+
+<span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">FirstDriverUnload</span>(<span style="color:var(--astro-code-token-function)">_In_</span> <span style="color:var(--astro-code-token-function)">PDRIVER_OBJECT</span> DriverObject)
+{
+	<span style="color:var(--astro-code-token-function)">UNREFERENCED_PARAMETER</span>(DriverObject);
+}
+
+<span style="color:var(--astro-code-token-keyword)">extern</span> <span style="color:var(--astro-code-token-string-expression)">"C"</span>
+NTSTATUS
+<span style="color:var(--astro-code-token-function)">DriverEntry</span>(_In_ PDRIVER_OBJECT DriverObject<span style="color:var(--astro-code-token-punctuation)">,</span> _In_ PUNICODE_STRING RegistryPath)
+{
+	<span style="color:var(--astro-code-token-function)">UNREFERENCED_PARAMETER</span>(RegistryPath);
+
+<span style="color:var(--astro-code-token-comment)">    // アンロードルーチンを定義</span>
+	DriverObject<span style="color:var(--astro-code-token-punctuation)">-&gt;</span>DriverUnload <span style="color:var(--astro-code-token-keyword)">=</span> FirstDriverUnload;
+
+	<span style="color:var(--astro-code-token-keyword)">return</span> STATUS_SUCCESS;
+}
+</code></pre>
+<p>これでデバイスドライバを再読み込みし、サービスを起動した後に<code>sc stop 001_sample</code>コマンドを実行すると、サービスが停止できるようになりました。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-keyword)">&gt;</span> sc stop 001_sample
+SERVICE_NAME: 001_sample
+        TYPE               : <span style="color:var(--astro-code-token-constant)">1</span>  KERNEL_DRIVER
+        STATE              : <span style="color:var(--astro-code-token-constant)">1</span>  STOPPED
+        WIN32_EXIT_CODE    : <span style="color:var(--astro-code-token-constant)">0</span>  (<span style="color:var(--astro-code-token-constant)">0x0</span>)
+        SERVICE_EXIT_CODE  : <span style="color:var(--astro-code-token-constant)">0</span>  (<span style="color:var(--astro-code-token-constant)">0x0</span>)
+        CHECKPOINT         : <span style="color:var(--astro-code-token-constant)">0x0</span>
+        WAIT_HINT          続いて、サービスの確認を行います。
+</code></pre>
+<h3 id="サービスを再読み込みする">サービスを再読み込みする</h3>
+<p>サービスの再読み込みのためには、一度登録していたサービスを削除する必要があります。</p>
+<p>以下のコマンドでサービスの削除と再登録が可能なので、これを<code>reload.bat</code>などの適当なバッチファイルとして保存して使用していきます。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">sc stop 001_sample
+sc delete 001_sample
+sc create 001_sample type<span style="color:var(--astro-code-token-keyword)">=</span> kernel binPath<span style="color:var(--astro-code-token-keyword)">=</span> Z:\FirstDriverSample.sys
+sc start 001_sample
+</code></pre>
+<p>次は登録されたカーネルドライバのサービスを確認します。</p>
+<h3 id="サービスの確認">サービスの確認</h3>
+<p>そもそもサービスとは、という話を簡単に触れておきます。</p>
+<p>Windowsにおけるサービスは、サービスコントロールマネージャー（SCM）によって開始されるプロセスを指します。</p>
+<p>カーネルドライバを追加した場合、サービスとして追加されるのでややこしいですが、多くの場合「Windowsサービス」と「ドライバサービス」は区別されることが多いようです。</p>
+<p>インサイドWindowsでも、「サービス」とはSCMによって起動されるユーザモードプロセスであり、デバイスドライバはサービスとしては扱わないことが明示されています。</p>
+<p>参考：<a href="https://amzn.to/3ei56Eg">インサイドWindows 第7版 上</a></p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/windows/win32/services/service-control-manager">サービス コントロール マネージャー - Win32 apps | Microsoft Docs</a></p>
+<p>カーネルドライバは先ほど確認した通り<code>HKLM\SYSTEM\CurrentCntrolSet\Services</code>のサブキーとして登録され、SCMで起動されます。</p>
+<p>ここで、<code>HKLM\SYSTEM\CurrentCntrolSet\Services</code>に登録されたサービスはカーネルドライバとWindowsサービスとで区別されており、各サブキーの[Type]の値が小さな値のものはカーネルドライバであり、0x10もしくは0x20の値のものはWindowsサービスとして登録されていることを意味します。</p>
+<p>実際に登録されたカーネルドライバのサービスは、ProcessHackerやProexpなどのツールによって確認することができます。</p>
+<p><img src="/media/2021-12-22-windows-windriver-001-tutorial/image-59.png" alt="image-59.png"></p>
+<p>続いて、ドライバ（.sysファイル）がシステムにロードされていることも確認してみます。</p>
+<h3 id="ドライバがシステムに読み込まれていることを確認">ドライバがシステムに読み込まれていることを確認</h3>
+<p>Proexpで、[Lower Pane View]から[DLLs]を開きます。</p>
+<p><img src="/media/2021-12-22-windows-windriver-001-tutorial/image-60.png" alt="image-60.png"></p>
+<p>画像の通り、作成したドライバモジュールがロードされていることが確認できます。</p>
+<h3 id="kdprintマクロを追加する">KdPrintマクロを追加する</h3>
+<p>次に、デバイスドライバにPrintメソッドを追加します。</p>
+<p>その前に、カーネルドライバの<code>KdPrint</code>の出力をDebugViewで拾えるようにするために、<code>HKLM\SYSTEM\CurrentControlSet\Control\Session Manager</code>配下にサブキー[Debug Print Filter]を作成し、DWORD型のキー<code>DEFAULT</code>を追加して、値を1に設定します。</p>
+<p>※設定の反映にはOSの再起動が必要です。</p>
+<p><img src="/media/2021-12-22-windows-windriver-001-tutorial/image-64.png" alt="image-64.png"></p>
+<p>次に、デバイスドライバのコードを以下のように書き換え、ビルド後にデバイスドライバを再読み込みします。</p>
+<pre class="astro-code" data-language="c++" tabindex="0"><code class="language-c++"><span style="color:var(--astro-code-token-keyword)">#include</span> <span style="color:var(--astro-code-token-string-expression)">&lt;ntddk.h&gt;</span>
+
+<span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">FirstDriverUnload</span>(<span style="color:var(--astro-code-token-function)">_In_</span> <span style="color:var(--astro-code-token-function)">PDRIVER_OBJECT</span> DriverObject)
+{
+	<span style="color:var(--astro-code-token-function)">UNREFERENCED_PARAMETER</span>(DriverObject);
+
+	<span style="color:var(--astro-code-token-function)">KdPrint</span>((<span style="color:var(--astro-code-token-string-expression)">"This driver unloaded\n"</span>));
+}
+
+<span style="color:var(--astro-code-token-keyword)">extern</span> <span style="color:var(--astro-code-token-string-expression)">"C"</span>
+NTSTATUS
+<span style="color:var(--astro-code-token-function)">DriverEntry</span>(_In_ PDRIVER_OBJECT DriverObject<span style="color:var(--astro-code-token-punctuation)">,</span> _In_ PUNICODE_STRING RegistryPath)
+{
+	<span style="color:var(--astro-code-token-function)">UNREFERENCED_PARAMETER</span>(RegistryPath);
+
+	DriverObject<span style="color:var(--astro-code-token-punctuation)">-&gt;</span>DriverUnload <span style="color:var(--astro-code-token-keyword)">=</span> FirstDriverUnload;
+
+	OSVERSIONINFOEXW osVersionInfo;
+	NTSTATUS status <span style="color:var(--astro-code-token-keyword)">=</span> STATUS_SUCCESS;
+	<span style="color:var(--astro-code-token-constant)">osVersionInfo</span><span style="color:var(--astro-code-token-punctuation)">.</span>dwOSVersionInfoSize <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">sizeof</span>(OSVERSIONINFOEXW);
+	status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">RtlGetVersion</span>((POSVERSIONINFOW)<span style="color:var(--astro-code-token-keyword)">&amp;</span>osVersionInfo);
+
+	<span style="color:var(--astro-code-token-function)">KdPrint</span>((<span style="color:var(--astro-code-token-string-expression)">"This is my first sample driver\n"</span>));
+	<span style="color:var(--astro-code-token-function)">KdPrint</span>((<span style="color:var(--astro-code-token-string-expression)">"OS version is : </span><span style="color:var(--astro-code-token-constant)">%d</span><span style="color:var(--astro-code-token-string-expression)">.</span><span style="color:var(--astro-code-token-constant)">%d</span><span style="color:var(--astro-code-token-string-expression)">.</span><span style="color:var(--astro-code-token-constant)">%d</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">osVersionInfo</span><span style="color:var(--astro-code-token-punctuation)">.</span>dwMajorVersion<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">osVersionInfo</span><span style="color:var(--astro-code-token-punctuation)">.</span>dwMinorVersion<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">osVersionInfo</span><span style="color:var(--astro-code-token-punctuation)">.</span>dwBuildNumber));
+
+	<span style="color:var(--astro-code-token-keyword)">return</span> STATUS_SUCCESS;
+}
+</code></pre>
+<p>ここでは、<code>KdPrint</code>マクロを使って、現在のOSのバージョン情報を出力しています。</p>
+<p>OSのバージョン情報の取得には<code>RtlGetVersion</code>を使っています。</p>
+<p>参考：<a href="https://docs.microsoft.com/en-us/windows-hardware/drivers/ddi/wdm/nf-wdm-rtlgetversion">RtlGetVersion function (wdm.h) - Windows drivers | Microsoft Docs</a></p>
+<p>取得した情報は<code>OSVERSIONINFOEXW</code>構造体として取得されます。</p>
+<p>参考：<a href="https://docs.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-osversioninfoa">OSVERSIONINFOA (winnt.h) - Win32 apps | Microsoft Docs</a></p>
+<pre class="astro-code" data-language="c++" tabindex="0"><code class="language-c++"><span style="color:var(--astro-code-token-keyword)">typedef</span> <span style="color:var(--astro-code-token-keyword)">struct</span> <span style="color:var(--astro-code-token-function)">_OSVERSIONINFOA</span> {
+  <span style="color:var(--astro-code-token-function)">DWORD</span> dwOSVersionInfoSize;
+  <span style="color:var(--astro-code-token-function)">DWORD</span> dwMajorVersion;
+  <span style="color:var(--astro-code-token-function)">DWORD</span> dwMinorVersion;
+  <span style="color:var(--astro-code-token-function)">DWORD</span> dwBuildNumber;
+  <span style="color:var(--astro-code-token-function)">DWORD</span> dwPlatformId;
+  <span style="color:var(--astro-code-token-function)">CHAR</span>  szCSDVersion[<span style="color:var(--astro-code-token-constant)">128</span>];
+} <span style="color:var(--astro-code-token-function)">OSVERSIONINFOA</span>, <span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-function)">POSVERSIONINFOA</span>, <span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-function)">LPOSVERSIONINFOA</span>;
+</code></pre>
+<h3 id="debugviewを設定する">DebugViewを設定する</h3>
+<p>SysInternalのDebugViewでKdprintマクロの出力を拾っていきます。</p>
+<p>まずはアプリケーションを起動し、[Caputure]から[Capture Kernel]と[Enable Verbose Output]を有効化します。</p>
+<p><img src="/media/2021-12-22-windows-windriver-001-tutorial/image-66.png" alt="image-66.png"></p>
+<p>これで、ツールバーのキャプチャボタンを押してキャプチャを開始した状態でサービスを起動すると、DebugViewでOSのバージョン情報を取得することができます。</p>
+<p><img src="/media/2021-12-22-windows-windriver-001-tutorial/image-67-1024x642.png" alt="image-67-1024x642.png"></p>
+<p>最後は、自作のドライバに対してWinDbgでカーネルデバッグを仕掛けてみます（ようやく本題）</p>
+<h2 id="カーネルデバッグで自作ドライバを解析してみる">カーネルデバッグで自作ドライバを解析してみる</h2>
+<p>まずはカーネルデバッグを有効化します。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">bcdedit <span style="color:var(--astro-code-token-keyword)">/</span>debug on
+bcdedit <span style="color:var(--astro-code-token-keyword)">/</span>dbgsettings serial debugport:<span style="color:var(--astro-code-token-constant)">1</span> baudrate:<span style="color:var(--astro-code-token-constant)">115200</span>
+shutdown <span style="color:var(--astro-code-token-keyword)">/</span>r <span style="color:var(--astro-code-token-keyword)">/</span>t <span style="color:var(--astro-code-token-constant)">0</span>
+</code></pre>
+<p>詳しい設定方法は以下の記事にまとめてあります。</p>
+<p>参考：<a href="/windows-windbg-004-kernel-debug">WinDbgでWindows10環境のカーネルデバッグを行う最初の一歩</a></p>
+<p>カーネルデバッグの接続に成功したら、今回ビルドしたドライバのpdbファイルをSympathに追加します。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">.sympath<span style="color:var(--astro-code-token-keyword)">+</span> C:\Users\Tadpole01\source\repos\Try2WinDbg\drivers\FirstDriverSample\x64\Debug
+</code></pre>
+<p>モジュールの一覧を参照すると<code>FirstDriverSample</code>の存在が確認できます。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">kd<span style="color:var(--astro-code-token-keyword)">&gt;</span> lm
+start             <span style="color:var(--astro-code-token-keyword)">end</span>                 module name
+fffff800<span style="color:var(--astro-code-token-keyword)">`</span><span style="color:var(--astro-code-token-constant)">64520000</span> fffff800<span style="color:var(--astro-code-token-keyword)">`</span><span style="color:var(--astro-code-token-constant)">64527000</span>   FirstDriverSample   (deferred)             
+fffff801<span style="color:var(--astro-code-token-keyword)">`</span><span style="color:var(--astro-code-token-constant)">74000000</span> fffff801<span style="color:var(--astro-code-token-keyword)">`</span>747cc000   nt         (pdb symbols)          C:\ProgramData\Dbg\sym\ntkrnlmp.pdb\F7971FB6AA7E450CBCA7054A98D659421\ntkrnlmp.pdb
+Unloaded modules:
+fffff800<span style="color:var(--astro-code-token-keyword)">`</span>62c80000 fffff800<span style="color:var(--astro-code-token-keyword)">`</span>62c8f000   dump_storport.sys
+fffff800<span style="color:var(--astro-code-token-keyword)">`</span>62cc0000 fffff800<span style="color:var(--astro-code-token-keyword)">`</span>62ce5000   dump_storahci.sys
+fffff800<span style="color:var(--astro-code-token-keyword)">`</span>62d10000 fffff800<span style="color:var(--astro-code-token-keyword)">`</span>62d2c000   dump_dumpfve.sys
+fffff800<span style="color:var(--astro-code-token-keyword)">`</span><span style="color:var(--astro-code-token-constant)">63400000</span> fffff800<span style="color:var(--astro-code-token-keyword)">`</span><span style="color:var(--astro-code-token-constant)">63413000</span>   dam.sys 
+fffff800<span style="color:var(--astro-code-token-keyword)">`</span>61ec0000 fffff800<span style="color:var(--astro-code-token-keyword)">`</span>61ed0000   WdBoot.sys
+fffff800<span style="color:var(--astro-code-token-keyword)">`</span>62ba0000 fffff800<span style="color:var(--astro-code-token-keyword)">`</span>62bae000   hwpolicy.sys
+</code></pre>
+<p>シンボルがロードされているので、関数名も確認できます。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">kd<span style="color:var(--astro-code-token-keyword)">&gt;</span> x <span style="color:var(--astro-code-token-keyword)">/</span>D <span style="color:var(--astro-code-token-keyword)">/</span>f FirstDriverSample<span style="color:var(--astro-code-token-keyword)">!</span>d<span style="color:var(--astro-code-token-keyword)">*</span>
+fffff800<span style="color:var(--astro-code-token-keyword)">`</span><span style="color:var(--astro-code-token-constant)">64521020</span> FirstDriverSample<span style="color:var(--astro-code-token-keyword)">!</span>DriverEntry (struct _DRIVER_OBJECT <span style="color:var(--astro-code-token-keyword)">*,</span> struct _UNICODE_STRING <span style="color:var(--astro-code-token-keyword)">*</span>)
+fffff800<span style="color:var(--astro-code-token-keyword)">`</span>645210f7 FirstDriverSample<span style="color:var(--astro-code-token-keyword)">!</span>DbgPrint (DbgPrint)
+</code></pre>
+<p><code>uf</code>コマンドでエントリ関数のディスアセンブル結果を見てみます。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">kd<span style="color:var(--astro-code-token-keyword)">&gt;</span> uf FirstDriverSample<span style="color:var(--astro-code-token-keyword)">!</span>DriverEntry
+FirstDriverSample<span style="color:var(--astro-code-token-keyword)">!</span>DriverEntry [<span style="color:var(--astro-code-token-keyword)">C</span>:\<span style="color:var(--astro-code-token-keyword)">Users</span>\<span style="color:var(--astro-code-token-keyword)">Tadpole01</span>\<span style="color:var(--astro-code-token-keyword)">source</span>\<span style="color:var(--astro-code-token-keyword)">repos</span>\<span style="color:var(--astro-code-token-keyword)">Try2WinDbg</span>\<span style="color:var(--astro-code-token-keyword)">drivers</span>\<span style="color:var(--astro-code-token-keyword)">FirstDriverSample</span>\<span style="color:var(--astro-code-token-keyword)">FirstDriver.cpp</span> @ <span style="color:var(--astro-code-token-constant)">13</span>]:
+   <span style="color:var(--astro-code-token-constant)">13</span> fffff800<span style="color:var(--astro-code-token-keyword)">`</span><span style="color:var(--astro-code-token-constant)">64521020</span> <span style="color:var(--astro-code-token-constant)">4889542410</span>      mov     qword ptr [<span style="color:var(--astro-code-token-keyword)">rsp+</span>10<span style="color:var(--astro-code-token-keyword)">h</span>]<span style="color:var(--astro-code-token-keyword)">,</span>rdx
+   <span style="color:var(--astro-code-token-constant)">13</span> fffff800<span style="color:var(--astro-code-token-keyword)">`</span><span style="color:var(--astro-code-token-constant)">64521025</span> 48894c2408      mov     qword ptr [<span style="color:var(--astro-code-token-keyword)">rsp+</span><span style="color:var(--astro-code-token-constant)">8</span>]<span style="color:var(--astro-code-token-keyword)">,</span>rcx
+   <span style="color:var(--astro-code-token-constant)">13</span> fffff800<span style="color:var(--astro-code-token-keyword)">`</span>6452102a 4881ec68010000  sub     rsp<span style="color:var(--astro-code-token-keyword)">,</span>168h
+   <span style="color:var(--astro-code-token-constant)">13</span> fffff800<span style="color:var(--astro-code-token-keyword)">`</span><span style="color:var(--astro-code-token-constant)">64521031</span> 488b05c81f0000  mov     rax<span style="color:var(--astro-code-token-keyword)">,</span>qword ptr [<span style="color:var(--astro-code-token-keyword)">FirstDriverSample!</span>__<span style="color:var(--astro-code-token-keyword)">security</span>_<span style="color:var(--astro-code-token-keyword)">cookie</span> (fffff800<span style="color:var(--astro-code-token-keyword)">`</span><span style="color:var(--astro-code-token-constant)">64523000</span>)]
+   <span style="color:var(--astro-code-token-constant)">13</span> fffff800<span style="color:var(--astro-code-token-keyword)">`</span><span style="color:var(--astro-code-token-constant)">64521038</span> 4833c4          xor     rax<span style="color:var(--astro-code-token-keyword)">,</span>rsp
+   <span style="color:var(--astro-code-token-constant)">13</span> fffff800<span style="color:var(--astro-code-token-keyword)">`</span>6452103b <span style="color:var(--astro-code-token-constant)">4889842450010000</span> mov     qword ptr [<span style="color:var(--astro-code-token-keyword)">rsp+</span>150<span style="color:var(--astro-code-token-keyword)">h</span>]<span style="color:var(--astro-code-token-keyword)">,</span>rax
+   <span style="color:var(--astro-code-token-constant)">16</span> fffff800<span style="color:var(--astro-code-token-keyword)">`</span><span style="color:var(--astro-code-token-constant)">64521043</span> 488b842470010000 mov     rax<span style="color:var(--astro-code-token-keyword)">,</span>qword ptr [<span style="color:var(--astro-code-token-keyword)">rsp+</span>170<span style="color:var(--astro-code-token-keyword)">h</span>]
+   <span style="color:var(--astro-code-token-constant)">16</span> fffff800<span style="color:var(--astro-code-token-keyword)">`</span>6452104b 488d0daeffffff  lea     rcx<span style="color:var(--astro-code-token-keyword)">,</span>[<span style="color:var(--astro-code-token-keyword)">FirstDriverSample!FirstDriverUnload</span> (fffff800<span style="color:var(--astro-code-token-keyword)">`</span><span style="color:var(--astro-code-token-constant)">64521000</span>)]
+   <span style="color:var(--astro-code-token-constant)">16</span> fffff800<span style="color:var(--astro-code-token-keyword)">`</span><span style="color:var(--astro-code-token-constant)">64521052</span> <span style="color:var(--astro-code-token-constant)">48894868</span>        mov     qword ptr [<span style="color:var(--astro-code-token-keyword)">rax+</span>68<span style="color:var(--astro-code-token-keyword)">h</span>]<span style="color:var(--astro-code-token-keyword)">,</span>rcx
+   <span style="color:var(--astro-code-token-constant)">19</span> fffff800<span style="color:var(--astro-code-token-keyword)">`</span><span style="color:var(--astro-code-token-constant)">64521056</span> c744242000000000 mov     dword ptr [<span style="color:var(--astro-code-token-keyword)">rsp+</span>20<span style="color:var(--astro-code-token-keyword)">h</span>]<span style="color:var(--astro-code-token-keyword)">,</span><span style="color:var(--astro-code-token-constant)">0</span>
+   <span style="color:var(--astro-code-token-constant)">20</span> fffff800<span style="color:var(--astro-code-token-keyword)">`</span><span style="color:var(--astro-code-token-constant)">6452105e</span> c74424301c010000 mov     dword ptr [<span style="color:var(--astro-code-token-keyword)">rsp+</span>30<span style="color:var(--astro-code-token-keyword)">h</span>]<span style="color:var(--astro-code-token-keyword)">,</span>11Ch
+   <span style="color:var(--astro-code-token-constant)">21</span> fffff800<span style="color:var(--astro-code-token-keyword)">`</span><span style="color:var(--astro-code-token-constant)">64521066</span> 488d4c2430      lea     rcx<span style="color:var(--astro-code-token-keyword)">,</span>[<span style="color:var(--astro-code-token-keyword)">rsp+</span>30<span style="color:var(--astro-code-token-keyword)">h</span>]
+   <span style="color:var(--astro-code-token-constant)">21</span> fffff800<span style="color:var(--astro-code-token-keyword)">`</span>6452106b ff158f0f0000    call    qword ptr [<span style="color:var(--astro-code-token-keyword)">FirstDriverSample!</span>_<span style="color:var(--astro-code-token-keyword)">imp</span>_<span style="color:var(--astro-code-token-keyword)">RtlGetVersion</span> (fffff800<span style="color:var(--astro-code-token-keyword)">`</span><span style="color:var(--astro-code-token-constant)">64522000</span>)]
+   <span style="color:var(--astro-code-token-constant)">21</span> fffff800<span style="color:var(--astro-code-token-keyword)">`</span><span style="color:var(--astro-code-token-constant)">64521071</span> <span style="color:var(--astro-code-token-constant)">89442420</span>        mov     dword ptr [<span style="color:var(--astro-code-token-keyword)">rsp+</span>20<span style="color:var(--astro-code-token-keyword)">h</span>]<span style="color:var(--astro-code-token-keyword)">,</span>eax
+   <span style="color:var(--astro-code-token-constant)">23</span> fffff800<span style="color:var(--astro-code-token-keyword)">`</span><span style="color:var(--astro-code-token-constant)">64521075</span> 488d0d74010000  lea     rcx<span style="color:var(--astro-code-token-keyword)">,</span>[<span style="color:var(--astro-code-token-keyword)">FirstDriverSample!</span> <span style="color:var(--astro-code-token-keyword)">??</span> ::<span style="color:var(--astro-code-token-keyword)">FNODOBFM</span>::<span style="color:var(--astro-code-token-keyword)">`string</span><span style="color:var(--astro-code-token-string-expression)">' (fffff800`645211f0)]</span>
+<span style="color:var(--astro-code-token-string-expression)">   23 fffff800`6452107c e876000000      call    FirstDriverSample!DbgPrint (fffff800`645210f7)</span>
+<span style="color:var(--astro-code-token-string-expression)">   24 fffff800`64521081 448b4c243c      mov     r9d,dword ptr [rsp+3Ch]</span>
+<span style="color:var(--astro-code-token-string-expression)">   24 fffff800`64521086 448b442438      mov     r8d,dword ptr [rsp+38h]</span>
+<span style="color:var(--astro-code-token-string-expression)">   24 fffff800`6452108b 8b542434        mov     edx,dword ptr [rsp+34h]</span>
+<span style="color:var(--astro-code-token-string-expression)">   24 fffff800`6452108f 488d0d7a010000  lea     rcx,[FirstDriverSample! ?? ::FNODOBFM::`string'</span> (fffff800<span style="color:var(--astro-code-token-keyword)">`</span><span style="color:var(--astro-code-token-constant)">64521210</span>)]
+   <span style="color:var(--astro-code-token-constant)">24</span> fffff800<span style="color:var(--astro-code-token-keyword)">`</span><span style="color:var(--astro-code-token-constant)">64521096</span> e85c000000      call    FirstDriverSample<span style="color:var(--astro-code-token-keyword)">!</span>DbgPrint (fffff800<span style="color:var(--astro-code-token-keyword)">`</span>645210f7)
+   <span style="color:var(--astro-code-token-constant)">26</span> fffff800<span style="color:var(--astro-code-token-keyword)">`</span>6452109b 33c0            xor     eax<span style="color:var(--astro-code-token-keyword)">,</span>eax
+   <span style="color:var(--astro-code-token-constant)">27</span> fffff800<span style="color:var(--astro-code-token-keyword)">`</span><span style="color:var(--astro-code-token-constant)">6452109d</span> 488b8c2450010000 mov     rcx<span style="color:var(--astro-code-token-keyword)">,</span>qword ptr [<span style="color:var(--astro-code-token-keyword)">rsp+</span>150<span style="color:var(--astro-code-token-keyword)">h</span>]
+   <span style="color:var(--astro-code-token-constant)">27</span> fffff800<span style="color:var(--astro-code-token-keyword)">`</span>645210a5 4833cc          xor     rcx<span style="color:var(--astro-code-token-keyword)">,</span>rsp
+   <span style="color:var(--astro-code-token-constant)">27</span> fffff800<span style="color:var(--astro-code-token-keyword)">`</span>645210a8 e823000000      call    FirstDriverSample<span style="color:var(--astro-code-token-keyword)">!</span>__security_check_cookie (fffff800<span style="color:var(--astro-code-token-keyword)">`</span>645210d0)
+   <span style="color:var(--astro-code-token-constant)">27</span> fffff800<span style="color:var(--astro-code-token-keyword)">`</span>645210ad 4881c468010000  add     rsp<span style="color:var(--astro-code-token-keyword)">,</span>168h
+   <span style="color:var(--astro-code-token-constant)">27</span> fffff800<span style="color:var(--astro-code-token-keyword)">`</span>645210b4 c3              ret
+</code></pre>
+<p>今回は特に動きのあるカーネルドライバではないのでいったんここで終了します。</p>
+<p>次回以降では、実際に自作のドライバに対してライブデバッグを仕掛けていこうと思います。</p>
+<h2 id="まとめ">まとめ</h2>
+<p>カーネルモードデバッグの検証のために、カーネルドライバの開発を始めました。</p>
+<p>WinDbg関連記事はこちらにまとめてあります。</p>
+<p>参考：<a href="/windows-windbg-001-index">WinDbgを用いたデバッグとトラブルシューティングのテクニック</a></p>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="windows-windriver-001-tutorial" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

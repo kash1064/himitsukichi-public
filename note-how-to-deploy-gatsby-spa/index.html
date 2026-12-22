@@ -1,0 +1,370 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Gatsbyで作成したSPAブログをGitHubPagesに公開する環境を作る備忘録 | かえるのひみつきち</title><meta name="description" content="Gatsbyで作成したSPAブログをGithub Pagesに公開する手順についてまとめています。Gatsbyの開発環境はDockerコンテナ上に構築しています。"><link rel="canonical" href="https://kashiwaba-yuki.com/note-how-to-deploy-gatsby-spa/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/note-how-to-deploy-gatsby-spa/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Gatsbyで作成したSPAブログをGitHubPagesに公開する環境を作る備忘録 | かえるのひみつきち"><meta property="og:description" content="Gatsbyで作成したSPAブログをGithub Pagesに公開する手順についてまとめています。Gatsbyの開発環境はDockerコンテナ上に構築しています。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/note-how-to-deploy-gatsby-spa/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/note-how-to-deploy-gatsby-spa.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>Gatsbyで作成したSPAブログをGitHubPagesに公開する環境を作る備忘録</h1><time datetime="2022-02-20T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2022.02.20</time><div class="chips"><a href="/tag/blog/">Blog</a><a href="/tag/gatsby/">Gatsby</a><a href="/tag/備忘録/">備忘録</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#もくじ">もくじ</a><a href="#今回作成する環境">今回作成する環境</a><a class="nested" href="#ローカル開発環境">ローカル開発環境</a><a class="nested" href="#デプロイ環境">デプロイ環境</a><a href="#gatsby環境を構築する">Gatsby環境を構築する</a><a class="nested" href="#dockerをインストールする">Dockerをインストールする</a><a class="nested" href="#gatsby開発用のコンテナを作成する">Gatsby開発用のコンテナを作成する</a><a class="nested" href="#gatsbyブログの作成">Gatsbyブログの作成</a><a class="nested" href="#トラブルシューティングeacces-permission-denied-mkdir-appnpmsentry-cli-が発生する場合">トラブルシューティング：EACCES: permission denied, mkdir &#39;/app/.npm/sentry-cli&#39; が発生する場合</a><a class="nested" href="#トラブルシューティングsocialimageのエラーが発生する場合">トラブルシューティング：socialImageのエラーが発生する場合</a><a href="#gatsbyの設定を変更する">Gatsbyの設定を変更する</a><a class="nested" href="#プロフィール設定を変更する">プロフィール設定を変更する</a><a class="nested" href="#サイトデザインの設定">サイトデザインの設定</a><a class="nested" href="#コンテンツを追加編集する">コンテンツを追加、編集する</a><a class="nested" href="#記事のurlからディレクトリ名を削除する">記事のURLからディレクトリ名を削除する</a><a class="nested" href="#シンタックスハイライトの設定を変更する">シンタックスハイライトの設定を変更する</a><a href="#typoraの設定をする">Typoraの設定をする</a><a href="#github-pagesにデプロイする">GitHub Pagesにデプロイする</a><a class="nested" href="#パスの設定">パスの設定</a><a class="nested" href="#デプロイ用のカスタムスクリプトの作成">デプロイ用のカスタムスクリプトの作成</a><a class="nested" href="#pagesの設定">Pagesの設定</a><a href="#まとめ">まとめ</a></details><div class="prose"><p>突然ですが、諸般の事情につきブログを移転することにしました。</p>
+<p><a href="https://yukituna.com/">旧ブログ</a>の記事は順次こちらのブログに移植していこうと思います（手動でやる必要があるので面倒ですが…。）</p>
+<p>新しいブログですが、MITライセンスで公開されているGatsbyテンプレートの<a href="https://github.com/alxshelepenok/gatsby-starter-lumen">gatsby-starter-lumen</a>をベースに使用させてもらってます。</p>
+<p>この記事では、新しいブログを公開するまでに実施した作業について備忘録としてまとめておきます。</p>
+<!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#%E4%BB%8A%E5%9B%9E%E4%BD%9C%E6%88%90%E3%81%99%E3%82%8B%E7%92%B0%E5%A2%83">今回作成する環境</a>
+<ul>
+<li><a href="#%E3%83%AD%E3%83%BC%E3%82%AB%E3%83%AB%E9%96%8B%E7%99%BA%E7%92%B0%E5%A2%83">ローカル開発環境</a></li>
+<li><a href="#%E3%83%87%E3%83%97%E3%83%AD%E3%82%A4%E7%92%B0%E5%A2%83">デプロイ環境</a></li>
+</ul>
+</li>
+<li><a href="#gatsby%E7%92%B0%E5%A2%83%E3%82%92%E6%A7%8B%E7%AF%89%E3%81%99%E3%82%8B">Gatsby環境を構築する</a>
+<ul>
+<li><a href="#docker%E3%82%92%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB%E3%81%99%E3%82%8B">Dockerをインストールする</a></li>
+<li><a href="#gatsby%E9%96%8B%E7%99%BA%E7%94%A8%E3%81%AE%E3%82%B3%E3%83%B3%E3%83%86%E3%83%8A%E3%82%92%E4%BD%9C%E6%88%90%E3%81%99%E3%82%8B">Gatsby開発用のコンテナを作成する</a></li>
+<li><a href="#gatsby%E3%83%96%E3%83%AD%E3%82%B0%E3%81%AE%E4%BD%9C%E6%88%90">Gatsbyブログの作成</a></li>
+<li><a href="#%E3%83%88%E3%83%A9%E3%83%96%E3%83%AB%E3%82%B7%E3%83%A5%E3%83%BC%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0eacces-permission-denied-mkdir-appnpmsentry-cli-%E3%81%8C%E7%99%BA%E7%94%9F%E3%81%99%E3%82%8B%E5%A0%B4%E5%90%88">トラブルシューティング：EACCES: permission denied, mkdir '/app/.npm/sentry-cli' が発生する場合</a></li>
+<li><a href="#%E3%83%88%E3%83%A9%E3%83%96%E3%83%AB%E3%82%B7%E3%83%A5%E3%83%BC%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0socialimage%E3%81%AE%E3%82%A8%E3%83%A9%E3%83%BC%E3%81%8C%E7%99%BA%E7%94%9F%E3%81%99%E3%82%8B%E5%A0%B4%E5%90%88">トラブルシューティング：socialImageのエラーが発生する場合</a></li>
+</ul>
+</li>
+<li><a href="#gatsby%E3%81%AE%E8%A8%AD%E5%AE%9A%E3%82%92%E5%A4%89%E6%9B%B4%E3%81%99%E3%82%8B">Gatsbyの設定を変更する</a>
+<ul>
+<li><a href="#%E3%83%97%E3%83%AD%E3%83%95%E3%82%A3%E3%83%BC%E3%83%AB%E8%A8%AD%E5%AE%9A%E3%82%92%E5%A4%89%E6%9B%B4%E3%81%99%E3%82%8B">プロフィール設定を変更する</a></li>
+<li><a href="#%E3%82%B5%E3%82%A4%E3%83%88%E3%83%87%E3%82%B6%E3%82%A4%E3%83%B3%E3%81%AE%E8%A8%AD%E5%AE%9A">サイトデザインの設定</a></li>
+<li><a href="#%E3%82%B3%E3%83%B3%E3%83%86%E3%83%B3%E3%83%84%E3%82%92%E8%BF%BD%E5%8A%A0%E7%B7%A8%E9%9B%86%E3%81%99%E3%82%8B">コンテンツを追加、編集する</a></li>
+<li><a href="#%E8%A8%98%E4%BA%8B%E3%81%AEurl%E3%81%8B%E3%82%89%E3%83%87%E3%82%A3%E3%83%AC%E3%82%AF%E3%83%88%E3%83%AA%E5%90%8D%E3%82%92%E5%89%8A%E9%99%A4%E3%81%99%E3%82%8B">記事のURLからディレクトリ名を削除する</a></li>
+<li><a href="#%E3%82%B7%E3%83%B3%E3%82%BF%E3%83%83%E3%82%AF%E3%82%B9%E3%83%8F%E3%82%A4%E3%83%A9%E3%82%A4%E3%83%88%E3%81%AE%E8%A8%AD%E5%AE%9A%E3%82%92%E5%A4%89%E6%9B%B4%E3%81%99%E3%82%8B">シンタックスハイライトの設定を変更する</a></li>
+</ul>
+</li>
+<li><a href="#typora%E3%81%AE%E8%A8%AD%E5%AE%9A%E3%82%92%E3%81%99%E3%82%8B">Typoraの設定をする</a></li>
+<li><a href="#github-pages%E3%81%AB%E3%83%87%E3%83%97%E3%83%AD%E3%82%A4%E3%81%99%E3%82%8B">GitHub Pagesにデプロイする</a>
+<ul>
+<li><a href="#%E3%83%91%E3%82%B9%E3%81%AE%E8%A8%AD%E5%AE%9A">パスの設定</a></li>
+<li><a href="#%E3%83%87%E3%83%97%E3%83%AD%E3%82%A4%E7%94%A8%E3%81%AE%E3%82%AB%E3%82%B9%E3%82%BF%E3%83%A0%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%E3%81%AE%E4%BD%9C%E6%88%90">デプロイ用のカスタムスクリプトの作成</a></li>
+<li><a href="#pages%E3%81%AE%E8%A8%AD%E5%AE%9A">Pagesの設定</a></li>
+</ul>
+</li>
+<li><a href="#%E3%81%BE%E3%81%A8%E3%82%81">まとめ</a></li>
+</ul>
+<h2 id="今回作成する環境">今回作成する環境</h2>
+<p>今回は以下の環境を想定しています。</p>
+<h3 id="ローカル開発環境">ローカル開発環境</h3>
+<ul>
+<li>Windows 10 Pro</li>
+<li>Docker</li>
+<li>Typora</li>
+</ul>
+<p>この環境が実際に記事を書く環境になります。</p>
+<p>Windowsホスト上のTyporaでMarkdownを編集し、動作確認はGatsby環境を構築したDockerコンテナ上で行います。</p>
+<p>ちなみにTyporaは高機能Markdownエディタです。</p>
+<p>最近有料化しましたが$15くらいの買い切りライセンスなので非常におすすめです。</p>
+<p>参考：<a href="https://typora.io/">Typora</a></p>
+<h3 id="デプロイ環境">デプロイ環境</h3>
+<p>ローカルで作成したブログは、GitHub Pagesにデプロイして公開します。</p>
+<p>この際、独自ドメインを使用して公開できるように構成します。</p>
+<h2 id="gatsby環境を構築する">Gatsby環境を構築する</h2>
+<h3 id="dockerをインストールする">Dockerをインストールする</h3>
+<p>現在Windows環境にDockerをインストールする方法としては、以下の2つの方法が主になると思います。</p>
+<ul>
+<li>WSL2にDockerをインストールする</li>
+<li>Docker Desktop for Windowsをインストールする</li>
+</ul>
+<p>参考：<a href="https://docs.docker.com/desktop/windows/install/">Install Docker Desktop on Windows | Docker Documentation</a></p>
+<p>今回はPowershellからDockerコマンドを実行していく予定なので、Docker Desktop for Windowsをインストールしました。</p>
+<p>ちなみに、Docker Desktop for Windowsは少し前にライセンス有料化で話題になりましたが、個人利用の場合は引き続き無料で使用することができます。</p>
+<p>インストール方法については上記のドキュメントのリンクからダウンロードしたインストーラを実行するだけでOKです。</p>
+<h3 id="gatsby開発用のコンテナを作成する">Gatsby開発用のコンテナを作成する</h3>
+<p>続いてGatsbyの開発環境を構築します。</p>
+<p>基本的には以下のドキュメントを参照し、次のようなDockerfileを作成しました。</p>
+<p>参考：<a href="https://www.gatsbyjs.com/docs/tutorial/part-0/">Part 0: Set Up Your Development Environment | Gatsby</a></p>
+<pre class="astro-code" data-language="dockerfile" tabindex="0"><code class="language-Dockerfile"><span style="color:var(--astro-code-token-keyword)">FROM</span> ubuntu:20.04
+<span style="color:var(--astro-code-token-keyword)">ENV</span> TZ=Asia/Tokyo
+
+<span style="color:var(--astro-code-token-keyword)">RUN</span> mkdir -p /app/blog
+<span style="color:var(--astro-code-token-keyword)">ENV</span> HOME=/app/
+<span style="color:var(--astro-code-token-keyword)">WORKDIR</span> /app
+
+<span style="color:var(--astro-code-token-keyword)">RUN</span> apt update &amp;&amp; apt upgrade -y
+<span style="color:var(--astro-code-token-keyword)">RUN</span> apt install tzdata -y
+<span style="color:var(--astro-code-token-keyword)">RUN</span> apt install curl git python wget -y
+<span style="color:var(--astro-code-token-keyword)">RUN</span> apt install nodejs npm -y
+<span style="color:var(--astro-code-token-keyword)">RUN</span> npm install n -g
+<span style="color:var(--astro-code-token-keyword)">RUN</span> n stable
+
+<span style="color:var(--astro-code-token-keyword)">RUN</span> apt purge -y nodejs npm
+<span style="color:var(--astro-code-token-keyword)">RUN</span> apt autoremove -y
+
+<span style="color:var(--astro-code-token-keyword)">RUN</span> node -v
+<span style="color:var(--astro-code-token-keyword)">RUN</span> npm install -g gatsby-cli
+<span style="color:var(--astro-code-token-keyword)">RUN</span> npm install gh-pages --save-dev
+
+<span style="color:var(--astro-code-token-keyword)">RUN</span> chown root:root ./* -R
+<span style="color:var(--astro-code-token-keyword)">WORKDIR</span> $HOME/blog
+<span style="color:var(--astro-code-token-keyword)">EXPOSE</span> 8000
+</code></pre>
+<p>Ubuntu 20.04のコンテナをベースに最新のNodeJSをインストールした後、<code>gatsby-cli</code>をインストールしました。</p>
+<p>これによって<code>gatsby</code>コマンドが使用できるようになります。</p>
+<p>また、<code>gh-pages</code>はGithub Pagesにデプロイする際に使用するパッケージです。</p>
+<p>詳細は後述します。</p>
+<p>なお、今回作成したイメージは<a href="https://hub.docker.com/repository/docker/kashiwabayuki/gatsby-env">kashiwabayuki/gatsby-env</a>として公開しているので、以下のコマンドでPullすることも可能です。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">docker</span> <span style="color:var(--astro-code-token-string)">pull</span> <span style="color:var(--astro-code-token-string)">kashiwabayuki/gatsby-env</span>
+</code></pre>
+<h3 id="gatsbyブログの作成">Gatsbyブログの作成</h3>
+<p>コンテナイメージを作成した後、環境構築時のみコンテナにログインしていくつかのセットアップを実行する必要があります。</p>
+<p>Powershell環境の場合、以下のコマンドでコンテナにログインできます。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">$pwddir <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-function)">Get-Location</span> <span style="color:var(--astro-code-token-keyword)">-</span>PSProvider FileSystem).Path
+docker run <span style="color:var(--astro-code-token-keyword)">-</span>it <span style="color:var(--astro-code-token-keyword)">--</span>rm <span style="color:var(--astro-code-token-keyword)">--</span>volume $pwddir<span style="color:var(--astro-code-token-keyword)">/</span>src:<span style="color:var(--astro-code-token-keyword)">/</span>app <span style="color:var(--astro-code-token-keyword)">-</span>p <span style="color:var(--astro-code-token-constant)">8000</span>:<span style="color:var(--astro-code-token-constant)">8000</span> kashiwabayuki<span style="color:var(--astro-code-token-keyword)">/</span>gatsby<span style="color:var(--astro-code-token-keyword)">-</span>env
+</code></pre>
+<p>このコマンドで、コンテナのホームディレクトリ<code>/app</code>にローカルボリューム<code>src/</code>を紐づけてログインしています。</p>
+<p>ログイン後、以下のコマンドで<code>gatsby-starter-lumen</code>を使用してGatsbyのコンテンツを作成します。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">gatsby</span> <span style="color:var(--astro-code-token-string)">new</span> <span style="color:var(--astro-code-token-string)">blog</span> <span style="color:var(--astro-code-token-string)">https://github.com/alxshelepenok/gatsby-starter-lumen</span>
+</code></pre>
+<p>続いて、新たに生成された<code>blog</code>ディレクトリ配下で以下のコマンドを実行します。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">npm</span> <span style="color:var(--astro-code-token-string)">install</span>
+<span style="color:var(--astro-code-token-comment)">#もしエラーになる場合は npm install --legacy-peer-deps を実行する。</span>
+</code></pre>
+<p><code>npm install</code>コマンドでエラーが発生する場合は<code>--legacy-peer-deps</code>オプションを付けてから実行してみると良いです。</p>
+<p>これでブログの初期設定は完了です。</p>
+<p>以下のコマンドを実行してローカルサーバが起動すれば成功です。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">gatsby</span> <span style="color:var(--astro-code-token-string)">develop</span> <span style="color:var(--astro-code-token-string)">-H</span> <span style="color:var(--astro-code-token-constant)">0.0.0.0</span>
+</code></pre>
+<h3 id="トラブルシューティングeacces-permission-denied-mkdir-appnpmsentry-cli-が発生する場合">トラブルシューティング：EACCES: permission denied, mkdir '/app/.npm/sentry-cli' が発生する場合</h3>
+<p>再現条件が不定なので原因はよくわかっていないのですが、<code>npm install</code> を実行した際に<code>EACCES: permission denied, mkdir '/app/.npm/sentry-cli' </code>という権限エラーが発生する場合があります。</p>
+<p>Dockerのユーザはrootにしているので通常発生しないことが想定されるのですが、僕の環境では何度か発生しました。</p>
+<p>対処方としては、Dockerfileでエラーの発生するディレクトリに以下のように明示的に所有者をrootに設定してあげると解消されました。</p>
+<pre class="astro-code" data-language="dockerfile" tabindex="0"><code class="language-dockerfile"><span style="color:var(--astro-code-token-keyword)">RUN</span> chown root:root ./* -R
+</code></pre>
+<p>エラーが発生しないときもあるので、原因は正直よくわかっていないです。。</p>
+<h3 id="トラブルシューティングsocialimageのエラーが発生する場合">トラブルシューティング：socialImageのエラーが発生する場合</h3>
+<p>ちなみに、この時以下のようなエラーが発生する場合があります。</p>
+<p>これは、各記事の<code>socialImage</code>の値が空になっているか、参照先の画像が存在していない場合、もしくは<code>static</code>ディレクトリが解決できない場合に発生するようです。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">Field</span> <span style="color:var(--astro-code-token-string-expression)">"socialImage"</span> <span style="color:var(--astro-code-token-string)">must</span> <span style="color:var(--astro-code-token-string)">not</span> <span style="color:var(--astro-code-token-string)">have</span> <span style="color:var(--astro-code-token-string)">a</span> <span style="color:var(--astro-code-token-string)">selection</span> <span style="color:var(--astro-code-token-string)">since</span> <span style="color:var(--astro-code-token-string)">type</span> <span style="color:var(--astro-code-token-string-expression)">"String"</span> <span style="color:var(--astro-code-token-string)">has</span> <span style="color:var(--astro-code-token-string)">no</span> <span style="color:var(--astro-code-token-string)">subfields.</span>
+</code></pre>
+<p>本記事の手順の場合は問題ないですが、Windowsのホスト上で<code>gatsby develop</code>を実行した場合、<code>static</code>ディレクトリが解決できない既知の問題のためこのような問題が発生する場合があります。</p>
+<p>解決のためには、以下のIssueに記載の回避策を試すか、本記事に記載のコンテナイメージを利用してください。</p>
+<p>参考：<a href="https://github.com/alxshelepenok/gatsby-starter-lumen/issues/761">Field "socialImage" must not have a selection since type "String" has no subfields. · Issue #761 · alxshelepenok/gatsby-starter-lumen</a></p>
+<h2 id="gatsbyの設定を変更する">Gatsbyの設定を変更する</h2>
+<p>とりあえずここまでで最低限のGatsby環境が出来上がったので、次は初期セットアップを行っていきます。</p>
+<h3 id="プロフィール設定を変更する">プロフィール設定を変更する</h3>
+<p>基本的なプロフィールやSNSなどの設定は<code>blog/config.js</code>から変更できます。</p>
+<p>実際の設定は以下のようになります。</p>
+<pre class="astro-code" data-language="javascript" tabindex="0"><code class="language-javascript"><span style="color:var(--astro-code-token-string-expression)">'use strict'</span>;
+
+<span style="color:var(--astro-code-token-constant)">module</span>.<span style="color:var(--astro-code-token-constant)">exports</span> <span style="color:var(--astro-code-token-keyword)">=</span> {
+  url<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">'https://kashiwaba-yuki.com'</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+  pathPrefix<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">'/'</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+  title<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">'かえるのひみつきち'</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+  subtitle<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">''</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+  copyright<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">'All rights reserved 2022 Kaeru-no-Himitsukichi.'</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+  disqusShortname<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">''</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+  postsPerPage<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-constant)">4</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+  googleAnalyticsId<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">''</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+  useKatex<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-constant)">false</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+  menu<span style="color:var(--astro-code-token-keyword)">:</span> [
+    {
+      label<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">'All Articles'</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+      path<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">'/'</span>
+    }<span style="color:var(--astro-code-token-punctuation)">,</span>
+    {
+      label<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">'Development'</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+      path<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">'/tag/development'</span>
+    }<span style="color:var(--astro-code-token-punctuation)">,</span>
+    {
+      label<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">'Notes'</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+      path<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">'/category/note'</span>
+    }
+  ]<span style="color:var(--astro-code-token-punctuation)">,</span>
+  author<span style="color:var(--astro-code-token-keyword)">:</span> {
+    name<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">'かしわば'</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    photo<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">'/avatar.png'</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    bio<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">'リバースエンジニアになりたい趣味プログラマ。'</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    contacts<span style="color:var(--astro-code-token-keyword)">:</span> {
+      email<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">''</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+      facebook<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">''</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+      telegram<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">''</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+      twitter<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">'yuki_kashiwaba'</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+      github<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">'kash1064'</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+      rss<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">''</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+      vkontakte<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">''</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+      linkedin<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">''</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+      instagram<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">''</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+      line<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">''</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+      gitlab<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">''</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+      weibo<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">''</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+      codepen<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">''</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+      youtube<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">''</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+      soundcloud<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">''</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+      medium<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">''</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    }
+  }
+};
+</code></pre>
+<p>特に<code>contacts</code>内のSNSアカウントについて、表示したくないものはコメントアウトではなく空欄にする必要があります。</p>
+<p>コメントアウトするとエラーが発生します。</p>
+<h3 id="サイトデザインの設定">サイトデザインの設定</h3>
+<p>サイトデザインを変更する場合は、各要素のテンプレートをそれぞれ編集する必要があります。</p>
+<p>今回はベースのレイアウトは変更せず、配色などを一部変更しました。</p>
+<p>基本のデザインを変更したい場合は<code>blog/src/assets/scss/base/_generic.scss</code>を編集します。</p>
+<p>内容は以下のようになっており、各要素の文字サイズや色、フォントなども変更することができます。</p>
+<pre class="astro-code" data-language="css" tabindex="0"><code class="language-css"><span style="color:var(--astro-code-token-comment)">/** </span>
+<span style="color:var(--astro-code-token-comment)"> * Generic</span>
+<span style="color:var(--astro-code-token-comment)"> */</span>
+<span style="color:var(--astro-code-token-string-expression)">html</span> {
+  <span style="color:var(--astro-code-token-constant)">font-size</span><span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-constant)">$typographic-root-font-size</span>;
+}
+
+<span style="color:var(--astro-code-token-string-expression)">body</span> {
+  <span style="color:var(--astro-code-token-constant)">margin</span><span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-constant)">0 0 0 </span><span style="color:var(--astro-code-token-function)">calc</span><span style="color:var(--astro-code-token-constant)">(100</span><span style="color:var(--astro-code-token-keyword)">vw</span><span style="color:var(--astro-code-token-constant)"> </span><span style="color:var(--astro-code-token-keyword)">-</span><span style="color:var(--astro-code-token-constant)"> 100</span><span style="color:var(--astro-code-token-keyword)">%</span><span style="color:var(--astro-code-token-constant)">)</span>;
+  <span style="color:var(--astro-code-token-constant)">font-family</span><span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-constant)">$typographic-font-family</span>;
+  <span style="color:var(--astro-code-token-constant)">color</span><span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-constant)">$typographic-base-font-color</span>;
+  <span style="color:var(--astro-code-token-constant)">line-height</span><span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-constant)">$typographic-base-line-height</span>;
+  <span style="color:var(--astro-code-token-constant)">font-size</span><span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-constant)">$typographic-base-font-size</span>;
+  <span style="color:var(--astro-code-token-constant)">-ms-text-size-adjust</span><span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-constant)">100</span><span style="color:var(--astro-code-token-keyword)">%</span>;
+  <span style="color:var(--astro-code-token-constant)">-webkit-text-size-adjust</span><span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-constant)">100</span><span style="color:var(--astro-code-token-keyword)">%</span>;
+  <span style="color:var(--astro-code-token-constant)">text-rendering</span><span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-constant)">optimizeLegibility</span>;
+  <span style="color:var(--astro-code-token-constant)">-webkit-font-smoothing</span><span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-constant)">antialiased</span>;
+  <span style="color:var(--astro-code-token-constant)">-moz-osx-font-smoothing</span><span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-constant)">grayscale</span>;
+}
+
+<span style="color:var(--astro-code-token-string-expression)">h1</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-string-expression)">h2</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-string-expression)">h3</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-string-expression)">h4</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-string-expression)">h5</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-string-expression)">h6</span> {
+  <span style="color:var(--astro-code-token-constant)">font-family</span><span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-constant)">$typographic-font-family</span>;
+  <span style="color:var(--astro-code-token-constant)">font-weight</span><span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-constant)">600</span>;
+}
+
+<span style="color:var(--astro-code-token-string-expression)">h1</span> {
+  <span style="color:var(--astro-code-token-constant)">font-size</span><span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-constant)">$typographic-base-font-size * 1.8</span>;
+  <span style="color:var(--astro-code-token-keyword)">@include</span> line-height(1.8);
+  <span style="color:var(--astro-code-token-keyword)">@include</span> margin-top(4);
+  <span style="color:var(--astro-code-token-keyword)">@include</span> margin-bottom(1);
+}
+
+<span style="color:var(--astro-code-token-string-expression)">h2</span> {
+  <span style="color:var(--astro-code-token-constant)">font-size</span><span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-constant)">$typographic-base-font-size * 1.6875</span>;
+  <span style="color:var(--astro-code-token-keyword)">@include</span> line-height(1.5);
+  <span style="color:var(--astro-code-token-keyword)">@include</span> margin-top(2);
+  <span style="color:var(--astro-code-token-keyword)">@include</span> margin-bottom(.5);
+}
+
+<span style="color:var(--astro-code-token-string-expression)">h3</span> {
+  <span style="color:var(--astro-code-token-constant)">font-size</span><span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-constant)">$typographic-base-font-size * 1.375</span>;
+  <span style="color:var(--astro-code-token-keyword)">@include</span> line-height(1);
+  <span style="color:var(--astro-code-token-keyword)">@include</span> margin-top(2);
+  <span style="color:var(--astro-code-token-keyword)">@include</span> margin-bottom(.5);
+}
+
+{{ 省略 }}
+</code></pre>
+<p>また、リンクの色や一部の要素のサイズなどは<code>blog/src/assets/scss/_variables.scss</code>で定義されている変数にて設定されています。</p>
+<p>例えばリンクの色を変更したい場合は、<code>$color-primary</code>を変更する必要があります。</p>
+<p>コンテンツの最大幅は<code>$layout-post-single-width</code>で設定されています。</p>
+<p>そのため、僕のブログでも以下のようにベースカラーを一部変更しています。</p>
+<pre class="astro-code" data-language="css" tabindex="0"><code class="language-css">// Colors
+$color-base: #222;
+$color-primary: #918D40;
+$color-secondary: #A9D159;
+
+$color-white: #FFF;
+$color-gray: lighten($color-base, 40%);
+$color-gray-border: lighten($color-base, 77%);
+$color-gray-bg: lighten($color-base, 79%);
+</code></pre>
+<h3 id="コンテンツを追加編集する">コンテンツを追加、編集する</h3>
+<p><code>gatsby-starter-lumen</code>を使用する場合、デフォルトでは以下の2タイプのコンテンツが用意されています。</p>
+<ul>
+<li>Pages：Aboutページなどの固定ページ</li>
+<li>Posts：ブログコンテンツ</li>
+</ul>
+<p>これらはいずれも<code>blog/content/</code>ディレクトリの配下に配置されています。</p>
+<p>Gatsbyは、<code>blog/src/cms/index.js</code>の定義に沿って<code>blog/content/</code>配下のファイルを探索し、指定された形式のページとして識別します。</p>
+<p>そのため、デフォルトではすべてのブログページは<code>blog/content/posts</code>配下に置かれている必要がありますが、ここに<code>notes</code>などのカスタムディレクトリを追加したい場合は、以下のように<code>CMS.registerPreviewTemplate</code>にてディレクトリ名とテンプレートを紐づける必要があります。</p>
+<pre class="astro-code" data-language="javascript" tabindex="0"><code class="language-javascript"><span style="color:var(--astro-code-token-comment)">// @flow strict</span>
+<span style="color:var(--astro-code-token-keyword)">import</span> CMS <span style="color:var(--astro-code-token-keyword)">from</span> <span style="color:var(--astro-code-token-string-expression)">'netlify-cms-app'</span>;
+<span style="color:var(--astro-code-token-keyword)">import</span> PagePreview <span style="color:var(--astro-code-token-keyword)">from</span> <span style="color:var(--astro-code-token-string-expression)">'./preview-templates/page-preview'</span>;
+<span style="color:var(--astro-code-token-keyword)">import</span> PostPreview <span style="color:var(--astro-code-token-keyword)">from</span> <span style="color:var(--astro-code-token-string-expression)">'./preview-templates/post-preview'</span>;
+
+<span style="color:var(--astro-code-token-constant)">CMS</span><span style="color:var(--astro-code-token-function)">.registerPreviewTemplate</span>(<span style="color:var(--astro-code-token-string-expression)">'pages'</span><span style="color:var(--astro-code-token-punctuation)">,</span> PagePreview);
+<span style="color:var(--astro-code-token-constant)">CMS</span><span style="color:var(--astro-code-token-function)">.registerPreviewTemplate</span>(<span style="color:var(--astro-code-token-string-expression)">'posts'</span><span style="color:var(--astro-code-token-punctuation)">,</span> PostPreview);
+<span style="color:var(--astro-code-token-constant)">CMS</span><span style="color:var(--astro-code-token-function)">.registerPreviewTemplate</span>(<span style="color:var(--astro-code-token-string-expression)">'notes'</span><span style="color:var(--astro-code-token-punctuation)">,</span> PostPreview);
+</code></pre>
+<h3 id="記事のurlからディレクトリ名を削除する">記事のURLからディレクトリ名を削除する</h3>
+<p>デフォルトでは、記事のURLは以下の形式になります。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">https://</span>&lt;カスタムドメイン&gt;/&lt;記事の存在するディレクトリ名&gt;/&lt;記事のSlug&gt;
+</code></pre>
+<p>URLに<code>&lt;記事の存在するディレクトリ名&gt;</code>が埋まっていると、今後Markdownファイルのディレクトリを変更するたびにURLが変わってしまうのでよろしくありません。</p>
+<p>そのため、URLに<code>&lt;記事の存在するディレクトリ名&gt;</code>が入らないように設定を変更します。</p>
+<p><code>blog/gatsby/on-create-node.js</code>の<code>createNodeField</code>を以下のように書き換えます。</p>
+<pre class="astro-code" data-language="javascript" tabindex="0"><code class="language-javascript"><span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-constant)">node</span>.<span style="color:var(--astro-code-token-constant)">internal</span>.type <span style="color:var(--astro-code-token-keyword)">===</span> <span style="color:var(--astro-code-token-string-expression)">'MarkdownRemark'</span>) {
+  <span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">typeof</span> <span style="color:var(--astro-code-token-constant)">node</span>.<span style="color:var(--astro-code-token-constant)">frontmatter</span>.slug <span style="color:var(--astro-code-token-keyword)">!==</span> <span style="color:var(--astro-code-token-string-expression)">'undefined'</span>) {
+    <span style="color:var(--astro-code-token-keyword)">const</span> <span style="color:var(--astro-code-token-constant)">dirname</span> <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">getNode</span>(<span style="color:var(--astro-code-token-constant)">node</span>.parent).relativeDirectory;
+    <span style="color:var(--astro-code-token-function)">createNodeField</span>({
+      node<span style="color:var(--astro-code-token-punctuation)">,</span>
+      name<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">'slug'</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+      <span style="color:var(--astro-code-token-comment)">// value: `/${dirname}/${node.frontmatter.slug}`</span>
+      value<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">`/</span><span style="color:var(--astro-code-token-keyword)">${</span><span style="color:var(--astro-code-token-constant)">node</span>.<span style="color:var(--astro-code-token-constant)">frontmatter</span>.slug<span style="color:var(--astro-code-token-keyword)">}</span><span style="color:var(--astro-code-token-string-expression)">`</span>
+    });
+};
+</code></pre>
+<p>これでデプロイ時に生成されるURLからディレクトリ名を削除することができます。</p>
+<h3 id="シンタックスハイライトの設定を変更する">シンタックスハイライトの設定を変更する</h3>
+<p>今回使用したテーマのシンタックスハイライトはPrism.jsを利用しています。</p>
+<p>そのため、シンタックスハイライトをカスタマイズしたい場合は以下のページからCSSを生成して<code>static\css\prismjs\theme.min.css</code>と置き換えてあげる必要があります。</p>
+<p>参考：<a href="https://prismjs.com/download.html#themes=prism-tomorrow&amp;languages=markup+css+clike+javascript">Download ▲ Prism</a></p>
+<p>ちなみに、僕のブログでは以下の構成にしています。</p>
+<pre class="astro-code" data-language="css" tabindex="0"><code class="language-css"><span style="color:var(--astro-code-token-comment)">/* PrismJS 1.27.0</span>
+<span style="color:var(--astro-code-token-comment)">https://prismjs.com/download.html#themes=prism-tomorrow&amp;languages=markup+css+clike+javascript+aspnet+bash+c+csharp+cpp+csv+dart+django+go+http+java+makefile+markdown+markup-templating+nginx+php+powershell+python+ruby+rust+sql+typescript+yaml */</span>
+<span style="color:var(--astro-code-token-string-expression)">code</span>[<span style="color:var(--astro-code-token-function)">class</span><span style="color:var(--astro-code-token-keyword)">*=</span><span style="color:var(--astro-code-token-string)">language-</span>]<span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">pre</span>[<span style="color:var(--astro-code-token-function)">class</span><span style="color:var(--astro-code-token-keyword)">*=</span><span style="color:var(--astro-code-token-string)">language-</span>]{<span style="color:var(--astro-code-token-constant)">color</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">#ccc</span>;<span style="color:var(--astro-code-token-constant)">background</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">0 0</span>;<span style="color:var(--astro-code-token-constant)">font-family</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">Consolas</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-constant)">Monaco</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">'Andale Mono'</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">'Ubuntu Mono'</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-constant)">monospace</span>;<span style="color:var(--astro-code-token-constant)">font-size</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">1</span><span style="color:var(--astro-code-token-keyword)">em</span>;<span style="color:var(--astro-code-token-constant)">text-align</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">left</span>;<span style="color:var(--astro-code-token-constant)">white-space</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">pre</span>;<span style="color:var(--astro-code-token-constant)">word-spacing</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">normal</span>;<span style="color:var(--astro-code-token-constant)">word-break</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">normal</span>;<span style="color:var(--astro-code-token-constant)">word-wrap</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">normal</span>;<span style="color:var(--astro-code-token-constant)">line-height</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">1.5</span>;<span style="color:var(--astro-code-token-constant)">-moz-tab-size</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">4</span>;<span style="color:var(--astro-code-token-constant)">-o-tab-size</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">4</span>;<span style="color:var(--astro-code-token-constant)">tab-size</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">4</span>;<span style="color:var(--astro-code-token-constant)">-webkit-hyphens</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">none</span>;<span style="color:var(--astro-code-token-constant)">-moz-hyphens</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">none</span>;<span style="color:var(--astro-code-token-constant)">-ms-hyphens</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">none</span>;<span style="color:var(--astro-code-token-constant)">hyphens</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">none</span>}<span style="color:var(--astro-code-token-string-expression)">pre</span>[<span style="color:var(--astro-code-token-function)">class</span><span style="color:var(--astro-code-token-keyword)">*=</span><span style="color:var(--astro-code-token-string)">language-</span>]{<span style="color:var(--astro-code-token-constant)">padding</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">1</span><span style="color:var(--astro-code-token-keyword)">em</span>;<span style="color:var(--astro-code-token-constant)">margin</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">.5</span><span style="color:var(--astro-code-token-keyword)">em</span><span style="color:var(--astro-code-token-constant)"> 0</span>;<span style="color:var(--astro-code-token-constant)">overflow</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">auto</span>}<span style="color:var(--astro-code-token-function)">:not</span>(<span style="color:var(--astro-code-token-string-expression)">pre</span>)<span style="color:var(--astro-code-token-keyword)">&gt;</span><span style="color:var(--astro-code-token-string-expression)">code</span>[<span style="color:var(--astro-code-token-function)">class</span><span style="color:var(--astro-code-token-keyword)">*=</span><span style="color:var(--astro-code-token-string)">language-</span>]<span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">pre</span>[<span style="color:var(--astro-code-token-function)">class</span><span style="color:var(--astro-code-token-keyword)">*=</span><span style="color:var(--astro-code-token-string)">language-</span>]{<span style="color:var(--astro-code-token-constant)">background</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">#2d2d2d</span>}<span style="color:var(--astro-code-token-function)">:not</span>(<span style="color:var(--astro-code-token-string-expression)">pre</span>)<span style="color:var(--astro-code-token-keyword)">&gt;</span><span style="color:var(--astro-code-token-string-expression)">code</span>[<span style="color:var(--astro-code-token-function)">class</span><span style="color:var(--astro-code-token-keyword)">*=</span><span style="color:var(--astro-code-token-string)">language-</span>]{<span style="color:var(--astro-code-token-constant)">padding</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">.1</span><span style="color:var(--astro-code-token-keyword)">em</span>;<span style="color:var(--astro-code-token-constant)">border-radius</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">.3</span><span style="color:var(--astro-code-token-keyword)">em</span>;<span style="color:var(--astro-code-token-constant)">white-space</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">normal</span>}<span style="color:var(--astro-code-token-function)">.token.block-comment</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">.token.cdata</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">.token.comment</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">.token.doctype</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">.token.prolog</span>{<span style="color:var(--astro-code-token-constant)">color</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">#999</span>}<span style="color:var(--astro-code-token-function)">.token.punctuation</span>{<span style="color:var(--astro-code-token-constant)">color</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">#ccc</span>}<span style="color:var(--astro-code-token-function)">.token.attr-name</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">.token.deleted</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">.token.namespace</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">.token.tag</span>{<span style="color:var(--astro-code-token-constant)">color</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">#e2777a</span>}<span style="color:var(--astro-code-token-function)">.token.function-name</span>{<span style="color:var(--astro-code-token-constant)">color</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">#6196cc</span>}<span style="color:var(--astro-code-token-function)">.token.boolean</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">.token.function</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">.token.number</span>{<span style="color:var(--astro-code-token-constant)">color</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">#f08d49</span>}<span style="color:var(--astro-code-token-function)">.token.class-name</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">.token.constant</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">.token.property</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">.token.symbol</span>{<span style="color:var(--astro-code-token-constant)">color</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">#f8c555</span>}<span style="color:var(--astro-code-token-function)">.token.atrule</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">.token.builtin</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">.token.important</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">.token.keyword</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">.token.selector</span>{<span style="color:var(--astro-code-token-constant)">color</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">#cc99cd</span>}<span style="color:var(--astro-code-token-function)">.token.attr-value</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">.token.char</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">.token.regex</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">.token.string</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">.token.variable</span>{<span style="color:var(--astro-code-token-constant)">color</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">#7ec699</span>}<span style="color:var(--astro-code-token-function)">.token.entity</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">.token.operator</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">.token.url</span>{<span style="color:var(--astro-code-token-constant)">color</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">#67cdcc</span>}<span style="color:var(--astro-code-token-function)">.token.bold</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">.token.important</span>{<span style="color:var(--astro-code-token-constant)">font-weight</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">700</span>}<span style="color:var(--astro-code-token-function)">.token.italic</span>{<span style="color:var(--astro-code-token-constant)">font-style</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">italic</span>}<span style="color:var(--astro-code-token-function)">.token.entity</span>{<span style="color:var(--astro-code-token-constant)">cursor</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">help</span>}<span style="color:var(--astro-code-token-function)">.token.inserted</span>{<span style="color:var(--astro-code-token-constant)">color</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">green</span>}
+
+# 追記
+<span style="color:var(--astro-code-token-string-expression)">p</span> <span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-string-expression)">code</span>[<span style="color:var(--astro-code-token-function)">class</span><span style="color:var(--astro-code-token-keyword)">*=</span><span style="color:var(--astro-code-token-string)">language-text</span>]{<span style="color:var(--astro-code-token-constant)">background</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">#F9F9F9 </span><span style="color:var(--astro-code-token-keyword)">!important</span>; <span style="color:var(--astro-code-token-constant)">color</span><span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-constant)">#2d2d2d </span><span style="color:var(--astro-code-token-keyword)">!important</span>;}
+<span style="color:var(--astro-code-token-string-expression)">li</span> <span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-string-expression)">code</span>[<span style="color:var(--astro-code-token-function)">class</span><span style="color:var(--astro-code-token-keyword)">*=</span><span style="color:var(--astro-code-token-string)">language-text</span>]{<span style="color:var(--astro-code-token-constant)">background</span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-constant)">#F9F9F9 </span><span style="color:var(--astro-code-token-keyword)">!important</span>; <span style="color:var(--astro-code-token-constant)">color</span><span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-constant)">#2d2d2d </span><span style="color:var(--astro-code-token-keyword)">!important</span>;}
+</code></pre>
+<p>最後の1行については、本文埋め込みの整形済みテキストの背景色と文字色を定義しています。</p>
+<h2 id="typoraの設定をする">Typoraの設定をする</h2>
+<p>僕が愛用しているTyporaというマークダウンエディタの非常に便利な機能の1つに、画像をコピペすると自動的に任意のローカルフォルダに保存してくれる機能があります。</p>
+<p>Gatsbyの場合<code>blog/static/media</code>配下の画像に対して<code>/media</code>でアクセスできます。</p>
+<p>そのため、以下のようにTyporaの設定で、コピペされた画像が<code>blog/static/media</code>配下の任意のディレクトリに配置されるように設定を行いました。</p>
+<p><img src="/media/2022-02-20-create-new-blog/image-20220221222611109.png" alt="image-20220221222611109"></p>
+<p>これで、デプロイ時にブログページが適切な画像を参照できるようになります。</p>
+<h2 id="github-pagesにデプロイする">GitHub Pagesにデプロイする</h2>
+<p>さて、概ね形は整ったのでいよいよデプロイしていきます。</p>
+<p>基本的には公式の手順をベースにしています。</p>
+<p>参考：<a href="https://www.gatsbyjs.com/docs/how-to/previews-deploys-hosting/how-gatsby-works-with-github-pages/">How Gatsby Works with GitHub Pages | Gatsby</a></p>
+<p>まず必要なのは公開用のGithubリポジトリです。</p>
+<p>リポジトリの設定はパブリックにする必要があります。</p>
+<p>公開リポジトリにプッシュが完了したら、Github Pagesへのデプロイを始めていきます。</p>
+<h3 id="パスの設定">パスの設定</h3>
+<p>今回はカスタムドメインを使用するので、<code>blog\gatsby-config.js</code>の<code>pathPrefix</code>に<code>/</code>を設定します。</p>
+<pre class="astro-code" data-language="javascript" tabindex="0"><code class="language-javascript"><span style="color:var(--astro-code-token-constant)">module</span>.<span style="color:var(--astro-code-token-constant)">exports</span> <span style="color:var(--astro-code-token-keyword)">=</span> {
+  <span style="color:var(--astro-code-token-comment)">// pathPrefix: siteConfig.pathPrefix,</span>
+  pathPrefix<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">"/"</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+}
+</code></pre>
+<p>これは、URLでアクセスする際に適切なパスを使えるようにするために必要な設定です。</p>
+<p>一方、カスタムドメインを指定しない場合は、<code>pathPrefix</code>にリポジトリ名を設定します。</p>
+<h3 id="デプロイ用のカスタムスクリプトの作成">デプロイ用のカスタムスクリプトの作成</h3>
+<p>次にデプロイ用のスクリプトを設定します。</p>
+<p><code>blog\package.json</code>内の<code>scripts&gt;deploy</code>を以下のように設定します。</p>
+<pre class="astro-code" data-language="javascript" tabindex="0"><code class="language-javascript"><span style="color:var(--astro-code-token-string-expression)">"scripts"</span>: {
+    
+  <span style="color:var(--astro-code-token-string-expression)">"deploy"</span><span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-string-expression)">"rm -rf node_modules/.cache/gh-pages &amp;&amp; gatsby clean &amp;&amp; gatsby build --prefix-paths &amp;&amp; echo 'kashiwaba-yuki.com' &gt; public/CNAME &amp;&amp; gh-pages -d public -b pages"</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+
+}<span style="color:var(--astro-code-token-punctuation)">,</span>
+</code></pre>
+<p><code>rm -rf node_modules/.cache/gh-pages</code>は、ビルド時にエラーが発生しないよう、過去のキャッシュを削除しています。</p>
+<p><code>gatsby clean &amp;&amp; gatsby build --prefix-paths</code>では、<code>gatsby</code>コマンドでコンテンツをビルドしています。</p>
+<p>変更内容を確実に反映させるために<code>gatsby clean</code>が必要です。</p>
+<p><code>echo 'kashiwaba-yuki.com' &gt; public/CNAME</code>は、カスタムドメインを使用するためのCNAMEファイルを公開ディレクトリに配置するための記述です。</p>
+<p>これが無いとデプロイするたびにカスタムドメインが解除されます。</p>
+<p><code>gh-pages -d public -b pages</code>は<code>gh-pages</code>を使って<code>pages</code>ブランチにビルドしたコンテンツを配置しています。</p>
+<p>Gitリポジトリにプッシュするため、コンテナ内からリポジトリにプッシュできるようにしておく必要があります。</p>
+<h3 id="pagesの設定">Pagesの設定</h3>
+<p>ここまで来たら後は簡単です。</p>
+<p>公開リポジトリの設定画面を開き、「Pages」で公開用のブランチ<code>pages</code>を指定してGtihub Pagesを公開します。</p>
+<p><img src="/media/2022-02-20-create-new-blog/image-20220223010848772.png" alt="image-20220223010848772"></p>
+<p>今回はCNAMEファイルも作成してカスタムドメインが有効になっているので、このドメインに接続すれば作成したブログを確認することができます。</p>
+<h2 id="まとめ">まとめ</h2>
+<p>WordPressの旧ブログから順次こちらに移行していく予定です。</p>
+<p>画像とか内部リンクとかの修正を手動でやる必要があるのでかなり手間がかかりそうです。。</p>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="note-how-to-deploy-gatsby-spa" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

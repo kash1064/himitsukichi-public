@@ -1,0 +1,395 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Switch Audio Device Settings Using a COM Interface from PowerShell | かえるのひみつきち</title><meta name="description" content="Switch audio device settings using a COM interface from PowerShell."><link rel="canonical" href="https://kashiwaba-yuki.com/windows-toggle-audiodevice-en/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/windows-toggle-audiodevice-en/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Switch Audio Device Settings Using a COM Interface from PowerShell | かえるのひみつきち"><meta property="og:description" content="Switch audio device settings using a COM interface from PowerShell."><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/windows-toggle-audiodevice-en/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/windows-toggle-audiodevice.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="Main"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="Search articles" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Search articles</span><kbd>/</kbd></button><a class="language" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>日本語</a><button class="icon-button theme" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> All articles</a><header><h1>Switch Audio Device Settings Using a COM Interface from PowerShell</h1><time datetime="2025-04-02T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2025.04.02</time><div class="chips"><a href="/tag/windows-en/">Windows (en)</a><a href="/tag/power-shell-en/">PowerShell (en)</a><a href="/tag/english/">English</a></div></header><details class="toc" open><summary>Contents</summary><a href="#table-of-contents">Table of Contents</a><a href="#the-script-i-created">The Script I Created</a><a href="#how-to-obtain-audio-device-ids-on-windows">How to Obtain Audio Device IDs on Windows</a><a class="nested" href="#check-the-active-audio-device-with-the-immdeviceenumerator-interface">Check the Active Audio Device with the IMMDeviceEnumerator Interface</a><a href="#how-to-change-audio-devices-on-windows">How to Change Audio Devices on Windows</a><a class="nested" href="#what-is-the-ipolicyconfig-interface">What Is the IPolicyConfig Interface</a><a class="nested" href="#implementing-policyconfigclient-using-the-ipolicyconfig-interface">Implementing PolicyConfigClient Using the IPolicyConfig Interface</a><a href="#using-the-c-sharp-code-from-powershell">Using the C Sharp Code from PowerShell</a><a href="#summary">Summary</a></details><div class="prose"><blockquote>
+<p>This page has been machine-translated from the <a href="/windows-toggle-audiodevice">original page</a>.</p>
+</blockquote>
+<p>On my PC, I usually keep a random playlist playing through the connected speakers, but switching the sound output to a headset from the Settings app every time just for online English conversation lessons was quite a hassle.</p>
+<p>So I decided to make it possible to switch sound devices with a simple shortcut so that I would not be able to use the inconvenience of switching headsets as an excuse to skip English conversation practice.</p>
+<p>However, on Windows, it seems there is no built-in feature for switching sound devices, so you either need to use some third-party tool or implement your own switching tool.</p>
+<p>As a rule, I do not like installing tools I do not really understand on the main machine I use privately, so this time I decided to implement a switching tool in PowerShell.</p>
+<p>When creating the script, I relied heavily on the following article. (I almost copied it as-is.)</p>
+<p>Reference: <a href="https://itib.hatenablog.com/entry/2021121001">Windowsの音声出力先を変えるショートカット作成 - itiblog</a></p>
+<p>Trying it out taught me more than I expected, such as the need to use a COM interface, so I am summarizing it in this article.</p>
+<!-- omit in toc -->
+<h2 id="table-of-contents">Table of Contents</h2>
+<ul>
+<li><a href="#the-script-i-created">The Script I Created</a></li>
+<li><a href="#how-to-obtain-audio-device-ids-on-windows">How to Obtain Audio Device IDs on Windows</a>
+<ul>
+<li><a href="#check-the-active-audio-device-with-the-immdeviceenumerator-interface">Check the Active Audio Device with the IMMDeviceEnumerator Interface</a></li>
+</ul>
+</li>
+<li><a href="#how-to-change-audio-devices-on-windows">How to Change Audio Devices on Windows</a>
+<ul>
+<li><a href="#what-is-the-ipolicyconfig-interface">What Is the IPolicyConfig Interface</a></li>
+<li><a href="#implementing-policyconfigclient-using-the-ipolicyconfig-interface">Implementing PolicyConfigClient Using the IPolicyConfig Interface</a></li>
+</ul>
+</li>
+<li><a href="#using-the-c-sharp-code-from-powershell">Using the C Sharp Code from PowerShell</a></li>
+<li><a href="#summary">Summary</a></li>
+</ul>
+<h2 id="the-script-i-created">The Script I Created</h2>
+<p>The final script I created is below.</p>
+<p>You can switch devices by changing the audio device IDs in this script as needed, saving it as a <code>ps1</code> file, and running it.</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">$csharpCode <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">@"</span>
+<span style="color:var(--astro-code-token-string-expression)">using System;</span>
+<span style="color:var(--astro-code-token-string-expression)">using System.Runtime.InteropServices;</span>
+
+<span style="color:var(--astro-code-token-string-expression)">public enum EDataFlow</span>
+<span style="color:var(--astro-code-token-string-expression)">{</span>
+<span style="color:var(--astro-code-token-string-expression)">    eRender,</span>
+<span style="color:var(--astro-code-token-string-expression)">    eCapture,</span>
+<span style="color:var(--astro-code-token-string-expression)">    eAll,</span>
+<span style="color:var(--astro-code-token-string-expression)">}</span>
+
+<span style="color:var(--astro-code-token-string-expression)">public enum ERole</span>
+<span style="color:var(--astro-code-token-string-expression)">{</span>
+<span style="color:var(--astro-code-token-string-expression)">    eConsole,</span>
+<span style="color:var(--astro-code-token-string-expression)">    eMultimedia,</span>
+<span style="color:var(--astro-code-token-string-expression)">    eCommunications,</span>
+<span style="color:var(--astro-code-token-string-expression)">}</span>
+
+<span style="color:var(--astro-code-token-string-expression)">[ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown), Guid("D666063F-1587-4E43-81F1-B948E807363F")]</span>
+<span style="color:var(--astro-code-token-string-expression)">public interface IMMDevice</span>
+<span style="color:var(--astro-code-token-string-expression)">{</span>
+<span style="color:var(--astro-code-token-string-expression)">    int Activate();</span>
+<span style="color:var(--astro-code-token-string-expression)">    int OpenPropertyStore();</span>
+<span style="color:var(--astro-code-token-string-expression)">    int GetId([MarshalAs(UnmanagedType.LPWStr)] out string ppstrId);</span>
+<span style="color:var(--astro-code-token-string-expression)">    int GetState();</span>
+<span style="color:var(--astro-code-token-string-expression)">}</span>
+
+<span style="color:var(--astro-code-token-string-expression)">[ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown), Guid("A95664D2-9614-4F35-A746-DE8DB63617E6")]</span>
+<span style="color:var(--astro-code-token-string-expression)">public interface IMMDeviceEnumerator</span>
+<span style="color:var(--astro-code-token-string-expression)">{</span>
+<span style="color:var(--astro-code-token-string-expression)">    int EnumAudioEndpoints();</span>
+<span style="color:var(--astro-code-token-string-expression)">    int GetDefaultAudioEndpoint(EDataFlow dataFlow, ERole role, out IMMDevice ppEndpoint);</span>
+<span style="color:var(--astro-code-token-string-expression)">}</span>
+
+<span style="color:var(--astro-code-token-string-expression)">[ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")]</span>
+<span style="color:var(--astro-code-token-string-expression)">public class MMDeviceEnumerator { }</span>
+
+<span style="color:var(--astro-code-token-string-expression)">public class AudioHelper</span>
+<span style="color:var(--astro-code-token-string-expression)">{</span>
+<span style="color:var(--astro-code-token-string-expression)">    public static string GetDefaultDeviceId()</span>
+<span style="color:var(--astro-code-token-string-expression)">    {</span>
+<span style="color:var(--astro-code-token-string-expression)">        IMMDeviceEnumerator enumerator = new MMDeviceEnumerator() as IMMDeviceEnumerator;</span>
+<span style="color:var(--astro-code-token-string-expression)">        IMMDevice device;</span>
+<span style="color:var(--astro-code-token-string-expression)">        enumerator.GetDefaultAudioEndpoint(EDataFlow.eRender, ERole.eConsole, out device);</span>
+<span style="color:var(--astro-code-token-string-expression)">        string id;</span>
+<span style="color:var(--astro-code-token-string-expression)">        device.GetId(out id);</span>
+<span style="color:var(--astro-code-token-string-expression)">        return id;</span>
+<span style="color:var(--astro-code-token-string-expression)">    }</span>
+<span style="color:var(--astro-code-token-string-expression)">}</span>
+
+<span style="color:var(--astro-code-token-string-expression)">[Guid("F8679F50-850A-41CF-9C72-430F290290C8"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]</span>
+<span style="color:var(--astro-code-token-string-expression)">internal interface IPolicyConfig</span>
+<span style="color:var(--astro-code-token-string-expression)">{</span>
+<span style="color:var(--astro-code-token-string-expression)">    [PreserveSig]</span>
+<span style="color:var(--astro-code-token-string-expression)">    int GetMixFormat();</span>
+<span style="color:var(--astro-code-token-string-expression)">    [PreserveSig]</span>
+<span style="color:var(--astro-code-token-string-expression)">    int GetDeviceFormat();</span>
+<span style="color:var(--astro-code-token-string-expression)">    [PreserveSig]</span>
+<span style="color:var(--astro-code-token-string-expression)">    int ResetDeviceFormat();</span>
+<span style="color:var(--astro-code-token-string-expression)">    [PreserveSig]</span>
+<span style="color:var(--astro-code-token-string-expression)">    int SetDeviceFormat();</span>
+<span style="color:var(--astro-code-token-string-expression)">    [PreserveSig]</span>
+<span style="color:var(--astro-code-token-string-expression)">    int GetProcessingPeriod();</span>
+<span style="color:var(--astro-code-token-string-expression)">    [PreserveSig]</span>
+<span style="color:var(--astro-code-token-string-expression)">    int SetProcessingPeriod();</span>
+<span style="color:var(--astro-code-token-string-expression)">    [PreserveSig]</span>
+<span style="color:var(--astro-code-token-string-expression)">    int GetShareMode();</span>
+<span style="color:var(--astro-code-token-string-expression)">    [PreserveSig]</span>
+<span style="color:var(--astro-code-token-string-expression)">    int SetShareMode();</span>
+<span style="color:var(--astro-code-token-string-expression)">    [PreserveSig]</span>
+<span style="color:var(--astro-code-token-string-expression)">    int GetPropertyValue();</span>
+<span style="color:var(--astro-code-token-string-expression)">    [PreserveSig]</span>
+<span style="color:var(--astro-code-token-string-expression)">    int SetPropertyValue();</span>
+<span style="color:var(--astro-code-token-string-expression)">    [PreserveSig]</span>
+<span style="color:var(--astro-code-token-string-expression)">    int SetDefaultEndpoint(</span>
+<span style="color:var(--astro-code-token-string-expression)">        [In] [MarshalAs(UnmanagedType.LPWStr)] string deviceId, </span>
+<span style="color:var(--astro-code-token-string-expression)">        [In] [MarshalAs(UnmanagedType.U4)] ERole role);</span>
+<span style="color:var(--astro-code-token-string-expression)">    [PreserveSig]</span>
+<span style="color:var(--astro-code-token-string-expression)">    int SetEndpointVisibility();</span>
+<span style="color:var(--astro-code-token-string-expression)">}</span>
+
+<span style="color:var(--astro-code-token-string-expression)">[ComImport, Guid("870AF99C-171D-4F9E-AF0D-E63DF40C2BC9")]</span>
+<span style="color:var(--astro-code-token-string-expression)">internal class _CPolicyConfigClient</span>
+<span style="color:var(--astro-code-token-string-expression)">{</span>
+<span style="color:var(--astro-code-token-string-expression)">}</span>
+<span style="color:var(--astro-code-token-string-expression)">public class PolicyConfigClient</span>
+<span style="color:var(--astro-code-token-string-expression)">{</span>
+<span style="color:var(--astro-code-token-string-expression)">    public static int SetDefaultDevice(string deviceID)</span>
+<span style="color:var(--astro-code-token-string-expression)">    {</span>
+<span style="color:var(--astro-code-token-string-expression)">        IPolicyConfig _policyConfigClient = (new _CPolicyConfigClient() as IPolicyConfig);</span>
+<span style="color:var(--astro-code-token-string-expression)">        try {</span>
+<span style="color:var(--astro-code-token-string-expression)">            Marshal.ThrowExceptionForHR(_policyConfigClient.SetDefaultEndpoint(deviceID, ERole.eConsole));</span>
+<span style="color:var(--astro-code-token-string-expression)">            Marshal.ThrowExceptionForHR(_policyConfigClient.SetDefaultEndpoint(deviceID, ERole.eMultimedia));</span>
+<span style="color:var(--astro-code-token-string-expression)">            Marshal.ThrowExceptionForHR(_policyConfigClient.SetDefaultEndpoint(deviceID, ERole.eCommunications));</span>
+<span style="color:var(--astro-code-token-string-expression)">            return 0;</span>
+<span style="color:var(--astro-code-token-string-expression)">        } catch {</span>
+<span style="color:var(--astro-code-token-string-expression)">            return 1;</span>
+<span style="color:var(--astro-code-token-string-expression)">        }</span>
+<span style="color:var(--astro-code-token-string-expression)">    }</span>
+<span style="color:var(--astro-code-token-string-expression)">}</span>
+<span style="color:var(--astro-code-token-string-expression)">"@</span>
+
+<span style="color:var(--astro-code-token-function)">Add-Type</span> <span style="color:var(--astro-code-token-keyword)">-</span>TypeDefinition $csharpCode
+
+$currentDeviceId <span style="color:var(--astro-code-token-keyword)">=</span> [<span style="color:var(--astro-code-token-keyword)">AudioHelper</span>]::GetDefaultDeviceId()
+$deviceId <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">""</span>
+$deviceA <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"&lt;Device A ID&gt;"</span>
+$deviceB <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"&lt;Device B ID&gt;"</span>
+
+<span style="color:var(--astro-code-token-keyword)">if</span>($currentDeviceId <span style="color:var(--astro-code-token-keyword)">-eq</span> <span style="color:var(--astro-code-token-string-expression)">"{0.0.0.00000000}.$deviceA"</span>) {
+$deviceId <span style="color:var(--astro-code-token-keyword)">=</span> $deviceB
+}
+<span style="color:var(--astro-code-token-keyword)">else</span> {
+$deviceId <span style="color:var(--astro-code-token-keyword)">=</span> $deviceA
+}
+
+<span style="color:var(--astro-code-token-comment)"># Change Audio device</span>
+[<span style="color:var(--astro-code-token-keyword)">PolicyConfigClient</span>]::SetDefaultDevice(<span style="color:var(--astro-code-token-string-expression)">"{0.0.0.00000000}.$deviceId"</span>)
+</code></pre>
+<h2 id="how-to-obtain-audio-device-ids-on-windows">How to Obtain Audio Device IDs on Windows</h2>
+<p>First, based on the information in the referenced <a href="https://itib.hatenablog.com/entry/2021121001">article</a>, I confirmed that by checking the registry information with the following script, I could obtain information that includes the IDs of the audio devices present on the machine.</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">$regRoot <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"HKLM:\Software\Microsoft\"</span>
+
+<span style="color:var(--astro-code-token-keyword)">function</span> <span style="color:var(--astro-code-token-function)">Get-Devices</span>
+{
+    $regKey <span style="color:var(--astro-code-token-keyword)">=</span> $regRoot <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-string-expression)">"\Windows\CurrentVersion\MMDevices\Audio\Render\"</span>
+    <span style="color:var(--astro-code-token-function)">Write-Output</span> <span style="color:var(--astro-code-token-string-expression)">"Active Sound devices:"</span>
+    <span style="color:var(--astro-code-token-function)">Get-ChildItem</span> $regKey <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Where-Object</span> { <span style="color:var(--astro-code-token-constant)">$_.GetValue</span>(<span style="color:var(--astro-code-token-string-expression)">"DeviceState"</span>) <span style="color:var(--astro-code-token-keyword)">-eq</span> <span style="color:var(--astro-code-token-constant)">1</span>} <span style="color:var(--astro-code-token-keyword)">|</span>
+        <span style="color:var(--astro-code-token-function)">Foreach-Object</span> {
+            $subKey <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">$_.OpenSubKey</span>(<span style="color:var(--astro-code-token-string-expression)">"Properties"</span>)
+            <span style="color:var(--astro-code-token-function)">Write-Output</span> (<span style="color:var(--astro-code-token-string-expression)">"  "</span> <span style="color:var(--astro-code-token-keyword)">+</span> $subKey.GetValue(<span style="color:var(--astro-code-token-string-expression)">"{a45c254e-df1c-4efd-8020-67d146a850e0},2"</span>))
+            <span style="color:var(--astro-code-token-function)">Write-Output</span> (<span style="color:var(--astro-code-token-string-expression)">"    "</span> <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">$_.Name.Substring</span>(<span style="color:var(--astro-code-token-constant)">$_.Name.LastIndexOf</span>(<span style="color:var(--astro-code-token-string-expression)">"\"</span>)))
+        }
+}
+
+<span style="color:var(--astro-code-token-function)">Get-Devices</span>
+</code></pre>
+<p>However, this time I wanted to identify the ID of the audio device currently in use and implement a toggle switch that automatically changes to another audio device that is not currently in use, so I decided to include code in the script that obtains the ID of the current audio device using the Core Audio API.</p>
+<h3 id="check-the-active-audio-device-with-the-immdeviceenumerator-interface">Check the Active Audio Device with the IMMDeviceEnumerator Interface</h3>
+<p>To identify the ID of the audio device currently in use on the device, I used the <code>GetDefaultAudioEndpoint</code> method of the <code>IMMDeviceEnumerator</code> interface.</p>
+<p>Unlike <code>IPolicyConfig</code>, which is used when changing audio devices, <code>IMMDeviceEnumerator</code> appears to be an officially documented interface.</p>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/mmdeviceapi/nn-mmdeviceapi-immdeviceenumerator">IMMDeviceEnumerator (mmdeviceapi.h) - Win32 apps | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/mmdeviceapi/nf-mmdeviceapi-immdeviceenumerator-getdefaultaudioendpoint">IMMDeviceEnumerator::GetDefaultAudioEndpoint (mmdeviceapi.h) - Win32 apps | Microsoft Learn</a></p>
+<p>Using this, I wrote the following code to obtain the ID of the currently used audio device through the Core Audio API.</p>
+<pre class="astro-code" data-language="c#" tabindex="0"><code class="language-c#"><span style="color:var(--astro-code-token-keyword)">public</span> <span style="color:var(--astro-code-token-keyword)">enum</span> <span style="color:var(--astro-code-token-function)">EDataFlow</span>
+{
+    eRender<span style="color:var(--astro-code-token-punctuation)">,</span>
+    eCapture<span style="color:var(--astro-code-token-punctuation)">,</span>
+    eAll<span style="color:var(--astro-code-token-punctuation)">,</span>
+}
+
+<span style="color:var(--astro-code-token-keyword)">public</span> <span style="color:var(--astro-code-token-keyword)">enum</span> <span style="color:var(--astro-code-token-function)">ERole</span>
+{
+    eConsole<span style="color:var(--astro-code-token-punctuation)">,</span>
+    eMultimedia<span style="color:var(--astro-code-token-punctuation)">,</span>
+    eCommunications<span style="color:var(--astro-code-token-punctuation)">,</span>
+}
+
+
+[<span style="color:var(--astro-code-token-function)">ComImport</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-function)">InterfaceType</span>(<span style="color:var(--astro-code-token-constant)">ComInterfaceType</span>.<span style="color:var(--astro-code-token-constant)">InterfaceIsIUnknown</span>)<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-function)">Guid</span>(<span style="color:var(--astro-code-token-string-expression)">"D666063F-1587-4E43-81F1-B948E807363F"</span>)]
+<span style="color:var(--astro-code-token-keyword)">public</span> <span style="color:var(--astro-code-token-keyword)">interface</span> <span style="color:var(--astro-code-token-function)">IMMDevice</span>
+{
+    <span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-function)">Activate</span>();
+    <span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-function)">OpenPropertyStore</span>();
+    <span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-function)">GetId</span>([<span style="color:var(--astro-code-token-function)">MarshalAs</span>(<span style="color:var(--astro-code-token-constant)">UnmanagedType</span>.<span style="color:var(--astro-code-token-constant)">LPWStr</span>)] <span style="color:var(--astro-code-token-keyword)">out</span> <span style="color:var(--astro-code-token-keyword)">string</span> ppstrId);
+    <span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-function)">GetState</span>();
+}
+
+
+[<span style="color:var(--astro-code-token-function)">ComImport</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-function)">InterfaceType</span>(<span style="color:var(--astro-code-token-constant)">ComInterfaceType</span>.<span style="color:var(--astro-code-token-constant)">InterfaceIsIUnknown</span>)<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-function)">Guid</span>(<span style="color:var(--astro-code-token-string-expression)">"A95664D2-9614-4F35-A746-DE8DB63617E6"</span>)]
+<span style="color:var(--astro-code-token-keyword)">public</span> <span style="color:var(--astro-code-token-keyword)">interface</span> <span style="color:var(--astro-code-token-function)">IMMDeviceEnumerator</span>
+{
+    <span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-function)">EnumAudioEndpoints</span>();
+    <span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-function)">GetDefaultAudioEndpoint</span>(<span style="color:var(--astro-code-token-function)">EDataFlow</span> dataFlow<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-function)">ERole</span> role<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">out</span> <span style="color:var(--astro-code-token-function)">IMMDevice</span> ppEndpoint);
+}
+
+
+[<span style="color:var(--astro-code-token-function)">ComImport</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-function)">Guid</span>(<span style="color:var(--astro-code-token-string-expression)">"BCDE0395-E52F-467C-8E3D-C4579291692E"</span>)]
+<span style="color:var(--astro-code-token-keyword)">public</span> <span style="color:var(--astro-code-token-keyword)">class</span> <span style="color:var(--astro-code-token-function)">MMDeviceEnumerator</span> { }
+
+<span style="color:var(--astro-code-token-keyword)">public</span> <span style="color:var(--astro-code-token-keyword)">class</span> <span style="color:var(--astro-code-token-function)">AudioHelper</span>
+{
+    <span style="color:var(--astro-code-token-keyword)">public</span> <span style="color:var(--astro-code-token-keyword)">static</span> <span style="color:var(--astro-code-token-keyword)">string</span> <span style="color:var(--astro-code-token-function)">GetDefaultDeviceId</span>()
+    {
+        <span style="color:var(--astro-code-token-function)">IMMDeviceEnumerator</span> enumerator <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">new</span> <span style="color:var(--astro-code-token-function)">MMDeviceEnumerator</span>() <span style="color:var(--astro-code-token-keyword)">as</span> <span style="color:var(--astro-code-token-function)">IMMDeviceEnumerator</span>;
+        <span style="color:var(--astro-code-token-function)">IMMDevice</span> device;
+        <span style="color:var(--astro-code-token-constant)">enumerator</span>.<span style="color:var(--astro-code-token-function)">GetDefaultAudioEndpoint</span>(<span style="color:var(--astro-code-token-constant)">EDataFlow</span>.<span style="color:var(--astro-code-token-constant)">eRender</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">ERole</span>.<span style="color:var(--astro-code-token-constant)">eConsole</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">out</span> device);
+        <span style="color:var(--astro-code-token-keyword)">string</span> id;
+        <span style="color:var(--astro-code-token-constant)">device</span>.<span style="color:var(--astro-code-token-function)">GetId</span>(<span style="color:var(--astro-code-token-keyword)">out</span> id);
+        <span style="color:var(--astro-code-token-keyword)">return</span> id;
+    }
+}
+</code></pre>
+<p>Once you define the above, you can run <code>[AudioHelper]::GetDefaultDeviceId()</code> to obtain the ID of the audio device currently applied on the machine.</p>
+<h2 id="how-to-change-audio-devices-on-windows">How to Change Audio Devices on Windows</h2>
+<p>Based on the information in the referenced <a href="https://itib.hatenablog.com/entry/2021121001">article</a>, I confirmed that the Windows audio output destination can be changed with the following steps.</p>
+<ol>
+<li>Create <code>PolicyConfigClient</code> that implements the <code>IPolicyConfig</code> interface.</li>
+<li>Implement <code>SetDefaultDevice</code> included in <code>IPolicyConfig</code> in <code>PolicyConfigClient</code>.</li>
+<li>Change the audio playback device by calling <code>SetDefaultDevice</code> with the device UUID and <code>ERole</code>, which indicates the role assigned by the system to the audio endpoint device.</li>
+</ol>
+<h3 id="what-is-the-ipolicyconfig-interface">What Is the IPolicyConfig Interface</h3>
+<p><code>IPolicyConfig</code> is a non-public COM interface that provides methods for managing Windows audio device policy settings, and its COM CLSID is <code>F8679F50-850A-41CF-9C72-430F290290C8</code>.</p>
+<p>Regarding this interface, the following issue includes a comment from an MS developer stating that it is an undocumented API.</p>
+<p>Reference: <a href="https://github.com/microsoft/CsWin32/issues/1105">IPolicyConfig and PolicyConfigClient not created · Issue #1105 · microsoft/CsWin32</a></p>
+<p>However, you can still find implementations such as <code>SetDefaultAudioDevice.cpp</code> in the following repository that show how to use the <code>IPolicyConfig</code> interface to change Windows audio device settings.</p>
+<p>Reference: <a href="https://github.com/amate/SetDefaultAudioDevice/blob/540e9b6c55554f27b5a5436505c8e62d6ed253e6/SetDefaultAudioDevice.cpp#L76">SetDefaultAudioDevice/SetDefaultAudioDevice.cpp</a></p>
+<p>Reference: <a href="https://github.com/frgnca/AudioDeviceCmdlets/blob/master/SOURCE/IPolicyConfig.cs">AudioDeviceCmdlets/SOURCE/IPolicyConfig.cs</a></p>
+<p>Below is the definition of the <code>IPolicyConfig</code> interface implemented in <code>IPolicyConfig.cs</code>.</p>
+<p>This implementation uses a COM interface from C#.</p>
+<p>It seems that the <code>[PreserveSig]</code> attribute before the method names is needed so that .NET does not treat the error codes returned from COM as exceptions.</p>
+<p>Also, the <code>IntPtr</code> used in the arguments appears to be used to pass pointers to native structures and similar information used on the COM side.</p>
+<p>Reference: <a href="https://makky12.hatenablog.com/entry/2016/08/03/212312">C#COMを使ってみた。 - echo("備忘録");</a></p>
+<pre class="astro-code" data-language="c#" tabindex="0"><code class="language-c#"><span style="color:var(--astro-code-token-keyword)">using</span> <span style="color:var(--astro-code-token-function)">System</span>;
+<span style="color:var(--astro-code-token-keyword)">using</span> <span style="color:var(--astro-code-token-function)">System</span>.<span style="color:var(--astro-code-token-function)">Collections</span>.<span style="color:var(--astro-code-token-function)">Generic</span>;
+<span style="color:var(--astro-code-token-keyword)">using</span> <span style="color:var(--astro-code-token-function)">System</span>.<span style="color:var(--astro-code-token-function)">Text</span>;
+<span style="color:var(--astro-code-token-keyword)">using</span> <span style="color:var(--astro-code-token-function)">System</span>.<span style="color:var(--astro-code-token-function)">Runtime</span>.<span style="color:var(--astro-code-token-function)">InteropServices</span>;
+
+<span style="color:var(--astro-code-token-keyword)">namespace</span> <span style="color:var(--astro-code-token-function)">CoreAudioApi</span>.<span style="color:var(--astro-code-token-function)">Interfaces</span>
+{
+    [<span style="color:var(--astro-code-token-function)">Guid</span>(<span style="color:var(--astro-code-token-string-expression)">"f8679f50-850a-41cf-9c72-430f290290c8"</span>)<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-function)">InterfaceType</span>(<span style="color:var(--astro-code-token-constant)">ComInterfaceType</span>.<span style="color:var(--astro-code-token-constant)">InterfaceIsIUnknown</span>)]
+    <span style="color:var(--astro-code-token-keyword)">internal</span> <span style="color:var(--astro-code-token-keyword)">interface</span> <span style="color:var(--astro-code-token-function)">IPolicyConfig</span>
+    {
+        [<span style="color:var(--astro-code-token-function)">PreserveSig</span>]
+        <span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-function)">GetMixFormat</span>(<span style="color:var(--astro-code-token-keyword)">string</span> pszDeviceName<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-function)">IntPtr</span> ppFormat);
+
+        [<span style="color:var(--astro-code-token-function)">PreserveSig</span>]
+        <span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-function)">GetDeviceFormat</span>(<span style="color:var(--astro-code-token-keyword)">string</span> pszDeviceName<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">bool</span> bDefault<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-function)">IntPtr</span> ppFormat);
+
+        [<span style="color:var(--astro-code-token-function)">PreserveSig</span>]
+        <span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-function)">ResetDeviceFormat</span>(<span style="color:var(--astro-code-token-keyword)">string</span> pszDeviceName);
+
+        [<span style="color:var(--astro-code-token-function)">PreserveSig</span>]
+        <span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-function)">SetDeviceFormat</span>(<span style="color:var(--astro-code-token-keyword)">string</span> pszDeviceName<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-function)">IntPtr</span> pEndpointFormat<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-function)">IntPtr</span> MixFormat);
+
+        [<span style="color:var(--astro-code-token-function)">PreserveSig</span>]
+        <span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-function)">GetProcessingPeriod</span>(<span style="color:var(--astro-code-token-keyword)">string</span> pszDeviceName<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">bool</span> bDefault<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-function)">IntPtr</span> pmftDefaultPeriod<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-function)">IntPtr</span> pmftMinimumPeriod);
+
+        [<span style="color:var(--astro-code-token-function)">PreserveSig</span>]
+        <span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-function)">SetProcessingPeriod</span>(<span style="color:var(--astro-code-token-keyword)">string</span> pszDeviceName<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-function)">IntPtr</span> pmftPeriod);
+
+        [<span style="color:var(--astro-code-token-function)">PreserveSig</span>]
+        <span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-function)">GetShareMode</span>(<span style="color:var(--astro-code-token-keyword)">string</span> pszDeviceName<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-function)">IntPtr</span> pMode);
+
+        [<span style="color:var(--astro-code-token-function)">PreserveSig</span>]
+        <span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-function)">SetShareMode</span>(<span style="color:var(--astro-code-token-keyword)">string</span> pszDeviceName<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-function)">IntPtr</span> mode);
+
+        [<span style="color:var(--astro-code-token-function)">PreserveSig</span>]
+        <span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-function)">GetPropertyValue</span>(<span style="color:var(--astro-code-token-keyword)">string</span> pszDeviceName<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">bool</span> bFxStore<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-function)">IntPtr</span> key<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-function)">IntPtr</span> pv);
+
+        [<span style="color:var(--astro-code-token-function)">PreserveSig</span>]
+        <span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-function)">SetPropertyValue</span>(<span style="color:var(--astro-code-token-keyword)">string</span> pszDeviceName<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">bool</span> bFxStore<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-function)">IntPtr</span> key<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-function)">IntPtr</span> pv);
+
+        [<span style="color:var(--astro-code-token-function)">PreserveSig</span>]
+        <span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-function)">SetDefaultEndpoint</span>(<span style="color:var(--astro-code-token-keyword)">string</span> pszDeviceName<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-function)">ERole</span> role);
+
+        [<span style="color:var(--astro-code-token-function)">PreserveSig</span>]
+        <span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-function)">SetEndpointVisibility</span>(<span style="color:var(--astro-code-token-keyword)">string</span> pszDeviceName<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">bool</span> bVisible);
+    }
+}
+</code></pre>
+<p>This interface includes several methods, but the one mainly needed this time is <code>SetDefaultEndpoint</code>, which can set a specific device as the audio playback device.</p>
+<p>Reference: <a href="https://stackoverflow.com/questions/57778069/how-can-i-programmatically-set-the-default-input-and-output-audio-device-for-an">windows - How can I programmatically set the default input and output audio device for an application? - Stack Overflow</a></p>
+<p>As mentioned above, by calling <code>SetDefaultDevice</code> with the device UUID and <code>ERole</code> (an enum that specifies audio roles such as <code>eConsole</code>, <code>eMultimedia</code>, and <code>eCommunications</code>, which are assigned by the system to audio endpoint devices), you can change the audio playback device.</p>
+<p><code>ERole</code> is defined as follows.</p>
+<pre class="astro-code" data-language="c#" tabindex="0"><code class="language-c#"><span style="color:var(--astro-code-token-keyword)">public</span> <span style="color:var(--astro-code-token-keyword)">enum</span> <span style="color:var(--astro-code-token-function)">ERole</span>
+{
+    eConsole<span style="color:var(--astro-code-token-punctuation)">,</span>
+    eMultimedia<span style="color:var(--astro-code-token-punctuation)">,</span>
+    eCommunications<span style="color:var(--astro-code-token-punctuation)">,</span>
+}
+</code></pre>
+<h3 id="implementing-policyconfigclient-using-the-ipolicyconfig-interface">Implementing PolicyConfigClient Using the IPolicyConfig Interface</h3>
+<p>Next, implement <code>PolicyConfigClient</code>, which calls the method that changes the audio device using the <code>IPolicyConfig</code> interface.</p>
+<p>Here as well, <code>PolicyConfigClient.cs</code> in the same repository as above is helpful.</p>
+<p>Reference: <a href="https://github.com/frgnca/AudioDeviceCmdlets/blob/master/SOURCE/PolicyConfigClient.cs">AudioDeviceCmdlets/SOURCE/PolicyConfigClient.cs</a></p>
+<pre class="astro-code" data-language="c#" tabindex="0"><code class="language-c#"><span style="color:var(--astro-code-token-keyword)">using</span> <span style="color:var(--astro-code-token-function)">System</span>;
+<span style="color:var(--astro-code-token-keyword)">using</span> <span style="color:var(--astro-code-token-function)">System</span>.<span style="color:var(--astro-code-token-function)">Collections</span>.<span style="color:var(--astro-code-token-function)">Generic</span>;
+<span style="color:var(--astro-code-token-keyword)">using</span> <span style="color:var(--astro-code-token-function)">System</span>.<span style="color:var(--astro-code-token-function)">Text</span>;
+<span style="color:var(--astro-code-token-keyword)">using</span> <span style="color:var(--astro-code-token-function)">CoreAudioApi</span>.<span style="color:var(--astro-code-token-function)">Interfaces</span>;
+<span style="color:var(--astro-code-token-keyword)">using</span> <span style="color:var(--astro-code-token-function)">System</span>.<span style="color:var(--astro-code-token-function)">Runtime</span>.<span style="color:var(--astro-code-token-function)">InteropServices</span>;
+
+<span style="color:var(--astro-code-token-keyword)">namespace</span> <span style="color:var(--astro-code-token-function)">CoreAudioApi</span>
+{
+    [<span style="color:var(--astro-code-token-function)">ComImport</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-function)">Guid</span>(<span style="color:var(--astro-code-token-string-expression)">"870af99c-171d-4f9e-af0d-e63df40c2bc9"</span>)]
+    <span style="color:var(--astro-code-token-keyword)">internal</span> <span style="color:var(--astro-code-token-keyword)">class</span> <span style="color:var(--astro-code-token-function)">_PolicyConfigClient</span>
+    {
+    }
+
+    <span style="color:var(--astro-code-token-keyword)">public</span> <span style="color:var(--astro-code-token-keyword)">class</span> <span style="color:var(--astro-code-token-function)">PolicyConfigClient</span>
+    {
+        <span style="color:var(--astro-code-token-keyword)">private</span> <span style="color:var(--astro-code-token-keyword)">readonly</span> <span style="color:var(--astro-code-token-function)">IPolicyConfig</span> _PolicyConfig;
+        <span style="color:var(--astro-code-token-keyword)">private</span> <span style="color:var(--astro-code-token-keyword)">readonly</span> <span style="color:var(--astro-code-token-function)">IPolicyConfigVista</span> _PolicyConfigVista;
+        <span style="color:var(--astro-code-token-keyword)">private</span> <span style="color:var(--astro-code-token-keyword)">readonly</span> <span style="color:var(--astro-code-token-function)">IPolicyConfig10</span> _PolicyConfig10;
+
+        <span style="color:var(--astro-code-token-keyword)">public</span> <span style="color:var(--astro-code-token-function)">PolicyConfigClient</span>()
+        {
+            _PolicyConfig <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">new</span> <span style="color:var(--astro-code-token-function)">_PolicyConfigClient</span>() <span style="color:var(--astro-code-token-keyword)">as</span> <span style="color:var(--astro-code-token-function)">IPolicyConfig</span>;
+            <span style="color:var(--astro-code-token-keyword)">if</span> (_PolicyConfig <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">null</span>)
+                <span style="color:var(--astro-code-token-keyword)">return</span>;
+
+            _PolicyConfigVista <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">new</span> <span style="color:var(--astro-code-token-function)">_PolicyConfigClient</span>() <span style="color:var(--astro-code-token-keyword)">as</span> <span style="color:var(--astro-code-token-function)">IPolicyConfigVista</span>;
+            <span style="color:var(--astro-code-token-keyword)">if</span> (_PolicyConfigVista <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">null</span>)
+                <span style="color:var(--astro-code-token-keyword)">return</span>;
+
+            _PolicyConfig10 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">new</span> <span style="color:var(--astro-code-token-function)">_PolicyConfigClient</span>() <span style="color:var(--astro-code-token-keyword)">as</span> <span style="color:var(--astro-code-token-function)">IPolicyConfig10</span>;
+        }
+
+        <span style="color:var(--astro-code-token-keyword)">public</span> <span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">SetDefaultEndpoint</span>(<span style="color:var(--astro-code-token-keyword)">string</span> devID<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-function)">ERole</span> eRole)
+        {
+            <span style="color:var(--astro-code-token-keyword)">if</span> (_PolicyConfig <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">null</span>)
+            {
+                <span style="color:var(--astro-code-token-constant)">Marshal</span>.<span style="color:var(--astro-code-token-function)">ThrowExceptionForHR</span>(<span style="color:var(--astro-code-token-constant)">_PolicyConfig</span>.<span style="color:var(--astro-code-token-function)">SetDefaultEndpoint</span>(devID<span style="color:var(--astro-code-token-punctuation)">,</span> eRole));
+                <span style="color:var(--astro-code-token-keyword)">return</span>;
+            }
+            <span style="color:var(--astro-code-token-keyword)">if</span> (_PolicyConfigVista <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">null</span>)
+            {
+                <span style="color:var(--astro-code-token-constant)">Marshal</span>.<span style="color:var(--astro-code-token-function)">ThrowExceptionForHR</span>(<span style="color:var(--astro-code-token-constant)">_PolicyConfigVista</span>.<span style="color:var(--astro-code-token-function)">SetDefaultEndpoint</span>(devID<span style="color:var(--astro-code-token-punctuation)">,</span> eRole));
+                <span style="color:var(--astro-code-token-keyword)">return</span>;
+            }
+            <span style="color:var(--astro-code-token-keyword)">if</span> (_PolicyConfig10 <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">null</span>)
+            {
+                <span style="color:var(--astro-code-token-constant)">Marshal</span>.<span style="color:var(--astro-code-token-function)">ThrowExceptionForHR</span>(<span style="color:var(--astro-code-token-constant)">_PolicyConfig10</span>.<span style="color:var(--astro-code-token-function)">SetDefaultEndpoint</span>(devID<span style="color:var(--astro-code-token-punctuation)">,</span> eRole));
+            }
+        }
+    }
+}
+</code></pre>
+<p>In this code, the <code>PolicyConfigClient</code> interface is obtained by using the COM CLSID <code>870af99c-171d-4f9e-af0d-e63df40c2bc9</code>.</p>
+<p>Then it calls the <code>SetDefaultEndpoint</code> method of the <code>IPolicyConfig</code> interface to change the default audio device.</p>
+<h2 id="using-the-c-sharp-code-from-powershell">Using the C Sharp Code from PowerShell</h2>
+<p>Finally, I call the C# code created so far from PowerShell and create a toggle script that switches the audio device setting between device A and device B.</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">$csharpCode <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">@"</span>
+<span style="color:var(--astro-code-token-string-expression)">&lt; C# Code &gt;</span>
+<span style="color:var(--astro-code-token-string-expression)">"@</span>
+
+<span style="color:var(--astro-code-token-function)">Add-Type</span> <span style="color:var(--astro-code-token-keyword)">-</span>TypeDefinition $csharpCode
+
+$currentDeviceId <span style="color:var(--astro-code-token-keyword)">=</span> [<span style="color:var(--astro-code-token-keyword)">AudioHelper</span>]::GetDefaultDeviceId()
+$deviceId <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">""</span>
+$deviceA <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"&lt;Device A ID&gt;"</span>
+$deviceB <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"&lt;Device B ID&gt;"</span>
+
+<span style="color:var(--astro-code-token-keyword)">if</span>($currentDeviceId <span style="color:var(--astro-code-token-keyword)">-eq</span> <span style="color:var(--astro-code-token-string-expression)">"{0.0.0.00000000}.$deviceA"</span>) {
+$deviceId <span style="color:var(--astro-code-token-keyword)">=</span> $deviceB
+}
+<span style="color:var(--astro-code-token-keyword)">else</span> {
+$deviceId <span style="color:var(--astro-code-token-keyword)">=</span> $deviceA
+}
+
+<span style="color:var(--astro-code-token-comment)"># Change Audio device</span>
+[<span style="color:var(--astro-code-token-keyword)">PolicyConfigClient</span>]::SetDefaultDevice(<span style="color:var(--astro-code-token-string-expression)">"{0.0.0.00000000}.$deviceId"</span>)
+</code></pre>
+<p>The C# code created above is made callable from PowerShell with <code>Add-Type -TypeDefinition $csharpCode</code>, as shown in the sample in the following documentation.</p>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/powershell/module/microsoft.powershell.utility/add-type?view=powershell-7.5#1-net">Add-Type (Microsoft.PowerShell.Utility) - PowerShell | Microsoft Learn</a></p>
+<p><code>Add-Type</code> can also be used when calling assembly objects or native Windows APIs from PowerShell.</p>
+<h2 id="summary">Summary</h2>
+<p>I only wanted an easy way to change audio devices, but it turned out to be more troublesome than expected because I had to use an unofficial COM interface. Still, I learned a lot, so I am glad I worked through it.</p>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>Comments</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>Sign in with GitHub to comment.</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="windows-toggle-audiodevice-en" data-strict="1" data-lang="en" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="About the author" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>I used to work in reverse engineering. Now I’m exploring local LLMs. I’m a fan of WinDbg and antivirus software.</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="Search articles" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="Keyword" placeholder="Title, description or tag"><form method="dialog"><button class="icon-button" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

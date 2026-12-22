@@ -1,0 +1,464 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Reading xv6OS Thoroughly to Fully Understand the Kernel - Multiprocessor Edition - | かえるのひみつきち</title><meta name="description" content="I am learning about kernels by reading the source code of the educational OS xv6OS. In this article, I walk through the behavior of the xv6OS kernel's main function."><link rel="canonical" href="https://kashiwaba-yuki.com/unix-xv6-006-kernel-main-03-en/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/unix-xv6-006-kernel-main-03-en/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Reading xv6OS Thoroughly to Fully Understand the Kernel - Multiprocessor Edition - | かえるのひみつきち"><meta property="og:description" content="I am learning about kernels by reading the source code of the educational OS xv6OS. In this article, I walk through the behavior of the xv6OS kernel's main function."><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/unix-xv6-006-kernel-main-03-en/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/unix-xv6-006-kernel-main-03.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="Main"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="Search articles" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Search articles</span><kbd>/</kbd></button><a class="language" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>日本語</a><button class="icon-button theme" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> All articles</a><header><h1>Reading xv6OS Thoroughly to Fully Understand the Kernel - Multiprocessor Edition -</h1><time datetime="2022-01-31T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2022.01.31</time><div class="chips"><a href="/tag/unix-en/">Unix (en)</a><a href="/tag/xv6-en/">xv6 (en)</a><a href="/tag/kernel-en/">Kernel (en)</a><a href="/tag/os-en/">OS (en)</a><a href="/tag/english/">English</a></div></header><details class="toc" open><summary>Contents</summary><a href="#table-of-contents">Table of Contents</a><a href="#the-mpinit-function">The mpinit function</a><a class="nested" href="#declaring-structure-variables">Declaring structure variables</a><a class="nested" href="#about-the-mp-specification">About the MP specification</a><a class="nested" href="#obtaining-the-mp-floating-pointer-structure">Obtaining the MP Floating Pointer Structure</a><a class="nested" href="#obtaining-the-mp-configuration-table">Obtaining the MP Configuration Table</a><a class="nested" href="#obtaining-the-ioapic-from-the-mp-configuration-table">Obtaining the IOAPIC from the MP Configuration Table</a><a class="nested" href="#obtaining-processor-information">Obtaining processor information</a><a class="nested" href="#reading-processor-entry-information">Reading Processor Entry information</a><a class="nested" href="#reading-ioapic-information">Reading IOAPIC information</a><a class="nested" href="#modifying-the-imcr">Modifying the IMCR</a><a href="#summary">Summary</a><a href="#reference-books">Reference Books</a></details><div class="prose"><blockquote>
+<p>This page has been machine-translated from the <a href="/unix-xv6-006-kernel-main-03">original page</a>.</p>
+</blockquote>
+<p>Inspired by <a href="https://amzn.to/3q8TU3K">An Introduction to OS Code Reading: Learning Kernel Internals with UNIX V6</a>, I'm reading <a href="https://github.com/mit-pdos/xv6-public">xv6 OS</a>.</p>
+<p>Because UNIX V6 itself does not run on x86 CPUs, I decided to read the source of <a href="https://github.com/kash1064/xv6-public">kash1064/xv6-public: xv6 OS</a>, a fork of the <a href="https://github.com/mit-pdos/xv6-public">xv6 OS</a> repository that makes UNIX V6 run on the x86 architecture.</p>
+<p>In the <a href="/unix-xv6-005-kernel-main-02-en">previous article</a>, I looked at the behavior of the <code>kvmalloc</code> function and its page table allocation executed from <code>main</code>.</p>
+<p>This time, I will trace the behavior of the <code>mpinit</code> function.</p>
+<!-- omit in toc -->
+<h2 id="table-of-contents">Table of Contents</h2>
+<ul>
+<li><a href="#the-mpinit-function">The <code>mpinit</code> function</a>
+<ul>
+<li><a href="#declaring-structure-variables">Declaring structure variables</a></li>
+<li><a href="#about-the-mp-specification">About the MP specification</a></li>
+<li><a href="#obtaining-the-mp-floating-pointer-structure">Obtaining the MP Floating Pointer Structure</a></li>
+<li><a href="#obtaining-the-mp-configuration-table">Obtaining the MP Configuration Table</a></li>
+<li><a href="#obtaining-the-ioapic-from-the-mp-configuration-table">Obtaining the IOAPIC from the MP Configuration Table</a></li>
+<li><a href="#obtaining-processor-information">Obtaining processor information</a></li>
+<li><a href="#reading-processor-entry-information">Reading Processor Entry information</a></li>
+<li><a href="#reading-ioapic-information">Reading IOAPIC information</a></li>
+<li><a href="#modifying-the-imcr">Modifying the IMCR</a></li>
+</ul>
+</li>
+<li><a href="#summary">Summary</a></li>
+<li><a href="#reference-books">Reference Books</a></li>
+</ul>
+<h2 id="the-mpinit-function">The <code>mpinit</code> function</h2>
+<p>The <code>mpinit</code> function is the following function defined in <code>mp.c</code>.</p>
+<p>"mp" probably stands for multiprocessor; the function whose role is to detect other processors is <code>mpinit</code>.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">mpinit</span>(<span style="color:var(--astro-code-token-keyword)">void</span>)
+{
+  uchar <span style="color:var(--astro-code-token-keyword)">*</span>p<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">*</span>e;
+  <span style="color:var(--astro-code-token-keyword)">int</span> ismp;
+  <span style="color:var(--astro-code-token-keyword)">struct</span> mp <span style="color:var(--astro-code-token-keyword)">*</span>mp;
+  <span style="color:var(--astro-code-token-keyword)">struct</span> mpconf <span style="color:var(--astro-code-token-keyword)">*</span>conf;
+  <span style="color:var(--astro-code-token-keyword)">struct</span> mpproc <span style="color:var(--astro-code-token-keyword)">*</span>proc;
+  <span style="color:var(--astro-code-token-keyword)">struct</span> mpioapic <span style="color:var(--astro-code-token-keyword)">*</span>ioapic;
+
+  <span style="color:var(--astro-code-token-keyword)">if</span>((conf <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">mpconfig(</span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">mp)</span>) <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0</span>) <span style="color:var(--astro-code-token-function)">panic(</span><span style="color:var(--astro-code-token-string-expression)">"Expect to run on an SMP"</span><span style="color:var(--astro-code-token-function)">)</span>;
+  ismp <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">1</span>;
+  lapic <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">uint*</span>)<span style="color:var(--astro-code-token-constant)">conf</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>lapicaddr;
+  <span style="color:var(--astro-code-token-keyword)">for</span>(p<span style="color:var(--astro-code-token-keyword)">=</span>(uchar<span style="color:var(--astro-code-token-keyword)">*</span>)(conf<span style="color:var(--astro-code-token-keyword)">+</span><span style="color:var(--astro-code-token-constant)">1</span>)<span style="color:var(--astro-code-token-punctuation)">,</span> e<span style="color:var(--astro-code-token-keyword)">=</span>(uchar<span style="color:var(--astro-code-token-keyword)">*</span>)conf<span style="color:var(--astro-code-token-keyword)">+</span><span style="color:var(--astro-code-token-constant)">conf</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>length; p<span style="color:var(--astro-code-token-keyword)">&lt;</span>e; ){
+    <span style="color:var(--astro-code-token-keyword)">switch</span>(<span style="color:var(--astro-code-token-keyword)">*</span>p){
+    <span style="color:var(--astro-code-token-keyword)">case</span> MPPROC<span style="color:var(--astro-code-token-punctuation)">:</span>
+      proc <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">struct</span> mpproc<span style="color:var(--astro-code-token-keyword)">*</span>)p;
+      <span style="color:var(--astro-code-token-keyword)">if</span>(ncpu <span style="color:var(--astro-code-token-keyword)">&lt;</span> NCPU) {
+        cpus[ncpu]<span style="color:var(--astro-code-token-punctuation)">.</span>apicid <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">proc</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>apicid;<span style="color:var(--astro-code-token-comment)">  // apicid may differ from ncpu</span>
+        ncpu<span style="color:var(--astro-code-token-keyword)">++</span>;
+      }
+      p <span style="color:var(--astro-code-token-keyword)">+=</span> <span style="color:var(--astro-code-token-keyword)">sizeof</span>(<span style="color:var(--astro-code-token-keyword)">struct</span> mpproc);
+      <span style="color:var(--astro-code-token-keyword)">continue</span>;
+    <span style="color:var(--astro-code-token-keyword)">case</span> MPIOAPIC<span style="color:var(--astro-code-token-punctuation)">:</span>
+      ioapic <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">struct</span> mpioapic<span style="color:var(--astro-code-token-keyword)">*</span>)p;
+      ioapicid <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">ioapic</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>apicno;
+      p <span style="color:var(--astro-code-token-keyword)">+=</span> <span style="color:var(--astro-code-token-keyword)">sizeof</span>(<span style="color:var(--astro-code-token-keyword)">struct</span> mpioapic);
+      <span style="color:var(--astro-code-token-keyword)">continue</span>;
+    <span style="color:var(--astro-code-token-keyword)">case</span> MPBUS<span style="color:var(--astro-code-token-punctuation)">:</span>
+    <span style="color:var(--astro-code-token-keyword)">case</span> MPIOINTR<span style="color:var(--astro-code-token-punctuation)">:</span>
+    <span style="color:var(--astro-code-token-keyword)">case</span> MPLINTR<span style="color:var(--astro-code-token-punctuation)">:</span>
+      p <span style="color:var(--astro-code-token-keyword)">+=</span> <span style="color:var(--astro-code-token-constant)">8</span>;
+      <span style="color:var(--astro-code-token-keyword)">continue</span>;
+    <span style="color:var(--astro-code-token-keyword)">default</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+      ismp <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+      <span style="color:var(--astro-code-token-keyword)">break</span>;
+    }
+  }
+  <span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-keyword)">!</span>ismp)
+    <span style="color:var(--astro-code-token-function)">panic(</span><span style="color:var(--astro-code-token-string-expression)">"Didn't find a suitable machine"</span><span style="color:var(--astro-code-token-function)">)</span>;
+
+  <span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-constant)">mp</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>imcrp){
+    <span style="color:var(--astro-code-token-comment)">// Bochs doesn't support IMCR, so this doesn't run on Bochs.</span>
+    <span style="color:var(--astro-code-token-comment)">// But it would on real hardware.</span>
+    <span style="color:var(--astro-code-token-function)">outb(</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">22</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">70</span><span style="color:var(--astro-code-token-function)">)</span>;<span style="color:var(--astro-code-token-comment)">   // Select IMCR</span>
+    <span style="color:var(--astro-code-token-function)">outb(</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">23</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> inb(</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">23</span><span style="color:var(--astro-code-token-function)">) </span><span style="color:var(--astro-code-token-keyword)">|</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">1</span><span style="color:var(--astro-code-token-function)">)</span>;<span style="color:var(--astro-code-token-comment)">  // Mask external interrupts.</span>
+  }
+}
+</code></pre>
+<p>Let's read through the source code step by step.</p>
+<h3 id="declaring-structure-variables">Declaring structure variables</h3>
+<p>After the function call, several structure variables are declared.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">uchar <span style="color:var(--astro-code-token-keyword)">*</span>p<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">*</span>e;
+<span style="color:var(--astro-code-token-keyword)">int</span> ismp;
+
+<span style="color:var(--astro-code-token-keyword)">struct</span> mp <span style="color:var(--astro-code-token-keyword)">*</span>mp;
+<span style="color:var(--astro-code-token-keyword)">struct</span> mpconf <span style="color:var(--astro-code-token-keyword)">*</span>conf;
+<span style="color:var(--astro-code-token-keyword)">struct</span> mpproc <span style="color:var(--astro-code-token-keyword)">*</span>proc;
+<span style="color:var(--astro-code-token-keyword)">struct</span> mpioapic <span style="color:var(--astro-code-token-keyword)">*</span>ioapic;
+</code></pre>
+<p>All of these are defined in <code>mp.h</code>.</p>
+<p>The structure definitions are as follows. I will skip the details for now and cover them when the source code actually uses them.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// See MultiProcessor Specification Version 1.[14]</span>
+
+<span style="color:var(--astro-code-token-keyword)">struct</span> mp {<span style="color:var(--astro-code-token-comment)">             // floating pointer</span>
+  uchar signature[<span style="color:var(--astro-code-token-constant)">4</span>];<span style="color:var(--astro-code-token-comment)">           // "_MP_"</span>
+  <span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-keyword)">*</span>physaddr;<span style="color:var(--astro-code-token-comment)">               // phys addr of MP config table</span>
+  uchar length;<span style="color:var(--astro-code-token-comment)">                 // 1</span>
+  uchar specrev;<span style="color:var(--astro-code-token-comment)">                // [14]</span>
+  uchar checksum;<span style="color:var(--astro-code-token-comment)">               // all bytes must add up to 0</span>
+  uchar type;<span style="color:var(--astro-code-token-comment)">                   // MP system config type</span>
+  uchar imcrp;
+  uchar reserved[<span style="color:var(--astro-code-token-constant)">3</span>];
+};
+
+<span style="color:var(--astro-code-token-keyword)">struct</span> mpconf {<span style="color:var(--astro-code-token-comment)">         // configuration table header</span>
+  uchar signature[<span style="color:var(--astro-code-token-constant)">4</span>];<span style="color:var(--astro-code-token-comment)">           // "PCMP"</span>
+  <span style="color:var(--astro-code-token-keyword)">ushort</span> length;<span style="color:var(--astro-code-token-comment)">                // total table length</span>
+  uchar version;<span style="color:var(--astro-code-token-comment)">                // [14]</span>
+  uchar checksum;<span style="color:var(--astro-code-token-comment)">               // all bytes must add up to 0</span>
+  uchar product[<span style="color:var(--astro-code-token-constant)">20</span>];<span style="color:var(--astro-code-token-comment)">            // product id</span>
+  <span style="color:var(--astro-code-token-keyword)">uint</span> <span style="color:var(--astro-code-token-keyword)">*</span>oemtable;<span style="color:var(--astro-code-token-comment)">               // OEM table pointer</span>
+  <span style="color:var(--astro-code-token-keyword)">ushort</span> oemlength;<span style="color:var(--astro-code-token-comment)">             // OEM table length</span>
+  <span style="color:var(--astro-code-token-keyword)">ushort</span> entry;<span style="color:var(--astro-code-token-comment)">                 // entry count</span>
+  <span style="color:var(--astro-code-token-keyword)">uint</span> <span style="color:var(--astro-code-token-keyword)">*</span>lapicaddr;<span style="color:var(--astro-code-token-comment)">              // address of local APIC</span>
+  <span style="color:var(--astro-code-token-keyword)">ushort</span> xlength;<span style="color:var(--astro-code-token-comment)">               // extended table length</span>
+  uchar xchecksum;<span style="color:var(--astro-code-token-comment)">              // extended table checksum</span>
+  uchar reserved;
+};
+
+<span style="color:var(--astro-code-token-keyword)">struct</span> mpproc {<span style="color:var(--astro-code-token-comment)">         // processor table entry</span>
+  uchar type;<span style="color:var(--astro-code-token-comment)">                   // entry type (0)</span>
+  uchar apicid;<span style="color:var(--astro-code-token-comment)">                 // local APIC id</span>
+  uchar version;<span style="color:var(--astro-code-token-comment)">                // local APIC verison</span>
+  uchar flags;<span style="color:var(--astro-code-token-comment)">                  // CPU flags</span>
+    <span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">MPBOOT</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">02</span><span style="color:var(--astro-code-token-comment)">           // This proc is the bootstrap processor.</span>
+  uchar signature[<span style="color:var(--astro-code-token-constant)">4</span>];<span style="color:var(--astro-code-token-comment)">           // CPU signature</span>
+  <span style="color:var(--astro-code-token-keyword)">uint</span> feature;<span style="color:var(--astro-code-token-comment)">                 // feature flags from CPUID instruction</span>
+  uchar reserved[<span style="color:var(--astro-code-token-constant)">8</span>];
+};
+
+<span style="color:var(--astro-code-token-keyword)">struct</span> mpioapic {<span style="color:var(--astro-code-token-comment)">       // I/O APIC table entry</span>
+  uchar type;<span style="color:var(--astro-code-token-comment)">                   // entry type (2)</span>
+  uchar apicno;<span style="color:var(--astro-code-token-comment)">                 // I/O APIC id</span>
+  uchar version;<span style="color:var(--astro-code-token-comment)">                // I/O APIC version</span>
+  uchar flags;<span style="color:var(--astro-code-token-comment)">                  // I/O APIC flags</span>
+  <span style="color:var(--astro-code-token-keyword)">uint</span> <span style="color:var(--astro-code-token-keyword)">*</span>addr;<span style="color:var(--astro-code-token-comment)">                  // I/O APIC address</span>
+};
+</code></pre>
+<h3 id="about-the-mp-specification">About the MP specification</h3>
+<p>Before reading the source code, let me summarize the MP specification.</p>
+<p>The MP table is a mechanism that allows an OS on an x86 CPU to obtain multiprocessor information.</p>
+<p>The MP table contains information related to the MP specification of x86 CPUs.</p>
+<p>The following diagram, from Intel's documentation, shows the data structure of the MP specification.</p>
+<p>It depicts the <code>FLOATING POINTER STRUCTURE</code> pointing to the <code>FIXED-LENGTH HEADER</code>.</p>
+<p><img src="/media/2022-01-31-unix-xv6-006-kernel-main-03/image-29.png" alt="2022/01/image-29.png"></p>
+<p>Reference image: <a href="https://www.manualslib.com/manual/77733/Intel-Multiprocessor.html">Intel MultiProcessor Specification | ManualsLib</a></p>
+<p>This <code>FLOATING POINTER STRUCTURE</code> is the MP Floating Pointer Structure, defined in xv6OS as the <code>mp</code> structure.</p>
+<p>If a system has an MP Floating Pointer Structure, it means the system conforms to the MP specification.</p>
+<p>The MP Floating Pointer Structure contains the following information:</p>
+<ul>
+<li>A pointer to the MP Configuration Table</li>
+<li>Pointers to other MP information</li>
+</ul>
+<p>The MP Configuration Table is defined as the <code>mpconf</code> structure in xv6OS.</p>
+<p>The <code>mpconfig</code> function described later defines the processing that obtains the MP Configuration Table after retrieving the MP Floating Pointer Structure.</p>
+<p>Now, how does the OS find the MP Floating Pointer Structure? According to the Intel specification, the MP Floating Pointer Structure is defined to exist in one of the following locations, so the OS searches these locations to check whether one is present:</p>
+<ul>
+<li>Within the first 1 KiB of the Extended BIOS Data Area (EBDA)</li>
+<li>Within the last 1 KiB of the system base memory</li>
+<li>In the BIOS ROM address space between <code>0x0F0000</code> and <code>0x0FFFFFF</code></li>
+</ul>
+<p>In xv6OS, the <code>mpsearch</code> and <code>mpsearch1</code> functions perform the search in the above regions.</p>
+<p>These functions are described below.</p>
+<p>Next, regarding the MP Configuration Table — it appears to be an optional component in the default configuration.</p>
+<p>If the system uses the default configuration, defining the MP Configuration Table is unnecessary; however, it becomes required when the number of CPUs may vary. (In practice it is effectively required for any general-purpose OS.)</p>
+<p>The MP Configuration Table contains configuration information about the APIC, processors, buses, and interrupts.</p>
+<p>A new term has appeared: APIC. This is the interrupt control mechanism used in Intel's multiprocessor CPUs.</p>
+<p>I plan to look at APIC in more detail when configuring the interrupt controller in xv6OS.</p>
+<p>Reference: <a href="https://wiki.osdev.org/APIC">APIC - OSDev Wiki</a></p>
+<p>Since I could not find much useful information about the MP specification from web pages or books, reading Intel's specification document directly is probably the fastest way to learn more.</p>
+<p>Reference: <a href="https://www.manualslib.com/manual/77733/Intel-Multiprocessor.html?page=37#manual">Chapter 4 MP Configuration Table; MP Configuration Data Structures - Intel MultiProcessor Specification [Page 37] | ManualsLib</a></p>
+<h3 id="obtaining-the-mp-floating-pointer-structure">Obtaining the MP Floating Pointer Structure</h3>
+<p>With that background, let's look at the following code:</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">if</span>((conf <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">mpconfig</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>mp)) <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0</span>) <span style="color:var(--astro-code-token-function)">panic</span>(<span style="color:var(--astro-code-token-string-expression)">"Expect to run on an SMP"</span>);
+</code></pre>
+<p>The <code>mp</code> structure is passed as an argument to <code>mpconfig</code>, and the return value is stored in <code>conf</code>, a variable of type <code>mpconf</code>.</p>
+<p>This line initializes the <code>mpconf</code> variable <code>conf</code> and also checks whether the system is running on an SMP.</p>
+<p>SMP stands for Symmetric Multiprocessing (or Shared-Memory Multiprocessing) — essentially a multiprocessor system in which multiple CPUs share memory resources.</p>
+<p>Reference: <a href="https://en.wikipedia.org/wiki/Symmetric_multiprocessing">Symmetric multiprocessing - Wikipedia</a></p>
+<p>Reference: <a href="https://wiki.osdev.org/Symmetric_Multiprocessing">Symmetric Multiprocessing - OSDev Wiki</a></p>
+<p>Let's look at the source code of <code>mpconfig</code>.</p>
+<p><code>mpconfig</code> takes the address of the <code>mp</code> structure object declared in <code>mpinit</code> as its argument, and returns an <code>mpconf</code> structure.</p>
+<p>This function searches for the MP table and initializes both the <code>mp</code> structure object passed as the argument and the returned <code>mpconf</code> structure.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// Search for an MP configuration table.  For now,</span>
+<span style="color:var(--astro-code-token-comment)">// don't accept the default configurations (physaddr == 0).</span>
+<span style="color:var(--astro-code-token-comment)">// Check for correct signature, calculate the checksum and,</span>
+<span style="color:var(--astro-code-token-comment)">// if correct, check the version.</span>
+<span style="color:var(--astro-code-token-comment)">// To do: check extended table checksum.</span>
+<span style="color:var(--astro-code-token-keyword)">static</span> <span style="color:var(--astro-code-token-keyword)">struct</span> mpconf<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-function)">mpconfig</span>(<span style="color:var(--astro-code-token-keyword)">struct</span> mp <span style="color:var(--astro-code-token-keyword)">**</span>pmp)
+{
+  <span style="color:var(--astro-code-token-keyword)">struct</span> mpconf <span style="color:var(--astro-code-token-keyword)">*</span>conf;
+  <span style="color:var(--astro-code-token-keyword)">struct</span> mp <span style="color:var(--astro-code-token-keyword)">*</span>mp;
+
+  <span style="color:var(--astro-code-token-keyword)">if</span>((mp <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">mpsearch()</span>) <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0</span> <span style="color:var(--astro-code-token-keyword)">||</span> <span style="color:var(--astro-code-token-constant)">mp</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>physaddr <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0</span>) <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+  conf <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">struct</span> mpconf<span style="color:var(--astro-code-token-keyword)">*</span>) <span style="color:var(--astro-code-token-function)">P2V((</span><span style="color:var(--astro-code-token-keyword)">uint</span><span style="color:var(--astro-code-token-function)">) </span><span style="color:var(--astro-code-token-constant)">mp</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">physaddr)</span>;
+  <span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-function)">memcmp(conf</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-string-expression)">"PCMP"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">4</span><span style="color:var(--astro-code-token-function)">)</span> <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">0</span>) <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+  <span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-constant)">conf</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>version <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">1</span> <span style="color:var(--astro-code-token-keyword)">&amp;&amp;</span> <span style="color:var(--astro-code-token-constant)">conf</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>version <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">4</span>) <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+  <span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-function)">sum((uchar</span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-function)">)conf</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">conf</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">length)</span> <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">0</span>) <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+  <span style="color:var(--astro-code-token-keyword)">*</span>pmp <span style="color:var(--astro-code-token-keyword)">=</span> mp;
+  <span style="color:var(--astro-code-token-keyword)">return</span> conf;
+}
+</code></pre>
+<p>The <code>mp</code> structure refers to the MP Floating Pointer Structure described above.</p>
+<p>At the point <code>mpconfig</code> is called, the system's MP Floating Pointer Structure has not yet been obtained, so the search must be performed first.</p>
+<p>This is done by calling <code>mpsearch</code> and <code>mpsearch1</code>.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// Look for an MP structure in the len bytes at addr.</span>
+<span style="color:var(--astro-code-token-keyword)">static</span> <span style="color:var(--astro-code-token-keyword)">struct</span> mp<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-function)">mpsearch1</span>(<span style="color:var(--astro-code-token-keyword)">uint</span> a<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">int</span> len)
+{
+  uchar <span style="color:var(--astro-code-token-keyword)">*</span>e<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">*</span>p<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">*</span>addr;
+  addr <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">P2V(a)</span>;
+  e <span style="color:var(--astro-code-token-keyword)">=</span> addr<span style="color:var(--astro-code-token-keyword)">+</span>len;
+  <span style="color:var(--astro-code-token-keyword)">for</span>(p <span style="color:var(--astro-code-token-keyword)">=</span> addr; p <span style="color:var(--astro-code-token-keyword)">&lt;</span> e; p <span style="color:var(--astro-code-token-keyword)">+=</span> <span style="color:var(--astro-code-token-keyword)">sizeof</span>(<span style="color:var(--astro-code-token-keyword)">struct</span> mp))
+  {
+    <span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-function)">memcmp(p</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-string-expression)">"_MP_"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">4</span><span style="color:var(--astro-code-token-function)">)</span> <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0</span> <span style="color:var(--astro-code-token-keyword)">&amp;&amp;</span> <span style="color:var(--astro-code-token-function)">sum(p</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">sizeof</span><span style="color:var(--astro-code-token-function)">(</span><span style="color:var(--astro-code-token-keyword)">struct</span><span style="color:var(--astro-code-token-function)"> mp))</span> <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0</span>) <span style="color:var(--astro-code-token-keyword)">return</span> (<span style="color:var(--astro-code-token-keyword)">struct</span> mp<span style="color:var(--astro-code-token-keyword)">*</span>)p;
+  }
+  <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+}
+
+<span style="color:var(--astro-code-token-comment)">// Search for the MP Floating Pointer Structure, which according to the</span>
+<span style="color:var(--astro-code-token-comment)">// spec is in one of the following three locations:</span>
+<span style="color:var(--astro-code-token-comment)">// 1) in the first KB of the EBDA;</span>
+<span style="color:var(--astro-code-token-comment)">// 2) in the last KB of system base memory;</span>
+<span style="color:var(--astro-code-token-comment)">// 3) in the BIOS ROM between 0xE0000 and 0xFFFFF.</span>
+<span style="color:var(--astro-code-token-keyword)">static</span> <span style="color:var(--astro-code-token-keyword)">struct</span> mp<span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-function)">mpsearch</span>(<span style="color:var(--astro-code-token-keyword)">void</span>)
+{
+  uchar <span style="color:var(--astro-code-token-keyword)">*</span>bda;
+  <span style="color:var(--astro-code-token-keyword)">uint</span> p;
+  <span style="color:var(--astro-code-token-keyword)">struct</span> mp <span style="color:var(--astro-code-token-keyword)">*</span>mp;
+
+  bda <span style="color:var(--astro-code-token-keyword)">=</span> (uchar <span style="color:var(--astro-code-token-keyword)">*</span>) <span style="color:var(--astro-code-token-function)">P2V(</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">400</span><span style="color:var(--astro-code-token-function)">)</span>;
+  <span style="color:var(--astro-code-token-keyword)">if</span>((p <span style="color:var(--astro-code-token-keyword)">=</span> ((bda[<span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">0F</span>]<span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span><span style="color:var(--astro-code-token-constant)">8</span>)<span style="color:var(--astro-code-token-keyword)">|</span> bda[<span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">0E</span>]) <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> <span style="color:var(--astro-code-token-constant)">4</span>)){
+    <span style="color:var(--astro-code-token-keyword)">if</span>((mp <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">mpsearch1(p</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">1024</span><span style="color:var(--astro-code-token-function)">)</span>)) <span style="color:var(--astro-code-token-keyword)">return</span> mp;
+  } <span style="color:var(--astro-code-token-keyword)">else</span> {
+    p <span style="color:var(--astro-code-token-keyword)">=</span> ((bda[<span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">14</span>]<span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span><span style="color:var(--astro-code-token-constant)">8</span>)<span style="color:var(--astro-code-token-keyword)">|</span>bda[<span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">13</span>])<span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-constant)">1024</span>;
+    <span style="color:var(--astro-code-token-keyword)">if</span>((mp <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">mpsearch1(p</span><span style="color:var(--astro-code-token-keyword)">-</span><span style="color:var(--astro-code-token-constant)">1024</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">1024</span><span style="color:var(--astro-code-token-function)">)</span>)) <span style="color:var(--astro-code-token-keyword)">return</span> mp;
+  }
+  <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-function)">mpsearch1(</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">F0000</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">10000</span><span style="color:var(--astro-code-token-function)">)</span>;
+}
+</code></pre>
+<p>As noted above, if the MP Floating Pointer Structure is present, it is located in one of the following:</p>
+<ul>
+<li>Within the first 1 KiB of the Extended BIOS Data Area (EBDA)</li>
+<li>Within the last 1 KiB of the system base memory</li>
+<li>In the BIOS ROM address space between <code>0x0F0000</code> and <code>0x0FFFFFF</code></li>
+</ul>
+<p>These areas are searched, and if the MP Floating Pointer Structure is found, it is stored in <code>mp</code>.</p>
+<p>If the MP Floating Pointer Structure is not found, or if the address of the MP Configuration Table held by the MP Floating Pointer Structure is empty, the kernel terminates.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">if</span>((mp <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">mpsearch</span>()) <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0</span> <span style="color:var(--astro-code-token-keyword)">||</span> mp<span style="color:var(--astro-code-token-keyword)">-&gt;</span>physaddr <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0</span>) <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+</code></pre>
+<p>The MP Floating Pointer Structure has the following layout:</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">struct</span> mp {<span style="color:var(--astro-code-token-comment)">             // floating pointer</span>
+  uchar signature[<span style="color:var(--astro-code-token-constant)">4</span>];<span style="color:var(--astro-code-token-comment)">           // "_MP_"</span>
+  <span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-keyword)">*</span>physaddr;<span style="color:var(--astro-code-token-comment)">               // phys addr of MP config table</span>
+  uchar length;<span style="color:var(--astro-code-token-comment)">                 // 1</span>
+  uchar specrev;<span style="color:var(--astro-code-token-comment)">                // [14]</span>
+  uchar checksum;<span style="color:var(--astro-code-token-comment)">               // all bytes must add up to 0</span>
+  uchar type;<span style="color:var(--astro-code-token-comment)">                   // MP system config type</span>
+  uchar imcrp;
+  uchar reserved[<span style="color:var(--astro-code-token-constant)">3</span>];
+};
+</code></pre>
+<p>The definition of the <code>mp</code> structure is as above, but the diagram from the Intel specification is easier to visualize, so I am including it here.</p>
+<p><img src="/media/2022-01-31-unix-xv6-006-kernel-main-03/image-30.png" alt="2022/01/image-30.png"></p>
+<p>Reference image: <a href="https://www.manualslib.com/manual/77733/Intel-Multiprocessor.html">Intel MultiProcessor Specification | ManualsLib</a></p>
+<p>The first 4 bytes of <code>SIGNATURE</code> are expected to contain <code>_MP_</code>.</p>
+<p>When <code>mpsearch</code> and <code>mpsearch1</code> perform their search, they look for this <code>SIGNATURE</code>.</p>
+<p><code>physaddr</code> holds the address of the MP Configuration Table; from here we use that information to obtain the MP Configuration Table.</p>
+<h3 id="obtaining-the-mp-configuration-table">Obtaining the MP Configuration Table</h3>
+<p>After obtaining the MP Floating Pointer Structure, the virtual address of the MP Configuration Table is retrieved and stored as the pointer variable <code>conf</code> of type <code>mpconf</code>.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">struct</span> mpconf <span style="color:var(--astro-code-token-keyword)">*</span>conf;
+conf <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">struct</span> mpconf<span style="color:var(--astro-code-token-keyword)">*</span>) <span style="color:var(--astro-code-token-function)">P2V</span>((<span style="color:var(--astro-code-token-keyword)">uint</span>) mp<span style="color:var(--astro-code-token-keyword)">-&gt;</span>physaddr);
+
+<span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-function)">memcmp</span>(conf<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-string-expression)">"PCMP"</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">4</span>) <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">0</span>) <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+<span style="color:var(--astro-code-token-keyword)">if</span>(conf<span style="color:var(--astro-code-token-keyword)">-&gt;</span>version <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">1</span> <span style="color:var(--astro-code-token-keyword)">&amp;&amp;</span> conf<span style="color:var(--astro-code-token-keyword)">-&gt;</span>version <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">4</span>) <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+<span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-function)">sum</span>((uchar<span style="color:var(--astro-code-token-keyword)">*</span>)conf<span style="color:var(--astro-code-token-punctuation)">,</span> conf<span style="color:var(--astro-code-token-keyword)">-&gt;</span>length) <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">0</span>) <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+</code></pre>
+<p>The MP Configuration Table has the following structure:</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">struct</span> mpconf {<span style="color:var(--astro-code-token-comment)">         // configuration table header</span>
+  uchar signature[<span style="color:var(--astro-code-token-constant)">4</span>];<span style="color:var(--astro-code-token-comment)">           // "PCMP"</span>
+  <span style="color:var(--astro-code-token-keyword)">ushort</span> length;<span style="color:var(--astro-code-token-comment)">                // total table length</span>
+  uchar version;<span style="color:var(--astro-code-token-comment)">                // [14]</span>
+  uchar checksum;<span style="color:var(--astro-code-token-comment)">               // all bytes must add up to 0</span>
+  uchar product[<span style="color:var(--astro-code-token-constant)">20</span>];<span style="color:var(--astro-code-token-comment)">            // product id</span>
+  <span style="color:var(--astro-code-token-keyword)">uint</span> <span style="color:var(--astro-code-token-keyword)">*</span>oemtable;<span style="color:var(--astro-code-token-comment)">               // OEM table pointer</span>
+  <span style="color:var(--astro-code-token-keyword)">ushort</span> oemlength;<span style="color:var(--astro-code-token-comment)">             // OEM table length</span>
+  <span style="color:var(--astro-code-token-keyword)">ushort</span> entry;<span style="color:var(--astro-code-token-comment)">                 // entry count</span>
+  <span style="color:var(--astro-code-token-keyword)">uint</span> <span style="color:var(--astro-code-token-keyword)">*</span>lapicaddr;<span style="color:var(--astro-code-token-comment)">              // address of local APIC</span>
+  <span style="color:var(--astro-code-token-keyword)">ushort</span> xlength;<span style="color:var(--astro-code-token-comment)">               // extended table length</span>
+  uchar xchecksum;<span style="color:var(--astro-code-token-comment)">              // extended table checksum</span>
+  uchar reserved;
+};
+</code></pre>
+<p>The following is a structural diagram quoted from the Intel specification.</p>
+<p><img src="/media/2022-01-31-unix-xv6-006-kernel-main-03/image-31.png" alt="2022/01/image-31.png"></p>
+<p>Reference image: <a href="https://www.manualslib.com/manual/77733/Intel-Multiprocessor.html">Intel MultiProcessor Specification | ManualsLib</a></p>
+<p>The first 4 bytes hold the <code>SIGNATURE</code>, which is expected to be <code>PCMP</code>.</p>
+<p>In xv6OS, the <code>memcmp</code> function checks whether the first 4 bytes of the retrieved MP Configuration Table match <code>PCMP</code>.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-function)">memcmp</span>(conf<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-string-expression)">"PCMP"</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">4</span>) <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">0</span>) <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+<span style="color:var(--astro-code-token-keyword)">if</span>(conf<span style="color:var(--astro-code-token-keyword)">-&gt;</span>version <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">1</span> <span style="color:var(--astro-code-token-keyword)">&amp;&amp;</span> conf<span style="color:var(--astro-code-token-keyword)">-&gt;</span>version <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">4</span>) <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+<span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-function)">sum</span>((uchar<span style="color:var(--astro-code-token-keyword)">*</span>)conf<span style="color:var(--astro-code-token-punctuation)">,</span> conf<span style="color:var(--astro-code-token-keyword)">-&gt;</span>length) <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">0</span>) <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+</code></pre>
+<p>It also checks whether the version information is appropriate and whether the data size matches the actual size.</p>
+<p>With this, the following processing in <code>mpinit</code> is complete, and both the MP Floating Pointer Structure and the MP Configuration Table have been obtained.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">if</span>((conf <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">mpconfig</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>mp)) <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0</span>) <span style="color:var(--astro-code-token-function)">panic</span>(<span style="color:var(--astro-code-token-string-expression)">"Expect to run on an SMP"</span>);
+</code></pre>
+<h3 id="obtaining-the-ioapic-from-the-mp-configuration-table">Obtaining the IOAPIC from the MP Configuration Table</h3>
+<p>Next, the address obtained from <code>lapicaddr</code> in the MP Configuration Table is stored into <code>lapic</code>, and <code>ismp</code> is initialized.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">int</span> ismp;
+<span style="color:var(--astro-code-token-keyword)">struct</span> mpioapic <span style="color:var(--astro-code-token-keyword)">*</span>ioapic;
+
+ismp <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">1</span>;
+lapic <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">uint*</span>)conf<span style="color:var(--astro-code-token-keyword)">-&gt;</span>lapicaddr;
+</code></pre>
+<p>The <code>mpioapic</code> structure is as follows:</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">struct</span> mpioapic {<span style="color:var(--astro-code-token-comment)">       // I/O APIC table entry</span>
+  uchar type;<span style="color:var(--astro-code-token-comment)">                   // entry type (2)</span>
+  uchar apicno;<span style="color:var(--astro-code-token-comment)">                 // I/O APIC id</span>
+  uchar version;<span style="color:var(--astro-code-token-comment)">                // I/O APIC version</span>
+  uchar flags;<span style="color:var(--astro-code-token-comment)">                  // I/O APIC flags</span>
+  <span style="color:var(--astro-code-token-keyword)">uint</span> <span style="color:var(--astro-code-token-keyword)">*</span>addr;<span style="color:var(--astro-code-token-comment)">                  // I/O APIC address</span>
+};
+</code></pre>
+<p>The Intel specification diagram is as follows.</p>
+<p><img src="/media/2022-01-31-unix-xv6-006-kernel-main-03/image-32.png" alt="2022/01/image-32.png"></p>
+<p>Reference image: <a href="https://www.manualslib.com/manual/77733/Intel-Multiprocessor.html">Intel MultiProcessor Specification | ManualsLib</a></p>
+<p>The IOAPIC is a mechanism that distributes external interrupts among multiple CPUs.</p>
+<p>I mentioned earlier that APIC is an external interrupt mechanism; there appear to be two types of APIC: the Local APIC and the IOAPIC.</p>
+<p>In xv6OS, the Local APIC is implemented in <code>lapic.c</code>, and the IOAPIC is implemented in <code>ioapic.c</code>.</p>
+<p>The Local APIC handles interrupts built into the CPU, while the IOAPIC receives interrupts from I/O devices and notifies the CPU based on information in the Redirection Table.</p>
+<p>The IOAPIC has an IOAPIC table, and x86 CPUs can define entries in this table through memory-mapped I/O.</p>
+<p>In simple terms, memory-mapped I/O is one way to perform input and output between the CPU and I/O devices: a region of the physical address space is reserved for I/O device input and output, and data is exchanged using the CPU's memory read/write capabilities.</p>
+<p>Reference: <a href="https://mmi.hatenablog.com/entry/2017/04/09/132708">About I/O APIC - 睡分不足</a></p>
+<p>Reference: <a href="https://ja.wikipedia.org/wiki/%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%9E%E3%83%83%E3%83%97%E3%83%89I/O">Memory-mapped I/O - Wikipedia</a></p>
+<p>In a typical system with PCI I/O devices, the IOAPIC detects changes in PCI interrupt signals and issues interrupt messages to the CPU based on the Redirection Table.</p>
+<p>The Local APIC inside the CPU receives this information, calls the interrupt handler to process the interrupt, and then sends an EOI (End of Interrupt) command back to the IOAPIC to notify it that the interrupt has been handled.</p>
+<p>I will cover this in more detail when I get to actually implementing interrupt handling. Probably.</p>
+<p>Reference: <a href="https://ja.wikipedia.org/wiki/APIC">APIC - Wikipedia</a></p>
+<p>Reference: <a href="https://wiki.osdev.org/APIC">APIC - OSDev Wiki</a></p>
+<p>Reference: <a href="https://wiki.osdev.org/IOAPIC">IOAPIC - OSDev Wiki</a></p>
+<p>Reference: <a href="https://pdos.csail.mit.edu/6.828/2008/readings/ia32/ioapic.pdf">82093AA I/O ADVANCED PROGRAMMABLE INTERRUPT CONTROLLER (IOAPIC)</a></p>
+<p>The APIC mechanism was born from the need for an interrupt controller capable of handling interrupts in a multiprocessor environment such as x86 CPUs and their motherboards.</p>
+<p>It seems the earlier, simpler interrupt mechanism called the PIC could not handle interrupt processing in multiprocessor configurations.</p>
+<p>Because xv6OS assumes a multiprocessor configuration, it ignores interrupts from the PIC and implements interrupt processing using the Local APIC and IOAPIC.</p>
+<p>Reference: <a href="https://pdos.csail.mit.edu/6.828/2018/xv6/book-rev11.pdf">P45</a></p>
+<p>In the xv6OS code, the address obtained from <code>lapicaddr</code> in the MP Configuration Table is stored into the global variable <code>lapic</code>.</p>
+<p>The value stored in <code>lapicaddr</code> is the address of the memory-mapped Local APIC.</p>
+<p>The variable <code>lapic</code> is defined as a global variable in <code>defs.h</code>.</p>
+<p>It is not used further within this function; it will be used in <code>lapic.c</code>.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">extern</span> <span style="color:var(--astro-code-token-keyword)">volatile</span> <span style="color:var(--astro-code-token-keyword)">uint*</span>    lapic;
+</code></pre>
+<h3 id="obtaining-processor-information">Obtaining processor information</h3>
+<p>Let's look at the loop that comes after obtaining <code>lapicaddr</code>.</p>
+<p><code>conf</code> holds the MP Configuration Table retrieved earlier.</p>
+<p>According to Intel's specification, MP Configuration Table entries follow the MP Configuration Table header (the starting address of the MP Configuration Table) in variable numbers.</p>
+<p>In addition to the <code>Processor Entries</code> shown earlier, MP Configuration Table entries include <code>Bus Entry</code>, <code>I/O APIC Entry</code>, <code>I/O Interrupt Entry</code>, and <code>Local Interrupt Entry</code>. (There are also extended entries.)</p>
+<p>Each of these has a unique <code>Entry Type</code> defined in its first byte.</p>
+<ul>
+<li>Processor Entry</li>
+</ul>
+<p><img src="/media/2022-01-31-unix-xv6-006-kernel-main-03/image-32-164559487926114.png" alt="2022/01/image-32.png"></p>
+<ul>
+<li>Bus Entry</li>
+</ul>
+<p><img src="/media/2022-01-31-unix-xv6-006-kernel-main-03/image-33.png" alt="2022/01/image-33.png"></p>
+<ul>
+<li>I/O APIC Entry</li>
+</ul>
+<p><img src="/media/2022-01-31-unix-xv6-006-kernel-main-03/image-34.png" alt="2022/01/image-34.png"></p>
+<ul>
+<li>I/O Interrupt Entry</li>
+</ul>
+<p><img src="/media/2022-01-31-unix-xv6-006-kernel-main-03/image-35.png" alt="2022/01/image-35.png"></p>
+<ul>
+<li>Local Interrupt Entry</li>
+</ul>
+<p><img src="/media/2022-01-31-unix-xv6-006-kernel-main-03/image-36.png" alt="2022/01/image-36.png"></p>
+<p>Reference image: <a href="https://www.manualslib.com/manual/77733/Intel-Multiprocessor.html">Intel MultiProcessor Specification | ManualsLib</a></p>
+<p>The following xv6OS code iterates through each entry from the start of the MP Configuration Header and branches processing according to the value of the first <code>Entry Type</code>.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">for</span>(p<span style="color:var(--astro-code-token-keyword)">=</span>(uchar<span style="color:var(--astro-code-token-keyword)">*</span>)(conf<span style="color:var(--astro-code-token-keyword)">+</span><span style="color:var(--astro-code-token-constant)">1</span>)<span style="color:var(--astro-code-token-punctuation)">,</span> e<span style="color:var(--astro-code-token-keyword)">=</span>(uchar<span style="color:var(--astro-code-token-keyword)">*</span>)conf<span style="color:var(--astro-code-token-keyword)">+</span>conf<span style="color:var(--astro-code-token-keyword)">-&gt;</span>length; p<span style="color:var(--astro-code-token-keyword)">&lt;</span>e; ){
+  <span style="color:var(--astro-code-token-keyword)">switch</span>(<span style="color:var(--astro-code-token-keyword)">*</span>p){
+
+  <span style="color:var(--astro-code-token-keyword)">case</span> MPPROC<span style="color:var(--astro-code-token-punctuation)">:</span>
+    proc <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">struct</span> mpproc<span style="color:var(--astro-code-token-keyword)">*</span>)p;
+    <span style="color:var(--astro-code-token-keyword)">if</span>(ncpu <span style="color:var(--astro-code-token-keyword)">&lt;</span> NCPU) {
+      cpus[ncpu]<span style="color:var(--astro-code-token-punctuation)">.</span>apicid <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">proc</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>apicid;<span style="color:var(--astro-code-token-comment)">  // apicid may differ from ncpu</span>
+      ncpu<span style="color:var(--astro-code-token-keyword)">++</span>;
+    }
+    p <span style="color:var(--astro-code-token-keyword)">+=</span> <span style="color:var(--astro-code-token-keyword)">sizeof</span>(<span style="color:var(--astro-code-token-keyword)">struct</span> mpproc);
+    <span style="color:var(--astro-code-token-keyword)">continue</span>;
+
+  <span style="color:var(--astro-code-token-keyword)">case</span> MPIOAPIC<span style="color:var(--astro-code-token-punctuation)">:</span>
+    ioapic <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">struct</span> mpioapic<span style="color:var(--astro-code-token-keyword)">*</span>)p;
+    ioapicid <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">ioapic</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>apicno;
+    p <span style="color:var(--astro-code-token-keyword)">+=</span> <span style="color:var(--astro-code-token-keyword)">sizeof</span>(<span style="color:var(--astro-code-token-keyword)">struct</span> mpioapic);
+    <span style="color:var(--astro-code-token-keyword)">continue</span>;
+
+  <span style="color:var(--astro-code-token-keyword)">case</span> MPBUS<span style="color:var(--astro-code-token-punctuation)">:</span>
+  <span style="color:var(--astro-code-token-keyword)">case</span> MPIOINTR<span style="color:var(--astro-code-token-punctuation)">:</span>
+  <span style="color:var(--astro-code-token-keyword)">case</span> MPLINTR<span style="color:var(--astro-code-token-punctuation)">:</span>
+    p <span style="color:var(--astro-code-token-keyword)">+=</span> <span style="color:var(--astro-code-token-constant)">8</span>;
+    <span style="color:var(--astro-code-token-keyword)">continue</span>;
+
+  <span style="color:var(--astro-code-token-keyword)">default</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+    ismp <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+    <span style="color:var(--astro-code-token-keyword)">break</span>;
+  }
+}
+</code></pre>
+<p>The entries being checked are defined as follows:</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// Table entry types</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">MPPROC</span>    <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">00</span><span style="color:var(--astro-code-token-comment)">  // One per processor</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">MPBUS</span>     <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">01</span><span style="color:var(--astro-code-token-comment)">  // One per bus</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">MPIOAPIC</span>  <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">02</span><span style="color:var(--astro-code-token-comment)">  // One per I/O APIC</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">MPIOINTR</span>  <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">03</span><span style="color:var(--astro-code-token-comment)">  // One per bus interrupt source</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">MPLINTR</span>   <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">04</span><span style="color:var(--astro-code-token-comment)">  // One per system interrupt source</span>
+</code></pre>
+<h3 id="reading-processor-entry-information">Reading Processor Entry information</h3>
+<p>First is the case for <code>Processor Entry</code>.</p>
+<p>Here, the <code>Processor Entry</code> is obtained as an <code>mpproc</code> structure object, and the <code>Local APIC ID</code> values are stored one by one in all elements of the <code>cpus</code> array.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">case MPPROC:
+  proc <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">struct</span> mpproc<span style="color:var(--astro-code-token-keyword)">*</span>)p;
+  <span style="color:var(--astro-code-token-keyword)">if</span>(ncpu <span style="color:var(--astro-code-token-keyword)">&lt;</span> NCPU) {
+    cpus[ncpu]<span style="color:var(--astro-code-token-punctuation)">.</span>apicid <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">proc</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>apicid;<span style="color:var(--astro-code-token-comment)">  // apicid may differ from ncpu</span>
+    ncpu<span style="color:var(--astro-code-token-keyword)">++</span>;
+  }
+  p <span style="color:var(--astro-code-token-keyword)">+=</span> <span style="color:var(--astro-code-token-keyword)">sizeof</span>(<span style="color:var(--astro-code-token-keyword)">struct</span> mpproc);
+  <span style="color:var(--astro-code-token-keyword)">continue</span>;
+</code></pre>
+<p>Incidentally, <code>NCPU</code> used here is defined as a constant in <code>param.h</code> as follows.</p>
+<p>It appears xv6OS supports up to 8 CPUs.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">NCPU</span>      <span style="color:var(--astro-code-token-constant)">8</span><span style="color:var(--astro-code-token-comment)">  // maximum number of CPUs</span>
+</code></pre>
+<h3 id="reading-ioapic-information">Reading IOAPIC information</h3>
+<p>Next, IOAPIC information is obtained.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">case MPIOAPIC:
+  ioapic <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">struct</span> mpioapic<span style="color:var(--astro-code-token-keyword)">*</span>)p;
+  ioapicid <span style="color:var(--astro-code-token-keyword)">=</span> ioapic<span style="color:var(--astro-code-token-keyword)">-&gt;</span>apicno;
+  p <span style="color:var(--astro-code-token-keyword)">+=</span> <span style="color:var(--astro-code-token-keyword)">sizeof</span>(<span style="color:var(--astro-code-token-keyword)">struct</span> mpioapic);
+  <span style="color:var(--astro-code-token-keyword)">continue</span>;
+</code></pre>
+<p>I will skip the details of each structure here since they were covered earlier.</p>
+<h3 id="modifying-the-imcr">Modifying the IMCR</h3>
+<p>With this, the processing in <code>mp.c</code> is nearly complete.</p>
+<p>Finally, the <code>IMCR</code> is disabled.</p>
+<p>The IMCR is known as the Interrupt Mode Configuration Register; changing the <code>IMCR</code> appears to be required in order to switch away from PIC mode.</p>
+<p>Reference: <a href="https://reverseengineering.stackexchange.com/questions/26308/where-is-the-imcr-defined-in-the-docs">x86 - Where is the IMCR defined in the docs? - Reverse Engineering Stack Exchange</a></p>
+<p>Reference: <a href="https://forum.osdev.org/viewtopic.php?f=1&amp;t=29102">OSDev.org • View topic - Set IMCR to 0x1 to mask external interrupts?</a></p>
+<p>Reference: <a href="https://www.manualslib.com/manual/77733/Intel-Multiprocessor.html?page=31">Default Configurations; Symmetric I/O Mode - Intel MultiProcessor Specification [Page 31] | ManualsLib</a></p>
+<h2 id="summary">Summary</h2>
+<p>Next time I will start with the <code>lapicinit</code> function.</p>
+<p>It seems the information obtained this time will be used to implement the interrupt controller.</p>
+<p>My head is starting to struggle to keep up, so I will try to buckle down.</p>
+<h2 id="reference-books">Reference Books</h2>
+<ul>
+<li><a href="https://amzn.to/3qZSCY7">Build an OS in 30 Days!</a></li>
+<li><a href="https://amzn.to/3qXYsZX">Introduction to OS Development from Zero</a></li>
+<li><a href="https://amzn.to/3q8TU3K">An Introduction to OS Code Reading: Learning Kernel Internals with UNIX V6</a></li>
+<li><a href="https://amzn.to/3I6fkVt">Detailed Linux Kernel</a></li>
+<li><a href="https://amzn.to/3JRUdI2">Build and Understand an OS: Theory and Implementation for Running x86 Computers</a></li>
+</ul>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>Comments</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>Sign in with GitHub to comment.</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="unix-xv6-006-kernel-main-03-en" data-strict="1" data-lang="en" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="About the author" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>I used to work in reverse engineering. Now I’m exploring local LLMs. I’m a fan of WinDbg and antivirus software.</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="Search articles" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="Keyword" placeholder="Title, description or tag"><form method="dialog"><button class="icon-button" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

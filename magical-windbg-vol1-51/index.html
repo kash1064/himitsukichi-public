@@ -1,0 +1,193 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Magical WinDbg VOL.1【付録 B Volatility 3 でクラッシュダンプを解析する】 | かえるのひみつきち</title><meta name="description" content="技術書典 15 で頒布した Magical WinDbg -雰囲気で楽しむ Windows ダンプ解析とトラブルシューティング- VOL.1 の WEB 版です。"><link rel="canonical" href="https://kashiwaba-yuki.com/magical-windbg-vol1-51/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/magical-windbg-vol1-51/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Magical WinDbg VOL.1【付録 B Volatility 3 でクラッシュダンプを解析する】 | かえるのひみつきち"><meta property="og:description" content="技術書典 15 で頒布した Magical WinDbg -雰囲気で楽しむ Windows ダンプ解析とトラブルシューティング- VOL.1 の WEB 版です。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/magical-windbg-vol1-51/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/magical-windbg-vol1.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>Magical WinDbg VOL.1【付録 B Volatility 3 でクラッシュダンプを解析する】</h1><time datetime="2023-11-15T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2023.11.15</time><div class="chips"><a href="/tag/magical-win-dbg/">Magical WinDbg</a><a href="/tag/windows/">Windows</a><a href="/tag/win-dbg/">WinDbg</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#もくじ">もくじ</a><a href="#volatility-3-をセットアップする">Volatility 3 をセットアップする</a><a href="#volatility-3-でクラッシュダンプを解析する">Volatility 3 でクラッシュダンプを解析する</a><a href="#クラッシュダンプから端末の通信状況を調査する">クラッシュダンプから端末の通信状況を調査する</a><a href="#クラッシュダンプから実行中のプロセスとコマンドラインの一覧を取得する">クラッシュダンプから実行中のプロセスとコマンドラインの一覧を取得する</a><a href="#プロセスメモリから実行ファイルをダンプする">プロセスメモリから実行ファイルをダンプする</a><a href="#フルメモリダンプからファイルオブジェクトを収集する">フルメモリダンプからファイルオブジェクトを収集する</a><a href="#あとがき">あとがき</a><a href="#各章へのリンク">各章へのリンク</a><a href="#footnote-label">Footnotes</a></details><div class="prose"><p>この章では、WinDbg ではなく Volatility 3<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref="" aria-describedby="footnote-label">1</a></sup> を使用してシステムのクラッシュダンプ(フルメモリダンプ)を解析する方法を簡単に紹介します。</p>
+<p>Volatility 3 とは、インシデントレスポンスとマルウェア解析によく用いられるオープンソースのメモリフォレンジックフレームワークです。</p>
+<p>Volatility 3 を使用すると、ダンプした物理メモリ内のデータから様々な情報を取得できます。</p>
+<p>例えば、ダンプファイル内からのファイルの取得や端末の稼働情報の確認などは、Volatility 3 の機能を使用することでより簡単に行うことが可能です。</p>
+<!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#volatility-3-%E3%82%92%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E3%81%99%E3%82%8B">Volatility 3 をセットアップする</a></li>
+<li><a href="#volatility-3-%E3%81%A7%E3%82%AF%E3%83%A9%E3%83%83%E3%82%B7%E3%83%A5%E3%83%80%E3%83%B3%E3%83%97%E3%82%92%E8%A7%A3%E6%9E%90%E3%81%99%E3%82%8B">Volatility 3 でクラッシュダンプを解析する</a></li>
+<li><a href="#%E3%82%AF%E3%83%A9%E3%83%83%E3%82%B7%E3%83%A5%E3%83%80%E3%83%B3%E3%83%97%E3%81%8B%E3%82%89%E7%AB%AF%E6%9C%AB%E3%81%AE%E9%80%9A%E4%BF%A1%E7%8A%B6%E6%B3%81%E3%82%92%E8%AA%BF%E6%9F%BB%E3%81%99%E3%82%8B">クラッシュダンプから端末の通信状況を調査する</a></li>
+<li><a href="#%E3%82%AF%E3%83%A9%E3%83%83%E3%82%B7%E3%83%A5%E3%83%80%E3%83%B3%E3%83%97%E3%81%8B%E3%82%89%E5%AE%9F%E8%A1%8C%E4%B8%AD%E3%81%AE%E3%83%97%E3%83%AD%E3%82%BB%E3%82%B9%E3%81%A8%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%83%A9%E3%82%A4%E3%83%B3%E3%81%AE%E4%B8%80%E8%A6%A7%E3%82%92%E5%8F%96%E5%BE%97%E3%81%99%E3%82%8B">クラッシュダンプから実行中のプロセスとコマンドラインの一覧を取得する</a></li>
+<li><a href="#%E3%83%97%E3%83%AD%E3%82%BB%E3%82%B9%E3%83%A1%E3%83%A2%E3%83%AA%E3%81%8B%E3%82%89%E5%AE%9F%E8%A1%8C%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%82%92%E3%83%80%E3%83%B3%E3%83%97%E3%81%99%E3%82%8B">プロセスメモリから実行ファイルをダンプする</a></li>
+<li><a href="#%E3%83%95%E3%83%AB%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%80%E3%83%B3%E3%83%97%E3%81%8B%E3%82%89%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%82%AA%E3%83%96%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88%E3%82%92%E5%8F%8E%E9%9B%86%E3%81%99%E3%82%8B">フルメモリダンプからファイルオブジェクトを収集する</a></li>
+<li><a href="#%E3%81%82%E3%81%A8%E3%81%8C%E3%81%8D">あとがき</a></li>
+<li><a href="#%E5%90%84%E7%AB%A0%E3%81%B8%E3%81%AE%E3%83%AA%E3%83%B3%E3%82%AF">各章へのリンク</a></li>
+</ul>
+<h2 id="volatility-3-をセットアップする">Volatility 3 をセットアップする</h2>
+<p>フルメモリダンプを解析するために Volatility 3 のセットアップを行います。</p>
+<p>Volatility 3 をセットアップする最も簡単な方法は、以下の公式リポジトリの Quick Start の手順です。</p>
+<br>
+<p>Volatility 3:</p>
+<p><a href="https://github.com/volatilityfoundation/volatility3">https://github.com/volatilityfoundation/volatility3</a></p>
+<br>
+<p>Volatility 3 は Python 製のツールなので、Python3 がインストールされている環境であればプラットフォームを問わず使用できます。</p>
+<p>以下のコマンドは、Windows 端末でコマンドプロンプトから Volatility 3 を使用する場合の手順です。(事前に Git と Python3 をインストールする必要があります)</p>
+<pre><code>$ git clone https://github.com/volatilityfoundation/volatility3.git
+
+$ cd volatility3
+
+$ pip3 install -r requirements.txt
+
+$ python3.exe vol.py -h
+・・・
+Volatility 3 Framework 2.5.2
+usage: volatility [-h] [-c CONFIG] [--parallelism [{processes,threads,off}]] [-e EXTEND] [-p PLUGIN_DIRS]
+                  [-s SYMBOL_DIRS] [-v] [-l LOG] [-o OUTPUT_DIR] [-q] [-r RENDERER] [-f FILE] [--write-config]
+                  [--save-config SAVE_CONFIG] [--clear-cache] [--cache-path CACHE_PATH] [--offline]
+                  [--single-location SINGLE_LOCATION] [--stackers [STACKERS ...]]
+                  [--single-swap-locations [SINGLE_SWAP_LOCATIONS ...]]
+                  plugin ...
+</code></pre>
+<p>ただし、本書では Volatility 3 を使用する環境として、Ubuntu 20.04 の WSL 上でセットアップした REMnux というマルウェア解析用の Linux ディストリビューションを使用しています。</p>
+<br>
+<p>REMnux:</p>
+<p><a href="https://remnux.org/">https://remnux.org/</a></p>
+<br>
+<p>Volatility 3 を使用するために REMnux をセットアップする必要はありませんので、環境については好みに合わせてセットアップしていただいて問題ありません。</p>
+<h2 id="volatility-3-でクラッシュダンプを解析する">Volatility 3 でクラッシュダンプを解析する</h2>
+<p>本章では、付録 A の「フルメモリダンプからファイルの中身を参照する」で使用したシステムのフルメモリダンプ(SAMPLE_DUMP.DMP)を Volatility 3 で解析してみます。</p>
+<p>まずは、<code>xxd SAMPLE_DUMP.DMP | head</code> コマンドを実行して、ダンプファイルの先頭のバイト列を確認します。</p>
+<pre><code>$ xxd SAMPLE_DUMP.DMP | head
+00000000: 5041 4745 4455 3634 0f00 0000 614a 0000  PAGEDU64....aJ..
+00000010: 00a0 1a00 0000 0000 0000 0000 00bb ffff  ................
+</code></pre>
+<p>64 bit システムで取得したフルメモリダンプのファイルは <code>_DMP_HEADER64</code> 構造体から始まりますが、この構造体の先頭に埋め込まれているシグネチャが <code>PAGEDU64</code> である場合には、Volatility 3 を使用した解析を行うことが可能です。(解析対象のファイルは、カーネルモードとユーザモードの両方の情報を含むシステムのフルメモリダンプである必要があります)<sup><a href="#user-content-fn-2" id="user-content-fnref-2" data-footnote-ref="" aria-describedby="footnote-label">2</a></sup></p>
+<p>実際に、<code>vol3 -f SAMPLE_DUMP.DMP windows.info.Info</code> コマンドを実行することで、以下のようにフルメモリダンプからシステム情報を取得することができました。</p>
+<p><img src="/media/MagicalWinDbgv1/vol3-001.png" alt="Volatility 3 でクラッシュダンプファイルからシステム情報を抽出する"></p>
+<h2 id="クラッシュダンプから端末の通信状況を調査する">クラッシュダンプから端末の通信状況を調査する</h2>
+<p>WinDbg での解析に使用していたシステムのフルメモリダンプを Volatility 3 でも解析できることが分かったので、システムクラッシュが発生した際の端末の通信状況を調査してみます。</p>
+<p>フルメモリダンプから端末の通信を追跡するためには、 <code>vol3 -f SAMPLE_DUMP.DMP windows.netstat.NetStat</code> コマンドを使用します。<sup><a href="#user-content-fn-3" id="user-content-fnref-3" data-footnote-ref="" aria-describedby="footnote-label">3</a></sup></p>
+<p>NetStat モジュールを使用することで、以下のようにメモリダンプ内の情報から端末の通信先のアドレスやポート番号、通信を行っているプロセス名などを特定できます。</p>
+<p><img src="/media/MagicalWinDbgv1/vol3-002.png" alt="Volatility 3 でシステム内の通信状況を調査する"></p>
+<p>同等の情報は、NetScan モジュールを使用して <code>vol3 -f SAMPLE_DUMP.DMP windows.netscan.NetScan</code> コマンドを実行することでも取得することが可能です。</p>
+<p>※ なお、NetScan モジュールは Pool tag quick scanning という手法でメモリ内の情報を解析しており、NetStat モジュールを使用する場合と比較してマルウェアなどによって隠蔽された情報を収集できる可能性が高い利点があるようです。</p>
+<h2 id="クラッシュダンプから実行中のプロセスとコマンドラインの一覧を取得する">クラッシュダンプから実行中のプロセスとコマンドラインの一覧を取得する</h2>
+<p>PsList モジュール<sup><a href="#user-content-fn-5" id="user-content-fnref-5" data-footnote-ref="" aria-describedby="footnote-label">4</a></sup>や PsScan モジュール<sup><a href="#user-content-fn-6" id="user-content-fnref-6" data-footnote-ref="" aria-describedby="footnote-label">5</a></sup>を使用することで、クラッシュダンプから実行中のプロセスの一覧に関する情報を収集できます。</p>
+<p>以下は、<code>vol3 -f SAMPLE_DUMP.DMP windows.pslist.PsList</code> コマンドを実行した場合の出力結果です。</p>
+<p><img src="/media/MagicalWinDbgv1/vol3-003.png" alt="Volatility 3 で実行中のプロセス一覧を出力する"></p>
+<p><code>vol3 -f SAMPLE_DUMP.DMP windows.psscan.PsScan</code> コマンドで PsScan モジュールを使用する場合も同等の情報を取得できます。</p>
+<p>他にも、<code>vol3 -f SAMPLE_DUMP.DMP windows.pstree.PsTree</code> コマンドを実行することで、プロセスツリー形式で情報を出力できる PsTree モジュール<sup><a href="#user-content-fn-7" id="user-content-fnref-7" data-footnote-ref="" aria-describedby="footnote-label">6</a></sup>を使用できます。</p>
+<p>また、CmdLine モジュール<sup><a href="#user-content-fn-8" id="user-content-fnref-8" data-footnote-ref="" aria-describedby="footnote-label">7</a></sup>を使用することでプロセスのコマンドラインの情報をダンプすることも可能です。</p>
+<p><code>vol3 -f SAMPLE_DUMP.DMP windows.cmdline.CmdLine</code> コマンドで CmdLine モジュールを使用すると、以下の出力を得ることができました。</p>
+<p><img src="/media/MagicalWinDbgv1/vol3-004.png" alt="Volatility 3 でシステム内のプロセス一覧とコマンドラインをダンプする"></p>
+<h2 id="プロセスメモリから実行ファイルをダンプする">プロセスメモリから実行ファイルをダンプする</h2>
+<p>Volatility 3 を使用すると、付録 A の「ダンプファイルから WinDbg で実行ファイルを抽出する」と同じようにプロセスのメモリから実行ファイルを抽出することが可能です。</p>
+<p>ただし、「ダンプファイルから WinDbg で実行ファイルを抽出する」に記載した通り、この方法で抽出した実行ファイルは元のファイルと完全に同一のファイルではない点に注意してください。</p>
+<p>プロセスから実行ファイルをダンプする際には、前項と同じく PsList モジュールを使用できます。</p>
+<p>すでに、<code>vol3 -f SAMPLE_DUMP.DMP windows.pslist.PsList</code> コマンドで D4C.exe の PID が 3392 であることを特定済みなので、この情報を用いて D4C.exe をダンプしてみます。</p>
+<pre><code>REMnux$ vol3 -f SAMPLE_DUMP.DMP windows.pslist.PsList
+
+Volatility 3 Framework 2.4.2
+Progress:  100.00               PDB scanning finished
+PID     PPID    ImageFileName   Offset(V)       Threads Handles SessionId       Wow64   CreateTime      ExitTime        File output
+・・・
+3392    14168   D4C.exe 0xcb0c950ea0c0  3       -       3       False   2023-10-05 12:01:45.000000      N/A     Disabled
+</code></pre>
+<p>プロセスメモリから実行ファイルをダンプする場合は <code>vol3 -o /tmp -f SAMPLE_DUMP.DMP windows.pslist.PsList --pid 3392 --dump</code> コマンドを使用します。</p>
+<p>このコマンドの <code>-o /tmp</code> では、ダンプする実行ファイルの出力先を指定しています。</p>
+<p>また、<code>--pid 3392</code> には、D4C.exe のプロセスの PID を指定しています。</p>
+<p>このコマンドを実行したことで、以下の通り tmp ディレクトリに pid.3392.0x7ff6d3e40000.dmp というファイルが保存されました。</p>
+<p><img src="/media/MagicalWinDbgv1/vol3-005.png" alt="Volatility 3 でシステム内のプロセスから D4C.exe をダンプする"></p>
+<p>このファイル pid.3392.0x7ff6d3e40000.dmp は Windows の実行ファイル(PE ファイル)ですので、dump.exe とリネームして Windows システムで実行してみます。</p>
+<p>ダンプしたファイルを実行した結果、元の D4C.exe と同じようなメニュー画面を起動することを確認できました。</p>
+<p><img src="/media/MagicalWinDbgv1/vol3-006.png" alt="プロセスからダンプしたプログラムを実行する"></p>
+<h2 id="フルメモリダンプからファイルオブジェクトを収集する">フルメモリダンプからファイルオブジェクトを収集する</h2>
+<p>Volatility 3 の FileScan モジュール<sup><a href="#user-content-fn-9" id="user-content-fnref-9" data-footnote-ref="" aria-describedby="footnote-label">8</a></sup> を使用すると、メモリ内の情報からファイルオブジェクトを収集できます。</p>
+<p>FileScan モジュールによるファイルオブジェクトの列挙を行う場合、 <code>vol3 -f SAMPLE_DUMP.DMP windows.filescan.FileScan</code> コマンドを実行します。</p>
+<p><img src="/media/MagicalWinDbgv1/vol3-007.png" alt="Volatility 3 でメモリ内からファイルオブジェクトの情報を列挙する"></p>
+<p>今回は付録 A の「フルメモリダンプからファイルの中身を参照する」で使用したシステムのフルメモリダンプ(SAMPLE_DUMP.DMP)と同じダンプファイルを Volatility 3 で解析しています。</p>
+<p>そのため、no-cached-file.txt や Microsoft Defender ウイルス対策のイベントログのファイルオブジェクトが存在する Offset が、WinDbg で特定したファイルオブジェクトのアドレスと一致していることを確認できます。(例えば、Windbg で調査した際には no-cached-file.txt のファイルオブジェクトが存在するアドレスは ffffc40861f5f720 と表示されていました)</p>
+<pre><code>REMnux$ vol3 -f SAMPLE_DUMP.DMP windows.filescan.FileScan
+
+Volatility 3 Framework 2.4.2
+Progress:  100.00               PDB scanning finished
+Offset  Name    Size
+・・・
+0xc40861920440	\Windows\System32\winevt\Logs\Microsoft-Windows-Windows Defender%4Operational.evtx	216
+・・・
+0xc40861f5f720	\Users\Vuln\Desktop\no-cached-file.txt	216
+</code></pre>
+<p>ファイルオブジェクトのアドレスを特定できた場合、付録 A の「フルメモリダンプからファイルの中身を参照する」と同じように Volatility 3 を使用してメモリダンプからファイルをダンプすることが可能です。</p>
+<p>Volatility 3 を使用してメモリダンプからファイルをダンプするには、DumpFiles モジュール<sup><a href="#user-content-fn-10" id="user-content-fnref-10" data-footnote-ref="" aria-describedby="footnote-label">9</a></sup> を使用します。</p>
+<p>DumpFiles モジュールを使用するために、<code>vol3 -o /tmp -f SAMPLE_DUMP.DMP windows.dumpfiles.DumpFiles --virtaddr &lt;ファイルオブジェクトのオフセット&gt;</code> コマンドを実行します。</p>
+<p><code>-o /tmp</code> では抽出したファイルの保存先のパスを指定しています。</p>
+<p>以下は、no-cached-file.txt のファイルオブジェクトのオフセットを指定した場合の出力結果です。</p>
+<p><img src="/media/MagicalWinDbgv1/vol3-008.png" alt="no-cached-file.txt をダンプする"></p>
+<p>コマンドは正常に実行できているものの、何のファイルも出力されませんでした。</p>
+<p>このように、Volatility 3 を使用する場合にも、メモリダンプからシステム内のすべてのファイルをダンプできるわけではありません。</p>
+<p>付録 A の「フルメモリダンプからファイルの中身を参照する」で確認した通り、no-cached-file.txt などのキャッシュマネージャによってキャッシュされていないファイルについては Volatility 3 でも取得することはできませんでした。</p>
+<p>そこで次に、Microsoft Defender ウイルス対策のイベントログファイルのオフセットを指定してみます。</p>
+<p><img src="/media/MagicalWinDbgv1/vol3-009.png" alt="イベントログファイルをダンプする"></p>
+<p>こちらは、コマンド実行時に DataSectionObject と SharedCacheMap のアドレスがコンソールに表示され、tmp ディレクトリ配下にファイルがダンプされました。</p>
+<p>ここでダンプされたファイル <code>file.0xc40861920440.0xc40861b5c350.DataSectionObject.Microsoft-Windows-Windows Defender%4Operational.evtx.dat</code> をリネームしてイベントビューアで参照することで、ダンプファイルを取得した端末のイベントログを復元できていることを確認できました。</p>
+<p><img src="/media/MagicalWinDbgv1/vol3-010.png" alt="ダンプしたファイルをイベントビューアで確認する"></p>
+<p>ちなみに、付録 A の「フルメモリダンプからファイルの中身を参照する」では 1 つの VACB エントリが記述するキャッシュ用のスロットのサイズは 256 KB であると説明しました。</p>
+<p>今回ダンプファイルから取得した Microsoft Defender ウイルス対策のイベントログファイルの実際のサイズは 68 KB でしたので、DumpFiles モジュールで取得した <code>file.0xc40861920440.0xc40861582a20.SharedCacheMap.Microsoft-Windows-Windows Defender%4Operational.evtx.vacb</code> という VACB ファイルのサイズは 256 KB でした。</p>
+<p>一方で、実際のサイズが 2116 KB である System イベントのファイルを DumpFiles モジュールでダンプすると、VACB ファイルのサイズは 9 エントリ分の 2304 KB になりました。</p>
+<p><img src="/media/MagicalWinDbgv1/vol3-011.png" alt="ダンプした各ファイルのサイズを確認する"></p>
+<p>もちろん、この System イベントのファイルもイベントビューアで参照できました。</p>
+<p>以上の通り、システムのメモリ内でキャッシュマネージャにキャッシュされているファイルであれば、DumpFiles モジュールは複数の VACB エントリを追跡して元のファイルを抽出できます。</p>
+<h2 id="あとがき">あとがき</h2>
+<p>本書を最後までお読みいただき誠にありがとうございます。</p>
+<p>今回は、Windows システムのフルメモリダンプやアプリケーションのプロセスダンプの取得方法、アプリケーションやシステムクラッシュ、またユーザモードメモリリークの原因をダンプファイルから特定する方法を紹介しました。</p>
+<p>一般に、システムやアプリケーションのトラブルシューティングのためにダンプファイルの解析にトライされる方は IT 技術者全体の中でも比較的少ない割合ではないかと思います。</p>
+<p>その理由としては例えば、ダンプファイルの解析を始めるために、レジスタやメモリ、仮想アドレス(VA)/相対仮想アドレス(RVA)、さらには OS の低レベルな動作やアセンブリ言語など、一般に難解とされる様々な知識が必要である点などがあるかと思います。</p>
+<p>実際に私も、プログラムの解析やデバッグを初めたばかりのころは、これらの前提知識に関する理解が足りず、非常に苦労した記憶があります。</p>
+<p>しかし、私はダンプファイルの解析に取り組む方が少ないより大きな理由として、「ダンプファイルの解析を始めるきっかけの少なさ」があると考えています。</p>
+<p>より具体的に言うと、ダンプファイルの解析に関する情報が非常に少ないことが課題であると感じています。</p>
+<p>本書のまえがきで述べた通り、絶版になっている書籍を除くと、Windows のダンプ解析について詳細な解説をしている日本語の書籍は現在、私が知る限り一冊もありません。</p>
+<p>(唯一、インサイド Windows のコラムにはダンプファイルの解析のために有益な情報が数多く記載されていますが、第 6 版までは存在していたダンプファイルの解析に関する章が第 7 版では削除されてしまっている状況です)</p>
+<p>このような状況の中で、Windows のダンプファイルの解析に関心を持ってもらうきっかけや、これから解析に取り組む方の最初のとっかかりになることを目的に本書を執筆いたしました。</p>
+<p>本書で紹介することができた内容は非常に初歩的な内容に留まりますが、問題の原因がシンプルな場合にはダンプファイルから原因を特定することは難しくないことを感じていただけたかと思います。</p>
+<p>本書が、少しでもこれから Windows のダンプ解析に取り組む方の役に立てば幸いです。</p>
+<p>改めて、本書に興味を持ち、最後までお読みいただき誠にありがとうございました。</p>
+<h2 id="各章へのリンク">各章へのリンク</h2>
+<ul>
+<li><a href="/magical-windbg-vol1-00">まえがき</a></li>
+<li><a href="/magical-windbg-vol1-01">1 章 環境構築</a></li>
+<li><a href="/magical-windbg-vol1-02">2 章 WinDbg の基本操作</a></li>
+<li><a href="/magical-windbg-vol1-03">3 章 解析に必要な前提知識</a></li>
+<li><a href="/magical-windbg-vol1-04">4 章 アプリケーションのクラッシュダンプを解析する</a></li>
+<li><a href="/magical-windbg-vol1-05">5 章 システムクラッシュ時のフルメモリダンプを解析する</a></li>
+<li><a href="/magical-windbg-vol1-06">6 章 プロセスダンプからユーザモードアプリケーションのメモリリーク事象を調査する</a></li>
+<li><a href="/magical-windbg-vol1-07">7 章 フルメモリダンプからユーザモードメモリリーク事象を調査する</a></li>
+<li><a href="/magical-windbg-vol1-50">付録 A WinDbg の Tips</a></li>
+<li><a href="/magical-windbg-vol1-51">付録 B Volatility 3 でクラッシュダンプを解析する</a></li>
+</ul>
+<section data-footnotes="" class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2>
+<ol>
+<li id="user-content-fn-1">
+<p>Volatility 3 <a href="https://volatility3.readthedocs.io/en/latest/">https://volatility3.readthedocs.io/en/latest/</a> <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-2">
+<p>Volatility - Crash Address Space <a href="https://github.com/volatilityfoundation/volatility/wiki/Crash-Address-Space">https://github.com/volatilityfoundation/volatility/wiki/Crash-Address-Space</a> <a href="#user-content-fnref-2" data-footnote-backref="" aria-label="Back to reference 2" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-3">
+<p>volatility3.plugins.windows.netstat module <a href="https://volatility3.readthedocs.io/en/latest/volatility3.plugins.windows.netstat.html#module-volatility3.plugins.windows.netstat">https://volatility3.readthedocs.io/en/latest/volatility3.plugins.windows.netstat.html#module-volatility3.plugins.windows.netstat</a> <a href="#user-content-fnref-3" data-footnote-backref="" aria-label="Back to reference 3" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-5">
+<p>volatility3.plugins.windows.pslist module <a href="https://volatility3.readthedocs.io/en/latest/volatility3.plugins.windows.pslist.html">https://volatility3.readthedocs.io/en/latest/volatility3.plugins.windows.pslist.html</a> <a href="#user-content-fnref-5" data-footnote-backref="" aria-label="Back to reference 4" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-6">
+<p>volatility3.plugins.windows.psscan module <a href="https://volatility3.readthedocs.io/en/latest/volatility3.plugins.windows.psscan.html">https://volatility3.readthedocs.io/en/latest/volatility3.plugins.windows.psscan.html</a> <a href="#user-content-fnref-6" data-footnote-backref="" aria-label="Back to reference 5" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-7">
+<p>volatility3.plugins.windows.pstree module <a href="https://volatility3.readthedocs.io/en/latest/volatility3.plugins.windows.pstree.html">https://volatility3.readthedocs.io/en/latest/volatility3.plugins.windows.pstree.html</a> <a href="#user-content-fnref-7" data-footnote-backref="" aria-label="Back to reference 6" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-8">
+<p>volatility3.plugins.windows.cmdline module <a href="https://volatility3.readthedocs.io/en/latest/volatility3.plugins.windows.cmdline.html">https://volatility3.readthedocs.io/en/latest/volatility3.plugins.windows.cmdline.html</a> <a href="#user-content-fnref-8" data-footnote-backref="" aria-label="Back to reference 7" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-9">
+<p>volatility3.plugins.windows.filescan module <a href="https://volatility3.readthedocs.io/en/latest/volatility3.plugins.windows.filescan.html">https://volatility3.readthedocs.io/en/latest/volatility3.plugins.windows.filescan.html</a> <a href="#user-content-fnref-9" data-footnote-backref="" aria-label="Back to reference 8" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-10">
+<p>volatility3.plugins.windows.dumpfiles module <a href="https://volatility3.readthedocs.io/en/latest/volatility3.plugins.windows.dumpfiles.html">https://volatility3.readthedocs.io/en/latest/volatility3.plugins.windows.dumpfiles.html</a> <a href="#user-content-fnref-10" data-footnote-backref="" aria-label="Back to reference 9" class="data-footnote-backref">↩</a></p>
+</li>
+</ol>
+</section>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="magical-windbg-vol1-51" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

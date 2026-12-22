@@ -1,0 +1,324 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Magical WinDbg VOL.2【1 章 環境構築】 | かえるのひみつきち</title><meta name="description" content="技術書典 16 で頒布した Magical WinDbg 2 - CTF で学ぶユーザモード &amp; カーネルデバッギング - の WEB 版です。"><link rel="canonical" href="https://kashiwaba-yuki.com/magical-windbg-vol2-01/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/magical-windbg-vol2-01/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Magical WinDbg VOL.2【1 章 環境構築】 | かえるのひみつきち"><meta property="og:description" content="技術書典 16 で頒布した Magical WinDbg 2 - CTF で学ぶユーザモード &amp; カーネルデバッギング - の WEB 版です。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/magical-windbg-vol2-01/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/magical-windbg-vol2.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>Magical WinDbg VOL.2【1 章 環境構築】</h1><time datetime="2024-05-26T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2024.05.26</time><div class="chips"><a href="/tag/magical-win-dbg/">Magical WinDbg</a><a href="/tag/windows/">Windows</a><a href="/tag/win-dbg/">WinDbg</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#もくじ">もくじ</a><a href="#本書で使用する環境について">本書で使用する環境について</a><a href="#仮想マシンの作成">仮想マシンの作成</a><a href="#仮想マシンのセットアップ">仮想マシンのセットアップ</a><a href="#windbg-のインストール">WinDbg のインストール</a><a href="#debugging-tools-for-windows-のインストール">Debugging Tools for Windows のインストール</a><a href="#sysinternals-ユーティリティのインストール">Sysinternals ユーティリティのインストール</a><a href="#windbg-と-sysinternals-にシンボルサーバを登録する">WinDbg と Sysinternals にシンボルサーバを登録する</a><a href="#ghidra-1102-のインストール">Ghidra 11.0.2 のインストール</a><a href="#binary-ninja-のインストール">Binary Ninja のインストール</a><a href="#その他解析ツールのインストール">その他解析ツールのインストール</a><a href="#windbg-によるカーネルデバッグの準備">WinDbg によるカーネルデバッグの準備</a><a href="#ネットワーク経由でカーネルデバッグを行う">ネットワーク経由でカーネルデバッグを行う</a><a href="#解析対象プログラムのダウンロード">解析対象プログラムのダウンロード</a><a href="#各章へのリンク">各章へのリンク</a><a href="#footnote-label">Footnotes</a></details><div class="prose"><p>本章では、本書で使用する環境構築の手順について紹介します。</p>
+<p>なお、本書で使用するバイナリの実行やデバッグには仮想マシンを使用することを前提としています。</p>
+<p>私は、Windows 10/11 の Pro エディションに付属している Hyper-V を利用することをおすすめしています。</p>
+<p>しかし、Windows 10 / 11 の Home エディションを利用する場合でも、VirtualBox や VMWare などのサードパーティ製の仮想化アプリケーションを使用することで仮想マシンを作成することが可能です。</p>
+<!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#%E6%9C%AC%E6%9B%B8%E3%81%A7%E4%BD%BF%E7%94%A8%E3%81%99%E3%82%8B%E7%92%B0%E5%A2%83%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6">本書で使用する環境について</a></li>
+<li><a href="#%E4%BB%AE%E6%83%B3%E3%83%9E%E3%82%B7%E3%83%B3%E3%81%AE%E4%BD%9C%E6%88%90">仮想マシンの作成</a></li>
+<li><a href="#%E4%BB%AE%E6%83%B3%E3%83%9E%E3%82%B7%E3%83%B3%E3%81%AE%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97">仮想マシンのセットアップ</a></li>
+<li><a href="#windbg-%E3%81%AE%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB">WinDbg のインストール</a></li>
+<li><a href="#debugging-tools-for-windows-%E3%81%AE%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB">Debugging Tools for Windows のインストール</a></li>
+<li><a href="#sysinternals-%E3%83%A6%E3%83%BC%E3%83%86%E3%82%A3%E3%83%AA%E3%83%86%E3%82%A3%E3%81%AE%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB">Sysinternals ユーティリティのインストール</a></li>
+<li><a href="#windbg-%E3%81%A8-sysinternals-%E3%81%AB%E3%82%B7%E3%83%B3%E3%83%9C%E3%83%AB%E3%82%B5%E3%83%BC%E3%83%90%E3%82%92%E7%99%BB%E9%8C%B2%E3%81%99%E3%82%8B">WinDbg と Sysinternals にシンボルサーバを登録する</a></li>
+<li><a href="#ghidra-1102-%E3%81%AE%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB">Ghidra 11.0.2 のインストール</a></li>
+<li><a href="#binary-ninja-%E3%81%AE%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB">Binary Ninja のインストール</a></li>
+<li><a href="#%E3%81%9D%E3%81%AE%E4%BB%96%E8%A7%A3%E6%9E%90%E3%83%84%E3%83%BC%E3%83%AB%E3%81%AE%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB">その他解析ツールのインストール</a></li>
+<li><a href="#windbg-%E3%81%AB%E3%82%88%E3%82%8B%E3%82%AB%E3%83%BC%E3%83%8D%E3%83%AB%E3%83%87%E3%83%90%E3%83%83%E3%82%B0%E3%81%AE%E6%BA%96%E5%82%99">WinDbg によるカーネルデバッグの準備</a></li>
+<li><a href="#%E3%83%8D%E3%83%83%E3%83%88%E3%83%AF%E3%83%BC%E3%82%AF%E7%B5%8C%E7%94%B1%E3%81%A7%E3%82%AB%E3%83%BC%E3%83%8D%E3%83%AB%E3%83%87%E3%83%90%E3%83%83%E3%82%B0%E3%82%92%E8%A1%8C%E3%81%86">ネットワーク経由でカーネルデバッグを行う</a></li>
+<li><a href="#%E8%A7%A3%E6%9E%90%E5%AF%BE%E8%B1%A1%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%A0%E3%81%AE%E3%83%80%E3%82%A6%E3%83%B3%E3%83%AD%E3%83%BC%E3%83%89">解析対象プログラムのダウンロード</a></li>
+<li><a href="#%E5%90%84%E7%AB%A0%E3%81%B8%E3%81%AE%E3%83%AA%E3%83%B3%E3%82%AF">各章へのリンク</a></li>
+</ul>
+<h2 id="本書で使用する環境について">本書で使用する環境について</h2>
+<p>本書の内容については、以下の環境で確認を行っています。</p>
+<p>OS : Windows 10 Pro 22H2</p>
+<p>なお、仮想マシンを用意することを前提としているため、ある程度快適に操作するためにも、CPU は Intel Core i3 以上、RAM は 8 GB 以上の端末を使用することを推奨します。</p>
+<h2 id="仮想マシンの作成">仮想マシンの作成</h2>
+<p>本書では仮想マシンのインストール方法については詳しい手順の解説は行いません。</p>
+<p>Windows 10/11 Pro や Enterprise、または Education を利用している場合は、無料で利用できる Hyper-V の使用をおすすめします。</p>
+<p>Hyper-V を有効化して仮想マシンを作成する手順については、以下の公式ドキュメントの手順を利用できます。</p>
+<br>
+<p>Install Hyper-V on Windows 10：</p>
+<p><a href="https://learn.microsoft.com/ja-jp/virtualization/hyper-v-on-windows/quick-start/enable-hyper-v">https://learn.microsoft.com/ja-jp/virtualization/hyper-v-on-windows/quick-start/enable-hyper-v</a></p>
+<br>
+<p>もし、みなさんの利用中の OS のエディションが Windows 10/11 Home の場合には Hyper-V を利用することはできません。</p>
+<p>その場合は、無料でインストール可能な VirtualBox などの仮想マシンプラットフォームを利用することができます。(少なくとも本書執筆時点での最新バージョンである VirtualBox 7.0.14 を使用する場合には、Windows 10/11 の Home エディションにもインストールし、仮想マシンを作成できることを確認しております。ただし、当該バージョンには悪用が容易な既知の脆弱性の存在が報告されているため、可能な限り利用時点で最新のバージョンをインストールすることを推奨します。)</p>
+<p>VirtualBox は以下のダウンロードページから取得したインストーラを使用することでインストールできます。</p>
+<br>
+<p>Download VirtualBox：</p>
+<p><a href="https://www.virtualbox.org/wiki/Downloads">https://www.virtualbox.org/wiki/Downloads</a></p>
+<br>
+<p>なお、VirtualBox 7.0.14 をインストールするためには以下の URL からダウンロードできる vc_redist.x64.exe を実行して、最新の再頒布可能パッケージをインストールする必要があります。</p>
+<br>
+<p>vc_redist.x64.exe:</p>
+<p><a href="https://aka.ms/vs/17/release/vc_redist.x64.exe">https://aka.ms/vs/17/release/vc_redist.x64.exe</a></p>
+<br>
+<p>Hyper-V や VirtualBox などの仮想マシンプラットフォームの準備が完了したら、Windows 10 の仮想マシンを作成します。</p>
+<p>一般に、どの仮想化プラットフォームを利用する場合でも、OS を始めにインストールする際には OS インストール用の ISO イメージファイルを利用します。</p>
+<p>本書で解析に使用する Windows 仮想マシンをセットアップする際には、以下からダウンロード可能な評価版 OS の ISO を使用します。(ダウンロードにはメールアドレスなどの入力が必要です)</p>
+<p>評価版 OS をインストールすると、インストール後から 90 日間、Windows 10 のフル機能を利用できます。</p>
+<br>
+<p>Windows 10 Enterprise(評価版)：</p>
+<p><a href="https://www.microsoft.com/ja-jp/evalcenter/evaluate-windows-10-enterprise">https://www.microsoft.com/ja-jp/evalcenter/evaluate-windows-10-enterprise</a></p>
+<br>
+<h2 id="仮想マシンのセットアップ">仮想マシンのセットアップ</h2>
+<p>解析対象のプログラムを実行するための仮想マシンのセットアップが完了したら、デバイスドライバをインストールしてカーネルデバッグを行うためのセットアップを行います。</p>
+<p>まずは管理者権限で起動したコマンドプロンプトで以下の 3 つのコマンドを実行した後、OS を再起動します。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">bcdedit <span style="color:var(--astro-code-token-keyword)">/</span>set testsigning on
+bcdedit <span style="color:var(--astro-code-token-keyword)">/</span>debug on
+bcdedit <span style="color:var(--astro-code-token-keyword)">/</span>dbgsettings serial debugport:<span style="color:var(--astro-code-token-constant)">1</span> baudrate:<span style="color:var(--astro-code-token-constant)">115200</span>
+</code></pre>
+<p>これらのコマンドを実行することで、対象の仮想マシンでテスト署名されたドライバのインストール <sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref="" aria-describedby="footnote-label">1</a></sup> と COM ポートを利用したカーネルデバッグ <sup><a href="#user-content-fn-2" id="user-content-fnref-2" data-footnote-ref="" aria-describedby="footnote-label">2</a></sup> を有効化できます。</p>
+<p>Windows Vista 以降のシステムでは、システムにインストールするすべてのドライバに有効な署名が必要です。特に、Windows 10 バージョン 1607 以降のシステムでは、ドライバは Microsoft によって有効な署名が付与されている必要があります。<sup><a href="#user-content-fn-3" id="user-content-fnref-3" data-footnote-ref="" aria-describedby="footnote-label">3</a></sup> <sup><a href="#user-content-fn-4" id="user-content-fnref-4" data-footnote-ref="" aria-describedby="footnote-label">4</a></sup></p>
+<p>しかし、Windows で <code>bcdedit /set testsigning on</code> を実行してテスト署名されたドライバのインストールを有効化した場合には、テスト用の自己署名証明書などによって署名されたドライバのインストールが可能になります。</p>
+<p>そのため、本書で使用するカーネルドライバをシステムにインストールして実行するために、テスト署名モードを有効化する必要があります。</p>
+<p>システムでテスト署名モードが有効化されると、以下のようにデスクトップの右下に「テストモード」と表示されます。</p>
+<p><img src="/media/MagicalWinDbgv2/test-signing-001.png" alt="テスト署名モードの有効化後"></p>
+<p>なお、テスト署名モードが有効化されている場合は Microsoft による署名が付与されていないドライバをシステムにインストールできるようになるため、不正なドライバがインストールされるリスクがあります。</p>
+<p>そのため、テスト署名モードは必ず仮想マシンでのみ有効化するようにしてください。</p>
+<h2 id="windbg-のインストール">WinDbg のインストール</h2>
+<p>プログラムの解析のため、コンピュータに最新の WinDbg をインストールします。</p>
+<p>なお、カーネルデバッグを行うため、WinDbg は必ず仮想マシンを管理するホスト端末にインストールしてください。</p>
+<p>もちろん、ユーザモードデバッグ用に仮想マシン側にもインストールすることは問題ありません。</p>
+<p>最新の WinDbg は、WinGet パッケージマネージャを利用できる環境であれば、コマンドプロンプトや PowerShell で以下のコマンドを実行することで簡単にインストールできます。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">winget install Microsoft.WinDbg
+</code></pre>
+<p>WinGet パッケージマネージャを利用できない場合は、以下の URL から WinDbg のインストーラファイルをダウンロードし、WinDbg のインストールを行います。</p>
+<br>
+<p>Install the Windows debugger：</p>
+<p><a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/</a></p>
+<br>
+<h2 id="debugging-tools-for-windows-のインストール">Debugging Tools for Windows のインストール</h2>
+<p>続けて解析を行うマシンに Debugging Tools for Windows をインストールします。</p>
+<p>Debugging Tools for Windows には、WinDbg Classic <sup><a href="#user-content-fn-5" id="user-content-fnref-5" data-footnote-ref="" aria-describedby="footnote-label">5</a></sup> などのデバッガや、GFlags <sup><a href="#user-content-fn-6" id="user-content-fnref-6" data-footnote-ref="" aria-describedby="footnote-label">6</a></sup> のような Windows 環境のトラブルシューティングに役立つツールが含まれています。</p>
+<p>Debugging Tools for Windows をインストールする方法はいくつかありますが、本書では Windows SDK (10.0.22621) を使用して Debugging Tools for Windows のインストールを行います。</p>
+<p>まずは、以下の URL で Windows SDK のダウンロードページにアクセスし、[Download the installer] から winsdksetup.exe をダウンロードします。</p>
+<br>
+<p>Windows SDK：</p>
+<p><a href="https://developer.microsoft.com/ja-jp/windows/downloads/windows-sdk/">https://developer.microsoft.com/ja-jp/windows/downloads/windows-sdk/</a></p>
+<br>
+<p>続いて、ダウンロードした winsdksetup.exe をダブルクリックして実行します。</p>
+<p><img src="/media/MagicalWinDbgv2/winsdksetup-001.png" alt="Debugging Tools for Windows のインストール"></p>
+<p>デフォルト設定のままインストーラの指示に従っていくと、最後にインストールするパッケージの選択画面が表示されます。</p>
+<p>ここではどの項目をダウンロードしても問題ありませんが、必ず [Debugging Tools for Windows] にチェックが入っていることを確認してください。</p>
+<p><img src="/media/MagicalWinDbgv2/winsdksetup-002.png" alt="Debugging Tools for Windows のチェック"></p>
+<p>[Debugging Tools for Windows] にチェックが入った状態でインストーラを実行します。</p>
+<p>インストーラの実行が完了したら、<code>C:\Program Files (x86)\Windows Kits\10\Debuggers\x64</code> 内に windbg.exe や gflags.exe が存在することを確認します。</p>
+<p>Windows SDK でインストール可能な windbg.exe は、WinDbg Classic とも呼ばれる従来のデバッガです。</p>
+<p>最新バージョンの WinDbg と WinDbg Classic のデバッガコマンドやウィンドウなどは同一ですが、最新バージョンの WinDbg では JavaScript によるデバッガスクリプトや Time Travel Debugging(TTD) などの強力なデバッガ機能を利用できます。</p>
+<p>本書では、WinDbg Classic ではなく、[WinDbg のインストール] の項でインストールした最新バージョンの WinDbg を使用します。</p>
+<h2 id="sysinternals-ユーティリティのインストール">Sysinternals ユーティリティのインストール</h2>
+<p>※ Sysinternals ユーティリティは本書では使用しないため、インストールは必須ではありません。</p>
+<p>次に、Process Monitor <sup><a href="#user-content-fn-7" id="user-content-fnref-7" data-footnote-ref="" aria-describedby="footnote-label">7</a></sup> や Process Explorer <sup><a href="#user-content-fn-8" id="user-content-fnref-8" data-footnote-ref="" aria-describedby="footnote-label">8</a></sup> などの便利なツールを含む Sysinternals <sup><a href="#user-content-fn-9" id="user-content-fnref-9" data-footnote-ref="" aria-describedby="footnote-label">9</a></sup> を取得します。</p>
+<p>これらのツールについて、本書では詳しい説明は割愛します。</p>
+<p>詳しく知りたい方は公式ドキュメントや「Windows Sysinternals徹底解説」<sup><a href="#user-content-fn-10" id="user-content-fnref-10" data-footnote-ref="" aria-describedby="footnote-label">10</a></sup> などが参考になると思います。</p>
+<p>これらのツールをまとめてインストールするため、以下の URL にアクセスして [Sysinternals Suite] をクリックします。</p>
+<br>
+<p>Sysinternals ユーティリティ：</p>
+<p><a href="https://learn.microsoft.com/ja-jp/sysinternals/downloads/">https://learn.microsoft.com/ja-jp/sysinternals/downloads/</a></p>
+<br>
+<p>ここからダウンロードした ZIP ファイルを解凍することで、Process Monitor や Process Explorer などのツールを利用できるようになります。</p>
+<h2 id="windbg-と-sysinternals-にシンボルサーバを登録する">WinDbg と Sysinternals にシンボルサーバを登録する</h2>
+<p>WinDbg や Process Monitor(Procmon) などを使用してトラブルシューティングを行う際に適切なシンボルを取得することは非常に重要です。</p>
+<p>シンボル <sup><a href="#user-content-fn-11" id="user-content-fnref-11" data-footnote-ref="" aria-describedby="footnote-label">11</a></sup> とは、exe や dll などの実行ファイルには含まれない関数や変数の名称などを含む情報です。</p>
+<p>WinDbg などのツールを使用する際には、適切なシンボルを取得し参照することで、よりスムーズな解析を行うことが可能です。</p>
+<p>一般にダンプファイルの解析で使用するシンボル情報は Microsoft が公開しているシンボルサーバ <sup><a href="#user-content-fn-12" id="user-content-fnref-12" data-footnote-ref="" aria-describedby="footnote-label">12</a></sup> から取得できます。</p>
+<p>ただし、一部の公開されていないモジュールのシンボル情報や、サードパーティが独自に開発したソフトウェアのシンボル情報は、Microsoft によって公開されているシンボルサーバからダウンロードすることはできません。</p>
+<p>なお、解析対象のプログラムがユーザ自身によって開発されている場合は、プログラムのビルド時に生成できる pdb や dbg ファイルをシンボル情報としてデバッガにロードして利用できます。</p>
+<p>この項では、Microsoft が公開しているシンボルサーバからシンボル情報を取得するため、WinDbg と Process Monitor の設定を行います。</p>
+<p>本書では使用しませんが、必要に応じて Process Explorer でも同様の設定を実施しておくとよいでしょう。</p>
+<p>シンボルサーバの設定を行うため、WinDbg を管理者権限で起動して、[ファイル]&gt;[Settings]&gt;[Debugging Settings] を開きます。</p>
+<p>起動したウインドウの [Default Symbol Path] に以下を入力して、[OK] をクリックします。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">srv<span style="color:var(--astro-code-token-keyword)">*</span>https:<span style="color:var(--astro-code-token-keyword)">//</span><span style="color:var(--astro-code-token-function)">msdl.microsoft.com</span><span style="color:var(--astro-code-token-keyword)">/</span>download<span style="color:var(--astro-code-token-keyword)">/</span>symbols
+</code></pre>
+<p><img src="/media/MagicalWinDbgv2/windbg-symbol-setting-01.png" alt="Default Symbol Path ウインドウの設定"></p>
+<p>次に、[Sysinternals ユーティリティのインストール] で取得した SysinternalsSuite から Procmon64.exe を管理者権限で実行します。</p>
+<p>起動した Procmon のウインドウ上部のメニューから [Options]&gt;[Configure Symbols...] をクリックします。</p>
+<p><img src="/media/MagicalWinDbgv2/procmon-symbol-001.png" alt="Configure Symbols の設定"></p>
+<p>既定では、[DbgHelp.dll path(version 6.0 or later)] に <code>C:\WINDOWS\SYSTEM32\dbghelp.dll</code> が登録されています。</p>
+<p>しかし、<code>C:\WINDOWS\SYSTEM32\dbghelp.dll</code> は通常はバージョン 6.0 以上の要件を満たさないので、要件を満たす dbghelp.dll のパスを指定する必要があります。</p>
+<p>この要件を満たす dbghelp.dll は、[Debugging Tools for Windows のインストール] でインストールした WinDbg x64 などと同じく <code>C:\Program Files (x86)\Windows Kits\10\Debuggers\x64</code> の直下に配置されています。</p>
+<p>そのため、[DbgHelp.dll path(version 6.0 or later)] には以下のパスを指定します。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">C:\Program Files (x86)\Windows Kits\<span style="color:var(--astro-code-token-constant)">10</span>\Debuggers\x64\dbghelp.dll
+</code></pre>
+<p>また、[Symbol paths:] には WinDbg の時と同じく Microsoft のシンボルサーバのアドレスを指定します。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">srv<span style="color:var(--astro-code-token-keyword)">*</span>https:<span style="color:var(--astro-code-token-keyword)">//</span><span style="color:var(--astro-code-token-function)">msdl.microsoft.com</span><span style="color:var(--astro-code-token-keyword)">/</span>download<span style="color:var(--astro-code-token-keyword)">/</span>symbols
+</code></pre>
+<p><img src="/media/MagicalWinDbgv2/procmon-symbol-002.png" alt="Procmon にシンボルサーバを設定"></p>
+<p>これでシンボルサーバの設定は完了です。</p>
+<h2 id="ghidra-1102-のインストール">Ghidra 11.0.2 のインストール</h2>
+<p>※ Ghidra 11.0.2 は本書では使用しないため、インストールは必須ではありません。</p>
+<p>次に、リバースエンジニアリングツールの Ghidra 11.0.2 のセットアップを行います。</p>
+<p>Ghidra の詳細や詳しい利用方法については本書では解説しませんが、Ghidra に同梱されている Help や、「リバースエンジニアリングツール Ghidra 実践ガイド」<sup><a href="#user-content-fn-13" id="user-content-fnref-13" data-footnote-ref="" aria-describedby="footnote-label">13</a></sup> や「マスタリング Ghidra」<sup><a href="#user-content-fn-14" id="user-content-fnref-14" data-footnote-ref="" aria-describedby="footnote-label">14</a></sup> などの書籍が参考になると思います。</p>
+<p>Ghidra のセットアップのため、以下の Github の Release ページから Ghidra 11.0.2 のパッケージ (<code>ghidra_11.0.2_PUBLIC_20240326.zip</code>) をダウンロードし、解凍しておきます。</p>
+<br>
+<p>Ghidra Release Page：</p>
+<p><a href="https://github.com/NationalSecurityAgency/ghidra/releases">https://github.com/NationalSecurityAgency/ghidra/releases</a></p>
+<br>
+<p>続いて、Ghidra を実行するために必要な JDK 17 をインストールするため、以下のダウンロードページから Windows x64 用の MSI Installer をダウンロードします。</p>
+<br>
+<p>Java Downloads：</p>
+<p><a href="https://www.oracle.com/jp/java/technologies/downloads/#jdk17-windows">https://www.oracle.com/jp/java/technologies/downloads/#jdk17-windows</a></p>
+<br>
+<p>ダウンロードした JDK 17 の MSI インストーラを実行し、JDK 17 のインストールを完了します。</p>
+<p>インストールの完了後、展開した <code>ghidra_11.0.2_PUBLIC_20240326.zip</code> 内の ghidraRun.bat をダブルクリックして Ghidra を起動します。</p>
+<p><img src="/media/MagicalWinDbgv2/ghidra-setup-001.png" alt="Ghidra のセットアップ"></p>
+<p>Ghidra の起動が完了したら、[File]&gt;[New Project] から任意の名称の Project を作成しておきましょう。</p>
+<h2 id="binary-ninja-のインストール">Binary Ninja のインストール</h2>
+<p>Windows 用のプログラムを解析するツールには、Ghidra 以外にも IDA や Binary Ninja などの有力な選択肢があります。</p>
+<p>Binary Ninja は以下の URL の [Download For Windows] から無料版のインストーラをダウンロードしてインストールすることができます。</p>
+<br>
+<p>Binary Ninja 4.0 Free：</p>
+<p><a href="https://binary.ninja/free/">https://binary.ninja/free/</a></p>
+<br>
+<p>Binary Ninja のインストール方法や基本的な操作については以下のリンク先の公式ページを参照してください。</p>
+<br>
+<p>Binary Ninja 4.0 Getting Started：</p>
+<p><a href="https://docs.binary.ninja/getting-started.html">https://docs.binary.ninja/getting-started.html</a></p>
+<br>
+<p>ちなみに、Binary Ninja の使用方法を詳しく知りたい場合、私は Binary Ninja の提供元である VECTOR 35 の公式 YouTube チャンネルを参照することをおすすめしています。</p>
+<br>
+<p>Youtube VECTOR 35：</p>
+<p><a href="https://www.youtube.com/@Vector35">https://www.youtube.com/@Vector35</a></p>
+<br>
+<h2 id="その他解析ツールのインストール">その他解析ツールのインストール</h2>
+<p>本書ではここまで紹介したもの以外に、Windows プログラムの解析に利用できる PEStudio を使用します。</p>
+<p>また、本書では使用しませんが、PEStudio と類似の用途で利用できるツールとして PE-bear や Explorer Suite に含まれる CFF Explorer も便利です。</p>
+<p>詳しいセットアップ方法は割愛しますが、各ツールは以下のリンク先からダウンロードできます。</p>
+<br>
+<p>PEStudio：</p>
+<p><a href="https://www.winitor.com/download">https://www.winitor.com/download</a></p>
+<br>
+<br>
+<p>PE-bear：</p>
+<p><a href="https://github.com/hasherezade/pe-bear">https://github.com/hasherezade/pe-bear</a></p>
+<br>
+<br>
+<p>Explorer Suite：</p>
+<p><a href="https://ntcore.com/explorer-suite/">https://ntcore.com/explorer-suite/</a></p>
+<br>
+<h2 id="windbg-によるカーネルデバッグの準備">WinDbg によるカーネルデバッグの準備</h2>
+<p>[仮想マシンのセットアップ] で設定した仮想マシンに、ホストマシンにインストールされた WinDbg から COM ポートを利用したカーネルデバッグが可能となることを確認します。</p>
+<p>Hyper-V を使用している場合は、対象の仮想マシンの設定画面を開き、[COM 1] のハードウェア設定から、アタッチメントを [名前付きパイプ] に変更してパイプ名を [com1] に設定します。</p>
+<p>以下の画面の通り、[名前付きパイプのパス] に表示される値が <code>\\\\.\\pipe\\com1</code> となっていれば OK です。</p>
+<p><img src="/media/MagicalWinDbgv2/hyper-v-com-port-001.png" alt="Hyper-V マシンの COM ポートを構成する"></p>
+<p>VirtualBox を使用している場合は、同じく作成した仮想マシンの設定画面から [シリアルポート] の設定画面を開き、[ポート 1] のタブから [シリアルポートを有効化] のチェックボックスを有効にします。</p>
+<p>[ポート番号] を [COM1]、[ポートモード] を [ホストにパイプ] とし、[パス/アドレス] に <code>\\\\.\\pipe\\com1</code> を入力して設定を保存します。</p>
+<p><img src="/media/MagicalWinDbgv2/v-box-com-port-001.png" alt="VirtualBox マシンの COM ポートを構成する"></p>
+<p>Hyper-V や VirtualBox で作成した仮想マシンの COM ポートを設定したら、WinDbg を起動してカーネルデバッガをアタッチします。</p>
+<p>新しいバージョンの WinDbg を使用する場合は、[ファイル]&gt;[Start Debugging] から [Attach to Kernel] を選択します。</p>
+<p>[Attach to Kernel] の設定画面を開き、[COM] タブの [Baud Rate] を 115200 に設定し、Port を <code>\\\\.\\pipe\\com1</code> とします。</p>
+<p><img src="/media/MagicalWinDbgv2/attach-to-kerne-001.png" alt="WinDbg でカーネルデバッガをアタッチする"></p>
+<p>なお、[Break on Connection] のチェックを入れておけば WinDbg をカーネルデバッガとしてマシンにアタッチした際に自動で Break が行われ、VM 側のシステムが停止します。</p>
+<p>WinDbg がカーネルデバッガとしてシステムにアタッチされた場合には、以下の画面のように OS バージョンなどが表示され、WinDbg のコマンドウィンドウにコマンドを入力できるようになります。</p>
+<p><img src="/media/MagicalWinDbgv2/windbg-kernel-attach-001.png" alt="WinDbg でカーネルデバッガをアタッチした画面"></p>
+<p>カーネルデバッガが仮想マシンのカーネルをデバッグしている場合、仮想マシン側の動作は停止します。</p>
+<p>そのため、Hyper-V の拡張セッションや RDP などにより仮想マシンにリモート接続している場合には、画面がブラックアウトしてリモートアクセスが切断されます。</p>
+<p>Hyper-V で構築した仮想マシンのカーネルデバッグを行う際には、拡張セッションを無効化した状態でコンソールアクセスしておくことをおすすめします。</p>
+<p>システムの操作を再開したい場合には <code>g</code> コマンドを実行します。</p>
+<h2 id="ネットワーク経由でカーネルデバッグを行う">ネットワーク経由でカーネルデバッグを行う</h2>
+<p>前項では COM ポートを使用するカーネルデバッガ接続をセットアップしましたが、COM ポートによるデータ転送はボーレートに設定可能な最大値である 115200 を設定している場合でも非常に遅いです。</p>
+<p>lm や k などの一般的なデバッガコマンドの実行であれば特に遅延を感じることはないと思いますが、例えば .dump コマンド <sup><a href="#user-content-fn-15" id="user-content-fnref-15" data-footnote-ref="" aria-describedby="footnote-label">15</a></sup> などの大量のデータ転送が必要なコマンドを使用する場合、COM ポートを使用していると完了まで数時間以上かかる場合があります。</p>
+<p>このような場合には、COM ポートではなくネットワーク経由でのカーネルデバッグをセットアップすることをおすすめします。</p>
+<p>ネットワーク経由でのカーネルデバッグは手動でもセットアップできますが、kdnet.exe による設定方法を利用する方が確実です。<sup><a href="#user-content-fn-16" id="user-content-fnref-16" data-footnote-ref="" aria-describedby="footnote-label">16</a></sup></p>
+<p>ネットワーク経由のカーネルデバッグを使用するため、まずはデバッグを行うホストマシンと、ターゲットである仮想マシンが IPv4 を利用するネットワーク通信が可能な環境を用意します。</p>
+<p>仮想マシンプラットフォームとして Hyper-V を使用している場合は [仮想スイッチマネージャー] から内部通信用の仮想スイッチを作成して仮想マシンにアタッチし、静的な IPv4 アドレスを固定しておくと良いでしょう。</p>
+<p>本書では、ホストマシンに <code>192.168.50.1/25</code>、仮想マシンに <code>192.168.50.12/25</code> の IP アドレスを割り当てています。</p>
+<p>ホストマシンと仮想マシンのネットワーク接続を確立したら、次は仮想マシン側でコマンドプロンプトを管理者として実行し、<code>"C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\kdnet.exe"</code> を実行します。</p>
+<p>kdnet.exe は [Debugging Tools for Windows のインストール] の項で Debugging Tools for Windows をインストールしたフォルダに配置されています。</p>
+<p><img src="/media/MagicalWinDbgv2/kd-setup-001.png" alt="kdnet.exe によるネットワークアダプタの検証"></p>
+<p>kdnet.exe をオプション無しで実行した際に <code>Network debugging is supported by this Microsoft Hypervisor Virtual Machine</code> と表示されることを確認できたら、続けて <code>"C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\kdnet.exe" &lt;HostComputerIPAddress&gt; &lt;YourDebugPort&gt;</code> を実行します。</p>
+<p>この時、HostComputerIPAddress にはデバッグを行うホストマシンの IP アドレス(<code>192.168.50.1</code>) と、ホストマシン側の WinDbg で後程設定するポート番号(既定値 50000) を指定します。</p>
+<p><img src="/media/MagicalWinDbgv2/kd-setup-002.png" alt="kdnet.exe によるカーネルデバッグのセットアップ"></p>
+<p>このコマンドを実行すると、上記の画像の通り <code>key=&lt;KEY 文字列&gt;</code> を含む出力が得られるので、<code>key=</code> 以降の文字列をコピーしておきます。</p>
+<p>続けてデバッグを行うホストマシンで WinDbg を起動し、[Attach to kernel] の [Net] タブの [Port number] と [Key] 欄に、kdnet.exe で設定したポート番号とコピーした <code>key=</code> 以降の文字列を入力し、[OK] をクリックします。</p>
+<p><img src="/media/MagicalWinDbgv2/kd-setup-003.png" alt="ホストの WinDbg でネットワークカーネルデバッグの待ち受け設定を行う"></p>
+<p>WinDbg でネットワーク経由のカーネルデバッグを実行すると、デバッグコンソールに <code>Waiting to reconnect...</code> と表示されます。</p>
+<p><img src="/media/MagicalWinDbgv2/kd-setup-004.png" alt="WinDbg でネットワーク経由のカーネルデバッグ接続を実行する"></p>
+<p>この状態で、kdnet.exe によるセットアップを行った仮想マシンを再起動すると、ネットワーク経由でホストマシンの WinDbg が仮想マシンのカーネルにアタッチし、ネットワーク経由でのカーネルデバッグが可能になります。</p>
+<p><img src="/media/MagicalWinDbgv2/kd-setup-005.png" alt="WinDbg でネットワーク経由のカーネルデバッグを開始する"></p>
+<p>なお、もしネットワーク経由でのカーネルデバッグが上手くいかない場合は、ホストマシンと仮想マシンのネットワーク接続や、ホストマシン側で WinDbg による通信が Microsoft Defender Firewall で許可されているか否かを確認してください。</p>
+<h2 id="解析対象プログラムのダウンロード">解析対象プログラムのダウンロード</h2>
+<p>本書の解析対象となる DoP プログラムを以下のリリースページからダウンロードします。</p>
+<p>本書では、この DoP プログラムを解析して 2 つの Flag を特定することを目標とします。</p>
+<p>Flag のフォーマットは <code>^FLAG\{[\x20-\x7E]+\}$</code> です。</p>
+<br>
+<p>DoP -The dream of a pumpkin-：</p>
+<p><a href="https://github.com/kash1064/ctf-and-windows-debug/releases/tag/v1.0">https://github.com/kash1064/ctf-and-windows-debug/releases/tag/v1.0/</a></p>
+<br>
+<p>リリースページからは、以下の 2 つのファイルをダウンロードできます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">DoPClient.exe(SHA256:59D52D6AF3479A75B21784916B8C73396971E75142A1AF0C0900C843E4491710</span>)
+
+<span style="color:var(--astro-code-token-function)">DoPDriver.sys(SHA256:4C2F4F26A8F19083CE699B83F91C4430D03EB62DDECA509A16E66FCD7FE46D3D</span>)
+</code></pre>
+<p>ダウンロードした 2 つのファイルは、デバッグ用に作成した仮想マシン内の同じフォルダにコピーしてください。</p>
+<p>なお、ほとんどの CTF の問題では、対象ファイルの解析に使用するシンボルファイル(pdb ファイルなど)は提供されません。</p>
+<p>また、CTF ではなくトラブルシューティングの目的でデバッグを行う場合でも、読者がそのソフトウェアの開発に関わっている立場でない限り、適切なシンボルファイルを取得できることは稀でしょう。</p>
+<p>そのため、本書でもシンボルファイルの無い未知のファイルのデバッグを行います。</p>
+<p>シンボルファイルのない未知のプログラムの解析を WinDbg だけで行うことは非常に困難ですが、IDA や Ghidra、Binary Ninja などの解析ツールと併用することで効率的にデバッグを行うことができます。</p>
+<p>ちなみに、これらのツールにはデバッグ機能も付属しているため、必ずしも WinDbg を使用する必要はありません。</p>
+<p>しかし、本書で使用するようなスクリプトによるデバッガ操作の自動化などの強力な機能は、機能が制限される無料版の IDA や Binary Ninja では使用できません。</p>
+<p>本書ではこれらの高度な機能を含むフル機能を利用可能な WinDbg を利用してユーザモードプログラムとカーネルドライバの解析を行います。</p>
+<p>なお、DoP プログラムを実行するため、環境によっては事前に以下の URL からダウンロードできる vc_redist.x64.exe を実行して最新の再頒布可能パッケージをインストールする必要があります。</p>
+<br>
+<p>vc_redist.x64.exe:</p>
+<p><a href="https://aka.ms/vs/17/release/vc_redist.x64.exe">https://aka.ms/vs/17/release/vc_redist.x64.exe</a></p>
+<br>
+<h2 id="各章へのリンク">各章へのリンク</h2>
+<ul>
+<li><a href="/magical-windbg-vol2-00">まえがき</a></li>
+<li><a href="/magical-windbg-vol2-01">1 章 環境構築</a></li>
+<li><a href="/magical-windbg-vol2-02">2 章 DoPClient と DoPDriver の表層解析</a></li>
+<li><a href="/magical-windbg-vol2-03">3 章 DoPClient の静的解析を行う</a></li>
+<li><a href="/magical-windbg-vol2-04">4 章 DoPClient を動的解析する</a></li>
+<li><a href="/magical-windbg-vol2-05">5 章 DoPDriver の静的解析を行う</a></li>
+<li><a href="/magical-windbg-vol2-06">6 章 DoPDriver を動的解析する</a></li>
+</ul>
+<section data-footnotes="" class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2>
+<ol>
+<li id="user-content-fn-1">
+<p>Enable Loading of Test Signed Drivers <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/install/the-testsigning-boot-configuration-option">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/install/the-testsigning-boot-configuration-option</a> <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-2">
+<p>Setting Up Kernel-Mode Debugging of a Virtual Machine Manually using a Virtual COM Port <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/attaching-to-a-virtual-machine--kernel-mode-">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/attaching-to-a-virtual-machine--kernel-mode-</a> <a href="#user-content-fnref-2" data-footnote-backref="" aria-label="Back to reference 2" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-3">
+<p>Signing a Driver <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/develop/signing-a-driver">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/develop/signing-a-driver</a> <a href="#user-content-fnref-3" data-footnote-backref="" aria-label="Back to reference 3" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-4">
+<p>Driver Signing Policy <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/install/kernel-mode-code-signing-policy--windows-vista-and-later-">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/install/kernel-mode-code-signing-policy--windows-vista-and-later-</a> <a href="#user-content-fnref-4" data-footnote-backref="" aria-label="Back to reference 4" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-5">
+<p>WinDbg とは <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/windbg-overview?source=recommendations">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/windbg-overview?source=recommendations</a> <a href="#user-content-fnref-5" data-footnote-backref="" aria-label="Back to reference 5" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-6">
+<p>GFlags <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/gflags">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/gflags</a> <a href="#user-content-fnref-6" data-footnote-backref="" aria-label="Back to reference 6" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-7">
+<p>Process Monitor <a href="https://learn.microsoft.com/ja-jp/sysinternals/downloads/procmon">https://learn.microsoft.com/ja-jp/sysinternals/downloads/procmon</a> <a href="#user-content-fnref-7" data-footnote-backref="" aria-label="Back to reference 7" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-8">
+<p>Process Explorer <a href="https://learn.microsoft.com/ja-jp/sysinternals/downloads/process-explorer">https://learn.microsoft.com/ja-jp/sysinternals/downloads/process-explorer</a> <a href="#user-content-fnref-8" data-footnote-backref="" aria-label="Back to reference 8" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-9">
+<p>Sysinternals <a href="https://learn.microsoft.com/ja-jp/sysinternals">https://learn.microsoft.com/ja-jp/sysinternals</a> <a href="#user-content-fnref-9" data-footnote-backref="" aria-label="Back to reference 9" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-10">
+<p>Windows Sysinternals徹底解説 : 無償ツールで極めるトラブルシューティングテクニック (Mark E. Russinovich・Aaron Margosis 著 / 山内 和朗 訳 / 日経BP社 / 2017 年) <a href="#user-content-fnref-10" data-footnote-backref="" aria-label="Back to reference 10" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-11">
+<p>Symbols and Symbol Files <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/symbols-and-symbol-files">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/symbols-and-symbol-files</a> <a href="#user-content-fnref-11" data-footnote-backref="" aria-label="Back to reference 11" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-12">
+<p>Using a Symbol Server <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/using-a-symbol-server">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/using-a-symbol-server</a> <a href="#user-content-fnref-12" data-footnote-backref="" aria-label="Back to reference 12" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-13">
+<p>リバースエンジニアリングツール Ghidra 実践ガイド セキュリティコンテスト入門からマルウェア解析まで (中島 将太, 小竹 泰一, 原 弘明, 川畑 公平 著 / マイナビ出版 / 2020 年) <a href="#user-content-fnref-13" data-footnote-backref="" aria-label="Back to reference 13" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-14">
+<p>マスタリング Ghidra 基礎から学ぶリバースエンジニアリング完全マニュアル (Chris Eagle, Kara Nance 著 / 石川 朝久 監訳 / 中島 将太, 小竹 泰一, 原 弘明 訳 / オライリー・ジャパン / 2022 年) <a href="#user-content-fnref-14" data-footnote-backref="" aria-label="Back to reference 14" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-15">
+<p>.dump (ダンプ ファイルの作成) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/-dump--create-dump-file-">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/-dump--create-dump-file-</a> <a href="#user-content-fnref-15" data-footnote-backref="" aria-label="Back to reference 15" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-16">
+<p>KDNET ネットワーク カーネル デバッグを自動的に設定する <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/setting-up-a-network-debugging-connection-automatically">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/setting-up-a-network-debugging-connection-automatically</a> <a href="#user-content-fnref-16" data-footnote-backref="" aria-label="Back to reference 16" class="data-footnote-backref">↩</a></p>
+</li>
+</ol>
+</section>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="magical-windbg-vol2-01" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

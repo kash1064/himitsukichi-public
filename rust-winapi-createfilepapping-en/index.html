@@ -1,0 +1,276 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Using Windows APIs for File Mapping in Rust | かえるのひみつきち</title><meta name="description" content="I used Windows APIs in Rust to perform file mapping."><link rel="canonical" href="https://kashiwaba-yuki.com/rust-winapi-createfilepapping-en/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/rust-winapi-createfilepapping-en/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Using Windows APIs for File Mapping in Rust | かえるのひみつきち"><meta property="og:description" content="I used Windows APIs in Rust to perform file mapping."><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/rust-winapi-createfilepapping-en/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/rust-winapi-createfilepapping.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="Main"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="Search articles" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Search articles</span><kbd>/</kbd></button><a class="language" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>日本語</a><button class="icon-button theme" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> All articles</a><header><h1>Using Windows APIs for File Mapping in Rust</h1><time datetime="2025-04-12T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2025.04.12</time><div class="chips"><a href="/tag/rust-en/">Rust (en)</a><a href="/tag/windows-en/">Windows (en)</a><a href="/tag/rust-win-api-en/">Rust-WinAPI (en)</a><a href="/tag/english/">English</a></div></header><details class="toc" open><summary>Contents</summary><a href="#table-of-contents">Table of Contents</a><a href="#the-code-i-created">The code I created</a><a href="#loaded-modules">Loaded modules</a><a href="#receiving-standard-input">Receiving standard input</a><a href="#using-the-createfilemappingw-api">Using the CreateFileMappingW API</a><a class="nested" href="#creating-a-page-file-mapping">Creating a page-file mapping</a><a class="nested" href="#mapping-a-file-into-memory">Mapping a file into memory</a><a href="#loading-the-file-mapping-into-process-memory-with-mapviewoffile">Loading the file mapping into process memory with MapViewOfFile</a><a href="#writing-data-to-the-mapped-memory">Writing data to the mapped memory</a><a href="#summary">Summary</a></details><div class="prose"><blockquote>
+<p>This page has been machine-translated from the <a href="/rust-winapi-createfilepapping">original page</a>.</p>
+</blockquote>
+<p>Continuing from the <a href="/tag/rust-win-api">previous articles</a>, this time I tried implementing a program in Rust that uses APIs such as CreateFileMapping through the <code>windows</code> crate.</p>
+<!-- omit in toc -->
+<h2 id="table-of-contents">Table of Contents</h2>
+<ul>
+<li><a href="#the-code-i-created">The code I created</a></li>
+<li><a href="#loaded-modules">Loaded modules</a></li>
+<li><a href="#receiving-standard-input">Receiving standard input</a></li>
+<li><a href="#using-the-createfilemappingw-api">Using the CreateFileMappingW API</a>
+<ul>
+<li><a href="#creating-a-page-file-mapping">Creating a page-file mapping</a></li>
+<li><a href="#mapping-a-file-into-memory">Mapping a file into memory</a></li>
+</ul>
+</li>
+<li><a href="#loading-the-file-mapping-into-process-memory-with-mapviewoffile">Loading the file mapping into process memory with MapViewOfFile</a></li>
+<li><a href="#writing-data-to-the-mapped-memory">Writing data to the mapped memory</a></li>
+<li><a href="#summary">Summary</a></li>
+</ul>
+<h2 id="the-code-i-created">The code I created</h2>
+<p>In the following program, I create file-mapping objects in process memory using both the paging file and a text file, and then write data to them.</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-comment)">// cargo run --bin CreateFileMap</span>
+
+<span style="color:var(--astro-code-token-keyword)">use</span> windows<span style="color:var(--astro-code-token-keyword)">::</span>Win32<span style="color:var(--astro-code-token-keyword)">::</span>{
+    Foundation<span style="color:var(--astro-code-token-keyword)">::</span>{ <span style="color:var(--astro-code-token-function)">HANDLE</span>, <span style="color:var(--astro-code-token-function)">INVALID_HANDLE_VALUE</span>, <span style="color:var(--astro-code-token-function)">CloseHandle</span> },
+    System<span style="color:var(--astro-code-token-keyword)">::</span>Memory<span style="color:var(--astro-code-token-keyword)">::</span>{ <span style="color:var(--astro-code-token-function)">CreateFileMappingW</span>, <span style="color:var(--astro-code-token-function)">MapViewOfFile</span>, <span style="color:var(--astro-code-token-function)">UnmapViewOfFile</span>, <span style="color:var(--astro-code-token-function)">FILE_MAP_ALL_ACCESS</span>, <span style="color:var(--astro-code-token-function)">PAGE_READWRITE</span>}
+};
+
+<span style="color:var(--astro-code-token-keyword)">use</span> std<span style="color:var(--astro-code-token-keyword)">::</span>{
+    fs<span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">OpenOptions</span>,
+    io<span style="color:var(--astro-code-token-keyword)">::</span>stdin,
+    os<span style="color:var(--astro-code-token-keyword)">::</span>windows<span style="color:var(--astro-code-token-keyword)">::</span>io<span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">AsRawHandle</span>,
+    ptr<span style="color:var(--astro-code-token-keyword)">::</span>{ copy_nonoverlapping, null_mut }
+};
+
+<span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">get_input</span>(input_string<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">str</span>) {
+    <span style="color:var(--astro-code-token-function)">println!</span>(<span style="color:var(--astro-code-token-string-expression)">"{}"</span>, input_string);
+    <span style="color:var(--astro-code-token-keyword)">let</span> <span style="color:var(--astro-code-token-keyword)">mut</span> input <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">String</span><span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">new</span>();
+    <span style="color:var(--astro-code-token-function)">stdin</span>()<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">read_line</span>(<span style="color:var(--astro-code-token-keyword)">&amp;mut</span> input)<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">expect</span>(<span style="color:var(--astro-code-token-string-expression)">"Failed to read input."</span>);
+    <span style="color:var(--astro-code-token-keyword)">return</span>;
+}
+
+<span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">create_memory_mapping</span>() {
+        <span style="color:var(--astro-code-token-keyword)">unsafe</span> {
+        <span style="color:var(--astro-code-token-keyword)">let</span> size<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-function)">usize</span> <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">1024</span>;
+
+        <span style="color:var(--astro-code-token-keyword)">let</span> h_mapping <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">CreateFileMappingW</span>(
+            INVALID_HANDLE_VALUE,
+            <span style="color:var(--astro-code-token-function)">Some</span>(<span style="color:var(--astro-code-token-function)">null_mut</span>()),
+            PAGE_READWRITE,
+            <span style="color:var(--astro-code-token-constant)">0</span>,
+            size <span style="color:var(--astro-code-token-keyword)">as</span> <span style="color:var(--astro-code-token-function)">u32</span>,
+            <span style="color:var(--astro-code-token-function)">None</span>,
+        )<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">unwrap</span>();
+
+        <span style="color:var(--astro-code-token-keyword)">if</span> h_mapping <span style="color:var(--astro-code-token-keyword)">==</span> INVALID_HANDLE_VALUE {
+            <span style="color:var(--astro-code-token-function)">eprintln!</span>(<span style="color:var(--astro-code-token-string-expression)">"CreateFileMappingW failed"</span>);
+        } <span style="color:var(--astro-code-token-keyword)">else</span> {
+            <span style="color:var(--astro-code-token-function)">println!</span>(<span style="color:var(--astro-code-token-string-expression)">"Mapping handle created: {:?}."</span>, h_mapping);
+        }
+
+        <span style="color:var(--astro-code-token-function)">get_input</span>(<span style="color:var(--astro-code-token-string-expression)">"Please enter the key..."</span>);
+
+        <span style="color:var(--astro-code-token-keyword)">let</span> p_view <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">MapViewOfFile</span>(h_mapping, FILE_MAP_ALL_ACCESS, <span style="color:var(--astro-code-token-constant)">0</span>, <span style="color:var(--astro-code-token-constant)">0</span>, size);
+        <span style="color:var(--astro-code-token-keyword)">if</span> p_view<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">Value</span><span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">is_null</span>() {
+            <span style="color:var(--astro-code-token-function)">eprintln!</span>(<span style="color:var(--astro-code-token-string-expression)">"MapViewOfFile failed"</span>);
+        } <span style="color:var(--astro-code-token-keyword)">else</span> {
+            <span style="color:var(--astro-code-token-function)">println!</span>(<span style="color:var(--astro-code-token-string-expression)">"MapViewOfFile created: {:?}."</span>, p_view);
+        }
+
+        <span style="color:var(--astro-code-token-function)">get_input</span>(<span style="color:var(--astro-code-token-string-expression)">"Please enter the key..."</span>);
+
+        <span style="color:var(--astro-code-token-keyword)">let</span> data <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">b"Hello from Rust!"</span>;
+        std<span style="color:var(--astro-code-token-keyword)">::</span>ptr<span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">copy_nonoverlapping</span>(data<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">as_ptr</span>(), p_view<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">Value</span> <span style="color:var(--astro-code-token-keyword)">as</span> <span style="color:var(--astro-code-token-keyword)">*mut</span> <span style="color:var(--astro-code-token-function)">u8</span>, data<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">len</span>());
+        <span style="color:var(--astro-code-token-function)">println!</span>(<span style="color:var(--astro-code-token-string-expression)">"Data written to shared memory: {:?}"</span>, <span style="color:var(--astro-code-token-keyword)">&amp;</span>data);
+
+        <span style="color:var(--astro-code-token-function)">get_input</span>(<span style="color:var(--astro-code-token-string-expression)">"create_memory_mapping finished."</span>);
+
+        <span style="color:var(--astro-code-token-keyword)">let</span> _ <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">UnmapViewOfFile</span>(p_view);
+        <span style="color:var(--astro-code-token-keyword)">let</span> _ <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">CloseHandle</span>(h_mapping);
+
+    }
+
+    <span style="color:var(--astro-code-token-keyword)">return</span>;
+
+}
+
+
+<span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">read_file_and_create_file_maipping</span>() {
+
+    <span style="color:var(--astro-code-token-keyword)">let</span> size<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-function)">usize</span> <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">32</span>;
+    <span style="color:var(--astro-code-token-keyword)">let</span> path <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"C:\\Users\\kash1064\\Documents\\Dev\\WinAPITest\\test.txt"</span>;
+    <span style="color:var(--astro-code-token-keyword)">let</span> file <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">OpenOptions</span><span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">new</span>()<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">read</span>(<span style="color:var(--astro-code-token-constant)">true</span>)<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">write</span>(<span style="color:var(--astro-code-token-constant)">true</span>)<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">create</span>(<span style="color:var(--astro-code-token-constant)">true</span>)<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">open</span>(path)<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">unwrap</span>();
+    <span style="color:var(--astro-code-token-comment)">// let file_size = file.metadata().unwrap().len();</span>
+    <span style="color:var(--astro-code-token-keyword)">let</span> h_file <span style="color:var(--astro-code-token-keyword)">=</span> HANDLE(file<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">as_raw_handle</span>());
+
+    <span style="color:var(--astro-code-token-keyword)">unsafe</span> {
+
+        <span style="color:var(--astro-code-token-keyword)">let</span> h_mapping <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">CreateFileMappingW</span>(
+            h_file,
+            <span style="color:var(--astro-code-token-function)">Some</span>(<span style="color:var(--astro-code-token-function)">null_mut</span>()),
+            PAGE_READWRITE,
+            <span style="color:var(--astro-code-token-constant)">0</span>,
+            size <span style="color:var(--astro-code-token-keyword)">as</span> <span style="color:var(--astro-code-token-function)">u32</span>,
+            <span style="color:var(--astro-code-token-function)">None</span>,
+        )<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">unwrap</span>();
+
+        <span style="color:var(--astro-code-token-keyword)">if</span> h_mapping <span style="color:var(--astro-code-token-keyword)">==</span> INVALID_HANDLE_VALUE {
+            <span style="color:var(--astro-code-token-function)">eprintln!</span>(<span style="color:var(--astro-code-token-string-expression)">"CreateFileMappingW failed"</span>);
+        } <span style="color:var(--astro-code-token-keyword)">else</span> {
+            <span style="color:var(--astro-code-token-function)">println!</span>(<span style="color:var(--astro-code-token-string-expression)">"Mapping handle created: {:?}."</span>, h_mapping);
+        }
+
+
+        <span style="color:var(--astro-code-token-function)">get_input</span>(<span style="color:var(--astro-code-token-string-expression)">"Please enter the key..."</span>);
+
+        <span style="color:var(--astro-code-token-keyword)">let</span> p_view <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">MapViewOfFile</span>(h_mapping, FILE_MAP_ALL_ACCESS, <span style="color:var(--astro-code-token-constant)">0</span>, <span style="color:var(--astro-code-token-constant)">0</span>, size);
+        <span style="color:var(--astro-code-token-keyword)">if</span> p_view<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">Value</span><span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">is_null</span>() {
+            <span style="color:var(--astro-code-token-function)">eprintln!</span>(<span style="color:var(--astro-code-token-string-expression)">"MapViewOfFile failed"</span>);
+        } <span style="color:var(--astro-code-token-keyword)">else</span> {
+            <span style="color:var(--astro-code-token-function)">println!</span>(<span style="color:var(--astro-code-token-string-expression)">"MapViewOfFile created: {:?}."</span>, p_view);
+        }
+
+        <span style="color:var(--astro-code-token-function)">get_input</span>(<span style="color:var(--astro-code-token-string-expression)">"Please enter the key..."</span>);
+
+        <span style="color:var(--astro-code-token-keyword)">let</span> data <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">b"Hello from Rust!"</span>;
+        <span style="color:var(--astro-code-token-function)">copy_nonoverlapping</span>(data<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">as_ptr</span>(), p_view<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">Value</span> <span style="color:var(--astro-code-token-keyword)">as</span> <span style="color:var(--astro-code-token-keyword)">*mut</span> <span style="color:var(--astro-code-token-function)">u8</span>, data<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">len</span>());
+        <span style="color:var(--astro-code-token-function)">println!</span>(<span style="color:var(--astro-code-token-string-expression)">"Data written to shared memory: {:?}"</span>, <span style="color:var(--astro-code-token-keyword)">&amp;</span>data);
+
+        <span style="color:var(--astro-code-token-function)">get_input</span>(<span style="color:var(--astro-code-token-string-expression)">"read_file_and_create_file_maipping finished."</span>);
+    
+        <span style="color:var(--astro-code-token-keyword)">let</span> _ <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">UnmapViewOfFile</span>(p_view);
+        <span style="color:var(--astro-code-token-keyword)">let</span> _ <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">CloseHandle</span>(h_mapping);
+
+    }
+
+    <span style="color:var(--astro-code-token-keyword)">return</span>;
+}
+
+
+<span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">main</span>() {
+
+    <span style="color:var(--astro-code-token-function)">create_memory_mapping</span>();
+
+    <span style="color:var(--astro-code-token-function)">read_file_and_create_file_maipping</span>();
+
+    <span style="color:var(--astro-code-token-keyword)">return</span>;
+
+}
+</code></pre>
+<h2 id="loaded-modules">Loaded modules</h2>
+<p>For this example, I load the following modules.</p>
+<p>I also use several standard library modules.</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-keyword)">use</span> windows<span style="color:var(--astro-code-token-keyword)">::</span>Win32<span style="color:var(--astro-code-token-keyword)">::</span>{
+    Foundation<span style="color:var(--astro-code-token-keyword)">::</span>{ <span style="color:var(--astro-code-token-function)">HANDLE</span>, <span style="color:var(--astro-code-token-function)">INVALID_HANDLE_VALUE</span>, <span style="color:var(--astro-code-token-function)">CloseHandle</span> },
+    System<span style="color:var(--astro-code-token-keyword)">::</span>Memory<span style="color:var(--astro-code-token-keyword)">::</span>{ <span style="color:var(--astro-code-token-function)">CreateFileMappingW</span>, <span style="color:var(--astro-code-token-function)">MapViewOfFile</span>, <span style="color:var(--astro-code-token-function)">UnmapViewOfFile</span>, <span style="color:var(--astro-code-token-function)">FILE_MAP_ALL_ACCESS</span>, <span style="color:var(--astro-code-token-function)">PAGE_READWRITE</span>}
+};
+
+<span style="color:var(--astro-code-token-keyword)">use</span> std<span style="color:var(--astro-code-token-keyword)">::</span>{
+    fs<span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">OpenOptions</span>,
+    io<span style="color:var(--astro-code-token-keyword)">::</span>stdin,
+    os<span style="color:var(--astro-code-token-keyword)">::</span>windows<span style="color:var(--astro-code-token-keyword)">::</span>io<span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">AsRawHandle</span>,
+    ptr<span style="color:var(--astro-code-token-keyword)">::</span>null_mut
+};
+</code></pre>
+<h2 id="receiving-standard-input">Receiving standard input</h2>
+<p>For this example, I created the following function to receive standard input.</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">get_input</span>(input_string<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">str</span>) {
+    <span style="color:var(--astro-code-token-function)">println!</span>(<span style="color:var(--astro-code-token-string-expression)">"{}"</span>, input_string);
+    <span style="color:var(--astro-code-token-keyword)">let</span> <span style="color:var(--astro-code-token-keyword)">mut</span> input <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">String</span><span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">new</span>();
+    <span style="color:var(--astro-code-token-function)">stdin</span>()<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">read_line</span>(<span style="color:var(--astro-code-token-keyword)">&amp;mut</span> input)<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">expect</span>(<span style="color:var(--astro-code-token-string-expression)">"Failed to read input."</span>);
+    <span style="color:var(--astro-code-token-keyword)">return</span>;
+}
+</code></pre>
+<p>My impression was that Rust requires slightly more code than other languages to receive standard input.</p>
+<p>I wanted to do something like Python's <code>input("Please input: ")</code>, but there did not seem to be a library function that could be used with exactly the same feel, so I defined it myself as the <code>get_input</code> function.</p>
+<p>The input itself is received with <code>stdin().read_line(&amp;mut input)</code>.</p>
+<p>Because this returns <code>Result&lt;usize&gt;</code>, I use <code>expect</code> to customize the error message when a panic occurs.</p>
+<p>Reference: <a href="https://doc.rust-lang.org/std/io/struct.Stdin.html">Stdin in std::io - Rust</a></p>
+<h2 id="using-the-createfilemappingw-api">Using the CreateFileMappingW API</h2>
+<p>In this program, I created two functions that use the CreateFileMappingW API.</p>
+<p>One sets the first argument of the CreateFileMappingW function to <code>INVALID_HANDLE_VALUE</code> and uses the paging file, while the other uses a file named test.txt in local storage.</p>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/memoryapi/nf-memoryapi-createfilemappingw">CreateFileMappingW function (memoryapi.h) - Win32 apps | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/windows/win32/memory/creating-named-shared-memory">Creating Named Shared Memory - Win32 apps | Microsoft Learn</a></p>
+<h3 id="creating-a-page-file-mapping">Creating a page-file mapping</h3>
+<p>In the <code>create_memory_mapping</code> function, I implemented the following code.</p>
+<p>The <code>CreateFileMappingW</code> function in the <code>windows</code> crate returns <code>Result&lt;HANDLE&gt;</code>, so I use <code>unwrap()</code> to obtain the <code>HANDLE</code> object.</p>
+<p>Also, because <code>INVALID_HANDLE_VALUE</code> is specified for the first argument at this point, the returned <code>HANDLE</code> should be a handle to a paging file mapped into memory.</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-keyword)">let</span> size<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-function)">usize</span> <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">1024</span>;
+
+<span style="color:var(--astro-code-token-keyword)">let</span> h_mapping <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">CreateFileMappingW</span>(
+    INVALID_HANDLE_VALUE,
+    <span style="color:var(--astro-code-token-function)">Some</span>(<span style="color:var(--astro-code-token-function)">null_mut</span>()),
+    PAGE_READWRITE,
+    <span style="color:var(--astro-code-token-constant)">0</span>,
+    size <span style="color:var(--astro-code-token-keyword)">as</span> <span style="color:var(--astro-code-token-function)">u32</span>,
+    <span style="color:var(--astro-code-token-function)">None</span>,
+)<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">unwrap</span>();
+
+<span style="color:var(--astro-code-token-keyword)">if</span> h_mapping <span style="color:var(--astro-code-token-keyword)">==</span> INVALID_HANDLE_VALUE {
+    <span style="color:var(--astro-code-token-function)">eprintln!</span>(<span style="color:var(--astro-code-token-string-expression)">"CreateFileMappingW failed"</span>);
+} <span style="color:var(--astro-code-token-keyword)">else</span> {
+    <span style="color:var(--astro-code-token-function)">println!</span>(<span style="color:var(--astro-code-token-string-expression)">"Mapping handle created: {:?}."</span>, h_mapping);
+}
+</code></pre>
+<p>The second argument to <code>CreateFileMappingW</code> must be an <code>LPSECURITY_ATTRIBUTES</code> that specifies whether child processes can inherit the returned handle, but that is unnecessary here, so I specify NULL.</p>
+<p>In the <code>windows</code> crate, <code>CreateFileMappingW</code> expects this argument as <code>Option&lt;*const SECURITY_ATTRIBUTES&gt;</code>, so to pass a NULL pointer as an <code>Option</code>, I wrap the standard library function <code>null_mut()</code> in <code>Some()</code>.</p>
+<p><img src="/media/2025-04-11-rust-winapi-createfilepapping.md/image-20250412111548164.png" alt="image-20250412111548164"></p>
+<p>Reference: <a href="https://microsoft.github.io/windows-docs-rs/doc/windows/Win32/System/Memory/fn.CreateFileMappingW.html">CreateFileMappingW in windows::Win32::System::Memory - Rust</a></p>
+<h3 id="mapping-a-file-into-memory">Mapping a file into memory</h3>
+<p>In the other function, <code>read_file_and_create_file_maipping</code>, I obtain a file handle for test.txt located at <code>C:\Folder\test.txt</code> on the local machine, and use <code>CreateFileMappingW</code> to create a mapping for it in process memory.</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-keyword)">let</span> size<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-function)">usize</span> <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">32</span>;
+<span style="color:var(--astro-code-token-keyword)">let</span> path <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"C:\\Folder\\test.txt"</span>;
+<span style="color:var(--astro-code-token-keyword)">let</span> file <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">OpenOptions</span><span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">new</span>()<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">read</span>(<span style="color:var(--astro-code-token-constant)">true</span>)<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">write</span>(<span style="color:var(--astro-code-token-constant)">true</span>)<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">create</span>(<span style="color:var(--astro-code-token-constant)">true</span>)<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">open</span>(path)<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">unwrap</span>();
+<span style="color:var(--astro-code-token-comment)">// let file_size = file.metadata().unwrap().len();</span>
+<span style="color:var(--astro-code-token-keyword)">let</span> h_file <span style="color:var(--astro-code-token-keyword)">=</span> HANDLE(file<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">as_raw_handle</span>());
+
+
+<span style="color:var(--astro-code-token-keyword)">let</span> h_mapping <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">CreateFileMappingW</span>(
+    h_file,
+    <span style="color:var(--astro-code-token-function)">Some</span>(<span style="color:var(--astro-code-token-function)">null_mut</span>()),
+    PAGE_READWRITE,
+    <span style="color:var(--astro-code-token-constant)">0</span>,
+    size <span style="color:var(--astro-code-token-keyword)">as</span> <span style="color:var(--astro-code-token-function)">u32</span>,
+    <span style="color:var(--astro-code-token-function)">None</span>,
+)<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">unwrap</span>();
+
+<span style="color:var(--astro-code-token-keyword)">if</span> h_mapping <span style="color:var(--astro-code-token-keyword)">==</span> INVALID_HANDLE_VALUE {
+    <span style="color:var(--astro-code-token-function)">eprintln!</span>(<span style="color:var(--astro-code-token-string-expression)">"CreateFileMappingW failed"</span>);
+} <span style="color:var(--astro-code-token-keyword)">else</span> {
+    <span style="color:var(--astro-code-token-function)">println!</span>(<span style="color:var(--astro-code-token-string-expression)">"Mapping handle created: {:?}."</span>, h_mapping);
+}
+</code></pre>
+<p>To obtain the file handle, I use the standard library functions <code>std::fs::OpenOptions</code> and <code>std::os::windows::io::AsRawHandle</code>.</p>
+<p>With <code>OpenOptions</code>, you can open a file after specifying options as in the following example.</p>
+<p>Because <code>OpenOptions::new().open(path)</code> returns <code>Result&lt;File&gt;</code>, I use <code>unwrap()</code> to extract the <code>File</code> object.</p>
+<p><img src="/media/2025-04-11-rust-winapi-createfilepapping.md/image-20250412112519369.png" alt="image-20250412112519369"></p>
+<p>Reference: <a href="https://doc.rust-lang.org/std/fs/struct.OpenOptions.html">OpenOptions in std::fs - Rust</a></p>
+<p>Next, from the <code>File</code> object obtained here, I use <code>AsRawHandle</code> to obtain a <code>HANDLE</code> object. This is a function available only on Windows.</p>
+<p><img src="/media/2025-04-11-rust-winapi-createfilepapping.md/image-20250412112908732.png" alt="image-20250412112908732"></p>
+<p>Reference: <a href="https://doc.rust-lang.org/std/os/windows/io/trait.AsRawHandle.html">AsRawHandle in std::os::windows::io - Rust</a></p>
+<p>This <code>HANDLE</code> object can be used as-is as an argument to the <code>CreateFileMappingW</code> function in the <code>windows</code> crate, so I use it to obtain a handle to the mapping object for test.txt.</p>
+<h2 id="loading-the-file-mapping-into-process-memory-with-mapviewoffile">Loading the file mapping into process memory with MapViewOfFile</h2>
+<p>Using the handle to the file-mapping object obtained in the code above as an argument, I load it into process memory with <code>MapViewOfFile</code> and obtain its address.</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-keyword)">let</span> p_view <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">MapViewOfFile</span>(h_mapping, FILE_MAP_ALL_ACCESS, <span style="color:var(--astro-code-token-constant)">0</span>, <span style="color:var(--astro-code-token-constant)">0</span>, size);
+<span style="color:var(--astro-code-token-keyword)">if</span> p_view<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">Value</span><span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">is_null</span>() {
+    <span style="color:var(--astro-code-token-function)">eprintln!</span>(<span style="color:var(--astro-code-token-string-expression)">"MapViewOfFile failed"</span>);
+} <span style="color:var(--astro-code-token-keyword)">else</span> {
+    <span style="color:var(--astro-code-token-function)">println!</span>(<span style="color:var(--astro-code-token-string-expression)">"MapViewOfFile created: {:?}."</span>, p_view);
+}
+</code></pre>
+<p>Reference: <a href="https://microsoft.github.io/windows-docs-rs/doc/windows/Win32/System/Memory/fn.MapViewOfFile.html">MapViewOfFile in windows::Win32::System::Memory - Rust</a></p>
+<p>For the access rights, I specify <code>FILE_MAP_ALL_ACCESS</code>, which allows reading and writing.</p>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/memoryapi/nf-memoryapi-mapviewoffile">MapViewOfFile function (memoryapi.h) - Win32 apps | Microsoft Learn</a></p>
+<h2 id="writing-data-to-the-mapped-memory">Writing data to the mapped memory</h2>
+<p>Finally, I write data to the region mapped into process memory with <code>copy_nonoverlapping</code>.</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-keyword)">let</span> data <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">b"Hello from Rust!"</span>;
+<span style="color:var(--astro-code-token-function)">copy_nonoverlapping</span>(data<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">as_ptr</span>(), p_view<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">Value</span> <span style="color:var(--astro-code-token-keyword)">as</span> <span style="color:var(--astro-code-token-keyword)">*mut</span> <span style="color:var(--astro-code-token-function)">u8</span>, data<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">len</span>());
+<span style="color:var(--astro-code-token-function)">println!</span>(<span style="color:var(--astro-code-token-string-expression)">"Data written to shared memory: {:?}"</span>, <span style="color:var(--astro-code-token-keyword)">&amp;</span>data);
+</code></pre>
+<p>The <code>copy_nonoverlapping</code> function copies an arbitrary amount of data to a specified address, so it can perform an operation equivalent to C's <code>memcpy</code>.</p>
+<p>Therefore, I write data into process memory by passing the pointer to the hard-coded text and the pointer address obtained by casting the <code>*mut c_void</code> extracted with <code>.Value</code> from the <code>MEMORY_MAPPED_VIEW_ADDRESS</code> returned by <code>MapViewOfFile</code> to <code>*mut u8</code>.</p>
+<p>Reference: <a href="https://doc.rust-lang.org/std/ptr/fn.copy_nonoverlapping.html">copy_nonoverlapping in std::ptr - Rust</a></p>
+<p>By running this code, the specified text is written to the mapped region of process memory.</p>
+<p><img src="/media/2025-04-11-rust-winapi-createfilepapping.md/image-20250412114915594.png" alt="image-20250412114915594"></p>
+<p>Also, by writing data to the region mapped from the test.txt file, you can confirm that 32 bytes of data including <code>Hello from Rust!</code> are written to the target file.</p>
+<p><img src="/media/2025-04-11-rust-winapi-createfilepapping.md/image-20250412115025521.png" alt="image-20250412115025521"></p>
+<h2 id="summary">Summary</h2>
+<p>I am using various Windows APIs while also learning Rust.</p>
+<p>I am happy that they are gradually starting to feel more familiar.</p>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>Comments</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>Sign in with GitHub to comment.</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="rust-winapi-createfilepapping-en" data-strict="1" data-lang="en" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="About the author" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>I used to work in reverse engineering. Now I’m exploring local LLMs. I’m a fan of WinDbg and antivirus software.</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="Search articles" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="Keyword" placeholder="Title, description or tag"><form method="dialog"><button class="icon-button" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

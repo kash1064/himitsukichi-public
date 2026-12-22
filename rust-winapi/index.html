@@ -1,0 +1,232 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Windows Crate を使用して Rust で Windows API を呼び出す | かえるのひみつきち</title><meta name="description" content="Windows Crate を使用して Rust で Windows API を呼び出す"><link rel="canonical" href="https://kashiwaba-yuki.com/rust-winapi/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/rust-winapi/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Windows Crate を使用して Rust で Windows API を呼び出す | かえるのひみつきち"><meta property="og:description" content="Windows Crate を使用して Rust で Windows API を呼び出す"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/rust-winapi/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/rust-winapi.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>Windows Crate を使用して Rust で Windows API を呼び出す</h1><time datetime="2025-04-03T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2025.04.03</time><div class="chips"><a href="/tag/rust/">Rust</a><a href="/tag/windows/">Windows</a><a href="/tag/rust-win-api/">Rust-WinAPI</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#もくじ">もくじ</a><a href="#rust-に関するメモ書き">Rust に関するメモ書き</a><a class="nested" href="#rust-のインストールと開発環境構築">Rust のインストールと開発環境構築</a><a class="nested" href="#rust-のプロジェクトを作成する">Rust のプロジェクトを作成する</a><a class="nested" href="#ビルドオプションを変更する">ビルドオプションを変更する</a><a class="nested" href="#ビルド対象を指定する">ビルド対象を指定する</a><a href="#rust-で-messageboxw-api-を使用する">Rust で MessageBoxW API を使用する</a><a class="nested" href="#messageboxw-api-を使用するために-windows-crate-を登録する">MessageBoxW API を使用するために Windows Crate を登録する</a><a class="nested" href="#messageboxwrs-を作成してモジュールをロードする">MessageBoxW.rs を作成してモジュールをロードする</a><a class="nested" href="#関数を定義する">関数を定義する</a><a class="nested" href="#messageboxw-api-を呼び出す">MessageBoxW API を呼び出す</a><a class="nested" href="#簡単に文字列リテラルを-utf-16-ワイド文字列に変換する">簡単に文字列リテラルを UTF-16 ワイド文字列に変換する</a><a class="nested" href="#プログラムを実行する">プログラムを実行する</a><a href="#まとめ">まとめ</a></details><div class="prose"><p>何かと話題の Rust についていつかやろうと思ってずっと後回しにしてきましたが、最近 Windows の公式の Rust Crate が中々よさそうだということを知ったので、Rust で色々な Windows API を呼び出すプログラムを作成したりデバッグしたりしてみることにしました。</p>
+<p>参考：<a href="https://github.com/microsoft/windows-rs">microsoft/windows-rs: Rust for Windows</a></p>
+<p>以下は C-style Windows API を呼び出すことのできる Crate です。</p>
+<p>参考：<a href="https://crates.io/crates/windows-sys">windows-sys - crates.io: Rust Package Registry</a></p>
+<p>また、こちらは COM などの API を呼び出すことができる Crate のようです。</p>
+<p>参考：<a href="https://crates.io/crates/windows">windows - crates.io: Rust Package Registry</a></p>
+<p>このあたりの Crate を使用した実装を色々試していきたいと思います。</p>
+<!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#rust-%E3%81%AB%E9%96%A2%E3%81%99%E3%82%8B%E3%83%A1%E3%83%A2%E6%9B%B8%E3%81%8D">Rust に関するメモ書き</a>
+<ul>
+<li><a href="#rust-%E3%81%AE%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB%E3%81%A8%E9%96%8B%E7%99%BA%E7%92%B0%E5%A2%83%E6%A7%8B%E7%AF%89">Rust のインストールと開発環境構築</a></li>
+<li><a href="#rust-%E3%81%AE%E3%83%97%E3%83%AD%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88%E3%82%92%E4%BD%9C%E6%88%90%E3%81%99%E3%82%8B">Rust のプロジェクトを作成する</a></li>
+<li><a href="#%E3%83%93%E3%83%AB%E3%83%89%E3%82%AA%E3%83%97%E3%82%B7%E3%83%A7%E3%83%B3%E3%82%92%E5%A4%89%E6%9B%B4%E3%81%99%E3%82%8B">ビルドオプションを変更する</a></li>
+<li><a href="#%E3%83%93%E3%83%AB%E3%83%89%E5%AF%BE%E8%B1%A1%E3%82%92%E6%8C%87%E5%AE%9A%E3%81%99%E3%82%8B">ビルド対象を指定する</a></li>
+</ul>
+</li>
+<li><a href="#rust-%E3%81%A7-messageboxw-api-%E3%82%92%E4%BD%BF%E7%94%A8%E3%81%99%E3%82%8B">Rust で MessageBoxW API を使用する</a>
+<ul>
+<li><a href="#messageboxw-api-%E3%82%92%E4%BD%BF%E7%94%A8%E3%81%99%E3%82%8B%E3%81%9F%E3%82%81%E3%81%AB-windows-crate-%E3%82%92%E7%99%BB%E9%8C%B2%E3%81%99%E3%82%8B">MessageBoxW API を使用するために Windows Crate を登録する</a></li>
+<li><a href="#messageboxwrs-%E3%82%92%E4%BD%9C%E6%88%90%E3%81%97%E3%81%A6%E3%83%A2%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB%E3%82%92%E3%83%AD%E3%83%BC%E3%83%89%E3%81%99%E3%82%8B">MessageBoxW.rs を作成してモジュールをロードする</a></li>
+<li><a href="#%E9%96%A2%E6%95%B0%E3%82%92%E5%AE%9A%E7%BE%A9%E3%81%99%E3%82%8B">関数を定義する</a></li>
+<li><a href="#messageboxw-api-%E3%82%92%E5%91%BC%E3%81%B3%E5%87%BA%E3%81%99">MessageBoxW API を呼び出す</a></li>
+<li><a href="#%E7%B0%A1%E5%8D%98%E3%81%AB%E6%96%87%E5%AD%97%E5%88%97%E3%83%AA%E3%83%86%E3%83%A9%E3%83%AB%E3%82%92-utf-16-%E3%83%AF%E3%82%A4%E3%83%89%E6%96%87%E5%AD%97%E5%88%97%E3%81%AB%E5%A4%89%E6%8F%9B%E3%81%99%E3%82%8B">簡単に文字列リテラルを UTF-16 ワイド文字列に変換する</a></li>
+<li><a href="#%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%A0%E3%82%92%E5%AE%9F%E8%A1%8C%E3%81%99%E3%82%8B">プログラムを実行する</a></li>
+</ul>
+</li>
+<li><a href="#%E3%81%BE%E3%81%A8%E3%82%81">まとめ</a></li>
+</ul>
+<h2 id="rust-に関するメモ書き">Rust に関するメモ書き</h2>
+<p>プログラムの実装を行う前に、そもそも Rust がどういう言語なのかについて調べたことを簡単にまとめておくことにします。</p>
+<p>Rust は一般に以下のようなメリットがある言語と言われているようです。</p>
+<ul>
+<li>実行速度が速い</li>
+<li>安全性が担保されている</li>
+<li>エディションにより互換性が担保されている</li>
+<li>機能、ツールが豊富</li>
+</ul>
+<p>特に、実行速度についてはガベージコレクションを行わず、機械語に直接コンパイルされることもあり、C/C++ に次ぐ性能を発揮できるそうです。</p>
+<p>また、C++ のようにゼロコスト抽象化を目指している点も Rust が高いパフォーマンスを発揮する一因であるらしいです。</p>
+<p>参考：<a href="https://doc.rust-lang.org/book/">The Rust Programming Language - The Rust Programming Language</a></p>
+<h3 id="rust-のインストールと開発環境構築">Rust のインストールと開発環境構築</h3>
+<p>今回は Rust で Windows API を呼び出すプログラムを実装したいので、Linux ではなく Windows で開発環境の構築を行います。</p>
+<p>基本的には以下の公式ドキュメントの手順に従います。</p>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows/dev-environment/rust/setup">Windows で Rust 用の開発環境を設定する | Microsoft Learn</a></p>
+<p>Rust の環境構築のため、まずはビルドツールのインストールのために Visual Studio をインストールします。</p>
+<p>その際、[.Net desktop development] と [Desktop development with C++] を同時にインストールしておきます。</p>
+<p>続いて、以下からダウンロードしたインストーラで Rust を Windows にインストールします。</p>
+<p>参考：<a href="https://www.rust-lang.org/tools/install">Install Rust - Rust Programming Language</a></p>
+<p>これで最低限の Rust の環境構築は完了ですが、VSCode を IDE として使用するために rust-analyzer と CodeLLDB の拡張機能をインストールします。</p>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows/dev-environment/rust/setup#install-visual-studio-code">Visual Studio Code をインストールする | Microsoft Learn</a></p>
+<h3 id="rust-のプロジェクトを作成する">Rust のプロジェクトを作成する</h3>
+<p>一通りのセットアップが完了したら、以下のコマンドを実行することで HelloWorld プロジェクトを作成することができます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">cargo</span> <span style="color:var(--astro-code-token-string)">new</span> <span style="color:var(--astro-code-token-string)">HelloWorld</span>
+</code></pre>
+<p>作成したプロジェクトには、main.rs と Cargo.toml ファイル、そして .gitignore ファイルが含まれています。</p>
+<p><img src="/media/2025-04-02-rust-winapi/image-20250403200002716.png" alt="image-20250403200002716"></p>
+<p>Cargo.toml ファイルは TOML 形式で記述されたマニフェストファイルです。</p>
+<p>cargo new で作成されたプロジェクトには、デフォルトで以下のマニフェストが記述されています。</p>
+<pre class="astro-code" data-language="toml" tabindex="0"><code class="language-toml">[package]
+name <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"HelloWorld"</span>
+version <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"0.1.0"</span>
+edition <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"2024"</span>
+
+[dependencies]
+
+</code></pre>
+<p>参考：<a href="https://doc.rust-lang.org/cargo/reference/manifest.html">The Manifest Format - The Cargo Book</a></p>
+<p><code>[package]</code> セクションは、Cargo で必須のセクションであり、パッケージの名前とバージョンが記述されています。</p>
+<p>また、edition にはパッケージがどの edition でビルドされるかを指定する値が入ります。</p>
+<p>Rust では、この edition という仕組みによって後方互換性を維持している(らしい)です。</p>
+<p>参考：<a href="https://gihyo.jp/article/2022/10/tfc014-rust">Rust 2024に向けてRust 2021を理解しよう～TechFeed Conference 2022講演より | gihyo.jp</a></p>
+<p>作成したプロジェクトは、Cargo.toml と同じ階層で以下のコマンドを実行することでビルドできます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">cargo</span> <span style="color:var(--astro-code-token-string)">build</span>
+</code></pre>
+<p>デフォルトでは <code>target\debug\</code> 直下に EXE ファイルが生成されました。</p>
+<p><img src="/media/2025-04-02-rust-winapi/image-20250403203022461.png" alt="image-20250403203022461"></p>
+<p>特に何も設定していなくても、同じフォルダに pdb ファイルが生成されるのでデバッグは容易そうです。</p>
+<h3 id="ビルドオプションを変更する">ビルドオプションを変更する</h3>
+<p>ちなみに、cargo ではオプションを指定しないとデフォルトで dev プロファイルが選択されるらしく、これが dev フォルダ配下にビルドしたファイルが作成される理由のようです。</p>
+<p>例えば、以下のようなオプションを使用すると release フォルダ内にファイルがビルドされます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">cargo</span> <span style="color:var(--astro-code-token-string)">build</span> <span style="color:var(--astro-code-token-string)">--release</span>
+</code></pre>
+<p>参考：<a href="https://doc.rust-jp.rs/book-ja/ch14-01-release-profiles.html">リリースプロファイルでビルドをカスタマイズする - The Rust Programming Language 日本語版</a></p>
+<p>この時、各プロファイルでのビルド時のオプションは Cargo.toml ファイルで記述できます。</p>
+<pre class="astro-code" data-language="toml" tabindex="0"><code class="language-toml">[profile.dev]
+opt-level <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>
+
+[profile.release]
+opt-level <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">3</span>
+debug <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">false</span>
+</code></pre>
+<p>使用可能なオプションについては以下がわかりやすかったです。</p>
+<p>参考：<a href="https://qiita.com/kyamamoto9120/items/28bcb2d724ec836f5033">cargo buildのコンパイルオプションについて #Rust - Qiita</a></p>
+<h3 id="ビルド対象を指定する">ビルド対象を指定する</h3>
+<p>プロジェクトを作成した直後のデフォルトの設定の場合、cargo build を実行すると src/main.rs がビルドされます。</p>
+<p>しかし、今回のように単一ファイルで実装したプログラムを簡単にテストしたい場合には src フォルダ直下に bin フォルダを作成し、その中に配置したファイルをビルドすることができるようです。</p>
+<p>例えば、以下のように new_program.rs を作成した場合は、<code>cargo build --bin new_program</code> コマンドを実行することで new_program.exe をビルドすることができます。</p>
+<p><img src="/media/2025-04-02-rust-winapi/image-20250403212030927.png" alt="image-20250403212030927"></p>
+<h2 id="rust-で-messageboxw-api-を使用する">Rust で MessageBoxW API を使用する</h2>
+<p>今回は Windows Crate を利用して、MessageBoxW API を Rust から呼び出すプログラムを作成してみます。</p>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows/dev-environment/rust/rust-for-windows">Windows 用 Rust と windows クレート | Microsoft Learn</a></p>
+<p>crates.io で公開されている <a href="https://crates.io/crates/windows">windows crate</a> を利用することで、MessageBoxW などの Windows API を Rust プログラムから簡単に利用できるようになります。</p>
+<p>Crate とは、他のプログラム言語におけるライブラリのようなもので、Windows Crate のように crates.io で公開されている外部 Crate についても、Cargo.toml ファイルの <code>[dependencies]</code> に定義を追加しておくことで、cargo コマンドがビルド時に自動的に依存関係を解決してくれるようです。</p>
+<h3 id="messageboxw-api-を使用するために-windows-crate-を登録する">MessageBoxW API を使用するために Windows Crate を登録する</h3>
+<p>まずは、MessageBoxW API を使用するために Cargo.toml ファイルに以下の行を追記しました。</p>
+<p>以下の記述では、crates.io に公開されている windows crate のバージョン 0.60.0 を依存関係として指定し、features オプションで <code>Win32_UI_WindowsAndMessaging</code> を指定しています。</p>
+<pre class="astro-code" data-language="toml" tabindex="0"><code class="language-toml">[dependencies]
+windows <span style="color:var(--astro-code-token-keyword)">=</span> { version <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"0.60.0"</span><span style="color:var(--astro-code-token-punctuation)">,</span> features <span style="color:var(--astro-code-token-keyword)">=</span> [<span style="color:var(--astro-code-token-string-expression)">"Win32_UI_WindowsAndMessaging"</span>] }
+</code></pre>
+<p>この features オプションは、コンパイル時に特定の機能を有効化することを指定するために使用できるようです。</p>
+<p>今回の場合は、MessageBoxW を含む <code>Win32_UI_WindowsAndMessaging</code> の機能を有効化しています。</p>
+<p>参考：<a href="https://qiita.com/osanshouo/items/43271813b5d62e89d598">[Rust] フィーチャーフラグの使い方 #Rust - Qiita</a></p>
+<p>参考：<a href="https://microsoft.github.io/windows-docs-rs/doc/windows/Win32/UI/WindowsAndMessaging/index.html">windows::Win32::UI::WindowsAndMessaging - Rust</a></p>
+<p>参考：<a href="https://microsoft.github.io/windows-docs-rs/doc/windows/Win32/UI/WindowsAndMessaging/fn.MessageBoxExW.html">MessageBoxExW in windows::Win32::UI::WindowsAndMessaging - Rust</a></p>
+<h3 id="messageboxwrs-を作成してモジュールをロードする">MessageBoxW.rs を作成してモジュールをロードする</h3>
+<p>続いて、<code>src/bin/</code> 直下に MessageBoxW.rs ファイルを作成し、以下のコードを記述しました。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-keyword)">use</span> windows<span style="color:var(--astro-code-token-keyword)">::</span>{
+    core<span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">PCWSTR</span>,
+    Win32<span style="color:var(--astro-code-token-keyword)">::</span>UI<span style="color:var(--astro-code-token-keyword)">::</span>WindowsAndMessaging<span style="color:var(--astro-code-token-keyword)">::</span>{<span style="color:var(--astro-code-token-function)">MessageBoxW</span>, <span style="color:var(--astro-code-token-function)">MB_OK</span>, <span style="color:var(--astro-code-token-function)">MB_ICONINFORMATION</span>},
+};
+
+<span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">to_wide_null</span>(s<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">str</span>) <span style="color:var(--astro-code-token-keyword)">-&gt;</span> <span style="color:var(--astro-code-token-function)">Vec</span>&lt;<span style="color:var(--astro-code-token-function)">u16</span>&gt; {
+    s<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">encode_utf16</span>()<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">chain</span>(std<span style="color:var(--astro-code-token-keyword)">::</span>iter<span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">once</span>(<span style="color:var(--astro-code-token-constant)">0</span>))<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">collect</span>()
+}
+
+<span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">main</span>() {
+    <span style="color:var(--astro-code-token-keyword)">let</span> caption <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">to_wide_null</span>(<span style="color:var(--astro-code-token-string-expression)">"Title"</span>);
+    <span style="color:var(--astro-code-token-keyword)">let</span> message <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">to_wide_null</span>(<span style="color:var(--astro-code-token-string-expression)">"This is my first WinAPI with Rust."</span>);
+
+    <span style="color:var(--astro-code-token-keyword)">unsafe</span> {
+        <span style="color:var(--astro-code-token-function)">MessageBoxW</span>(
+            <span style="color:var(--astro-code-token-function)">None</span>,
+            PCWSTR(message<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">as_ptr</span>()),
+            PCWSTR(caption<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">as_ptr</span>()),
+            MB_OK <span style="color:var(--astro-code-token-keyword)">|</span> MB_ICONINFORMATION,
+        );
+    }
+}
+</code></pre>
+<p>まず、先頭行の部分ですが、use で必要なコンポーネントのロードを宣言しています。</p>
+<p>この例では、Windows Crate から <code>core::PCWSTR</code> と <code>Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_OK, MB_ICONINFORMATION}</code> をロードすることを指示しています。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-keyword)">use</span> windows<span style="color:var(--astro-code-token-keyword)">::</span>{
+    core<span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">PCWSTR</span>,
+    Win32<span style="color:var(--astro-code-token-keyword)">::</span>UI<span style="color:var(--astro-code-token-keyword)">::</span>WindowsAndMessaging<span style="color:var(--astro-code-token-keyword)">::</span>{<span style="color:var(--astro-code-token-function)">MessageBoxW</span>, <span style="color:var(--astro-code-token-function)">MB_OK</span>, <span style="color:var(--astro-code-token-function)">MB_ICONINFORMATION</span>},
+};
+</code></pre>
+<p><code>core::PCWSTR</code> は、Windows API における Null 終端の UTF-16 文字列を指すポインタ型です。</p>
+<p>また、<code>Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_OK, MB_ICONINFORMATION}</code> は、<code>Win32::UI::WindowsAndMessaging</code> から MessageBoxW、MB_OK、MB_ICONINFORMATION の 3 つをロードしています。</p>
+<p>スマートに記述されているので逆に慣れないと読みづらいですが、実際には以下のように記述しても同じようにプログラムを実行することができました。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-keyword)">use</span> windows<span style="color:var(--astro-code-token-keyword)">::</span>core<span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">PCWSTR</span>;
+<span style="color:var(--astro-code-token-keyword)">use</span> windows<span style="color:var(--astro-code-token-keyword)">::</span>Win32<span style="color:var(--astro-code-token-keyword)">::</span>UI<span style="color:var(--astro-code-token-keyword)">::</span>WindowsAndMessaging<span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">MessageBoxW</span>; 
+<span style="color:var(--astro-code-token-keyword)">use</span> windows<span style="color:var(--astro-code-token-keyword)">::</span>Win32<span style="color:var(--astro-code-token-keyword)">::</span>UI<span style="color:var(--astro-code-token-keyword)">::</span>WindowsAndMessaging<span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">MB_OK</span>;
+<span style="color:var(--astro-code-token-keyword)">use</span> windows<span style="color:var(--astro-code-token-keyword)">::</span>Win32<span style="color:var(--astro-code-token-keyword)">::</span>UI<span style="color:var(--astro-code-token-keyword)">::</span>WindowsAndMessaging<span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">MB_ICONINFORMATION</span>;
+</code></pre>
+<h3 id="関数を定義する">関数を定義する</h3>
+<p>続く以下の箇所では、<code>to_wide_null</code> という関数を定義しています。</p>
+<p>Rust では、<code>fn &lt;関数名&gt;()</code> の形式で関数を定義するようです。<code>-&gt;</code> 以降の記述は関数の戻り値の型を指定しています。</p>
+<p>つまり、以下のコードでは <code>Vec&lt;u16&gt;</code> によってこの関数がベクタ型を返すことが示されているとわかります。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">to_wide_null</span>(s<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">str</span>) <span style="color:var(--astro-code-token-keyword)">-&gt;</span> <span style="color:var(--astro-code-token-function)">Vec</span>&lt;<span style="color:var(--astro-code-token-function)">u16</span>&gt; {
+    s<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">encode_utf16</span>()<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">chain</span>(std<span style="color:var(--astro-code-token-keyword)">::</span>iter<span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">once</span>(<span style="color:var(--astro-code-token-constant)">0</span>))<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">collect</span>()
+}
+</code></pre>
+<p>実際に、関数内で実行されている <code>s.encode_utf16().chain(std::iter::once(0)).collect()</code> では、<code>&amp;str</code> 型の文字列スライス <code>s</code> を UTF-16 エンコードしたイテレータに <code>.chain(std::iter::once(0))</code> によって末尾に Null 文字(0) の要素を追加し、<code>.collect()</code> によって指定されている <code>Vec&lt;u16&gt;</code> のベクタとして返します。(わかりづらい！)</p>
+<h3 id="messageboxw-api-を呼び出す">MessageBoxW API を呼び出す</h3>
+<p>最後に、以下の main 関数を使用して MessageBoxW API を発行しています。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">main</span>() {
+    <span style="color:var(--astro-code-token-keyword)">let</span> caption <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">to_wide_null</span>(<span style="color:var(--astro-code-token-string-expression)">"Title"</span>);
+    <span style="color:var(--astro-code-token-keyword)">let</span> message <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">to_wide_null</span>(<span style="color:var(--astro-code-token-string-expression)">"This is my first WinAPI with Rust."</span>);
+
+    <span style="color:var(--astro-code-token-keyword)">unsafe</span> {
+        <span style="color:var(--astro-code-token-function)">MessageBoxW</span>(
+            <span style="color:var(--astro-code-token-function)">None</span>,
+            PCWSTR(message<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">as_ptr</span>()),
+            PCWSTR(caption<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">as_ptr</span>()),
+            MB_OK <span style="color:var(--astro-code-token-keyword)">|</span> MB_ICONINFORMATION,
+        );
+    }
+}
+</code></pre>
+<p>ここではまず、<code>to_wide_null</code> 関数によって Null 終端のワイド文字列化した変数 caption と message を定義しています。</p>
+<p>VSCode で見ると型をコード内に表示してくれてかなり読みやすいです。</p>
+<p><img src="/media/2025-04-02-rust-winapi/image-20250403230922378.png" alt="image-20250403230922378"></p>
+<p>続いて、unsafe ブロックの中で MessageBoxW を呼び出しています。</p>
+<p>unsafe は、コンパイル時に強制される Rust のメモリ安全性を回避し、メモリ安全性がコンパイル時に強制されないコードを実行する場合に指定する記法のようです。</p>
+<p>unsafe を使用する場面はいくつかあるようですが、今回は extern によりエクスポートされている unsafe な関数である MessageBoxW を実行するため、unsafe ブロックを使用する必要があります。</p>
+<p>参考：<a href="https://doc.rust-lang.org/book/ch20-01-unsafe-rust.html">Unsafe Rust - The Rust Programming Language</a></p>
+<p><img src="/media/2025-04-02-rust-winapi/image-20250403231524313.png" alt="image-20250403231524313"></p>
+<p>参考：<a href="https://docs.rs/windows-win/latest/windows_win/sys/fn.MessageBoxW.html">MessageBoxW in windows_win::sys - Rust</a></p>
+<p>試しに unsafe ブロックを外してコンパイルを行ってみたところ、コンパイラがちゃんとエラーを吐いてくれました。</p>
+<p><img src="/media/2025-04-02-rust-winapi/image-20250403231643309.png" alt="image-20250403231643309"></p>
+<h3 id="簡単に文字列リテラルを-utf-16-ワイド文字列に変換する">簡単に文字列リテラルを UTF-16 ワイド文字列に変換する</h3>
+<p>ここまでのコードでは、文字列を MessageBoxW の引数として渡す UTF-16 文字列に変換するために <code>to_wide_null</code> 関数を使用していました。</p>
+<p>しかし、有識者の方から、 <code>w!</code> というマクロを使用するともっと簡単に文字列の変換ができるという情報を得たのでコードを書きなおしてみました。</p>
+<p><img src="/media/2025-04-02-rust-winapi/image-20250404174733024.png" alt="image-20250404174733024"></p>
+<p>参考：<a href="https://docs.rs/windows-sys/latest/windows_sys/macro.w.html">w in windows_sys - Rust</a></p>
+<p>書きなおしたコードは以下です。かなりすっきりしました。</p>
+<p><code>windows::core::w!</code> マクロは対象の文字列を UTF-16 ワイド文字列に変換した Null 終端のによって <code>windows::core::PCWSTR</code> によりワイド文字列を格納したベクタのポインタを取得する部分も不要になりました。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-keyword)">use</span> windows<span style="color:var(--astro-code-token-keyword)">::</span>{
+    core<span style="color:var(--astro-code-token-keyword)">::</span>w,
+    Win32<span style="color:var(--astro-code-token-keyword)">::</span>UI<span style="color:var(--astro-code-token-keyword)">::</span>WindowsAndMessaging<span style="color:var(--astro-code-token-keyword)">::</span>{<span style="color:var(--astro-code-token-function)">MessageBoxW</span>, <span style="color:var(--astro-code-token-function)">MB_OK</span>, <span style="color:var(--astro-code-token-function)">MB_ICONINFORMATION</span>},
+};
+
+
+<span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">main</span>() {
+    <span style="color:var(--astro-code-token-keyword)">let</span> caption <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">w!</span>(<span style="color:var(--astro-code-token-string-expression)">"Title"</span>);
+    <span style="color:var(--astro-code-token-keyword)">let</span> message <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">w!</span>(<span style="color:var(--astro-code-token-string-expression)">"This is my first WinAPI with Rust."</span>);
+
+    <span style="color:var(--astro-code-token-keyword)">unsafe</span> {
+        <span style="color:var(--astro-code-token-function)">MessageBoxW</span>(
+            <span style="color:var(--astro-code-token-function)">None</span>,
+            message,
+            caption,
+            MB_OK <span style="color:var(--astro-code-token-keyword)">|</span> MB_ICONINFORMATION,
+        );
+    }
+}
+</code></pre>
+<p>このコードをビルドして実行すると、元のコードと同じく MessageBoxW を使用できました。</p>
+<p><img src="/media/2025-04-02-rust-winapi/image-20250404175125968.png" alt="image-20250404175125968"></p>
+<h3 id="プログラムを実行する">プログラムを実行する</h3>
+<p>ここまででコードは完成しているため、<code>cargo run --bin MessageBoxW</code> を実行することで Rust から MessageBoxW API を呼び出すことができます。</p>
+<p>Windows Crate が便利なので思いの外簡単に API を実行することができました。</p>
+<p><img src="/media/2025-04-02-rust-winapi/image-20250403231838773.png" alt="image-20250403231838773"></p>
+<h2 id="まとめ">まとめ</h2>
+<p>これから Rust で色々な Windows API を使用するプログラムを実装してみようと思っているので、手始めに MessageBoxW を使用するまでの手順をまとめてみました。</p>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="rust-winapi" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

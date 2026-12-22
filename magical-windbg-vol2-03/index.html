@@ -1,0 +1,367 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Magical WinDbg VOL.2【3 章 DoPClient の静的解析を行う】 | かえるのひみつきち</title><meta name="description" content="技術書典 16 で頒布した Magical WinDbg 2 - CTF で学ぶユーザモード &amp; カーネルデバッギング - の WEB 版です。"><link rel="canonical" href="https://kashiwaba-yuki.com/magical-windbg-vol2-03/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/magical-windbg-vol2-03/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Magical WinDbg VOL.2【3 章 DoPClient の静的解析を行う】 | かえるのひみつきち"><meta property="og:description" content="技術書典 16 で頒布した Magical WinDbg 2 - CTF で学ぶユーザモード &amp; カーネルデバッギング - の WEB 版です。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/magical-windbg-vol2-03/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/magical-windbg-vol2.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>Magical WinDbg VOL.2【3 章 DoPClient の静的解析を行う】</h1><time datetime="2024-05-26T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2024.05.26</time><div class="chips"><a href="/tag/magical-win-dbg/">Magical WinDbg</a><a href="/tag/windows/">Windows</a><a href="/tag/win-dbg/">WinDbg</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#もくじ">もくじ</a><a href="#dopclient-を-binary-ninja-で逆アセンブルする">DoPClient を Binary Ninja で逆アセンブルする</a><a href="#関数の名前を変更する">関数の名前を変更する</a><a href="#条件分岐のコードを読む">条件分岐のコードを読む</a><a href="#ループ処理のコードを読む">ループ処理のコードを読む</a><a href="#入力文字列の検証を行う">入力文字列の検証を行う</a><a href="#カーネルドライバのロードを行う">カーネルドライバのロードを行う</a><a href="#ドライバオブジェクトにアクセスする">ドライバオブジェクトにアクセスする</a><a href="#3-章のまとめ">3 章のまとめ</a><a href="#各章へのリンク">各章へのリンク</a><a href="#footnote-label">Footnotes</a></details><div class="prose"><p>本章では、DoPClient の静的解析により Flag の特定に必要な情報を収集します。</p>
+<p>静的解析とは、プログラムを実際に実行することなく解析を行う手法のことです。</p>
+<p>2 章で実施したファイルのメタデータなどの調査も定義によっては静的解析に分類されますが、本書ではプログラムを逆アセンブルして詳細な解析を行う手法を静的解析と呼称しています。</p>
+<p>なお、本書では逆アセンブルを行うためのツールとして Binary Ninja を使用します。</p>
+<p>もし、IDA や Ghidra など、他に使い慣れたツールがあればそちらを利用して問題ありません。</p>
+<!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#dopclient-%E3%82%92-binary-ninja-%E3%81%A7%E9%80%86%E3%82%A2%E3%82%BB%E3%83%B3%E3%83%96%E3%83%AB%E3%81%99%E3%82%8B">DoPClient を Binary Ninja で逆アセンブルする</a></li>
+<li><a href="#%E9%96%A2%E6%95%B0%E3%81%AE%E5%90%8D%E5%89%8D%E3%82%92%E5%A4%89%E6%9B%B4%E3%81%99%E3%82%8B">関数の名前を変更する</a></li>
+<li><a href="#%E6%9D%A1%E4%BB%B6%E5%88%86%E5%B2%90%E3%81%AE%E3%82%B3%E3%83%BC%E3%83%89%E3%82%92%E8%AA%AD%E3%82%80">条件分岐のコードを読む</a></li>
+<li><a href="#%E3%83%AB%E3%83%BC%E3%83%97%E5%87%A6%E7%90%86%E3%81%AE%E3%82%B3%E3%83%BC%E3%83%89%E3%82%92%E8%AA%AD%E3%82%80">ループ処理のコードを読む</a></li>
+<li><a href="#%E5%85%A5%E5%8A%9B%E6%96%87%E5%AD%97%E5%88%97%E3%81%AE%E6%A4%9C%E8%A8%BC%E3%82%92%E8%A1%8C%E3%81%86">入力文字列の検証を行う</a></li>
+<li><a href="#%E3%82%AB%E3%83%BC%E3%83%8D%E3%83%AB%E3%83%89%E3%83%A9%E3%82%A4%E3%83%90%E3%81%AE%E3%83%AD%E3%83%BC%E3%83%89%E3%82%92%E8%A1%8C%E3%81%86">カーネルドライバのロードを行う</a></li>
+<li><a href="#%E3%83%89%E3%83%A9%E3%82%A4%E3%83%90%E3%82%AA%E3%83%96%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88%E3%81%AB%E3%82%A2%E3%82%AF%E3%82%BB%E3%82%B9%E3%81%99%E3%82%8B">ドライバオブジェクトにアクセスする</a></li>
+<li><a href="#3-%E7%AB%A0%E3%81%AE%E3%81%BE%E3%81%A8%E3%82%81">3 章のまとめ</a></li>
+<li><a href="#%E5%90%84%E7%AB%A0%E3%81%B8%E3%81%AE%E3%83%AA%E3%83%B3%E3%82%AF">各章へのリンク</a></li>
+</ul>
+<h2 id="dopclient-を-binary-ninja-で逆アセンブルする">DoPClient を Binary Ninja で逆アセンブルする</h2>
+<p>まずは Binary Ninja を使用して DoPClient の逆アセンブルを行います。</p>
+<p>「逆アセンブル」とは、機械語で表現されているプログラムを人間が読みやすいソースコード(アセンブリ)に復元する手法です。</p>
+<p>現代では、人間がプログラムを作成する際は 0 と 1 のデータ列からなる機械語を直接入力して実行ファイルを作成することはまずありません。</p>
+<p>通常は、人間が C 言語やアセンブリ言語などのソースコードをファイルとして保存し、コンパイラやリンカを用いてコンピュータが実行可能な機械語のファイルをビルドしています。</p>
+<p>このようにして作成されたプログラムを再びソースコードに戻して人間が読めるようにする手法を「逆アセンブル」と呼びます。</p>
+<p>コンパイラやリンカがプログラムをビルドする際には最適化のために実行コードの効率化やコメントの削除などが行われます。</p>
+<p>そのため、ビルド後のプログラムを逆アセンブルして復元できるコードは、元のソースコードと完全に一致するものではない点に注意が必要です。</p>
+<p>なお、本書では扱わない C 言語のソースコードから実行可能なプログラムをビルドする際の詳しいステップや、基本的な逆アセンブルの手法やアルゴリズムについては「実践バイナリ解析 バイナリ計装、解析、逆アセンブリのためのLinuxツールの作り方」<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref="" aria-describedby="footnote-label">1</a></sup> にて詳しく解説されているため参考になります。</p>
+<p>Binary Ninja を使用して逆アセンブルをする方法は非常に簡単で、インストールした Binary Ninja を起動して解析したいプログラムの実行ファイルをドラッグ&amp;ドロップするだけです。</p>
+<p>DoPClient.exe を Binary Ninja にロードすると、以下のような画面が表示されます。</p>
+<p><img src="/media/MagicalWinDbgv2/client-binaryninja-001.png" alt="Binary Ninja に DoPClient をロードした画面"></p>
+<p>DoPClient の逆アセンブル結果を表示するために、画面中央のプルダウンから、表示モードを [High Level IL] ではなく [Disassembly] に変更します。</p>
+<p><img src="/media/MagicalWinDbgv2/client-binaryninja-002.png" alt="表示モードを Disassemble に変更する"></p>
+<p>これで、ビューに表示される解析結果が逆アセンブルされたアセンブリコードになりました。</p>
+<p>次に、プログラムの main 関数のアドレスを特定し、逆アセンブル結果を参照します。</p>
+<p>画面左側の [Symbols] ウィンドウで main 関数を探し、ダブルクリックすることで main 関数の逆アセンブル結果を参照できます。</p>
+<p><img src="/media/MagicalWinDbgv2/client-binaryninja-003.png" alt="main 関数の逆アセンブル結果を参照する"></p>
+<p>最後に、プログラムの分岐などを追いやすくするため、表示モードを Linear モードから Graph モードに変更します。</p>
+<p>画面中央のプルダウンから、表示モードを [Linear] ではなく [Graph] に変更することで、main 関数の逆アセンブル結果を Graph ビューで参照できるようになります。</p>
+<p><img src="/media/MagicalWinDbgv2/client-binaryninja-004.png" alt="表示モードを Graph モードに変更する"></p>
+<h2 id="関数の名前を変更する">関数の名前を変更する</h2>
+<p>main 関数の逆アセンブル結果を先頭から読んでみると、冒頭部分で <code>sub_140001008</code> 関数が繰り返し呼び出されていることがわかります。</p>
+<p><code>sub_140001008</code> 関数の呼び出し直前には、.data セクションから RCX レジスタに文字列がロードされています。</p>
+<p>また、左側の [Cross Reference] ウィンドウの情報からも、<code>sub_140001008</code> 関数が何らかのメッセージテキストを引数として実行されていることがわかります。</p>
+<p><img src="/media/MagicalWinDbgv2/client-binaryninja-005.png" alt="main 関数の冒頭部分のコード"></p>
+<p>ここから、<code>sub_140001008</code> 関数は printf のような関数である可能性が高いと予想することができます。</p>
+<p>実際に <code>sub_140001008</code> をダブルクリックして<code>sub_140001008</code> 関数のアドレスにジャンプすると、コードの中で <code>__stdio_common_vfprintf</code> が呼び出されていることがわかります。</p>
+<p><img src="/media/MagicalWinDbgv2/client-binaryninja-006.png" alt="sub_140001008 関数のコード"></p>
+<p><code>__stdio_common_vfprintf</code> については詳細な情報がありませんが、名前から推測する限り、CRT ライブラリ関数で printf 関数と対応している vprintf 関数と関連がありそうです。</p>
+<br>
+<p>vprintf 関数：</p>
+<p><a href="https://learn.microsoft.com/ja-jp/cpp/c-runtime-library/vprintf-functions?view=msvc-170">https://learn.microsoft.com/ja-jp/cpp/c-runtime-library/vprintf-functions?view=msvc-170</a></p>
+<br>
+<p>また、実際にライブラリ関数 printf を含む C 言語のソースコードを Visual Studio でビルドすると <code>sub_140001008</code> 関数と類似の処理が呼び出されることを確認できます。</p>
+<p>このことからも、<code>sub_140001008</code> 関数は printf 関数であり、RCX に格納している文字列を出力する処理を行っている可能性が高いと判断できます。</p>
+<p>そこで、Binary Ninja 上で <code>sub_140001008</code> 関数を右クリックして [Rename Symbol] を選択し、関数名を printf に変更しておきます。</p>
+<p>これで、Binary Ninja の UI 上で <code>sub_140001008</code> 関数が printf に置き換えられ、逆アセンブル結果を解析しやすくなります。</p>
+<p><img src="/media/MagicalWinDbgv2/client-binaryninja-007.png" alt="関数のリネーム"></p>
+<p>このように、シンボルのないファイルの解析を行う場合には、ツール上で関数や変数のリネームを行っていくと解析がスムーズになります。</p>
+<h2 id="条件分岐のコードを読む">条件分岐のコードを読む</h2>
+<p>printf 関数のリネームを行ってコードが読みやすくなったところで、引き続き冒頭部分のコードを読み進めていきます。</p>
+<p>main 関数の冒頭から最初の条件分岐である 0x140001945 までのアセンブリコードは以下の通りです。</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-nasm"><span style="color:var(--astro-code-token-function)">main</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+<span style="color:var(--astro-code-token-keyword)">mov</span>     <span style="color:var(--astro-code-token-keyword)">qword</span> [<span style="color:var(--astro-code-token-constant)">rsp</span>+<span style="color:var(--astro-code-token-constant)">0x8</span> {__saved_rbx}], <span style="color:var(--astro-code-token-constant)">rbx</span>
+<span style="color:var(--astro-code-token-keyword)">push</span>    <span style="color:var(--astro-code-token-constant)">rdi</span> {__saved_rdi}
+<span style="color:var(--astro-code-token-keyword)">sub</span>     <span style="color:var(--astro-code-token-constant)">rsp</span>, <span style="color:var(--astro-code-token-constant)">0x80</span>
+<span style="color:var(--astro-code-token-keyword)">mov</span>     <span style="color:var(--astro-code-token-constant)">rax</span>, <span style="color:var(--astro-code-token-keyword)">qword</span> [<span style="color:var(--astro-code-token-keyword)">rel</span> __security_cookie]
+<span style="color:var(--astro-code-token-keyword)">xor</span>     <span style="color:var(--astro-code-token-constant)">rax</span>, <span style="color:var(--astro-code-token-constant)">rsp</span> {var_88}
+<span style="color:var(--astro-code-token-keyword)">mov</span>     <span style="color:var(--astro-code-token-keyword)">qword</span> [<span style="color:var(--astro-code-token-constant)">rsp</span>+<span style="color:var(--astro-code-token-constant)">0x70</span> {var_18}], <span style="color:var(--astro-code-token-constant)">rax</span>
+<span style="color:var(--astro-code-token-keyword)">xor</span>     <span style="color:var(--astro-code-token-constant)">eax</span>, <span style="color:var(--astro-code-token-constant)">eax</span>  {<span style="color:var(--astro-code-token-constant)">0x0</span>}
+<span style="color:var(--astro-code-token-keyword)">lea</span>     <span style="color:var(--astro-code-token-constant)">rcx</span>, [<span style="color:var(--astro-code-token-keyword)">rel</span> data_14000342c]
+<span style="color:var(--astro-code-token-keyword)">xorps</span>   <span style="color:var(--astro-code-token-constant)">xmm0</span>, <span style="color:var(--astro-code-token-constant)">xmm0</span>
+<span style="color:var(--astro-code-token-keyword)">mov</span>     <span style="color:var(--astro-code-token-keyword)">qword</span> [<span style="color:var(--astro-code-token-constant)">rsp</span>+<span style="color:var(--astro-code-token-constant)">0x60</span> {var_28}], <span style="color:var(--astro-code-token-constant)">rax</span>  {<span style="color:var(--astro-code-token-constant)">0x0</span>}
+<span style="color:var(--astro-code-token-keyword)">movups</span>  xmmword [<span style="color:var(--astro-code-token-constant)">rsp</span>+<span style="color:var(--astro-code-token-constant)">0x40</span> {var_48}], <span style="color:var(--astro-code-token-constant)">xmm0</span>
+<span style="color:var(--astro-code-token-keyword)">mov</span>     <span style="color:var(--astro-code-token-keyword)">dword</span> [<span style="color:var(--astro-code-token-constant)">rsp</span>+<span style="color:var(--astro-code-token-constant)">0x68</span> {var_20}], <span style="color:var(--astro-code-token-constant)">eax</span>  {<span style="color:var(--astro-code-token-constant)">0x0</span>}
+<span style="color:var(--astro-code-token-keyword)">movups</span>  xmmword [<span style="color:var(--astro-code-token-constant)">rsp</span>+<span style="color:var(--astro-code-token-constant)">0x50</span> {var_38}], <span style="color:var(--astro-code-token-constant)">xmm0</span>
+<span style="color:var(--astro-code-token-keyword)">mov</span>     <span style="color:var(--astro-code-token-keyword)">word</span> [<span style="color:var(--astro-code-token-constant)">rsp</span>+<span style="color:var(--astro-code-token-constant)">0x6c</span> {var_1c}], <span style="color:var(--astro-code-token-constant)">ax</span>  {<span style="color:var(--astro-code-token-constant)">0x0</span>}
+<span style="color:var(--astro-code-token-keyword)">mov</span>     <span style="color:var(--astro-code-token-keyword)">byte</span> [<span style="color:var(--astro-code-token-constant)">rsp</span>+<span style="color:var(--astro-code-token-constant)">0x6e</span> {var_1a}], <span style="color:var(--astro-code-token-constant)">al</span>  {<span style="color:var(--astro-code-token-constant)">0x0</span>}
+<span style="color:var(--astro-code-token-keyword)">call</span>    printf
+<span style="color:var(--astro-code-token-keyword)">lea</span>     <span style="color:var(--astro-code-token-constant)">rcx</span>, [<span style="color:var(--astro-code-token-keyword)">rel</span> data_140003430]  {"DoP -The dream of a pumpkin-\n\n"}
+<span style="color:var(--astro-code-token-keyword)">call</span>    printf
+{中略}
+<span style="color:var(--astro-code-token-keyword)">lea</span>     <span style="color:var(--astro-code-token-constant)">rcx</span>, [<span style="color:var(--astro-code-token-keyword)">rel</span> data_1400036e0]  {"<span style="color:var(--astro-code-token-function)">Password</span><span style="color:var(--astro-code-token-punctuation)">:</span> "}
+<span style="color:var(--astro-code-token-keyword)">call</span>    printf
+<span style="color:var(--astro-code-token-keyword)">xor</span>     <span style="color:var(--astro-code-token-constant)">ecx</span>, <span style="color:var(--astro-code-token-constant)">ecx</span>  {<span style="color:var(--astro-code-token-constant)">0x0</span>}
+<span style="color:var(--astro-code-token-keyword)">call</span>    <span style="color:var(--astro-code-token-keyword)">qword</span> [<span style="color:var(--astro-code-token-keyword)">rel</span> __acrt_iob_func]
+<span style="color:var(--astro-code-token-keyword)">mov</span>     <span style="color:var(--astro-code-token-constant)">edx</span>, <span style="color:var(--astro-code-token-constant)">0x2f</span>
+<span style="color:var(--astro-code-token-keyword)">lea</span>     <span style="color:var(--astro-code-token-constant)">rcx</span>, [<span style="color:var(--astro-code-token-constant)">rsp</span>+<span style="color:var(--astro-code-token-constant)">0x40</span> {var_48}]
+<span style="color:var(--astro-code-token-keyword)">mov</span>     <span style="color:var(--astro-code-token-constant)">r8</span>, <span style="color:var(--astro-code-token-constant)">rax</span>
+<span style="color:var(--astro-code-token-keyword)">call</span>    <span style="color:var(--astro-code-token-keyword)">qword</span> [<span style="color:var(--astro-code-token-keyword)">rel</span> fgets]
+<span style="color:var(--astro-code-token-keyword)">xor</span>     <span style="color:var(--astro-code-token-constant)">edi</span>, <span style="color:var(--astro-code-token-constant)">edi</span>  {<span style="color:var(--astro-code-token-constant)">0x0</span>}
+<span style="color:var(--astro-code-token-keyword)">test</span>    <span style="color:var(--astro-code-token-constant)">rax</span>, <span style="color:var(--astro-code-token-constant)">rax</span>
+<span style="color:var(--astro-code-token-keyword)">je</span>      <span style="color:var(--astro-code-token-constant)">0x140001a8b</span>
+</code></pre>
+<p>まず、前半の部分は関数のプロローグとプログラムのタイトルや ASCII アートを出力するだけの処理ですので無視できます。</p>
+<p>以降のコードで着目したいのは、0x140001919 の <code>lea     rcx, [rel data_1400036e0]  {"Password: "}</code> から、0x140001945 の <code>je      0x140001a8b</code> までの処理です。</p>
+<p>ここでは、<code>Password: </code> という文字列を出力した後に入力を待機し、fgets 関数で標準入力から 47(0x2f) バイト分の入力を受け取っていることがわかります。</p>
+<p>fgets で受け取った文字列は <code>lea     rcx, [rsp+0x40 {var_48}]</code> で RCX に格納したスタック領域のアドレスに書き込まれます。</p>
+<p>その後、fgets 関数の戻り値が格納される RAX レジスタを使用して以下の条件分岐が実装されています。</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-nasm"><span style="color:var(--astro-code-token-keyword)">test</span>    <span style="color:var(--astro-code-token-constant)">rax</span>, <span style="color:var(--astro-code-token-constant)">rax</span>
+<span style="color:var(--astro-code-token-keyword)">je</span>      <span style="color:var(--astro-code-token-constant)">0x140001a8b</span>
+</code></pre>
+<p>これは、if-else の条件分岐を持つコードをコンパイルすると頻繁に登場するアセンブリコードです。</p>
+<p>この 2 行のコードでは、RAX の値が 0 か否かを比較し、RAX が 0 の場合は je が指すアドレスにジャンプします。<sup><a href="#user-content-fn-2" id="user-content-fnref-2" data-footnote-ref="" aria-describedby="footnote-label">2</a></sup></p>
+<p>まず、test 命令は、2 つのオペランドの AND を取り、その結果でフラグレジスタを書き換える命令です。</p>
+<p><code>test    rax, rax</code> の命令を実行した場合、RAX が 0 であればフラグレジスタのゼロフラグ(ZF)が 1 になり、それ以外の場合は 0 になります。</p>
+<p>続く je はゼロフラグ(ZF) が 1 の場合に指定のアドレスにジャンプする命令なので、ここでは fgets 関数の戻り値が 0 の場合(= fgets 関数による入力値の受け取りに失敗した場合)に 0x140001a8b の命令を実行するという条件分岐が実装されていることになります。</p>
+<p>以上を踏まえた上で、Binary Ninja の Graph ビューを見てみます。</p>
+<p>この条件分岐で 0x140001a8b の命令にジャンプした場合、<code>Good Bye</code> という文字列が出力された後、exit 関数でプログラムが終了します。</p>
+<p><img src="/media/MagicalWinDbgv2/client-binaryninja-008.png" alt="main 関数最初の条件分岐"></p>
+<p>つまり、この条件分岐では fgets 関数による入力値の受け取りに成功したかどうかを確認し、失敗した場合にはプログラムを終了することがわかりました。</p>
+<p>プログラムの動作を解析する場合には、このように条件分岐とその前後の動作に着目し、どのような操作によってどのような処理が実行されるのかを調べていくことが 1 つの重要なポイントといえます。</p>
+<h2 id="ループ処理のコードを読む">ループ処理のコードを読む</h2>
+<p>続けて、fgets 関数で入力値の受け取りに成功した後の処理、つまり 0x14000194b 以降のコードを読んでいきます。</p>
+<p>Binary Ninja の Graph ビューは以下の通りです。</p>
+<p><img src="/media/MagicalWinDbgv2/client-binaryninja-009.png" alt="入力文字列の検証"></p>
+<p>まずはじめに、0x14000194b では <code>lea     rcx, [rsp+0x40 {var_48}]</code> により RCX レジスタに RSP+0x40 のアドレスを格納しています。</p>
+<p>すでに確認した通り、SP+0x40 のアドレスが指すスタック領域には fgets 関数で受け取った入力値が格納されています。</p>
+<p>そのため、ローカル変数 var_48 を inputText などの名前に変更しておくと解析がスムーズになると思います。</p>
+<p>続く命令では、この関数内で最初のループ処理が実行されています。</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-nasm">14000194b  <span style="color:var(--astro-code-token-keyword)">lea</span>     <span style="color:var(--astro-code-token-constant)">rcx</span>, [<span style="color:var(--astro-code-token-constant)">rsp</span>+<span style="color:var(--astro-code-token-constant)">0x40</span> {inputText}]
+<span style="color:var(--astro-code-token-constant)">140001950</span>  <span style="color:var(--astro-code-token-keyword)">or</span>      <span style="color:var(--astro-code-token-constant)">rax</span>, <span style="color:var(--astro-code-token-constant)">0xffffffffffffffff</span>
+
+// 以下、ループ処理
+<span style="color:var(--astro-code-token-constant)">140001954</span>  <span style="color:var(--astro-code-token-keyword)">inc</span>     <span style="color:var(--astro-code-token-constant)">rax</span>
+<span style="color:var(--astro-code-token-constant)">140001957</span>  <span style="color:var(--astro-code-token-keyword)">cmp</span>     <span style="color:var(--astro-code-token-keyword)">byte</span> [<span style="color:var(--astro-code-token-constant)">rcx</span>+<span style="color:var(--astro-code-token-constant)">rax</span>], <span style="color:var(--astro-code-token-constant)">dil</span> {inputText}
+14000195b  <span style="color:var(--astro-code-token-keyword)">jne</span>     <span style="color:var(--astro-code-token-constant)">0x140001954</span>
+</code></pre>
+<p>このアセンブリコードは少々トリッキーに思えるかもしれませんが、この中では以下のようなループ処理が行われています。</p>
+<ol>
+<li>はじめに、RCX に 0 を格納します。(RAX を OR 演算で 0xffffffffffffffff に置き換えてから 1 回インクリメントすることで、ループ処理開始時の RCX レジスタに格納される値が 0 になります)</li>
+<li>次に、cmp 命令で <code>RCX+RAX</code>、つまり inputText[i] の値が dil の値(ここでは NULL) と一致するかどうかを比較します。</li>
+<li>inputText[i] の値が dil の値と一致しない場合は、0x140001954 の処理にジャンプして RAX レジスタの値をインクリメントします。</li>
+</ol>
+<p>このループ処理では、inputText[i] の値が NULL 文字になるまで RAX をインクリメントし続ける処理を行っています。</p>
+<p>つまり、このループ処理が終わった後には、「fgets 関数で受け取った入力値のサイズ + 1」分の値が RAX に格納されることになります。</p>
+<p>ここまで読めたところで、以降の処理と合わせてもう一度ループ処理を含むアセンブリコードを見てみましょう。</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-nasm">14000194b  <span style="color:var(--astro-code-token-keyword)">lea</span>     <span style="color:var(--astro-code-token-constant)">rcx</span>, [<span style="color:var(--astro-code-token-constant)">rsp</span>+<span style="color:var(--astro-code-token-constant)">0x40</span> {inputText}]
+<span style="color:var(--astro-code-token-constant)">140001950</span>  <span style="color:var(--astro-code-token-keyword)">or</span>      <span style="color:var(--astro-code-token-constant)">rax</span>, <span style="color:var(--astro-code-token-constant)">0xffffffffffffffff</span>
+
+// ループ処理の開始
+<span style="color:var(--astro-code-token-constant)">140001954</span>  <span style="color:var(--astro-code-token-keyword)">inc</span>     <span style="color:var(--astro-code-token-constant)">rax</span>
+<span style="color:var(--astro-code-token-constant)">140001957</span>  <span style="color:var(--astro-code-token-keyword)">cmp</span>     <span style="color:var(--astro-code-token-keyword)">byte</span> [<span style="color:var(--astro-code-token-constant)">rcx</span>+<span style="color:var(--astro-code-token-constant)">rax</span>], <span style="color:var(--astro-code-token-constant)">dil</span> {inputText}
+14000195b  <span style="color:var(--astro-code-token-keyword)">jne</span>     <span style="color:var(--astro-code-token-constant)">0x140001954</span>
+
+// ループ処理が終了した際、<span style="color:var(--astro-code-token-constant)">RAX</span> には「fgets 関数で受け取った入力値のサイズ + <span style="color:var(--astro-code-token-constant)">1</span>」分の値が格納されている
+<span style="color:var(--astro-code-token-constant)">14000195d</span>  <span style="color:var(--astro-code-token-keyword)">dec</span>     <span style="color:var(--astro-code-token-constant)">rax</span>
+<span style="color:var(--astro-code-token-constant)">140001960</span>  <span style="color:var(--astro-code-token-keyword)">cmp</span>     <span style="color:var(--astro-code-token-constant)">rax</span>, <span style="color:var(--astro-code-token-constant)">0x2f</span>
+<span style="color:var(--astro-code-token-constant)">140001964</span>  <span style="color:var(--astro-code-token-keyword)">jae</span>     <span style="color:var(--astro-code-token-constant)">0x140001aa0</span>
+
+14000196a  <span style="color:var(--astro-code-token-keyword)">mov</span>     <span style="color:var(--astro-code-token-keyword)">byte</span> [<span style="color:var(--astro-code-token-constant)">rsp</span>+<span style="color:var(--astro-code-token-constant)">rax</span>+<span style="color:var(--astro-code-token-constant)">0x40</span> {inputText}], <span style="color:var(--astro-code-token-constant)">dil</span>  {<span style="color:var(--astro-code-token-constant)">0x0</span>}
+</code></pre>
+<p>0x140001954 から 0x14000195b にかけての処理が「fgets 関数で受け取った入力値のサイズ + 1」分の値になるまで RAX をインクリメントし続ける処理であることが理解できれば、この一連の処理が以下のようなシンプルなコードで表現できることも理解できると思います。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">inputText[<span style="color:var(--astro-code-token-function)">strlen</span>(inputText) <span style="color:var(--astro-code-token-keyword)">-</span> <span style="color:var(--astro-code-token-constant)">1</span>] <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+</code></pre>
+<p>このコードでは、fgets 関数で受け取った入力値の最後の 1 バイトを NULL 文字に置き換えています。</p>
+<p>つまり、ここでは、fgets 関数で受け取った入力値から改行文字を削除していることがわかります。</p>
+<p>ちなみに、Binary Ninja の解析モードをデコンパイル(Pseudo C)に変更すると、この一連のコードは以下のようなループを含む疑似コードに置き換えられました。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"> <span style="color:var(--astro-code-token-keyword)">do</span>
+ {
+     i <span style="color:var(--astro-code-token-keyword)">=</span> (i <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">1</span>);
+ } <span style="color:var(--astro-code-token-keyword)">while</span> (<span style="color:var(--astro-code-token-keyword)">*</span>(<span style="color:var(--astro-code-token-keyword)">uint8_t*</span>)(<span style="color:var(--astro-code-token-keyword)">&amp;</span>inputText <span style="color:var(--astro-code-token-keyword)">+</span> i) <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">0</span>);
+ <span style="color:var(--astro-code-token-keyword)">if</span> ((i <span style="color:var(--astro-code-token-keyword)">-</span> <span style="color:var(--astro-code-token-constant)">1</span>) <span style="color:var(--astro-code-token-keyword)">&gt;=</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">2f</span>)
+ {
+     <span style="color:var(--astro-code-token-function)">_lockexit()</span>;
+     <span style="color:var(--astro-code-token-function)">breakpoint()</span>;
+ }
+ <span style="color:var(--astro-code-token-keyword)">*</span>(<span style="color:var(--astro-code-token-keyword)">uint8_t*</span>)(<span style="color:var(--astro-code-token-keyword)">&amp;</span>inputText <span style="color:var(--astro-code-token-keyword)">+</span> (i <span style="color:var(--astro-code-token-keyword)">-</span> <span style="color:var(--astro-code-token-constant)">1</span>)) <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+</code></pre>
+<p>なお、同様の構造はこの直後に実行される 0x14000196a から 0x140001985 までのコードにも存在していることがわかります。</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-nasm">14000196a  <span style="color:var(--astro-code-token-keyword)">mov</span>     <span style="color:var(--astro-code-token-keyword)">byte</span> [<span style="color:var(--astro-code-token-constant)">rsp</span>+<span style="color:var(--astro-code-token-constant)">rax</span>+<span style="color:var(--astro-code-token-constant)">0x40</span> {inputText}], <span style="color:var(--astro-code-token-constant)">dil</span>  {<span style="color:var(--astro-code-token-constant)">0x0</span>}
+14000196f  <span style="color:var(--astro-code-token-keyword)">lea</span>     <span style="color:var(--astro-code-token-constant)">rcx</span>, [<span style="color:var(--astro-code-token-constant)">rsp</span>+<span style="color:var(--astro-code-token-constant)">0x40</span> {inputText}]
+<span style="color:var(--astro-code-token-constant)">140001974</span>  <span style="color:var(--astro-code-token-keyword)">or</span>      <span style="color:var(--astro-code-token-constant)">rax</span>, <span style="color:var(--astro-code-token-constant)">0xffffffffffffffff</span>
+
+<span style="color:var(--astro-code-token-constant)">140001978</span>  <span style="color:var(--astro-code-token-keyword)">inc</span>     <span style="color:var(--astro-code-token-constant)">rax</span>
+14000197b  <span style="color:var(--astro-code-token-keyword)">cmp</span>     <span style="color:var(--astro-code-token-keyword)">byte</span> [<span style="color:var(--astro-code-token-constant)">rcx</span>+<span style="color:var(--astro-code-token-constant)">rax</span>], <span style="color:var(--astro-code-token-constant)">dil</span> {inputText}
+14000197f  <span style="color:var(--astro-code-token-keyword)">jne</span>     <span style="color:var(--astro-code-token-constant)">0x140001978</span>
+
+<span style="color:var(--astro-code-token-constant)">140001981</span>  <span style="color:var(--astro-code-token-keyword)">cmp</span>     <span style="color:var(--astro-code-token-constant)">rax</span>, <span style="color:var(--astro-code-token-constant)">0x2d</span>
+<span style="color:var(--astro-code-token-constant)">140001985</span>  <span style="color:var(--astro-code-token-keyword)">jne</span>     <span style="color:var(--astro-code-token-constant)">0x140001a76</span>
+
+14000198b  <span style="color:var(--astro-code-token-keyword)">lea</span>     <span style="color:var(--astro-code-token-constant)">rcx</span>, [<span style="color:var(--astro-code-token-constant)">rsp</span>+<span style="color:var(--astro-code-token-constant)">0x40</span> {inputText}]
+<span style="color:var(--astro-code-token-constant)">140001990</span>  <span style="color:var(--astro-code-token-keyword)">call</span>    sub_140001360
+</code></pre>
+<p>0x14000196a から 0x14000197f までのループ処理では、先ほどと同じく fgets 関数で受け取った文字列の長さをカウントしています。</p>
+<p>そして、0x140001981 からのコードでは、受け取った文字列の長さが 45(0x2d) 文字であるかを確認し、条件分岐を行っています。</p>
+<h2 id="入力文字列の検証を行う">入力文字列の検証を行う</h2>
+<p>入力文字列の長さが 45 文字の場合、RCX レジスタに格納した入力文字を引数として <code>sub_140001360</code> 関数を呼び出します。</p>
+<p>Binary Ninja の Graph ビューで前後のコードを参照すると、<code>sub_140001360</code> 関数の戻り値が格納される RAX レジスタの値を <code>test    eax, eax</code> で検証し、RAX に 0 が格納されている場合には <code>Password is Correct</code> という文字列を出力することがわかります。</p>
+<p><img src="/media/MagicalWinDbgv2/client-binaryninja-010.png" alt="パスワードの検証"></p>
+<p>つまり、<code>sub_140001360</code> 関数は fgets 関数で受け取った入力文字列(パスワード)を検証し、正しいパスワードの場合には 0 を返す関数であると予想できます。</p>
+<p>そこで、<code>sub_140001360</code> 関数を checkPassword 関数にリネームし、さらに詳細な解析を行うことにします。</p>
+<p>Binary Ninja の Graph ビューで <code>sub_140001360</code> 関数(checkPassword 関数)をダブルクリックすると、対象の関数のコードを参照することができます。</p>
+<p>checkPassword 関数の全体像を Graph ビューで参照すると、処理が複雑に分岐しており、一見して解析が容易ではなさそうな印象を受けます。</p>
+<p><img src="/media/MagicalWinDbgv2/client-binaryninja-011.png" alt="checkPassword 関数の Graph ビュー"></p>
+<p>もちろんこの一見複雑なコードについても、逆アセンブル結果やデコンパイルした疑似コードの解析に慣れている場合には、静的解析のみで詳細な動作を容易に解析できます。</p>
+<p>しかし、checkPassword 関数についてはより解析をスムーズに行うため、4 章でデバッガを使用して動的解析を行うことにします。</p>
+<p>そのため、この章では一旦 checkPassword 関数の解析は飛ばして、引き続き main 関数の静的解析を続けていくことにします。</p>
+<h2 id="カーネルドライバのロードを行う">カーネルドライバのロードを行う</h2>
+<p>checkPassword 関数で入力文字列の検証に成功した場合、DoPClient は <code>Password is Correct</code> と <code>Clear Stage1</code> という文字列を順に出力します。</p>
+<p>このことから、1 つ目の Flag は checkPassword 関数の検証を突破できる正しいパスワードであると考えられます。</p>
+<p>checkPassword 関数の解析と Flag の特定は 4 章で行います。</p>
+<p>checkPassword 関数によるパスワードの検証に成功した後のコードを参照すると、0x1400019b5 で <code>sub_140001148</code> 関数を実行した後、戻り値が格納されている RAX レジスタの値を検証して条件分岐を行っていることがわかります。</p>
+<p><img src="/media/MagicalWinDbgv2/client-binaryninja-012.png" alt="パスワードの検証後の処理"></p>
+<p><code>sub_140001148</code> 関数の戻り値が NULL ではない場合の分岐では <code>Driver loaded</code> という文字列が出力され、もう一方の分岐では <code>Driver load failed</code> が出力された後にプログラムが終了するようです。</p>
+<p>ここから、<code>sub_140001148</code> 関数はカーネルドライバをシステムにロードする関数であり、ドライバのロードに成功すると戻り値として NULL 以外の値が返却される可能性が高いと推測できます。</p>
+<p>そのため、<code>sub_140001148</code> 関数を loadDriver などの名前に変更しておきます。</p>
+<p>loadDriver 関数の詳しい実装については DoPClient と DoPDriver を解析して Flag を取得する上では把握する必要はあまりありませんが、Binary Ninja のデコンパイル結果を参照して簡単に参照しておくことにします。</p>
+<p>以下は、loadDriver 関数のデコンパイル結果の抜粋です。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">SC_HANDLE <span style="color:var(--astro-code-token-function)">loadDriver</span>()
+
+{
+    <span style="color:var(--astro-code-token-keyword)">void</span> var_4a8;
+    <span style="color:var(--astro-code-token-keyword)">int64_t</span> rax_1 <span style="color:var(--astro-code-token-keyword)">=</span> (__security_cookie <span style="color:var(--astro-code-token-keyword)">^</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>var_4a8);
+    SC_HANDLE rax_2 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">OpenSCManagerW(nullptr</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> nullptr</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">2</span><span style="color:var(--astro-code-token-function)">)</span>;
+    
+<span style="color:var(--astro-code-token-comment)">    /* 中略 */</span>
+
+    <span style="color:var(--astro-code-token-keyword)">void</span> var_438;
+    <span style="color:var(--astro-code-token-keyword)">uint32_t</span> rax_4;
+    <span style="color:var(--astro-code-token-keyword)">int64_t</span> rdx_2;
+    rax_4 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">GetModuleFileNameA(nullptr</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">var_438</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">104</span><span style="color:var(--astro-code-token-function)">)</span>;
+    
+<span style="color:var(--astro-code-token-comment)">    /* 中略 */</span>
+
+    <span style="color:var(--astro-code-token-keyword)">char*</span> rax_5 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">strrchr(</span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">var_438</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">5c</span><span style="color:var(--astro-code-token-function)">)</span>;
+    
+<span style="color:var(--astro-code-token-comment)">    /* 中略 */</span>
+
+    <span style="color:var(--astro-code-token-keyword)">enum</span> ENUM_SERVICE_TYPE var_488 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">40003390</span>;
+    <span style="color:var(--astro-code-token-keyword)">void</span> lpBinaryPathName;
+    <span style="color:var(--astro-code-token-function)">sub_14000105c(</span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">lpBinaryPathName</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">208</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-constant)">%s</span><span style="color:var(--astro-code-token-string-expression)">\%s"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">var_438)</span>;
+    SC_HANDLE hSCObject <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">OpenServiceA(rax_2</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-string-expression)">"DoPDriver"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">f003f</span><span style="color:var(--astro-code-token-function)">)</span>;
+    
+<span style="color:var(--astro-code-token-comment)">    /* 中略 */</span>
+
+    PSTR var_468;
+    <span style="color:var(--astro-code-token-function)">__builtin_memset(</span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">var_468</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">28</span><span style="color:var(--astro-code-token-function)">)</span>;
+    
+    <span style="color:var(--astro-code-token-keyword)">uint32_t*</span> lpdwTagId;
+    PSTR lpDependencies;
+    PSTR lpServiceStartName;
+    PSTR lpPassword;
+    SC_HANDLE rax_6 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">CreateServiceA(rax_2</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-string-expression)">"DoPDriver"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-string-expression)">"DoPDriver"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">10030</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> SERVICE_KERNEL_DRIVER</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> SERVICE_DEMAND_START</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> SERVICE_ERROR_IGNORE</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">lpBinaryPathName</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> var_468</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> lpdwTagId</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> lpDependencies</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> lpServiceStartName</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> lpPassword)</span>;
+    
+<span style="color:var(--astro-code-token-comment)">    /* 中略 */</span>
+    
+    BOOL rax_8;
+    <span style="color:var(--astro-code-token-keyword)">int64_t</span> rdx_4;
+    rax_8 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">StartServiceW(rax_6</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> nullptr)</span>;
+    <span style="color:var(--astro-code-token-keyword)">if</span> (rax_8 <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">0</span>)
+    {
+        <span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-string-expression)">"Service started successfully\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> rdx_4)</span>;
+        <span style="color:var(--astro-code-token-function)">CloseServiceHandle(rax_2)</span>;
+        <span style="color:var(--astro-code-token-function)">__security_check_cookie((rax_1 </span><span style="color:var(--astro-code-token-keyword)">^</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">var_4a8))</span>;
+        <span style="color:var(--astro-code-token-keyword)">return</span> rax_6;
+    }
+    <span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-string-expression)">"StartService failed (</span><span style="color:var(--astro-code-token-constant)">%d</span><span style="color:var(--astro-code-token-string-expression)">)\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> ((</span><span style="color:var(--astro-code-token-keyword)">uint64_t</span><span style="color:var(--astro-code-token-function)">)GetLastError()))</span>;
+    
+<span style="color:var(--astro-code-token-comment)">    /* 中略 */</span>
+
+}
+</code></pre>
+<p>いくつか詳細が不明な関数がありますが、OpenSCManager 関数 <sup><a href="#user-content-fn-3" id="user-content-fnref-3" data-footnote-ref="" aria-describedby="footnote-label">3</a></sup> でサービスコントロールマネージャデータベースへのハンドル(<code>SC_HANDLE rax_2</code>)を取得し、OpenService 関数 <sup><a href="#user-content-fn-4" id="user-content-fnref-4" data-footnote-ref="" aria-describedby="footnote-label">4</a></sup>、CreateService 関数 <sup><a href="#user-content-fn-5" id="user-content-fnref-5" data-footnote-ref="" aria-describedby="footnote-label">5</a></sup> で DoPDriver というサービスを登録しているようです。</p>
+<p>Windows システムにカーネルドライバをロードする場合は、ユーザモードのサービスと同じく CreateService API を利用する <sup><a href="#user-content-fn-6" id="user-content-fnref-6" data-footnote-ref="" aria-describedby="footnote-label">6</a></sup> ため、この関数では恐らく DoPDriver.sys ファイルを DoPDriver サービスとして登録していると思われます。</p>
+<p>カーネルドライバの実装やロードに関する詳しい内容は、「Windows Kernel Programming, Second Edition」<sup><a href="#user-content-fn-6" id="user-content-fnref-6-2" data-footnote-ref="" aria-describedby="footnote-label">6</a></sup> などの書籍が参考になります。</p>
+<p>CreateService 関数の戻り値として取得した登録したサービスのハンドル(<code>SC_HANDLE rax_6</code>)は、StartServiceW 関数 <sup><a href="#user-content-fn-7" id="user-content-fnref-7" data-footnote-ref="" aria-describedby="footnote-label">7</a></sup> の引数として与えられ、DoPDriver サービスの起動に成功した場合には、サービスのハンドルが戻り値として返却されることがわかります。</p>
+<h2 id="ドライバオブジェクトにアクセスする">ドライバオブジェクトにアクセスする</h2>
+<p>以下は DoPDriver のロードに成功した後に実行されるコードです。</p>
+<p><img src="/media/MagicalWinDbgv2/client-binaryninja-013.png" alt="ドライバロード後の処理"></p>
+<p>0x140001a06 では、<code>\\\\.\\DoPDriver</code> というパスや、その他いくつかの値を引数として CreateFileW 関数 <sup><a href="#user-content-fn-8" id="user-content-fnref-8" data-footnote-ref="" aria-describedby="footnote-label">8</a></sup> を実行しています。</p>
+<p>CreateFileW 関数は以下の値を引数として受け取り、指定されたファイルやデバイスなどのハンドルを戻り値として返します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">HANDLE <span style="color:var(--astro-code-token-function)">CreateFileW</span>(
+  [in]           LPCWSTR               lpFileName<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in]           DWORD                 dwDesiredAccess<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in]           DWORD                 dwShareMode<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in<span style="color:var(--astro-code-token-punctuation)">,</span> optional] LPSECURITY_ATTRIBUTES lpSecurityAttributes<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in]           DWORD                 dwCreationDisposition<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in]           DWORD                 dwFlagsAndAttributes<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in<span style="color:var(--astro-code-token-punctuation)">,</span> optional] HANDLE                hTemplateFile
+);
+</code></pre>
+<p>Windows のユーザモードプロセスはカーネルドライバのデバイスオブジェクトに直接アクセスすることができません。</p>
+<p>そのため、ユーザモードで動作するアプリケーションからカーネルドライバにアクセスできるようにする必要がある場合、カーネルドライバは <code>\GLOBAL\??</code> ディレクトリ内にシンボリックリンクを作成し、<code>\Device</code> ディレクトリ内のデバイスオブジェクトの名前とリンクさせます。<sup><a href="#user-content-fn-9" id="user-content-fnref-9" data-footnote-ref="" aria-describedby="footnote-label">9</a></sup></p>
+<p>カーネルドライバがドライバオブジェクトのシンボリックリンクを <code>\GLOBAL\??</code> ディレクトリ内に登録していることは、WinObj などのツールで確認することが可能です。</p>
+<p><img src="/media/MagicalWinDbgv2/winobj-view-001.png" alt="DoPDriver オブジェクトのシンボリックリンク"></p>
+<p>ユーザモードプログラムでは、このシンボリックリンクと CreateFileW 関数を利用してドライバオブジェクトへのハンドルを取得することでカーネルドライバへのアクセスが可能になります。</p>
+<p>CreateFileW 関数でデバイスオブジェクトに対するシンボリックリンクを指定する場合には、I/O マネージャがカレントフォルダ内の DoPDriver というファイルだと誤認しないように、<code>\\\\.\\DoPDriver</code> のように先頭に <code>\\\\.\\</code> を付与する必要があります。<sup><a href="#user-content-fn-10" id="user-content-fnref-10" data-footnote-ref="" aria-describedby="footnote-label">10</a></sup></p>
+<p>CreateFileW 関数により DoPDriver のハンドルを取得した後に実行されるコードは以下です。</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-nasm"><span style="color:var(--astro-code-token-keyword)">call</span>    <span style="color:var(--astro-code-token-keyword)">qword</span> [<span style="color:var(--astro-code-token-keyword)">rel</span> CreateFileW]
+<span style="color:var(--astro-code-token-keyword)">mov</span>     <span style="color:var(--astro-code-token-constant)">rdi</span>, <span style="color:var(--astro-code-token-constant)">rax</span>
+<span style="color:var(--astro-code-token-keyword)">cmp</span>     <span style="color:var(--astro-code-token-constant)">rax</span>, <span style="color:var(--astro-code-token-constant)">0xffffffffffffffff</span>
+<span style="color:var(--astro-code-token-keyword)">je</span>      <span style="color:var(--astro-code-token-constant)">0x140001a28</span>
+
+<span style="color:var(--astro-code-token-keyword)">lea</span>     <span style="color:var(--astro-code-token-constant)">rcx</span>, [<span style="color:var(--astro-code-token-keyword)">rel</span> data_140003760]  {"Please input key to close.\n"}
+<span style="color:var(--astro-code-token-keyword)">call</span>    printf
+<span style="color:var(--astro-code-token-keyword)">call</span>    _getch
+
+<span style="color:var(--astro-code-token-keyword)">mov</span>     <span style="color:var(--astro-code-token-constant)">rcx</span>, <span style="color:var(--astro-code-token-constant)">rdi</span>
+<span style="color:var(--astro-code-token-keyword)">call</span>    <span style="color:var(--astro-code-token-keyword)">qword</span> [<span style="color:var(--astro-code-token-keyword)">rel</span> CloseHandle]
+
+{省略}
+</code></pre>
+<p>ここで、プログラムは <code>Please input key to close</code> という文字列を出力した後、ユーザの入力を待機するようです。</p>
+<p>そして、getch 関数で任意の入力を受け取ると、取得したハンドルをクローズした後、ロードしたカーネルドライバの削除を行い、プログラムの実行を終了します。</p>
+<p>CreateFileW 関数で取得したデバイスオブジェクトについてはその後使用していないため、2 つ目の Flag を取得するには DoPDriver を解析する必要がありそうです。</p>
+<p>DoPDriver の解析は 5 章と 6 章で扱います。</p>
+<h2 id="3-章のまとめ">3 章のまとめ</h2>
+<p>3 章では、ユーザモードプログラムである DoPClient の静的解析を行いました。</p>
+<p>Binary Ninja を使用してプログラムを逆アセンブルした結果から、DoPClient は以下のような動作を行うことを確認しました。</p>
+<ol>
+<li>fgets 関数で標準入力からパスワードの文字列を受け取ります。</li>
+<li>入力された文字列が 45 文字か検証します。</li>
+<li>入力されたパスワードの文字列を checkPassword 関数(<code>sub_140001360</code>) で検証します。このとき、checkPassword 関数による検証をパスする正しいパスワードが 1 つ目の Flag になりそうです。</li>
+<li>正しいパスワードが入力された場合、DoPDriver.sys をカーネルドライバとしてシステムにロードします。</li>
+<li>DoPDriver のドライバオブジェクトのハンドルを CreateFileW 関数で取得します。</li>
+<li>ユーザからの任意の入力を待機し、プログラムを終了します。</li>
+</ol>
+<p>4 章では、WinDbg を使用して動的解析で checkPassword 関数の挙動を解析し、1 つ目の Flag となる正しいパスワードを特定していきます。</p>
+<h2 id="各章へのリンク">各章へのリンク</h2>
+<ul>
+<li><a href="/magical-windbg-vol2-00">まえがき</a></li>
+<li><a href="/magical-windbg-vol2-01">1 章 環境構築</a></li>
+<li><a href="/magical-windbg-vol2-02">2 章 DoPClient と DoPDriver の表層解析</a></li>
+<li><a href="/magical-windbg-vol2-03">3 章 DoPClient の静的解析を行う</a></li>
+<li><a href="/magical-windbg-vol2-04">4 章 DoPClient を動的解析する</a></li>
+<li><a href="/magical-windbg-vol2-05">5 章 DoPDriver の静的解析を行う</a></li>
+<li><a href="/magical-windbg-vol2-06">6 章 DoPDriver を動的解析する</a></li>
+</ul>
+<section data-footnotes="" class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2>
+<ol>
+<li id="user-content-fn-1">
+<p>実践バイナリ解析 バイナリ計装、解析、逆アセンブリのためのLinuxツールの作り方(Dennis Andriesse 著 / 株式会社クイープ,遠藤美代子 訳 / KADOKAWA / 2022 年) <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-2">
+<p>詳解セキュリティコンテスト CTF で学ぶ脆弱性攻略の技術 P.375 (梅内 翼, 清水 祐太郎, 藤原 裕大, 前田 優人, 米内 貴志, 渡部 裕 著 / マイナビ出版 / 2021 年) <a href="#user-content-fnref-2" data-footnote-backref="" aria-label="Back to reference 2" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-3">
+<p>OpenSCManagerW 関数 <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/winsvc/nf-winsvc-openscmanagerw">https://learn.microsoft.com/ja-jp/windows/win32/api/winsvc/nf-winsvc-openscmanagerw</a> <a href="#user-content-fnref-3" data-footnote-backref="" aria-label="Back to reference 3" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-4">
+<p>OpenServiceA 関数 <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/winsvc/nf-winsvc-openservicea">https://learn.microsoft.com/ja-jp/windows/win32/api/winsvc/nf-winsvc-openservicea</a> <a href="#user-content-fnref-4" data-footnote-backref="" aria-label="Back to reference 4" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-5">
+<p>CreateServiceA 関数 <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/winsvc/nf-winsvc-createservicea">https://learn.microsoft.com/ja-jp/windows/win32/api/winsvc/nf-winsvc-createservicea</a> <a href="#user-content-fnref-5" data-footnote-backref="" aria-label="Back to reference 5" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-6">
+<p>Windows Kernel Programming, Second Edition P.27 (Pavel Yosifovich 著 / Independently published / 2023 年) <a href="#user-content-fnref-6" data-footnote-backref="" aria-label="Back to reference 6" class="data-footnote-backref">↩</a> <a href="#user-content-fnref-6-2" data-footnote-backref="" aria-label="Back to reference 6-2" class="data-footnote-backref">↩<sup>2</sup></a></p>
+</li>
+<li id="user-content-fn-7">
+<p>StartServiceW 関数 <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/winsvc/nf-winsvc-startservicew">https://learn.microsoft.com/ja-jp/windows/win32/api/winsvc/nf-winsvc-startservicew</a> <a href="#user-content-fnref-7" data-footnote-backref="" aria-label="Back to reference 7" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-8">
+<p>CreateFileW 関数 <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/fileapi/nf-fileapi-createfilew">https://learn.microsoft.com/ja-jp/windows/win32/api/fileapi/nf-fileapi-createfilew</a> <a href="#user-content-fnref-8" data-footnote-backref="" aria-label="Back to reference 8" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-9">
+<p>インサイド Windows 第 7 版 上 P.558 (Pavel Yosifovich, Alex Ionescu, Mark E. Russinovich, David A. Solomon 著 / 山内 和朗 訳 / 日系 BP 社 / 2018 年) <a href="#user-content-fnref-9" data-footnote-backref="" aria-label="Back to reference 9" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-10">
+<p>Windows Kernel Programming, Second Edition P.52 (Pavel Yosifovich 著 / Independently published / 2023 年) <a href="#user-content-fnref-10" data-footnote-backref="" aria-label="Back to reference 10" class="data-footnote-backref">↩</a></p>
+</li>
+</ol>
+</section>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="magical-windbg-vol2-03" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

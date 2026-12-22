@@ -1,0 +1,500 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Magical WinDbg VOL.2【5 章 DoPDriver の静的解析を行う】 | かえるのひみつきち</title><meta name="description" content="技術書典 16 で頒布した Magical WinDbg 2 - CTF で学ぶユーザモード &amp; カーネルデバッギング - の WEB 版です。"><link rel="canonical" href="https://kashiwaba-yuki.com/magical-windbg-vol2-05/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/magical-windbg-vol2-05/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Magical WinDbg VOL.2【5 章 DoPDriver の静的解析を行う】 | かえるのひみつきち"><meta property="og:description" content="技術書典 16 で頒布した Magical WinDbg 2 - CTF で学ぶユーザモード &amp; カーネルデバッギング - の WEB 版です。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/magical-windbg-vol2-05/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/magical-windbg-vol2.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>Magical WinDbg VOL.2【5 章 DoPDriver の静的解析を行う】</h1><time datetime="2024-05-26T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2024.05.26</time><div class="chips"><a href="/tag/magical-win-dbg/">Magical WinDbg</a><a href="/tag/windows/">Windows</a><a href="/tag/win-dbg/">WinDbg</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#もくじ">もくじ</a><a href="#driverentry-関数を特定する">DriverEntry 関数を特定する</a><a href="#driverentry-関数を解析する">DriverEntry 関数を解析する</a><a href="#ディスパッチルーチンのコールバック関数を解析する">ディスパッチルーチンのコールバック関数を解析する</a><a href="#irp_mj_create-のコールバック関数を解析する">IRP_MJ_CREATE のコールバック関数を解析する</a><a href="#irp_mj_close-のコールバック関数を解析する">IRP_MJ_CLOSE のコールバック関数を解析する</a><a href="#pssetcreateprocessnotifyroutine-で登録したコールバック関数を解析する">PsSetCreateProcessNotifyRoutine で登録したコールバック関数を解析する</a><a href="#イメージファイル名の検証を行う関数を解析する">イメージファイル名の検証を行う関数を解析する</a><a href="#本章のまとめ">本章のまとめ</a><a href="#各章へのリンク">各章へのリンク</a><a href="#footnote-label">Footnotes</a></details><div class="prose"><p>3 章と 4 章では、DoPClient の解析を行い、パスワード(1 つ目の Flag)を特定しました。</p>
+<p>3 章で確認した通り、DoPClient に正しいパスワードを入力すると、プログラムは <code>Password is Correct</code> と <code>Clear Stage1</code> という文字列を順に出力した後に、カーネルドライバ DoPDriver.sys をロードし、ドライバオブジェクトに対して CreateFileW 関数を使用することがわかっています。</p>
+<p>4 章と 5 章では、2 つ目の Flag を特定するために、カーネルドライバモジュール DoPDriver の解析を行います。</p>
+<!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#driverentry-%E9%96%A2%E6%95%B0%E3%82%92%E7%89%B9%E5%AE%9A%E3%81%99%E3%82%8B">DriverEntry 関数を特定する</a></li>
+<li><a href="#driverentry-%E9%96%A2%E6%95%B0%E3%82%92%E8%A7%A3%E6%9E%90%E3%81%99%E3%82%8B">DriverEntry 関数を解析する</a></li>
+<li><a href="#%E3%83%87%E3%82%A3%E3%82%B9%E3%83%91%E3%83%83%E3%83%81%E3%83%AB%E3%83%BC%E3%83%81%E3%83%B3%E3%81%AE%E3%82%B3%E3%83%BC%E3%83%AB%E3%83%90%E3%83%83%E3%82%AF%E9%96%A2%E6%95%B0%E3%82%92%E8%A7%A3%E6%9E%90%E3%81%99%E3%82%8B">ディスパッチルーチンのコールバック関数を解析する</a></li>
+<li><a href="#irp_mj_create-%E3%81%AE%E3%82%B3%E3%83%BC%E3%83%AB%E3%83%90%E3%83%83%E3%82%AF%E9%96%A2%E6%95%B0%E3%82%92%E8%A7%A3%E6%9E%90%E3%81%99%E3%82%8B"><code>IRP_MJ_CREATE</code> のコールバック関数を解析する</a></li>
+<li><a href="#irp_mj_close-%E3%81%AE%E3%82%B3%E3%83%BC%E3%83%AB%E3%83%90%E3%83%83%E3%82%AF%E9%96%A2%E6%95%B0%E3%82%92%E8%A7%A3%E6%9E%90%E3%81%99%E3%82%8B"><code>IRP_MJ_CLOSE</code> のコールバック関数を解析する</a></li>
+<li><a href="#pssetcreateprocessnotifyroutine-%E3%81%A7%E7%99%BB%E9%8C%B2%E3%81%97%E3%81%9F%E3%82%B3%E3%83%BC%E3%83%AB%E3%83%90%E3%83%83%E3%82%AF%E9%96%A2%E6%95%B0%E3%82%92%E8%A7%A3%E6%9E%90%E3%81%99%E3%82%8B">PsSetCreateProcessNotifyRoutine で登録したコールバック関数を解析する</a></li>
+<li><a href="#%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E5%90%8D%E3%81%AE%E6%A4%9C%E8%A8%BC%E3%82%92%E8%A1%8C%E3%81%86%E9%96%A2%E6%95%B0%E3%82%92%E8%A7%A3%E6%9E%90%E3%81%99%E3%82%8B">イメージファイル名の検証を行う関数を解析する</a></li>
+<li><a href="#%E6%9C%AC%E7%AB%A0%E3%81%AE%E3%81%BE%E3%81%A8%E3%82%81">本章のまとめ</a></li>
+<li><a href="#%E5%90%84%E7%AB%A0%E3%81%B8%E3%81%AE%E3%83%AA%E3%83%B3%E3%82%AF">各章へのリンク</a></li>
+</ul>
+<h2 id="driverentry-関数を特定する">DriverEntry 関数を特定する</h2>
+<p>2 章で確認した通り、Windows のカーネルドライバモジュールである DoPDriver.sys ファイルも、ユーザモードプログラムと同じく PE ファイルフォーマットのファイルとしてビルドされています。</p>
+<p>そのため、DoPDriver.sys ファイルについても、DoPClient.exe ファイルと同じく Binary Ninja などの解析ツールを使用して静的解析を行うことができます。</p>
+<p>ただし、DoPDriver のようなカーネルドライバモジュールは DoPClient のようなユーザモードプログラムとは少し異なる構造になっているので注意が必要です。</p>
+<p>例えば、C 言語で作成したユーザモードプログラムの場合は main 関数が最初に実行されますが、Windows カーネルドライバに main 関数は存在しません。</p>
+<p>Windows のカーネルドライバでは、DriverEntry 関数がエントリポイントとして設定されており、カーネルがドライバモジュールを起動する際に初めに実行されます。<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref="" aria-describedby="footnote-label">1</a></sup></p>
+<p>そのため、カーネルドライバファイルの静的解析を行う場合にはまず、この DriverEntry 関数を特定することが有効なアプローチの 1 つといえます。</p>
+<p>Windows カーネルドライバモジュールの DriverEntry 関数は以下のように定義されており、第 1 引数で <code>DRIVER_OBJECT</code> 構造体へのポインタが、第 2 引数でドライバのレジストリキーへのパス文字列へのポインタが受け渡されます。<sup><a href="#user-content-fn-2" id="user-content-fnref-2" data-footnote-ref="" aria-describedby="footnote-label">2</a></sup></p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">DRIVER_INITIALIZE DriverEntry;
+
+_Use_decl_annotations_ NTSTATUS <span style="color:var(--astro-code-token-function)">DriverEntry</span>( 
+<span style="color:var(--astro-code-token-keyword)">struct</span> _DRIVER_OBJECT  <span style="color:var(--astro-code-token-keyword)">*</span>DriverObject<span style="color:var(--astro-code-token-punctuation)">,</span>
+PUNICODE_STRING  RegistryPath 
+)
+{
+    <span style="color:var(--astro-code-token-comment)">// Function body</span>
+}
+</code></pre>
+<p>なお、上記は Windows 98 以降で利用できる WDM(Windows Driver Model) ドライバを作成する場合のコードサンプルですが、ドライバの起動時に DriverEntry 関数が実行される点と、引数に <code>DRIVER_OBJECT</code> 構造体へのポインタとレジストリキーへのパス文字列へのポインタが受け渡される点は Windows Vista 以降でサポートされる KMDF/UMDF でも共通です。(ただし、KMDF や UMDF ドライバの場合は WdfDriverCreate 関数で WDFDRIVER オブジェクトを生成する必要があるなど、WDM ドライバとは必要な記述が大きく異なります)</p>
+<p>DriverEntry 関数を特定する最も簡単なアプローチは、Binary Ninja などの解析ツールで DriverObject と RegistryPath を引数として受け取るエントリポイントを特定し、その中からさらに DriverObject を引数として呼び出される関数を特定することです。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-binary-ninja-013.png" alt="DoPDriver の _start 関数"></p>
+<p>ただし、本章では DriverEntry 関数の性質を利用した他のアプローチで関数アドレスを特定してみます。</p>
+<p>DoPDriver.sys ファイルを解析して DriverEntry 関数を特定するため、まずは、Binary Ninja で DoPDriver.sys ファイルをロードして Symbols ウインドウを参照します。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-binary-ninja-001.png" alt="DoPDriver のシンボル一覧画面"></p>
+<p>シンボルが存在しないため DriverEntry 関数を Symbols ウインドウから見つけることはできません。</p>
+<p>しかし、エクスポートされている関数に <code>Wdf*</code> や <code>Wpp*</code> が含まれていないことから、KMDF/UMDF ではなく WDM ドライバの可能性が高いと判断できます。</p>
+<p>例えば、シンプルな KMDF ドライバの場合、Binary Ninja で解析した結果が以下のようになります。(DoPDriver.sys の解析画面ではありません)</p>
+<p><img src="/media/MagicalWinDbgv2/driver-binary-ninja-002.png" alt="KMDF ドライバのシンボル一覧画面の例"></p>
+<p>WDM ドライバでは、原則として DeviceEntry 関数で最初にデバイスを表すデバイスオブジェクトを 1 つ以上生成する必要があります。<sup><a href="#user-content-fn-4" id="user-content-fnref-4" data-footnote-ref="" aria-describedby="footnote-label">3</a></sup></p>
+<p>デバイスオブジェクトの作成には IoCreateDevice 関数 <sup><a href="#user-content-fn-5" id="user-content-fnref-5" data-footnote-ref="" aria-describedby="footnote-label">4</a></sup> が使用されるため、多くの場合この API 関数の呼び出し箇所を確認することで DriverEntry 関数の実行コードを特定できます。</p>
+<p>Binary Ninja を使用する場合は Symbols ウインドウで .rdata セクションの IoCreateDevice をクリックします。</p>
+<p>すると、Cross References ウィンドウの [Code References] 欄に 0x1400011cc のアドレスが表示されます。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-binary-ninja-003.png" alt="Code References 画面"></p>
+<p>このアドレスをクリックすると、<code>DRIVER_OBJECT</code> 構造体のポインタアドレスを引数として受け取り、IoCreateDevice 関数を実行している関数を見つけることができます。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-binary-ninja-004.png" alt="DriverEntry 関数の特定"></p>
+<p>この関数が DriverEntry 関数ですので、必要に応じて関数名のリネームを行いましょう。</p>
+<p>これで DriverEntry 関数を特定することができました。</p>
+<p>なお、デバイスドライバが IOCTL インターフェース <sup><a href="#user-content-fn-6" id="user-content-fnref-6" data-footnote-ref="" aria-describedby="footnote-label">5</a></sup> を実装している場合には、各 IOCTL リクエストを処理するための IOCTL ディスパッチルーチンを DriverEntry 関数で登録しているはずです。</p>
+<p>IOCTL ディスパッチルーチンは <code>DRIVER_OBJECT</code> 構造体 <sup><a href="#user-content-fn-7" id="user-content-fnref-7" data-footnote-ref="" aria-describedby="footnote-label">6</a></sup> のオフセット 0x70 以降に <code>mov  qword [rcx+0x70], &lt;ディスパッチルーチンの関数ポインタ&gt;</code> というアセンブリコードで登録されます。<sup><a href="#user-content-fn-8" id="user-content-fnref-8" data-footnote-ref="" aria-describedby="footnote-label">7</a></sup></p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">typedef</span> <span style="color:var(--astro-code-token-keyword)">struct</span> _DRIVER_OBJECT {
+  CSHORT             Type;
+  CSHORT             <span style="color:var(--astro-code-token-constant)">Size</span>;
+  PDEVICE_OBJECT     DeviceObject;
+  ULONG              Flags;
+  PVOID              DriverStart;
+  ULONG              DriverSize;
+  PVOID              DriverSection;
+  PDRIVER_EXTENSION  DriverExtension;
+  UNICODE_STRING     DriverName;
+  PUNICODE_STRING    HardwareDatabase;
+  PFAST_IO_DISPATCH  FastIoDispatch;
+  PDRIVER_INITIALIZE DriverInit;
+  PDRIVER_STARTIO    DriverStartIo;
+  PDRIVER_UNLOAD     DriverUnload;
+  PDRIVER_DISPATCH   MajorFunction[IRP_MJ_MAXIMUM_FUNCTION <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">1</span>];
+} DRIVER_OBJECT<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">*</span>PDRIVER_OBJECT;
+</code></pre>
+<p>そのため、<code>DRIVER_OBJECT</code> 構造体のオフセット 0x70 にアクセスしているコードを探すアプローチからも、DriverEntry 関数を特定できる可能性があります。</p>
+<p>Binary Ninja を使用する場合はまず、画面左のメニューから <code>{T}</code> のマークをクリックして Types ウインドウを開きます。</p>
+<p>そこで、<code>DRIVER_OBJECT</code> 構造体を検索し、クリックして情報を表示します。</p>
+<p><code>DRIVER_OBJECT</code> 構造体のオフセット 0x70 にある <code>PDRIVER_DISPATCH MajorFunction[***];</code> をクリックした後に Code References ウインドウを参照すると、先ほどリネームした DriverEntry 関数のアドレスが表示されることを確認できます。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-binary-ninja-005.png" alt="構造体情報から DriverEntry 関数を特定する"></p>
+<p>このようにして、構造体の情報などからも、特定したい関数のアドレスを参照することができる場合があります。</p>
+<h2 id="driverentry-関数を解析する">DriverEntry 関数を解析する</h2>
+<p>DriverEntry 関数のアドレスを特定できたので、3 章と同じように Binary Ninja の Graph ビューを使用して関数の実行コードを解析します。</p>
+<p>以下は、DriverEntry 関数の逆アセンブル結果を Graph ビューで表示したものです。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-binary-ninja-006.png" alt="DriverEntry 関数の Graph ビュー"></p>
+<p>最初のブロックでは IoCreateDevice 関数によるデバイスオブジェクトの作成を行っています。</p>
+<pre><code>DriverEntry:
+mov     r11, rsp {__return_addr}
+push    rbx {__saved_rbx}
+sub     rsp, 0x60
+lea     rax, [rel sub_140001280]
+mov     dword [rsp+0x40 {DeviceName}], 0x240022
+mov     qword [rcx+0x68], rax  {sub_140001280}
+lea     r8, [r11-0x28 {DeviceName}]
+lea     rax, [rel sub_1400011a0]
+mov     r9d, 0x22
+mov     qword [rcx+0x70], rax  {sub_1400011a0}
+xor     edx, edx  {0x0}
+lea     rax, [rel sub_140001180]
+mov     qword [rcx+0x80], rax  {sub_140001180}
+lea     rax, [rel data_140001590]  {u"\Device\DoPDriver"}
+mov     qword [r11-0x20 {var_20}], rax  {data_140001590, u"\Device\DoPDriver"}
+lea     rax, [r11+0x8 {DeviceObject}]
+mov     qword [r11-0x38 {var_38}], rax {DeviceObject}
+mov     byte [rsp+0x28 {var_40}], 0x0
+and     dword [rsp+0x20 {var_48}], 0x0
+call    qword [rel IoCreateDevice]
+test    eax, eax
+jns     0x140001238
+</code></pre>
+<p>IoCreateDevice 関数は以下の引数を取り、ドライバで使用するデバイスオブジェクトの作成を行う関数です。<sup><a href="#user-content-fn-5" id="user-content-fnref-5-2" data-footnote-ref="" aria-describedby="footnote-label">4</a></sup></p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">NTSTATUS <span style="color:var(--astro-code-token-function)">IoCreateDevice</span>(
+  [in]           PDRIVER_OBJECT  DriverObject<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in]           ULONG           DeviceExtensionSize<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in<span style="color:var(--astro-code-token-punctuation)">,</span> optional] PUNICODE_STRING DeviceName<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in]           DEVICE_TYPE     DeviceType<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in]           ULONG           DeviceCharacteristics<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in]           BOOLEAN         Exclusive<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [out]          PDEVICE_OBJECT  <span style="color:var(--astro-code-token-keyword)">*</span>DeviceObject
+);
+</code></pre>
+<p>Binary Ninja の Graph ビューで IoCreateDevice 関数をクリックすると、以下のように Cross References ウインドウで引数を解析してくれるので非常に便利です。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-binary-ninja-007.png" alt="IoCreateDevice の引数に渡される値"></p>
+<p>第 1 引数の arg1 には、DriverEntry 関数が引数として受け取った <code>DRIVER_OBJECT</code> 構造体へのポインタが使用されます。</p>
+<p>また、DeviceName には関数内で定義したデバイスオブジェクトの名前が使用されます。</p>
+<p>この時、DeviceName として利用される文字列は <code>UNICODE_STRING</code> 構造体 <sup><a href="#user-content-fn-9" id="user-content-fnref-9" data-footnote-ref="" aria-describedby="footnote-label">8</a></sup> のオブジェクトへのポインタであることに注意が必要です。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">typedef</span> <span style="color:var(--astro-code-token-keyword)">struct</span> _UNICODE_STRING {
+  USHORT Length;
+  USHORT MaximumLength;
+  PWSTR  Buffer;
+} UNICODE_STRING<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">*</span>PUNICODE_STRING;
+</code></pre>
+<p>Windows カーネルドライバが使用する多くの関数では、ソフトウェアの安全性の観点から <code>UNICODE_STRING</code> 構造体などの適切なバッファ処理が考慮された安全な文字列オブジェクトを利用します。<sup><a href="#user-content-fn-10" id="user-content-fnref-10" data-footnote-ref="" aria-describedby="footnote-label">9</a></sup></p>
+<p>前述の通り、<code>UNICODE_STRING</code> 構造体で表現される文字列は単純な文字列ではなく、文字列のバッファサイズなどの要素を持つ構造体として IoCreateDevice などの関数に渡されます。</p>
+<p>そのため、特にデバッガを使用して動的解析を行う場合には、この点を考慮する必要があります。</p>
+<p>実際に IoCreateDevice 関数の引数である DeviceName を用意しているコードを読んでみます。</p>
+<pre><code>mov     r11, rsp {__return_addr}
+push    rbx {__saved_rbx}
+sub     rsp, 0x60
+***
+mov     dword [rsp+0x40 {DeviceName}], 0x240022
+***
+lea     r8, [r11-0x28 {DeviceName}]
+***
+lea     rax, [rel data_140001590]  {u"\Device\DoPDriver"}
+mov     qword [r11-0x20 {var_20}], rax  {data_140001590, u"\Device\DoPDriver"}
+</code></pre>
+<p>Binary Ninja がアドレス <code>RSP+0x40</code> のスタック領域を DeviceName として解釈しています。</p>
+<p>しかし、<code>mov  dword [rsp+0x40 {DeviceName}], 0x240022</code> のコードではこの領域に文字列ではなく 0x240022 という値を格納しています。</p>
+<p>これはなぜかというと、前述した通り DeviceName は単なる文字列ではなく、<code>UNICODE_STRING</code> 構造体のオブジェクトとして定義されているためです。</p>
+<p><code>UNICODE_STRING</code> 構造体では、最初の 2 バイトに Length、次の 2 バイトに MaximumLength の値が定義されます。</p>
+<p>つまり、<code>RSP+0x40</code> のスタック領域に 0x240022 を格納する操作は、Length が 0x22、MaximumLength が 0x24 の <code>UNICODE_STRING</code> 構造体を書き込む操作に当たります。</p>
+<p>そして、実際の文字列(<code>\Device\DoPDriver</code>)を指すポインタは、<code>UNICODE_STRING</code> 構造体の Buffer に格納されます。</p>
+<p>これは、カーネルデバッグで DriverEntry 関数の動的解析を行う際に、<code>dt nt!_UNICODE_STRING RSP+0x40</code> コマンドを実行することでも確認できます。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">kd<span style="color:var(--astro-code-token-keyword)">&gt;</span> dt nt<span style="color:var(--astro-code-token-keyword)">!</span>_UNICODE_STRING rsp<span style="color:var(--astro-code-token-keyword)">+</span><span style="color:var(--astro-code-token-constant)">0x40</span>
+<span style="color:var(--astro-code-token-keyword)">***</span>
+<span style="color:var(--astro-code-token-constant)">+0x000</span> Length           : <span style="color:var(--astro-code-token-constant)">0x22</span>
+<span style="color:var(--astro-code-token-constant)">+0x002</span> MaximumLength    : <span style="color:var(--astro-code-token-constant)">0x24</span>
+<span style="color:var(--astro-code-token-constant)">+0x008</span> Buffer           : <span style="color:var(--astro-code-token-constant)">0xfffff807</span><span style="color:var(--astro-code-token-keyword)">`</span>100a1590  <span style="color:var(--astro-code-token-string-expression)">"\Device\DoPDriver"</span>
+</code></pre>
+<p>また、DeviceName の次の引数である DeviceType にはデバイスの種類を示す値が渡されます。</p>
+<p>DoPDriver では DeviceType の値が 0x22 に設定されていますが、これは <code>FILE_DEVICE_UNKNOWN</code> という、Windows の標準デバイスではないことを示す値に該当します。</p>
+<p>これらの引数を使用して IoCreateDevice 関数を実行すると、DeviceObject 引数のポインタが指すアドレスに <code>DEVICE_OBJECT</code> 構造体へのポインタが格納されます。</p>
+<p>そして、デバイスオブジェクトの作成に成功した場合、0x140001238 以降の以下のコードが実行されます。</p>
+<pre><code>lea     rax, [rel data_140001570]  {u"\??\DoPDriver"}
+mov     dword [rsp+0x50 {SymbolicLinkName}], 0x1c001a
+lea     rdx, [rsp+0x40 {DeviceName}]
+mov     qword [rsp+0x58 {var_10_1}], rax  {data_140001570, u"\??\DoPDriver"}
+lea     rcx, [rsp+0x50 {SymbolicLinkName}]
+call    qword [rel IoCreateSymbolicLink]
+mov     ebx, eax
+test    eax, eax
+jns     0x140001274
+</code></pre>
+<p>このコードでは、IoCreateSymbolicLink 関数 <sup><a href="#user-content-fn-12" id="user-content-fnref-12" data-footnote-ref="" aria-describedby="footnote-label">10</a></sup> を使用してデバイスオブジェクトと対応するシンボリックリンク(<code>\??\DoPDriver</code>)を作成します。</p>
+<p>IoCreateDevice 関数で作成したデバイスオブジェクトの実体は <code>\Device\DoPDriver</code> に存在しますが、3 章で述べた通り、ユーザモードプロセスは <code>\Device</code> ディレクトリ内のデバイスオブジェクトに直接アクセスができません。</p>
+<p>そのため、DoPClient のようなユーザモードプログラムからドライバにアクセスする必要がある場合は、カーネルドライバ側で <code>\GLOBAL\??</code> ディレクトリ内にシンボリックリンクを作成し、<code>\Device</code> ディレクトリ内のデバイスオブジェクトの名前とリンクさせておく必要があります。</p>
+<p>上記のコードでは、<code>\Device\DoPDriver</code> に存在するデバイスオブジェクトのシンボリックリンクを <code>\??\DoPDriver</code> として登録しています。</p>
+<h2 id="ディスパッチルーチンのコールバック関数を解析する">ディスパッチルーチンのコールバック関数を解析する</h2>
+<p>DriverEntry 関数では、デバイスオブジェクトの作成とデバイスオブジェクトに対するシンボリックリンクの登録のみを行っていました。</p>
+<p>では、ユーザモードプログラム DoPClient が DoPDriver を使用する場合に実行されるコードはどこにあるのでしょうか。</p>
+<p>WDM ドライバの場合、アプリケーションからの要求を受けてドライバ操作を実行するためのインターフェースとしては、ドライバオブジェクトの MajorFunction 配列のエントリで定義されるディスパッチルーチンが一般に利用されます。</p>
+<p>ドライバオブジェクトの MajorFunction 配列には、オープン(CreateFile)やクローズ(CloseHandle)、または読み取りや書き込み(ReadFile/WriteFile)、そしてユーザモードプログラムからの DeviceIoControl 操作などと対応するコールバック関数が含まれます。</p>
+<p>ユーザモードプログラムからデバイスドライバに対してこれらの操作を実施した場合、システムの I/O マネージャは I/O Request Packet(IRP) を割り当て、その要求と対応するドライバのディスパッチルーチンが実行されます。<sup><a href="#user-content-fn-13" id="user-content-fnref-13" data-footnote-ref="" aria-describedby="footnote-label">11</a></sup></p>
+<p>本章で確認した通り、MajorFunction 配列は <code>DRIVER_OBJECT</code> 構造体のオフセット 0x70 以降に <code>PDRIVER_DISPATCH MajorFunction[***];</code> として定義されています。</p>
+<p>DoPDriver では、DriverEntry 関数の 0x1400011f8 と 0x1400011fe で 2 つのディスパッチルーチンのコールバック関数がドライバオブジェクトに設定されていました。</p>
+<pre><code>mov     qword [rcx+0x70], rax  {sub_1400011a0}
+***
+mov     qword [rcx+0x80], rax  {sub_140001180}
+</code></pre>
+<p>MajorFunction 配列は <code>PDRIVER_DISPATCH MajorFunction[***];</code> として定義されており、C 言語で実装する場合は <code>DriverObject-&gt;MajorFunction[IRP_MJ_CREATE] = &lt;コールバック関数のポインタ&gt;</code> のように記述します。</p>
+<p>そして、<code>IRP_MJ_CREATE</code> や <code>IRP_MJ_CLOSE</code> などの定数は wdm.h で定義されており、以下の値と対応しています。</p>
+<pre><code>IRP_MJ_CREATE                   0x00
+IRP_MJ_CREATE_NAMED_PIPE        0x01
+IRP_MJ_CLOSE                    0x02
+IRP_MJ_READ                     0x03
+IRP_MJ_WRITE                    0x04
+IRP_MJ_QUERY_INFORMATION        0x05
+IRP_MJ_SET_INFORMATION          0x06
+IRP_MJ_QUERY_EA                 0x07
+IRP_MJ_SET_EA                   0x08
+IRP_MJ_FLUSH_BUFFERS            0x09
+IRP_MJ_QUERY_VOLUME_INFORMATION 0x0a
+IRP_MJ_SET_VOLUME_INFORMATION   0x0b
+IRP_MJ_DIRECTORY_CONTROL        0x0c
+IRP_MJ_FILE_SYSTEM_CONTROL      0x0d
+IRP_MJ_DEVICE_CONTROL           0x0e
+IRP_MJ_INTERNAL_DEVICE_CONTROL  0x0f
+IRP_MJ_SHUTDOWN                 0x10
+IRP_MJ_LOCK_CONTROL             0x11
+IRP_MJ_CLEANUP                  0x12
+IRP_MJ_CREATE_MAILSLOT          0x13
+IRP_MJ_QUERY_SECURITY           0x14
+IRP_MJ_SET_SECURITY             0x15
+IRP_MJ_POWER                    0x16
+IRP_MJ_SYSTEM_CONTROL           0x17
+IRP_MJ_DEVICE_CHANGE            0x18
+IRP_MJ_QUERY_QUOTA              0x19
+IRP_MJ_SET_QUOTA                0x1a
+IRP_MJ_PNP                      0x1b
+IRP_MJ_PNP_POWER                IRP_MJ_PNP
+IRP_MJ_MAXIMUM_FUNCTION         0x1b
+</code></pre>
+<p>つまり、DoPDriver では <code>RCX+0x70</code> と <code>RCX+0x80</code> にディスパッチルーチンが登録されていることから、<code>DriverObject-&gt;MajorFunction[0(IRP_MJ_CREATE)]</code> と <code>DriverObject-&gt;MajorFunction[2(IRP_MJ_CLOSE)]</code> が実装されていると判断できます。</p>
+<h2 id="irp_mj_create-のコールバック関数を解析する"><code>IRP_MJ_CREATE</code> のコールバック関数を解析する</h2>
+<p><code>DriverObject-&gt;MajorFunction[0(IRP_MJ_CREATE)]</code> に登録されてるコールバック関数のアドレスは 0x1400011a0 でした。</p>
+<p>この関数を Binary Ninja の Graph ビューで解析した結果は以下の通りです。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-binary-ninja-008.png" alt="アドレス 0x1400011a0 の関数"></p>
+<p>最初に実行される IofCompleteRequest <sup><a href="#user-content-fn-14" id="user-content-fnref-14" data-footnote-ref="" aria-describedby="footnote-label">12</a></sup> は、I/O 処理を終了してドライバが受け取った IRP を I/O マネージャに返却するマクロです。</p>
+<p>このコードでは特に I/O 処理を行わずに IRP をすぐに返却しているようですが、もしデバイスドライバが IRP を使用する場合は IofCompleteRequest を実行する前に IRP に対して何らかの操作が行われます。</p>
+<p>このコールバック関数の中では IofCompleteRequest 以外に、PsSetCreateProcessNotifyRoutine 関数 <sup><a href="#user-content-fn-15" id="user-content-fnref-15" data-footnote-ref="" aria-describedby="footnote-label">13</a></sup> が実行されます。</p>
+<p>PsSetCreateProcessNotifyRoutine は、プロセスが作成もしくは削除されるたびに実行されるルーチンの中に、デバイスドライバが指定するコールバックルーチンを追加、もしくは削除することができる関数です。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">NTSTATUS <span style="color:var(--astro-code-token-function)">PsSetCreateProcessNotifyRoutine</span>(
+  [in] PCREATE_PROCESS_NOTIFY_ROUTINE NotifyRoutine<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in] BOOLEAN                        Remove
+);
+</code></pre>
+<p>この関数を使用することで、デバイスドライバはシステムで新しいプロセスが作成、もしくは削除される度に任意のコードを実行することができます。</p>
+<p>この PsSetCreateProcessNotifyRoutine は、Sysinternals の Procmon などが依存している PROCMON24.SYS でも一部利用されています。</p>
+<p>DoPDriver 内では、PsSetCreateProcessNotifyRoutine は以下のコードで呼び出されています。</p>
+<p>ここでは、0x1400012e0 の関数ポインタを第 1 引数として PsSetCreateProcessNotifyRoutine によりコールバックルーチンを追加しています。</p>
+<pre><code>xor     edx, edx  {0x0}
+lea     rcx, [rel sub_1400012e0]
+add     rsp, 0x28
+jmp     qword [rel PsSetCreateProcessNotifyRoutine]
+</code></pre>
+<p>ここでコールバックルーチンに追加しているアドレス 0x1400012e0 の関数は 2 つ目の Flag の特定に関わるため、後の項で解析します。</p>
+<h2 id="irp_mj_close-のコールバック関数を解析する"><code>IRP_MJ_CLOSE</code> のコールバック関数を解析する</h2>
+<p>もう一方の <code>DriverObject-&gt;MajorFunction[2(IRP_MJ_CLOSE)]</code> に登録されているコールバック関数のアドレスは 0x140001180 でした。</p>
+<p>この関数を逆アセンブルしたコードは以下の通りで、IofCompleteRequest による IRP の返却のみを行っています。</p>
+<p>そのため、この関数については無視しても問題なさそうです。</p>
+<pre><code>sub_140001180:
+sub     rsp, 0x28
+and     dword [rdx+0x30], 0x0
+mov     rcx, rdx
+and     qword [rdx+0x38], 0x0
+xor     edx, edx  {0x0}
+call    qword [rel IofCompleteRequest]
+xor     eax, eax  {0x0}
+add     rsp, 0x28
+retn     {__return_addr}
+</code></pre>
+<h2 id="pssetcreateprocessnotifyroutine-で登録したコールバック関数を解析する">PsSetCreateProcessNotifyRoutine で登録したコールバック関数を解析する</h2>
+<p><code>DriverObject-&gt;MajorFunction[0(IRP_MJ_CREATE)]</code> で登録したディスパッチルーチン内で PsSetCreateProcessNotifyRoutine を使用して登録していたコールバック関数のアドレスは 0x1400012e0 でした。</p>
+<p>この関数の中では <code>FLAG{The_important_process_is_</code> という文字列が参照されていることから、2 つ目の Flag に関わる何らかの処理が行われる関数であることを予想できます。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-binary-ninja-009.png" alt="アドレス 0x1400012e0 の関数"></p>
+<p>まずは関数呼び出し直後の以下のコードブロックを解析します。</p>
+<pre><code>mov     qword [rsp+0x8 {__saved_rbx}], rbx
+mov     qword [rsp+0x18 {__saved_rdi}], rdi
+push    rbp {__saved_rbp}
+mov     rbp, rsp {__saved_rbp}
+sub     rsp, 0x80
+and     qword [rbp-0x60 {var_68}], 0x0
+mov     rax, rdx
+mov     rcx, rax
+lea     rdx, [rbp-0x60 {var_68}]
+call    qword [rel PsLookupProcessByProcessId]
+mov     rcx, qword [rbp-0x60 {var_68}]
+call    PsGetProcessImageFileName
+mov     rcx, qword [rbp-0x60 {var_68}]
+mov     rbx, rax
+call    qword [rel ObfDereferenceObject]
+mov     rcx, rbx
+call    sub_140001000
+test    eax, eax
+jne     0x1400013ec
+</code></pre>
+<p>このコードブロックではまずはじめに、コールバック関数が第 2 引数として受け取ったプロセス ID を引数として PsLookupProcessByProcessId 関数 <sup><a href="#user-content-fn-16" id="user-content-fnref-16" data-footnote-ref="" aria-describedby="footnote-label">14</a></sup> が実行されています。</p>
+<pre><code>NTSTATUS PsLookupProcessByProcessId(
+  [in]  HANDLE    ProcessId,
+  [out] PEPROCESS *Process
+);
+</code></pre>
+<p>この関数は PsSetCreateProcessNotifyRoutine で登録したコールバックルーチンですので、引数として ParentId、ProcessId、および Create の 3 つを受け取ります。<sup><a href="#user-content-fn-17" id="user-content-fnref-17" data-footnote-ref="" aria-describedby="footnote-label">15</a></sup></p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">PCREATE_PROCESS_NOTIFY_ROUTINE PcreateProcessNotifyRoutine;
+
+<span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">PcreateProcessNotifyRoutine</span>(
+  [in] HANDLE ParentId<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in] HANDLE ProcessId<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in] BOOLEAN Create
+)
+{...}
+</code></pre>
+<p>つまり、PsLookupProcessByProcessId 関数は、このコールバックルーチンが受け取った ProcessId の値を受け取り、そのプロセスの EPROCESS 構造体へのポインタを取得していることがわかります。</p>
+<p>ここで受け取った EPROCESS 構造体へのポインタはスタック領域 <code>RBP-0x60</code> に格納されます。</p>
+<p>そして、次のコードではこのポインタアドレスを使用して PsGetProcessImageFileName 関数 <sup><a href="#user-content-fn-18" id="user-content-fnref-18" data-footnote-ref="" aria-describedby="footnote-label">16</a></sup> を実行し、コールバックルーチンがキャプチャしたプロセスのイメージファイル名を取得しています。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">LPSTR NTAPI <span style="color:var(--astro-code-token-function)">PsGetProcessImageFileName</span>(PEPROCESS Process){
+    <span style="color:var(--astro-code-token-keyword)">return</span> (LPSTR)<span style="color:var(--astro-code-token-constant)">Process</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>ImageFileName;
+}
+</code></pre>
+<p>PsGetProcessImageFileName 関数はドキュメント化されていない関数ではありますが、Sysinternals のニュースレターなどでプロセスのイメージファイル名を取得する用途で利用できる関数として紹介されています。<sup><a href="#user-content-fn-19" id="user-content-fnref-19" data-footnote-ref="" aria-describedby="footnote-label">17</a></sup></p>
+<p>PsGetProcessImageFileName 関数でイメージファイルのファイル名を取得した後は、取得したファイル名を引数としてアドレス 0x140001000 の関数が実行されます。</p>
+<pre><code>call    PsGetProcessImageFileName
+***
+mov     rbx, rax
+***
+mov     rcx, rbx
+call    sub_140001000
+</code></pre>
+<p>この関数を Graph ビューで解析してみると、受け取ったファイル名を使用して非常に複雑な条件分岐が実装されており、一見する限りでは詳しい挙動を特定できません。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-binary-ninja-011.png" alt="アドレス 0x140001000 の関数"></p>
+<p>しかし、以下の通りアドレス 0x140001000 の関数の戻り値が 0 の場合にのみ <code>FLAG{The_important_process_is_</code> を含むコードブロックに到達できることから、アドレス 0x140001000 の関数ではプロセスのイメージファイル名に対して何らかのチェックを行っている可能性が高いと推察できます。(アドレス 0x140001000 の関数の詳細な挙動については後述します)</p>
+<p><img src="/media/MagicalWinDbgv2/driver-binary-ninja-010.png" alt="アドレス 0x1400011a0 の関数"></p>
+<p>アドレス 0x140001000 の関数で行われるイメージファイル名の検証にパスした場合、PsSetCreateProcessNotifyRoutine で登録したコールバック関数内では以下のコードが実行されます。</p>
+<pre><code>xorps   xmm0, xmm0
+lea     ecx, [rax+0x1]
+mov     edi, 0x100
+mov     r8d, 0x67616c66
+mov     edx, edi  {0x100}
+movups  xmmword [rbp-0x58 {Destination.Length} {Destination.MaximumLength} {Destination.Buffer}], xmm0
+call    qword [rel ExAllocatePoolWithTag]
+</code></pre>
+<p>ここで実行されている ExAllocatePoolWithTag 関数 <sup><a href="#user-content-fn-19" id="user-content-fnref-19-2" data-footnote-ref="" aria-describedby="footnote-label">17</a></sup> は、システムにメモリプールを割り当て、割り当てられたポインタを返す関数です。</p>
+<p>この関数の第 3 引数には割り当てたメモリ領域に指定するプールタグが指定されます。</p>
+<pre><code>PVOID ExAllocatePoolWithTag(
+  [in] __drv_strictTypeMatch(__drv_typeExpr)POOL_TYPE PoolType,
+  [in] SIZE_T                                         NumberOfBytes,
+  [in] ULONG                                          Tag
+);
+</code></pre>
+<p>そのため、Binary Ninja では認識されていませんが、<code>mov  r8d, 0x67616c66</code> の行で R8 レジスタに追加されている 0x67616c66 は、<code>g(0x67) a(0x61) l(0x6c) f(0x66)</code> というプールタグを指定するための 4 バイトの文字列であることがわかります。</p>
+<p>以降の処理については、逆アセンブル結果のみから解析しようとすると少々難しく感じますが、Binary Ninja のデコンパイル結果を参照すると簡単に挙動を把握できます。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-binary-ninja-012.png" alt="コールバックルーチンのデコンパイル結果"></p>
+<p>まず、ExAllocatePoolWithTag 関数で取得したプール領域は Destination という <code>UNICODE_STRING</code> 構造体の Buffer に関連づけられます。</p>
+<p>そして、RtlInitAnsiString 関数と RtlAnsiStringToUnicodeString 関数によって、PsGetProcessImageFileName 関数で取得したイメージファイル名が <code>UNICODE_STRING</code> 構造体に変換されます。</p>
+<p>最後に、<code>UNICODE_STRING</code> 構造体を連結する RtlAppendUnicodeStringToString 関数によって Flag 文字列にイメージファイル名が連結され <code>FLAG{The_important_process_is_&lt;イメージファイル名&gt;}</code> という文字列がプールタグ flag のメモリプールに書き込まれることになります。</p>
+<h2 id="イメージファイル名の検証を行う関数を解析する">イメージファイル名の検証を行う関数を解析する</h2>
+<p>ここまでの解析結果から、アドレス 0x140001000 の関数による検証をパスできるイメージファイル名を持つプロセスが起動した場合に正しい Flag がメモリプールに書き込まれることがわかりました。</p>
+<p>前述の通り、この関数は受け取ったファイル名を使用する非常に複雑な条件分岐が実装されており、一見する限りでは詳しい挙動を特定できません。</p>
+<p>しかし、後はこの検証をパスできるファイル名を特定すれば 2 つ目の Flag を特定できそうです。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-binary-ninja-011.png" alt="アドレス 0x140001000 の関数"></p>
+<p>そこで、解析を簡単にするため、この関数のデコンパイル結果を参照することにします。</p>
+<p>関数の構造としては DoPClient でパスワードの検証を行っていた関数と非常に類似しています。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">int64_t</span> <span style="color:var(--astro-code-token-function)">sub_140001000</span>(<span style="color:var(--astro-code-token-keyword)">char*</span> arg1)
+{
+  <span style="color:var(--astro-code-token-constant)">int128_t</span> var_48;
+  <span style="color:var(--astro-code-token-keyword)">int64_t</span> rax_1 <span style="color:var(--astro-code-token-keyword)">=</span> (__security_cookie <span style="color:var(--astro-code-token-keyword)">^</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>var_48);
+  <span style="color:var(--astro-code-token-constant)">int128_t</span><span style="color:var(--astro-code-token-keyword)">*</span> r10 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>var_48;
+
+  <span style="color:var(--astro-code-token-keyword)">int32_t</span> rdx <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+  <span style="color:var(--astro-code-token-function)">__builtin_memcpy(</span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">var_48</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-string-expression)">"&lt;ハードコードされたバイト列&gt;"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">34</span><span style="color:var(--astro-code-token-function)">)</span>;
+
+  <span style="color:var(--astro-code-token-keyword)">char*</span> r11 <span style="color:var(--astro-code-token-keyword)">=</span> arg1;
+  <span style="color:var(--astro-code-token-keyword)">int32_t</span> r9 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+  <span style="color:var(--astro-code-token-keyword)">int64_t</span> rax_3;
+
+  <span style="color:var(--astro-code-token-keyword)">while</span> (<span style="color:var(--astro-code-token-constant)">true</span>)
+  {
+    <span style="color:var(--astro-code-token-keyword)">int32_t</span> rax_2 <span style="color:var(--astro-code-token-keyword)">=</span> ((<span style="color:var(--astro-code-token-keyword)">int32_t</span>)<span style="color:var(--astro-code-token-keyword)">*</span>(<span style="color:var(--astro-code-token-keyword)">uint8_t*</span>)r11);
+    <span style="color:var(--astro-code-token-keyword)">if</span> (rax_2 <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">0</span>)
+    {
+      <span style="color:var(--astro-code-token-keyword)">if</span> (r9 <span style="color:var(--astro-code-token-keyword)">&lt;=</span> <span style="color:var(--astro-code-token-constant)">6</span>)
+      {
+        <span style="color:var(--astro-code-token-keyword)">int32_t</span> rdx_3;
+        <span style="color:var(--astro-code-token-keyword)">switch</span> (r9)
+        {
+          <span style="color:var(--astro-code-token-keyword)">case</span> <span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+          {
+            rdx <span style="color:var(--astro-code-token-keyword)">=</span> ((rax_2 <span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">1c</span>) <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">f74</span>);
+            <span style="color:var(--astro-code-token-keyword)">break</span>;
+          }
+
+      {中略}
+
+      <span style="color:var(--astro-code-token-keyword)">if</span> (rdx <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-keyword)">*</span>(<span style="color:var(--astro-code-token-keyword)">uint32_t*</span>)r10)
+      {
+        r9 <span style="color:var(--astro-code-token-keyword)">=</span> (r9 <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">1</span>);
+        r11 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>r11[<span style="color:var(--astro-code-token-constant)">1</span>];
+        r10 <span style="color:var(--astro-code-token-keyword)">=</span> ((<span style="color:var(--astro-code-token-keyword)">char*</span>)r10 <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">4</span>);
+        <span style="color:var(--astro-code-token-keyword)">if</span> (r9 <span style="color:var(--astro-code-token-keyword)">&gt;=</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">d</span>)
+        {
+            rax_3 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+            <span style="color:var(--astro-code-token-keyword)">break</span>;
+        }
+        <span style="color:var(--astro-code-token-keyword)">continue</span>;
+      }
+    }
+    rax_3 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">1</span>;
+    <span style="color:var(--astro-code-token-keyword)">break</span>;
+  }
+  <span style="color:var(--astro-code-token-function)">sub_140001420((rax_1 </span><span style="color:var(--astro-code-token-keyword)">^</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">var_48))</span>;
+  <span style="color:var(--astro-code-token-keyword)">return</span> rax_3;
+}
+</code></pre>
+<p>最終的に検証に成功した場合にはこの関数が 0 を返却することがわかっています。</p>
+<p>つまり、上記のコードの while ループ内で実行されている以下の箇所がポイントになります。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">if</span> (rdx <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-keyword)">*</span>(<span style="color:var(--astro-code-token-keyword)">uint32_t*</span>)r10)
+{
+  r9 <span style="color:var(--astro-code-token-keyword)">=</span> (r9 <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">1</span>);
+  r11 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>r11[<span style="color:var(--astro-code-token-constant)">1</span>];
+  r10 <span style="color:var(--astro-code-token-keyword)">=</span> ((<span style="color:var(--astro-code-token-keyword)">char*</span>)r10 <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">4</span>);
+  <span style="color:var(--astro-code-token-keyword)">if</span> (r9 <span style="color:var(--astro-code-token-keyword)">&gt;=</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">d</span>)
+  {
+      rax_3 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+      <span style="color:var(--astro-code-token-keyword)">break</span>;
+  }
+  <span style="color:var(--astro-code-token-keyword)">continue</span>;
+}
+</code></pre>
+<p>このコードではまず、RDX レジスタの値が R10 レジスタの持つ UINT32 型の値と一致するかを比較しています。</p>
+<p>また、RDX レジスタの値が R10 レジスタの持つ UINT32 型の値と一致する場合には、R9 レジスタのインクリメントと、R10 および R11 レジスタの値を次の要素に変更する操作を実施しています。</p>
+<p>そして、もしインクリメントされた R9 レジスタの値が 13(0xd) 以上となった場合には、ループを抜けて関数は 0 を返します。</p>
+<p>R9 レジスタは 0 で初期化されており、while ループ内でインクリメントされていることから、ループ回数のカウンタであると考えられます。</p>
+<p>また、R11 レジスタには <code>char* r11 = arg1;</code> のコードで関数が引数として受け取ったイメージファイル名のポインタが格納されていることがわかります。</p>
+<p>さらに、RDX レジスタには <code>rdx = ((rax_2 * 0x1c) + 0xf74);</code> などのコードで、イメージファイル名の文字を 1 文字ずつ取り出したものに対して、何らかの演算を行った結果を持つようです。</p>
+<p>ここまでの解析結果から、この関数では引数として受け取ったイメージファイル名の文字列から 1 文字ずつ取り出し、何らかの演算を行った結果をハードコードされた整数値と比較していることがわかりました。</p>
+<p>また、初期値が 0 のループカウンタが 13(0xd) 以上となった場合にループを抜けることから、正解となるイメージファイル名の長さは 13 文字であることも特定できました。</p>
+<p>あとは、DoPClient と同じようにデバッガを使用して総当たり攻撃を実施することで 2 つ目の Flag となる正しいイメージファイル名を特定することができます。</p>
+<h2 id="本章のまとめ">本章のまとめ</h2>
+<p>本章では、Binary Ninja を使用して DoPDriver の静的解析を行いました。</p>
+<p>DoPDriver もデバッガを使用して総当たりをすることで Flag を特定できそうです。</p>
+<p>カーネルデバッグを使った動的解析については 6 章で実施します。</p>
+<h2 id="各章へのリンク">各章へのリンク</h2>
+<ul>
+<li><a href="/magical-windbg-vol2-00">まえがき</a></li>
+<li><a href="/magical-windbg-vol2-01">1 章 環境構築</a></li>
+<li><a href="/magical-windbg-vol2-02">2 章 DoPClient と DoPDriver の表層解析</a></li>
+<li><a href="/magical-windbg-vol2-03">3 章 DoPClient の静的解析を行う</a></li>
+<li><a href="/magical-windbg-vol2-04">4 章 DoPClient を動的解析する</a></li>
+<li><a href="/magical-windbg-vol2-05">5 章 DoPDriver の静的解析を行う</a></li>
+<li><a href="/magical-windbg-vol2-06">6 章 DoPDriver を動的解析する</a></li>
+</ul>
+<section data-footnotes="" class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2>
+<ol>
+<li id="user-content-fn-1">
+<p>Windows Vistaデバイスドライバプログラミング P.36 (浜田 憲一郎 著 / ソフトバンククリエイティブ / 2007 年) <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-2">
+<p>DRIVER_INITIALIZE コールバック関数 (wdm.h) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/wdm/nc-wdm-driver_initialize">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/wdm/nc-wdm-driver_initialize</a> <a href="#user-content-fnref-2" data-footnote-backref="" aria-label="Back to reference 2" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-4">
+<p>WDMデバイスドライバプログラミング完全ガイド 上 P.185 (Edward N.Dekker, Joseph M.Newcomer 著 / クイック 翻訳 / アスキー / 2000 年) <a href="#user-content-fnref-4" data-footnote-backref="" aria-label="Back to reference 3" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-5">
+<p>IoCreateDevice 関数 (wdm.h) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/wdm/nf-wdm-iocreatedevice">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/wdm/nf-wdm-iocreatedevice</a> <a href="#user-content-fnref-5" data-footnote-backref="" aria-label="Back to reference 4" class="data-footnote-backref">↩</a> <a href="#user-content-fnref-5-2" data-footnote-backref="" aria-label="Back to reference 4-2" class="data-footnote-backref">↩<sup>2</sup></a></p>
+</li>
+<li id="user-content-fn-6">
+<p>デバイス入出力制御 (IOCTL) <a href="https://learn.microsoft.com/ja-jp/windows/win32/devio/device-input-and-output-control-ioctl-">https://learn.microsoft.com/ja-jp/windows/win32/devio/device-input-and-output-control-ioctl-</a> <a href="#user-content-fnref-6" data-footnote-backref="" aria-label="Back to reference 5" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-7">
+<p>DRIVER_OBJECT 構造体 (wdm.h) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/wdm/ns-wdm-_driver_object">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/wdm/ns-wdm-_driver_object</a> <a href="#user-content-fnref-7" data-footnote-backref="" aria-label="Back to reference 6" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-8">
+<p>リバースエンジニアリング - Pythonによるバイナリ解析技法 P.172 (Justin Seitz 著 / 安藤 慶一 翻訳 / オライリージャパン / 2010 年) <a href="#user-content-fnref-8" data-footnote-backref="" aria-label="Back to reference 7" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-9">
+<p>UNICODE_STRING 構造体 (ntdef.h) <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/ntdef/ns-ntdef-_unicode_string">https://learn.microsoft.com/ja-jp/windows/win32/api/ntdef/ns-ntdef-_unicode_string</a> <a href="#user-content-fnref-9" data-footnote-backref="" aria-label="Back to reference 8" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-10">
+<p>Windows カーネルモード セーフ文字列ライブラリ <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/kernel/windows-kernel-mode-safe-string-library">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/kernel/windows-kernel-mode-safe-string-library</a> <a href="#user-content-fnref-10" data-footnote-backref="" aria-label="Back to reference 9" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-12">
+<p>IoCreateSymbolicLink 関数 (wdm.h) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/wdm/nf-wdm-iocreatesymboliclink">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/wdm/nf-wdm-iocreatesymboliclink</a> <a href="#user-content-fnref-12" data-footnote-backref="" aria-label="Back to reference 10" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-13">
+<p>WDMデバイスドライバプログラミング完全ガイド 上 P.146 (Edward N.Dekker, Joseph M.Newcomer 著 / クイック 翻訳 / アスキー / 2000 年) <a href="#user-content-fnref-13" data-footnote-backref="" aria-label="Back to reference 11" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-14">
+<p>IofCompleteRequest 関数 (wdm.h) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/wdm/nf-wdm-iocompleterequest">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/wdm/nf-wdm-iocompleterequest</a> <a href="#user-content-fnref-14" data-footnote-backref="" aria-label="Back to reference 12" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-15">
+<p>PsSetCreateProcessNotifyRoutine 関数 (ntddk.h) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/ntddk/nf-ntddk-pssetcreateprocessnotifyroutine">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/ntddk/nf-ntddk-pssetcreateprocessnotifyroutine</a> <a href="#user-content-fnref-15" data-footnote-backref="" aria-label="Back to reference 13" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-16">
+<p>PsLookupProcessByProcessId 関数 (ntifs.h) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/ntifs/nf-ntifs-pslookupprocessbyprocessid">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/ntifs/nf-ntifs-pslookupprocessbyprocessid</a> <a href="#user-content-fnref-16" data-footnote-backref="" aria-label="Back to reference 14" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-17">
+<p><code>PCREATE_PROCESS_NOTIFY_ROUTINE</code> コールバック関数 (ntddk.h) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/ntddk/nc-ntddk-pcreate_process_notify_routine">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/ntddk/nc-ntddk-pcreate_process_notify_routine</a> <a href="#user-content-fnref-17" data-footnote-backref="" aria-label="Back to reference 15" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-18">
+<p>PsGetProcessImageFileName <a href="https://doxygen.reactos.org/d2/d9f/ntoskrnl_2ps_2process_8c.html#a3f0cede0033a188f9525531fb104c482">https://doxygen.reactos.org/d2/d9f/ntoskrnl_2ps_2process_8c.html#a3f0cede0033a188f9525531fb104c482</a> <a href="#user-content-fnref-18" data-footnote-backref="" aria-label="Back to reference 16" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-19">
+<p>ExAllocatePoolWithTag 関数 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/wdm/nf-wdm-exallocatepoolwithtag">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/wdm/nf-wdm-exallocatepoolwithtag</a> <a href="#user-content-fnref-19" data-footnote-backref="" aria-label="Back to reference 17" class="data-footnote-backref">↩</a> <a href="#user-content-fnref-19-2" data-footnote-backref="" aria-label="Back to reference 17-2" class="data-footnote-backref">↩<sup>2</sup></a></p>
+</li>
+</ol>
+</section>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="magical-windbg-vol2-05" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

@@ -1,0 +1,237 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>2023 年こそ使いたい！Ghidra デバッガのすゝめ | かえるのひみつきち</title><meta name="description" content="バージョン 10.0 から追加された Ghidra のデバッガ機能を使って、Windows と Linux でシンプルな Reversing 問題を解いていきます。"><link rel="canonical" href="https://kashiwaba-yuki.com/himitsukichi-ctf-rev-ghidra-dynamic/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/himitsukichi-ctf-rev-ghidra-dynamic/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="2023 年こそ使いたい！Ghidra デバッガのすゝめ | かえるのひみつきち"><meta property="og:description" content="バージョン 10.0 から追加された Ghidra のデバッガ機能を使って、Windows と Linux でシンプルな Reversing 問題を解いていきます。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/himitsukichi-ctf-rev-ghidra-dynamic/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/himitsukichi-ctf-rev-ghidra-dynamic.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>2023 年こそ使いたい！Ghidra デバッガのすゝめ</h1><time datetime="2022-12-19T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2022.12.19</time><div class="chips"><a href="/tag/ctf/">CTF</a><a href="/tag/rev/">Rev</a><a href="/tag/ghidra/">Ghidra</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#もくじ">もくじ</a><a href="#今回の記事のテーマ">今回の記事のテーマ</a><a href="#今回使用するプログラムについて">今回使用するプログラムについて</a><a href="#linux-で-ghidra-のデバッガを使う">Linux で Ghidra のデバッガを使う</a><a class="nested" href="#デバッガを起動する">デバッガを起動する</a><a class="nested" href="#ブレークポイントをセットしてプログラムを実行する">ブレークポイントをセットしてプログラムを実行する</a><a class="nested" href="#ghidra-のデバッガで標準入力を送れるようにする">Ghidra のデバッガで標準入力を送れるようにする</a><a class="nested" href="#レジストリとメモリの情報を確認する">レジストリとメモリの情報を確認する</a><a class="nested" href="#フラグを取得する">フラグを取得する</a><a href="#windows-で-ghidra-のデバッガを使う">Windows で Ghidra のデバッガを使う</a><a class="nested" href="#デバッガを起動する-1">デバッガを起動する</a><a class="nested" href="#ブレークポイントを設定する">ブレークポイントを設定する</a><a class="nested" href="#レジスタの情報を参照する">レジスタの情報を参照する</a><a class="nested" href="#フラグを取得する-1">フラグを取得する</a><a href="#まとめ">まとめ</a></details><div class="prose"><p>この記事は <a href="https://adventar.org/calendars/7550">CTF Advent Calendar 2022 Day18</a> の記事として書きました。</p>
+<p>Advent Calendar 参加するのは初めてなので楽しみにしてました。</p>
+<p>昨日の記事は、Ark さんの「<a href="https://blog.arkark.dev/2022/12/17/best-web-challs/">2022のweb問で特におもしろかった問題を紹介</a>」でした。</p>
+<p>明日の記事は、Satoooon さんの「CTFTimeの統計を雑に取ってみる」です。</p>
+<!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#%E4%BB%8A%E5%9B%9E%E3%81%AE%E8%A8%98%E4%BA%8B%E3%81%AE%E3%83%86%E3%83%BC%E3%83%9E">今回の記事のテーマ</a></li>
+<li><a href="#%E4%BB%8A%E5%9B%9E%E4%BD%BF%E7%94%A8%E3%81%99%E3%82%8B%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%A0%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6">今回使用するプログラムについて</a></li>
+<li><a href="#linux-%E3%81%A7-ghidra-%E3%81%AE%E3%83%87%E3%83%90%E3%83%83%E3%82%AC%E3%82%92%E4%BD%BF%E3%81%86">Linux で Ghidra のデバッガを使う</a>
+<ul>
+<li><a href="#%E3%83%87%E3%83%90%E3%83%83%E3%82%AC%E3%82%92%E8%B5%B7%E5%8B%95%E3%81%99%E3%82%8B">デバッガを起動する</a></li>
+<li><a href="#%E3%83%96%E3%83%AC%E3%83%BC%E3%82%AF%E3%83%9D%E3%82%A4%E3%83%B3%E3%83%88%E3%82%92%E3%82%BB%E3%83%83%E3%83%88%E3%81%97%E3%81%A6%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%A0%E3%82%92%E5%AE%9F%E8%A1%8C%E3%81%99%E3%82%8B">ブレークポイントをセットしてプログラムを実行する</a></li>
+<li><a href="#ghidra-%E3%81%AE%E3%83%87%E3%83%90%E3%83%83%E3%82%AC%E3%81%A7%E6%A8%99%E6%BA%96%E5%85%A5%E5%8A%9B%E3%82%92%E9%80%81%E3%82%8C%E3%82%8B%E3%82%88%E3%81%86%E3%81%AB%E3%81%99%E3%82%8B">Ghidra のデバッガで標準入力を送れるようにする</a></li>
+<li><a href="#%E3%83%AC%E3%82%B8%E3%82%B9%E3%83%88%E3%83%AA%E3%81%A8%E3%83%A1%E3%83%A2%E3%83%AA%E3%81%AE%E6%83%85%E5%A0%B1%E3%82%92%E7%A2%BA%E8%AA%8D%E3%81%99%E3%82%8B">レジストリとメモリの情報を確認する</a></li>
+<li><a href="#%E3%83%95%E3%83%A9%E3%82%B0%E3%82%92%E5%8F%96%E5%BE%97%E3%81%99%E3%82%8B">フラグを取得する</a></li>
+</ul>
+</li>
+<li><a href="#windows-%E3%81%A7-ghidra-%E3%81%AE%E3%83%87%E3%83%90%E3%83%83%E3%82%AC%E3%82%92%E4%BD%BF%E3%81%86">Windows で Ghidra のデバッガを使う</a>
+<ul>
+<li><a href="#%E3%83%87%E3%83%90%E3%83%83%E3%82%AC%E3%82%92%E8%B5%B7%E5%8B%95%E3%81%99%E3%82%8B-1">デバッガを起動する</a></li>
+<li><a href="#%E3%83%96%E3%83%AC%E3%83%BC%E3%82%AF%E3%83%9D%E3%82%A4%E3%83%B3%E3%83%88%E3%82%92%E8%A8%AD%E5%AE%9A%E3%81%99%E3%82%8B">ブレークポイントを設定する</a></li>
+<li><a href="#%E3%83%AC%E3%82%B8%E3%82%B9%E3%82%BF%E3%81%AE%E6%83%85%E5%A0%B1%E3%82%92%E5%8F%82%E7%85%A7%E3%81%99%E3%82%8B">レジスタの情報を参照する</a></li>
+<li><a href="#%E3%83%95%E3%83%A9%E3%82%B0%E3%82%92%E5%8F%96%E5%BE%97%E3%81%99%E3%82%8B-1">フラグを取得する</a></li>
+</ul>
+</li>
+<li><a href="#%E3%81%BE%E3%81%A8%E3%82%81">まとめ</a></li>
+</ul>
+<h2 id="今回の記事のテーマ">今回の記事のテーマ</h2>
+<p>今回は、バージョン 10.0 から追加された Ghidra のデバッガ機能を使って、Windows と Linux でシンプルな Reversing 問題を解いていきます。</p>
+<p>本来は Android の NDK ライブラリを自作のバイナリから dlopen して解析するやつを書きたかったのですが、自環境での検証が上手くいかずに 5 日ほど溶かしてしまったので急遽こちらに内容を変更しました。</p>
+<p>バージョン 10.0 から Ghidra にデバッガが実装されるということが話題になってからずいぶん経ちます。</p>
+<p>Ghidra のデバッガは、Windows では WinDbg、Linux では GDB に依存して動作しており、ユーザモードアプリケーションの動的解析を行うことができますが、CTF の Writeup などを見ても、使用している例を全く見かけません。</p>
+<p>僕自身、まだプレビュー段階のころに一度デバッガを使ってみたものの、正直まだ使いづらいと感じたため、それ以来全く使っていませんでした。</p>
+<p>あれからしばらく時間が経ったものの、Ghidra のデバッガに関してはあまり情報を見かけないため、色々いじってみて使い方や感想について書いていこうと思います。</p>
+<p>簡単な動的解析の Rev 問を解く形式で、実際に Ghidra  のデバッガを試していきます。</p>
+<h2 id="今回使用するプログラムについて">今回使用するプログラムについて</h2>
+<p>今回は、以下のコードから作成したプログラムを使用します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">#include</span> <span style="color:var(--astro-code-token-string-expression)">&lt;stdio.h&gt;</span>
+<span style="color:var(--astro-code-token-keyword)">#include</span> <span style="color:var(--astro-code-token-string-expression)">&lt;string.h&gt;</span>
+
+<span style="color:var(--astro-code-token-keyword)">char</span> flag[<span style="color:var(--astro-code-token-constant)">30</span>] <span style="color:var(--astro-code-token-keyword)">=</span> {<span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">4b</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">6a</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">6e</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">6a</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">77</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">70</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">76</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">68</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">6a</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">60</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">6b</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">6a</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">40</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">57</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">45</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">78</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">7a</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">6c</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">76</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">5c</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">74</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">33</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">6d</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">5c</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">67</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">71</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">62</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">22</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">22</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">7e</span>};
+
+<span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-function)">super_secure_checker</span>(<span style="color:var(--astro-code-token-keyword)">char</span> c<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">int</span> i)
+{
+    <span style="color:var(--astro-code-token-keyword)">if</span> (c <span style="color:var(--astro-code-token-keyword)">==</span> (flag[i]<span style="color:var(--astro-code-token-keyword)">^0x</span><span style="color:var(--astro-code-token-constant)">3</span>)) <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">1</span>;
+    <span style="color:var(--astro-code-token-keyword)">else</span> <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+}
+
+<span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-function)">main</span>(<span style="color:var(--astro-code-token-keyword)">void</span>)
+{
+    <span style="color:var(--astro-code-token-keyword)">char</span> password[<span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">100</span>];
+
+    <span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-string-expression)">"Input yout password: "</span><span style="color:var(--astro-code-token-function)">)</span>;
+    <span style="color:var(--astro-code-token-function)">scanf(</span><span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-constant)">%s</span><span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> password)</span>;
+    
+    <span style="color:var(--astro-code-token-keyword)">int</span> len <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">strlen(password)</span>;
+    <span style="color:var(--astro-code-token-keyword)">if</span> (len <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">30</span>) {
+        <span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-string-expression)">"Wrong!!\n"</span><span style="color:var(--astro-code-token-function)">)</span>;
+        <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+    }
+    <span style="color:var(--astro-code-token-keyword)">else</span> {
+        <span style="color:var(--astro-code-token-keyword)">for</span> (<span style="color:var(--astro-code-token-keyword)">int</span> i <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>; i <span style="color:var(--astro-code-token-keyword)">&lt;</span> <span style="color:var(--astro-code-token-constant)">30</span>; i<span style="color:var(--astro-code-token-keyword)">++</span>) {
+            <span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-function)">super_secure_checker(password[i]</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> i)</span>) {
+                <span style="color:var(--astro-code-token-keyword)">continue</span>;
+            }
+            <span style="color:var(--astro-code-token-keyword)">else</span> {
+                <span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-string-expression)">"Wrong!!\n"</span><span style="color:var(--astro-code-token-function)">)</span>;
+                <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+            }
+        }
+    }
+    <span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-string-expression)">"Correct!!\n"</span><span style="color:var(--astro-code-token-function)">)</span>;
+    <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+}
+</code></pre>
+<p>コードとしてはシンプルで、以下のステップで動作します。</p>
+<ol>
+<li><strong>ユーザからパスワードを標準入力で受け取る。</strong></li>
+<li><strong>パスワードの長さが 30 文字の場合のみ、先頭から一文字ずつを<code>super_secure_checker</code>関数に渡す。</strong></li>
+<li><strong>ハードコードされた値と入力値を 0x3 で XOR した値を比較して、すべての文字が一致する場合は<code>Correct</code>を返す。</strong></li>
+</ol>
+<p>よくある動的解析やシンボル解析でブルートフォースできるタイプのリバーシング問題です。</p>
+<p>また、非常にシンプルな処理なので、<code>super_secure_checker</code>関数の戻り値のレジスタを毎回書き換えて、1文字ずつレジスタに展開されたパスワードを取得していくことも可能です。</p>
+<p>もちろんこれくらいシンプルな処理であれば静的解析でも余裕でパスワードを取得することはできますが、今回は Ghidra のデバッガを使っていくことが目的なので、あえて動的解析で解いていきます。</p>
+<h2 id="linux-で-ghidra-のデバッガを使う">Linux で Ghidra のデバッガを使う</h2>
+<p>上記のソースコードをオプションなしの gcc でコンパイルした ELF バイナリを使用して解析を行います。</p>
+<p><a href="/file/task">サンプルプログラム</a>からダウンロードできます。</p>
+<p>また、Ghidra はバージョン 10.2.2. を使用しています。</p>
+<h3 id="デバッガを起動する">デバッガを起動する</h3>
+<p>まず、バイナリを読み込んだ後に<code>Tool Chest</code>の真ん中にある虫のようなボタンを押してデバッガを起動します。</p>
+<p><img src="/media/2022-12-15-himitsukichi-ctf-rev-ghidra-dynamic/image-20221215215846618.png" alt="image-20221215215846618"></p>
+<p>次に、デバッガウィンドウの左上の [File]&gt;[Open] から解析対象のファイルをロードします。</p>
+<p>ロードが完了すると中央の Listing ウィンドウにディスアセンブル結果が表示されます。</p>
+<p><img src="/media/2022-12-15-himitsukichi-ctf-rev-ghidra-dynamic/image-20221215215929166.png" alt="image-20221215215929166"></p>
+<p>次に、[Debugger] ツールバーから [in GDB locally IN-VM] を選択します。</p>
+<p><code>GDB launch command</code>は、特に問題なければ既定の<code>/usr/bin/gdb</code>ままにしておきます。</p>
+<p><img src="/media/2022-12-15-himitsukichi-ctf-rev-ghidra-dynamic/image-20221215223714073.png" alt="image-20221215223714073"></p>
+<p>[Connect] をクリックした後、<code>CommandLine</code> の設定を確認します。</p>
+<p>実行バイナリにコマンドライン引数が必要な場合はここで設定します。</p>
+<p><img src="/media/2022-12-15-himitsukichi-ctf-rev-ghidra-dynamic/image-20221215224407819.png" alt="image-20221215224407819"></p>
+<p>これで[Launch]をクリックするとデバッガが起動して色々な情報が出力されます。</p>
+<p>デフォルトでは、中央におなじみの Listing ウィンドウが表示され、右側に Interpreter が表示されています。</p>
+<p><img src="/media/2022-12-15-himitsukichi-ctf-rev-ghidra-dynamic/image-20221215224447357.png" alt="image-20221215224447357"></p>
+<p>Interpreter には、コマンドラインで GDB を起動した場合と同じ出力がされており、GDB コマンドによる操作も可能になっています。(この環境では gdb-peda をセットアップしているため、peda の出力が表示されています)</p>
+<p>左ペインには GDB によってデバッグされているプログラムのプロセスに関する情報が表示されます。</p>
+<p>ここから設定しているブレークポイントやロードされているモジュールなども確認することができます。</p>
+<p><img src="/media/2022-12-15-himitsukichi-ctf-rev-ghidra-dynamic/image-20221215224911198.png" alt="image-20221215224911198"></p>
+<h3 id="ブレークポイントをセットしてプログラムを実行する">ブレークポイントをセットしてプログラムを実行する</h3>
+<p>とりあえずデバッガが起動できたので、デコンパイルウィンドウで<code>super_secure_checker</code>関数の呼び出し直後の行を右クリックし、[Toggle Breakpoint] でブレークポイントを設定してみます。</p>
+<p><img src="/media/2022-12-15-himitsukichi-ctf-rev-ghidra-dynamic/image-20221215225117807.png" alt="image-20221215225117807"></p>
+<p>とりあえず<code>SW_EXECUTE</code>でブレークポイントを設定すると、 Listing ウィンドウでもブレークポイントを設定した行の色が変化しました。</p>
+<p>Interpreter でも、GDB のブレークポイントがセットされていることを確認できます。</p>
+<p><img src="/media/2022-12-15-himitsukichi-ctf-rev-ghidra-dynamic/image-20221215225518574.png" alt="image-20221215225518574"></p>
+<p>プログラムは、Object ウインドウの上部にある[Quick Lounch]ボタンから再起動できます。</p>
+<p>また、ここにあるボタンで、[Step into] などの操作を行うことができます。</p>
+<p><img src="/media/2022-12-15-himitsukichi-ctf-rev-ghidra-dynamic/image-20221215230937757.png" alt="image-20221215230937757"></p>
+<h3 id="ghidra-のデバッガで標準入力を送れるようにする">Ghidra のデバッガで標準入力を送れるようにする</h3>
+<p>ブレークポイントを設定したのでプログラムを実行していきます。</p>
+<p>普通にプログラムを実行していくと、<code>scanf("%s", password);</code>の行で標準入力を待つため、処理が停止します。</p>
+<p>しかし、Ghidra のデバッガの未解決の制限事項で、Interpreter からプログラムに標準入力を与えることができません。</p>
+<p>参考：<a href="https://github.com/NationalSecurityAgency/ghidra/issues/3174">Unable to put input value into interpreter. · Issue #3174 · NationalSecurityAgency/ghidra</a></p>
+<p>このような問題の回避のため、ターミナルの tty を確認し、Ghidra デバッガの Interpreter から接続するという方法を使用します。</p>
+<p>まず、端末で起動しているターミナルで<code>tty</code>コマンドを実行し、デバイスの pts を確認します。</p>
+<p>次に、ターミナル側でおまじないとして<code>sleep 10000000</code>を実行したのち、Ghidra デバッガの Interpreter で<code>set inferior-tty [TTY]</code>を入力し、プログラムを再起動します。</p>
+<p><img src="/media/2022-12-15-himitsukichi-ctf-rev-ghidra-dynamic/image-20221215234644878.png" alt="image-20221215234644878"></p>
+<p>これで<code>scanf("%s", password);</code>が呼ばれるコードまで処理を進めると、ターミナル側に入力プロンプトが表示されるため、ここから標準入力を与えてデバッガの処理を継続することができます。</p>
+<p><img src="/media/2022-12-15-himitsukichi-ctf-rev-ghidra-dynamic/image-20221215234728864.png" alt="image-20221215234728864"></p>
+<p>中々面倒な手順ですが、Ghidra デバッガで標準入力を与える方法としては、他にも GDB スクリプトや Python を使用する方法があるようです。</p>
+<p>また、Ghidra の Interpreter ウインドウから、<code>run &lt; input.txt</code>のように GDB コマンドを実行する方法でも標準入力を与えることができます。</p>
+<h3 id="レジストリとメモリの情報を確認する">レジストリとメモリの情報を確認する</h3>
+<p>無事に標準入力をプログラムに与えることができたので、先ほどブレークポイントを設定した以下の箇所で処理が停止しました。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-function)">printf</span>(<span style="color:var(--astro-code-token-string-expression)">"Input yout password: "</span>);
+<span style="color:var(--astro-code-token-function)">scanf</span>(<span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-constant)">%s</span><span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-punctuation)">,</span> password);
+ 
+<span style="color:var(--astro-code-token-keyword)">int</span> len <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">strlen</span>(password);
+<span style="color:var(--astro-code-token-keyword)">if</span> (len <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">30</span>) {
+	<span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-string-expression)">"Wrong!!\n"</span><span style="color:var(--astro-code-token-function)">)</span>;
+    <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+}
+</code></pre>
+<p>ここで、デフォルトで右ペインに存在している Register ウインドウからレジストリの値を確認してみます。</p>
+<p>各レジストリの並び替えを好きなように変えられるのは結構便利ですね。</p>
+<p>Ghidra デバッガを使用すると、レジスタ値の表示、検索、変更などができるようです。</p>
+<p><img src="/media/2022-12-15-himitsukichi-ctf-rev-ghidra-dynamic/image-20221216000323779.png" alt="image-20221216000323779"></p>
+<p>この時点では、パスワードの 1 文字目が間違っていたため、<code>super_secure_checker</code>関数の戻り値が格納される EAX の値は 0 になっています。</p>
+<p>この値を 1 に書き換えてみます。</p>
+<p>Register ウインドウは、デフォルトでは Read Only モードになっています。</p>
+<p>Edit モードに切り替えるには、右上のペンのようなマークのボタンをクリックします。</p>
+<p><img src="/media/2022-12-15-himitsukichi-ctf-rev-ghidra-dynamic/image-20221216001217355.png" alt="image-20221216001217355"></p>
+<p>これで、各レジストリの値をダブルクリックすることで任意の値を書き込むことができるようになります。</p>
+<p><img src="/media/2022-12-15-himitsukichi-ctf-rev-ghidra-dynamic/image-20221216001312549.png" alt="image-20221216001312549"></p>
+<p>続いてメモリの情報を参照していきます。</p>
+<p>メモリウインドウを起動するには、ツールバーの[Windows]&gt;[Debugger]から[New Memory View]を選択します。</p>
+<p><img src="/media/2022-12-15-himitsukichi-ctf-rev-ghidra-dynamic/image-20221216001606201.png" alt="image-20221216001606201"></p>
+<p>ここからメモリ内の情報を表示、編集することができます。</p>
+<p>今回は特に使用しないので割愛しますが、メモリ内の検索もここから行えます。</p>
+<p>また、右上のカメラのようなボタンからデバッグ時点でのメモリのスナップショットが取得できるようです。</p>
+<p>これはなかなか使えそうな機能ですね。</p>
+<p><img src="/media/2022-12-15-himitsukichi-ctf-rev-ghidra-dynamic/image-20221216003052034.png" alt="image-20221216003052034"></p>
+<h3 id="フラグを取得する">フラグを取得する</h3>
+<p>さて、いよいよフラグを取得していきます。</p>
+<p>本来であれば、 GhidraScript か、Ghidrathon から起動した Python インタプリタを使用してブルートフォースでフラグを取得する予定だったのですが、残念ながら断念しました。</p>
+<p>Python から Ghidra のデバッガを操作する API 自体は、<code>FlatDebuggerAPI</code>として用意されており、<code>from ghidra.debug.flatapi import FlatDebuggerAPI</code>でインポートすることで使用できそうなのですが、残念ながら<code>FlatDebuggerAPI</code>はまだ<a href="https://ghidra.re/ghidra_docs/api/index.html">ghidra_docs</a>でドキュメント化されていない API で、issue やサンプルコードもなく、実装が難しかったです。</p>
+<p>一応<code>writeMemory</code>とか<code>breakpointSetSoftwareExecute</code>といった名前のメソッドは実装されているようでしたので、ソースコードレベルで参照していけば使えるかもですが、Ghithub のソースコード検索でも<code>ghidra.debug.flatapi</code>を使っているコードはほとんど見つからなかったので、現状はまだ使われていないようですね。</p>
+<p>一応<a href="https://github.com/NationalSecurityAgency/ghidra/blob/6a1a64921350bb4d9bbd2db6bb6f827afe4346c8/Ghidra/Debug/Debugger/ghidra_scripts/DemoDebuggerScript.java">唯一のサンプルコード</a>を使ってプログラムを再実行したりメモリやレジスタの値を読み取ったりなどはできたので、頑張れば実装できなくはなさそうですね。</p>
+<p>というわけで、 Ghidra のデバッガの GUI 操作を併用しつつ、フラグを取得していきたいと思います。</p>
+<p>まずは、先ほどセットした<code>super_secure_checker</code>関数の戻り値を取得するためのブレークポイントは削除し、<code>super_secure_checker</code>関数内で復号されたフラグ文字がレジスタに格納され、入力値との検証が行われるアドレスにブレークポイントを設定します。</p>
+<p><img src="/media/2022-12-15-himitsukichi-ctf-rev-ghidra-dynamic/image-20221217210054982.png" alt="image-20221217210054982"></p>
+<p>これで処理を進めてみると、入力値として適当に与えた文字 A が DIL レジスタに格納され、復号されたフラグの 1 文字目である H と比較されていることがわかります。</p>
+<p><img src="/media/2022-12-15-himitsukichi-ctf-rev-ghidra-dynamic/image-20221217212333909.png" alt="image-20221217212333909"></p>
+<p>ちなみに、Ghidra のデバッガの Register ウインドウでは Type の列は任意のデータ型を設定でき、上記のように Value が指定した型と一致する場合は、 Repr 列にその型の表現を出力してくれます。</p>
+<p>このまま処理を続行してもらいたいので、 Register ウインドウの編集モードで、 AL レジスタの値を 0x41 に書き換えます。</p>
+<p>そうするとパスワードの検証をパスすることができるので、処理を進めることで、2 文字目のフラグを取得できます。</p>
+<p><img src="/media/2022-12-15-himitsukichi-ctf-rev-ghidra-dynamic/image-20221217213550602.png" alt="image-20221217213550602"></p>
+<p>この操作を 30 回繰り返すことで、<code>HimitsukichiCTF{you_w0n_dra!!}</code>というフラグを取得することができました。</p>
+<h2 id="windows-で-ghidra-のデバッガを使う">Windows で Ghidra のデバッガを使う</h2>
+<p>さて、ここまで来たらついでに Windows でも Ghidra のデバッガを使ってみたいですよね。</p>
+<p>使用するファイルは、先ほどと同じ<code>task.c</code>を Visual Studio 2022 でビルドした PE ファイルです。</p>
+<p><a href="/file/task.exe">サンプルプログラム</a>からダウンロードできます。</p>
+<h3 id="デバッガを起動する-1">デバッガを起動する</h3>
+<p>基本的な操作は前述の Linux 環境と同様ですが、Windows の場合は、 GDB ではなく WinDbg に依存しているので、WinDbg のセットアップをしていない環境の場合は事前にインストールしておく必要があります。</p>
+<p>また、WinDbg と同様に、ユーザモードプログラムの解析であってもメモリアクセスのために High Integrity が必要になります。</p>
+<p>そのため、Ghidra を管理者権限で起動しておきます。</p>
+<p>Ghidra を起動したら、[Debugger] ツールバーから、[in dbgeng locally IN-VM] を選択してデバッガを起動します。</p>
+<p>dbgeng は、WinDbg などの Windows デバッガで使用されるインターフェースです。</p>
+<p><img src="/media/2022-12-15-himitsukichi-ctf-rev-ghidra-dynamic/image-20221217221018539.png" alt="image-20221217221018539"></p>
+<p>今回はローカルデバッグを行うので [Connect] の設定は既定値のまま進みます。</p>
+<p><img src="/media/2022-12-15-himitsukichi-ctf-rev-ghidra-dynamic/image-20221217221345171.png" alt="image-20221217221345171"></p>
+<p>コマンドライン引数が必要な場合はここで指定できます。</p>
+<p><img src="/media/2022-12-15-himitsukichi-ctf-rev-ghidra-dynamic/image-20221217221439913.png" alt="image-20221217221439913"></p>
+<p>デバッガが起動すると、GDB のときと同じく、Interpreter ウインドウに WinDbg のインタプリタと同様のコンソールが表示されます。</p>
+<p><img src="/media/2022-12-15-himitsukichi-ctf-rev-ghidra-dynamic/image-20221217221508893.png" alt="image-20221217221508893"></p>
+<h3 id="ブレークポイントを設定する">ブレークポイントを設定する</h3>
+<p>デバッガが起動したら、デコンパイラを使って<code>main</code>関数のアドレスを特定して、ブレークポイントを設定していきます。</p>
+<p>PE ファイルの静的解析については今回はスコープ外ですが、 entry 関数から追っていくとすぐに<code>main</code>関数が見つかると思います。</p>
+<p>最適化の兼ね合いかよくわからないですが、デコンパイル結果では<code>super_secure_checker</code>関数の処理も<code>main</code>関数の処理の中に組み込まれてしまっているようでした。</p>
+<p><img src="/media/2022-12-15-himitsukichi-ctf-rev-ghidra-dynamic/image-20221217222119584.png" alt="image-20221217222119584"></p>
+<p>そのため、Linux のときと同じく入力値と復号されたパスワードを比較している行に<code>SW_EXECUTE</code>のブレークポイントを設定します。</p>
+<p><img src="/media/2022-12-15-himitsukichi-ctf-rev-ghidra-dynamic/image-20221217222250084.png" alt="image-20221217222250084"></p>
+<p>ブレークポイントを設定した状態でプログラムの実行を開始すると、コンソールプログラムが起動します。</p>
+<p>標準入力もここから与えることができるので Linux のようにハマることもありませんでした。</p>
+<p><img src="/media/2022-12-15-himitsukichi-ctf-rev-ghidra-dynamic/image-20221217222748920.png" alt="image-20221217222748920"></p>
+<h3 id="レジスタの情報を参照する">レジスタの情報を参照する</h3>
+<p>さて、復号されたフラグの文字列を確認するためにレジスタの情報を確認したいのですが、今回は Register ウインドウではなく Watches ウインドウを使ってみたいと思います。</p>
+<p>デフォルトで右下に配置されている Watches ウインドウを開き、[+] ボタンから対象を追加します。</p>
+<p>今回は、 [Expression] 列に RCX と RSP を設定し、それぞれのレジスタの値をウォッチすることにしました。</p>
+<p>プログラムを実行すると、ブレークポイントを設定したタイミングで RCX に復号された 1 文字目のフラグ文字が格納されていることがわかります。</p>
+<p><img src="/media/2022-12-15-himitsukichi-ctf-rev-ghidra-dynamic/image-20221218012400616.png" alt="image-20221218012400616"></p>
+<p>ユーザが入力した文字列についてはローカルスタックに格納されます。</p>
+<p>しかし、どうやら現在の Ghidra のデバッガではメモリ内の値を参照することはできないようです。</p>
+<p>ヘルプを見ると<code>*:4 (RSP+8)</code>のような記法でメモリ内の情報が参照できるような記載があったのですが、僕の環境では例外を発生して値が取得できませんでした。</p>
+<p>以下の issue を見る限り、現時点では Ghidra からメモリ内の情報を参照する機能は上手く動作しない場合があるようで、 Interpreter からデバッガコマンドを使う方法以外に回避策はなさそうでした。</p>
+<p>参考：<a href="https://github.com/NationalSecurityAgency/ghidra/issues/2866">[Debugger]: Stack Frame Memory Viewer / Editor · Issue #2866 · NationalSecurityAgency/ghidra</a></p>
+<p>というわけで、上記のスクショ上でも WinDbg の da コマンドを使って、ローカルスタック内の入力文字列を確認しています。</p>
+<h3 id="フラグを取得する-1">フラグを取得する</h3>
+<p>最後にフラグを取得していきます。</p>
+<p>Linux の時は Register ウインドウからレジスタの情報を書き換えて 1 文字ずつフラグを取得していきましたが、 Watches ウインドウからも同様に編集モードでレジスタの値を変更することが可能です。</p>
+<p>今回は RCX の値を入力値と同じ 0x41 に変更することでパスワード検証をパスし、2 文字目以降のフラグを取得できるようになりました。</p>
+<p><img src="/media/2022-12-15-himitsukichi-ctf-rev-ghidra-dynamic/image-20221218012444054.png" alt="image-20221218012444054"></p>
+<h2 id="まとめ">まとめ</h2>
+<p>今回は Ghidra のデバッガ機能を使ってシンプルなリバーシング問題を解いてみました。</p>
+<p>軽く使ってみた感想としては、「良さそう」と「使いづらい」が 4:6 くらいの印象でした。</p>
+<p>使いづらいなと思った主な点は、致命的にナレッジが少ない点と、非常に動作が不安定な点です。</p>
+<p>ナレッジについては、Ghidra のヘルプの情報自体が最小限である上に、英語でググってもブログ記事すらほとんどヒットしない状況でした。</p>
+<p>一方で、 issue には結構いろんな質問や回答が上がっており、 issue がほぼ唯一の有用な情報ソースとして重宝していました。</p>
+<p>また、動作については単純に僕の環境が悪い可能性もありますが、よくわからないタイミングで例外発生してクラッシュしたりデバッガがハングしたりすることがかなり頻繁に発生しました。</p>
+<p>Ghidra のデバッガ側で未実装の機能はまだ多そうですが、Interpreter ウインドウから GDB と WinDbg のコマンドが実行できるので、デバッグ能力的な面での制限はあんまりないように思いますが、大した解析もしてないのに頻繁に動作が不安定になるのはちょっと辛いものがありました。</p>
+<p>しかし、無料で使えるツールにも関わらず PE と ELF を同じ UI で操作できるのは普通に嬉しいですし、デコンパイル結果からそのままブレークポイントを設定したりできるのも便利だと感じました。(IDA はほぼ使ったことがないので、、、)</p>
+<p>また、今回の記事では触れませんでしたが、 Ghidra デバッガの Time 機能という、実行時トレースのスナップショットを取得して、その時点に遡って解析を行える機能が非常によさそうでした。</p>
+<p>スナップショットのタイミングしか追えないとはいえ、WinDbg Preview の Time Travel Debugging(TTD) に近い機能を ELF の解析でも使えるのがとても嬉しいですね。</p>
+<p>もう少し使いこなせるようになると活用の幅が広がりそうに感じているので、今後もできるだけ Ghidra のデバッガを使っていきたいと思います。</p>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="himitsukichi-ctf-rev-ghidra-dynamic" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

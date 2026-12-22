@@ -1,0 +1,266 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Magical WinDbg VOL.1 [Chapter 2: Basic WinDbg Operations] | かえるのひみつきち</title><meta name="description" content="This is the web edition of Magical WinDbg - Enjoying Windows Dump Analysis and Troubleshooting by Feel - VOL.1, distributed at Tech Book Fest 15."><link rel="canonical" href="https://kashiwaba-yuki.com/magical-windbg-vol1-02-en/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/magical-windbg-vol1-02-en/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Magical WinDbg VOL.1 [Chapter 2: Basic WinDbg Operations] | かえるのひみつきち"><meta property="og:description" content="This is the web edition of Magical WinDbg - Enjoying Windows Dump Analysis and Troubleshooting by Feel - VOL.1, distributed at Tech Book Fest 15."><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/magical-windbg-vol1-02-en/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/magical-windbg-vol1.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="Main"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="Search articles" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Search articles</span><kbd>/</kbd></button><a class="language" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>日本語</a><button class="icon-button theme" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> All articles</a><header><h1>Magical WinDbg VOL.1 [Chapter 2: Basic WinDbg Operations]</h1><time datetime="2023-11-15T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2023.11.15</time><div class="chips"><a href="/tag/magical-win-dbg-en/">Magical WinDbg (en)</a><a href="/tag/windows-en/">Windows (en)</a><a href="/tag/win-dbg-en/">WinDbg (en)</a><a href="/tag/english/">English</a></div></header><details class="toc" open><summary>Contents</summary><a href="#table-of-contents">Table of contents</a><a href="#about-the-windbg-ui">About the WinDbg UI</a><a href="#open-source-file-ctrlo-key">Open Source File ([Ctrl+O] key)</a><a href="#insert-or-remove-breakpoint-f9-key">Insert or remove breakpoint ([F9] key)</a><a href="#command-alt1-key">Command ([Alt+1] key)</a><a href="#watch-alt2-key">Watch ([Alt+2] key)</a><a href="#locals-alt3-key">Locals ([Alt+3] key)</a><a href="#registers-alt4-key">Registers ([Alt+4] key)</a><a href="#memory-alt5-key">Memory ([Alt+5] key)</a><a href="#call-stack-alt6-key">Call Stack ([Alt+6] key)</a><a href="#disassembly-alt7-key">Disassembly ([Alt+7] key)</a><a href="#scratch-pad-alt8-key">Scratch Pad ([Alt+8] key)</a><a href="#processes-and-threads-alt9-key">Processes and Threads ([Alt+9] key)</a><a href="#other-items">Other items</a><a href="#changing-workspace-settings">Changing workspace settings</a><a href="#using-windbg-commands">Using WinDbg commands</a><a href="#summary-of-chapter-2">Summary of Chapter 2</a><a href="#links-to-each-chapter">Links to each chapter</a></details><div class="prose"><blockquote>
+<p>This page has been machine-translated from the <a href="/magical-windbg-vol1-02">original page</a>.</p>
+</blockquote>
+<p>In this chapter, I introduce the basic UI operations of WinDbg used for analysis.</p>
+<p>Also, the official documentation already provides very thorough coverage of the basic procedures for debugging and analyzing dump files with WinDbg.</p>
+<br>
+<p>What is WinDbg:</p>
+<p><a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/windbg-overview">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/windbg-overview</a></p>
+<br>
+<p>So, if you want to learn more about how to use WinDbg, please refer to the official documentation above.</p>
+<!-- omit in toc -->
+<h2 id="table-of-contents">Table of contents</h2>
+<ul>
+<li><a href="#about-the-windbg-ui">About the WinDbg UI</a></li>
+<li><a href="#open-source-file-ctrlo-key">Open Source File ([Ctrl+O] key)</a></li>
+<li><a href="#insert-or-remove-breakpoint-f9-key">Insert or remove breakpoint ([F9] key)</a></li>
+<li><a href="#command-alt1-key">Command ([Alt+1] key)</a></li>
+<li><a href="#watch-alt2-key">Watch ([Alt+2] key)</a></li>
+<li><a href="#locals-alt3-key">Locals ([Alt+3] key)</a></li>
+<li><a href="#registers-alt4-key">Registers ([Alt+4] key)</a></li>
+<li><a href="#memory-alt5-key">Memory ([Alt+5] key)</a></li>
+<li><a href="#call-stack-alt6-key">Call Stack ([Alt+6] key)</a></li>
+<li><a href="#disassembly-alt7-key">Disassembly ([Alt+7] key)</a></li>
+<li><a href="#scratch-pad-alt8-key">Scratch Pad ([Alt+8] key)</a></li>
+<li><a href="#processes-and-threads-alt9-key">Processes and Threads ([Alt+9] key)</a></li>
+<li><a href="#other-items">Other items</a></li>
+<li><a href="#changing-workspace-settings">Changing workspace settings</a></li>
+<li><a href="#using-windbg-commands">Using WinDbg commands</a></li>
+<li><a href="#summary-of-chapter-2">Summary of Chapter 2</a></li>
+<li><a href="#links-to-each-chapter">Links to each chapter</a></li>
+</ul>
+<h2 id="about-the-windbg-ui">About the WinDbg UI</h2>
+<p>This is the GUI of WinDbg (Classic) immediately after launching it with administrator privileges.</p>
+<p><img src="/media/MagicalWinDbgv1/windbg-ui-001.png" alt="GUI after launching WinDbg"></p>
+<p>Each button has the following function.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center">Number</th>
+<th style="text-align: center">Function</th>
+<th style="text-align: center">Shortcut</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center">1</td>
+<td style="text-align: center">Open Source File</td>
+<td style="text-align: center">Ctrl+O</td>
+</tr>
+<tr>
+<td style="text-align: center">2</td>
+<td style="text-align: center">Insert or remove breakpoint</td>
+<td style="text-align: center">F9</td>
+</tr>
+<tr>
+<td style="text-align: center">3</td>
+<td style="text-align: center">Command</td>
+<td style="text-align: center">Alt+1</td>
+</tr>
+<tr>
+<td style="text-align: center">4</td>
+<td style="text-align: center">Watch</td>
+<td style="text-align: center">Alt+2</td>
+</tr>
+<tr>
+<td style="text-align: center">5</td>
+<td style="text-align: center">Locals</td>
+<td style="text-align: center">Alt+3</td>
+</tr>
+<tr>
+<td style="text-align: center">6</td>
+<td style="text-align: center">Registers</td>
+<td style="text-align: center">Alt+4</td>
+</tr>
+<tr>
+<td style="text-align: center">7</td>
+<td style="text-align: center">Memory Window</td>
+<td style="text-align: center">Alt+5</td>
+</tr>
+<tr>
+<td style="text-align: center">8</td>
+<td style="text-align: center">Call Stack</td>
+<td style="text-align: center">Alt+6</td>
+</tr>
+<tr>
+<td style="text-align: center">9</td>
+<td style="text-align: center">Disassembly</td>
+<td style="text-align: center">Alt+7</td>
+</tr>
+<tr>
+<td style="text-align: center">10</td>
+<td style="text-align: center">Scratch Pad</td>
+<td style="text-align: center">Alt+8</td>
+</tr>
+<tr>
+<td style="text-align: center">11</td>
+<td style="text-align: center">Processes and Threads</td>
+<td style="text-align: center">Alt+9</td>
+</tr>
+<tr>
+<td style="text-align: center">12</td>
+<td style="text-align: center">Command Browser</td>
+<td style="text-align: center">Ctrl+N</td>
+</tr>
+<tr>
+<td style="text-align: center">13</td>
+<td style="text-align: center">Source mode ON</td>
+<td style="text-align: center">N/A</td>
+</tr>
+<tr>
+<td style="text-align: center">14</td>
+<td style="text-align: center">Source mode OFF</td>
+<td style="text-align: center">N/A</td>
+</tr>
+<tr>
+<td style="text-align: center">15</td>
+<td style="text-align: center">Font</td>
+<td style="text-align: center">N/A</td>
+</tr>
+<tr>
+<td style="text-align: center">16</td>
+<td style="text-align: center">Options</td>
+<td style="text-align: center">N/A</td>
+</tr>
+</tbody>
+</table>
+<p>If you are using the Windows app version of WinDbg, the icons and UI differ from the WinDbg (Classic) screen above, but except for a few cases the window names, functions, and default shortcut keys are the same, so there is no need to worry.</p>
+<h2 id="open-source-file-ctrlo-key">Open Source File ([Ctrl+O] key)</h2>
+<p>The leftmost button on the toolbar, button 1, is the <code>Open Source File</code> button.</p>
+<p>Clicking this button opens an Explorer window, letting you open source files in WinDbg. (You cannot run a file or attach to a process from the <code>Open Source File</code> button.)</p>
+<p>The shortcut key is [Ctrl+O].</p>
+<p>When you open a source file, you can browse its source code in WinDbg. (This is read-only, and you cannot write to it.)</p>
+<p>Source browsing is not a feature used in this book, but it is extremely helpful when debugging a program you developed yourself.</p>
+<h2 id="insert-or-remove-breakpoint-f9-key">Insert or remove breakpoint ([F9] key)</h2>
+<p>Button 2 is <code>Insert or remove breakpoint</code>.</p>
+<p>It is available only when the active window is the Source window or the Disassembly window.</p>
+<p>Pressing this button while a location is selected lets you toggle a breakpoint at that location.</p>
+<p>The shortcut key is [F9].</p>
+<p>Because this book does not set breakpoints when analyzing dump files, we do not use this feature here.</p>
+<h2 id="command-alt1-key">Command ([Alt+1] key)</h2>
+<p>If the Command window is closed, clicking button 3 opens a new Command window.</p>
+<p>The shortcut key is [Alt+1].</p>
+<p>The Command window is one of the features you will use most often when analyzing dump files, so it is convenient to remember this shortcut.</p>
+<p><img src="/media/MagicalWinDbgv1/windbg-ui-002.png" alt="Opening the Command window"></p>
+<h2 id="watch-alt2-key">Watch ([Alt+2] key)</h2>
+<p>Clicking button 4 opens the Watch window.</p>
+<p>The shortcut key is [Alt+2].</p>
+<p>The Watch window is not used in this book, but it can be useful in some debugging scenarios.</p>
+<p>For details on how to use it, please refer to the official documentation below.</p>
+<br>
+<p>Using the Watch window:</p>
+<p><a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/watch-window">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/watch-window</a></p>
+<br>
+<h2 id="locals-alt3-key">Locals ([Alt+3] key)</h2>
+<p>Clicking button 5 opens the Locals window.</p>
+<p>The shortcut key is [Alt+3].</p>
+<p>This window is also not used in this book, so I will omit a detailed introduction.</p>
+<h2 id="registers-alt4-key">Registers ([Alt+4] key)</h2>
+<p>Clicking button 6 opens the Registers window.</p>
+<p>The shortcut key is [Alt+4].</p>
+<p>For how to display and edit registers using the Registers window, please refer to the documentation below.</p>
+<p>The Registers window is not used as often for dump file analysis as it is during live debugging.</p>
+<p>However, it is a very useful feature because it lets you quickly inspect register information in a list.</p>
+<br>
+<p>Displaying and editing registers in WinDbg:</p>
+<p><a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/registers-window">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/registers-window</a></p>
+<br>
+<p>When you open the Registers window while analyzing a dump file, you can view and edit each register value as shown below.</p>
+<p><img src="/media/MagicalWinDbgv1/windbg-ui-003.png" alt="Opening the Registers window"></p>
+<h2 id="memory-alt5-key">Memory ([Alt+5] key)</h2>
+<p>Clicking button 7 opens the Memory window.</p>
+<p>The shortcut key is [Alt+5].</p>
+<p>For details on the Memory window, please refer to the documentation below.</p>
+<br>
+<p>Displaying and editing memory in WinDbg:</p>
+<p><a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/memory-window">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/memory-window</a></p>
+<br>
+<h2 id="call-stack-alt6-key">Call Stack ([Alt+6] key)</h2>
+<p>Clicking button 8 opens the Call Stack window.</p>
+<p>The shortcut key is [Alt+6].</p>
+<p>The Call Stack window displays call history information from the stack.</p>
+<p>This is the same information as the stack trace displayed when you run the <code>k</code> command in the Command window.</p>
+<p><img src="/media/MagicalWinDbgv1/windbg-ui-004.png" alt="Information displayed in the Call Stack window"></p>
+<h2 id="disassembly-alt7-key">Disassembly ([Alt+7] key)</h2>
+<p>Clicking button 9 opens the Disassembly window.</p>
+<p>The shortcut key is [Alt+7].</p>
+<p>The Disassembly window can display the assembly code of the debug target.</p>
+<p>It is especially helpful when you are analyzing something without using symbol files.</p>
+<h2 id="scratch-pad-alt8-key">Scratch Pad ([Alt+8] key)</h2>
+<p>Clicking button 10 opens the Scratch Pad window.</p>
+<p>The shortcut key is [Alt+8].</p>
+<p>The Scratch Pad is a clipboard where you can type text and save it.</p>
+<p>It is easy to dismiss it as just a simple notepad, but once you become somewhat comfortable with analysis, it becomes a handy feature that you will use often.</p>
+<h2 id="processes-and-threads-alt9-key">Processes and Threads ([Alt+9] key)</h2>
+<p>Clicking button 11 opens the Processes and Threads window.</p>
+<p>The shortcut key is [Alt+9].</p>
+<p>This window lets you inspect a list of all processes being debugged.</p>
+<p>We do not use it in this book, but the official documentation below covers it in detail.</p>
+<br>
+<p>Controlling processes and threads in WinDbg:</p>
+<p><a href="https://docs.microsoft.com/ja-jp/windows-hardware/drivers/debugger/processes-and-threads-window">https://docs.microsoft.com/ja-jp/windows-hardware/drivers/debugger/processes-and-threads-window</a></p>
+<br>
+<h2 id="other-items">Other items</h2>
+<p>I omit the other windows in this book.</p>
+<p>I have summarized the various windows, including the ones above, in the public blog post below.</p>
+<p>That article also introduces the windows omitted from this book, so please refer to it if you are interested.</p>
+<br>
+<p>A summary of each WinDbg window (Kaeru no Himitsukichi):</p>
+<p><a href="https://kashiwaba-yuki.com/windows-windbg-003-ui">https://kashiwaba-yuki.com/windows-windbg-003-ui</a></p>
+<br>
+<h2 id="changing-workspace-settings">Changing workspace settings</h2>
+<p>By default, WinDbg (Classic) starts in a state where no windows are displayed, as shown below.</p>
+<p><img src="/media/MagicalWinDbgv1/windbg-ui-005.png" alt="Initial WinDbg (Classic) screen"></p>
+<p>Because it is a little tedious to open all required windows every time you analyze a dump, let's configure the WinDbg workspace.</p>
+<p>First, with some of the windows you want to use for analysis already open, drag each window with the mouse into the main WinDbg window.</p>
+<p>If you drag them to the edge or center of a window just right, you will see that the windows can be arranged in vertical or horizontal splits.</p>
+<p>You can also place two or more windows on top of one another so that they are grouped together as tabs in one place.</p>
+<p>For example, in the screen below, the Command window is placed on the right, the Disassembly window and Memory window are stacked in the upper-left half, and the Scratch Pad is placed in the lower-left half.</p>
+<p><img src="/media/MagicalWinDbgv1/windbg-ui-006.png" alt="Arranging the windows in WinDbg (Classic)"></p>
+<p>This completes the layout of the analysis windows, but if you restart WinDbg now, all of the windows will be reset.</p>
+<p>So, to preserve the configuration after restarting, save the current settings to the default workspace.</p>
+<p>In the WinDbg window, click [Save Workspace] under [File] at the upper right to save the current settings to the default workspace.</p>
+<p><img src="/media/MagicalWinDbgv1/windbg-ui-007.png" alt="Saving the workspace"></p>
+<p>The saved settings are written to the registry at <code>HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windbg\Workspaces\Default</code>, so the changed settings will be preserved even after WinDbg is restarted.</p>
+<p>Although this book does not cover it, you can also save your changes as a new workspace.</p>
+<p>You can also migrate WinDbg settings to another machine by importing an exported WEW file or by directly copying the registry values that store WinDbg's configuration.</p>
+<h2 id="using-windbg-commands">Using WinDbg commands</h2>
+<p>As noted in the preface, this book is not intended to be a comprehensive introductory book on Windows dump analysis, so it does not explain WinDbg commands in detail either.</p>
+<p>The official documentation below and the help included with WinDbg provide extremely thorough coverage of WinDbg commands.</p>
+<p>So when analyzing dump files, I recommend keeping the following documentation and help available for reference at all times.</p>
+<br>
+<p>WinDbg commands:</p>
+<p><a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/commands">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/commands</a></p>
+<br>
+<p>You can open WinDbg Help by clicking [Windows] under [Help] on the top menu bar, or by pressing the [F1] key.</p>
+<p><img src="/media/MagicalWinDbgv1/windbg-ui-008.png" alt="WinDbg Help window"></p>
+<p>The contents of WinDbg Help are basically the same as the command reference in the official documentation.</p>
+<p>WinDbg Help is available only in English, but personally I find it easier to search than the official documentation, so I use it frequently when I want to look something up quickly.</p>
+<p>There is also unofficial information, such as cheat sheets published by individuals on the internet, that can be useful for working with WinDbg commands.</p>
+<p>As one example, below is the URL of a cheat sheet that I personally created and use.</p>
+<br>
+<p>Cheat sheet for dump analysis and live debugging with WinDbg:</p>
+<p><a href="https://kashiwaba-yuki.com/windbg-basics-001">https://kashiwaba-yuki.com/windbg-basics-001</a></p>
+<br>
+<h2 id="summary-of-chapter-2">Summary of Chapter 2</h2>
+<p>In this chapter, I introduced the basic features and UI operations of WinDbg, the tool used in this book to analyze Windows dump files.</p>
+<p>In particular, the Disassembly, Registers, and Memory windows are extremely helpful for reducing stress while analyzing when you are not yet comfortable using debugger commands.</p>
+<p>Once you become somewhat used to debugger commands, you may find yourself using windows other than the Command window and Scratch Pad less often, but I hope you will still try out WinDbg's handy features.</p>
+<h2 id="links-to-each-chapter">Links to each chapter</h2>
+<ul>
+<li><a href="/magical-windbg-vol1-00-en">Preface</a></li>
+<li><a href="/magical-windbg-vol1-01-en">Chapter 1: Environment Setup</a></li>
+<li><a href="/magical-windbg-vol1-02-en">Chapter 2: Basic WinDbg Operations</a></li>
+<li><a href="/magical-windbg-vol1-03-en">Chapter 3: Prerequisites for Analysis</a></li>
+<li><a href="/magical-windbg-vol1-04-en">Chapter 4: Analyzing Application Crash Dumps</a></li>
+<li><a href="/magical-windbg-vol1-05-en">Chapter 5: Analyzing Full Memory Dumps from System Crashes</a></li>
+<li><a href="/magical-windbg-vol1-06-en">Chapter 6: Investigating User-Mode Application Memory Leaks from Process Dumps</a></li>
+<li><a href="/magical-windbg-vol1-07-en">Chapter 7: Investigating User-Mode Memory Leaks from Full Memory Dumps</a></li>
+<li><a href="/magical-windbg-vol1-50-en">Appendix A: WinDbg Tips</a></li>
+<li><a href="/magical-windbg-vol1-51-en">Appendix B: Analyzing Crash Dumps with Volatility 3</a></li>
+</ul>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>Comments</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>Sign in with GitHub to comment.</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="magical-windbg-vol1-02-en" data-strict="1" data-lang="en" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="About the author" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>I used to work in reverse engineering. Now I’m exploring local LLMs. I’m a fan of WinDbg and antivirus software.</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="Search articles" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="Keyword" placeholder="Title, description or tag"><form method="dialog"><button class="icon-button" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

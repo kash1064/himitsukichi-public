@@ -1,0 +1,284 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Rust で Windows API を使用してプロセス情報を列挙する | かえるのひみつきち</title><meta name="description" content="Rust で Windows API を使用してプロセス情報を列挙する"><link rel="canonical" href="https://kashiwaba-yuki.com/rust-winapi-process-enum/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/rust-winapi-process-enum/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Rust で Windows API を使用してプロセス情報を列挙する | かえるのひみつきち"><meta property="og:description" content="Rust で Windows API を使用してプロセス情報を列挙する"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/rust-winapi-process-enum/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/rust-winapi-process-enum.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>Rust で Windows API を使用してプロセス情報を列挙する</h1><time datetime="2025-04-05T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2025.04.05</time><div class="chips"><a href="/tag/rust/">Rust</a><a href="/tag/windows/">Windows</a><a href="/tag/rust-win-api/">Rust-WinAPI</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#もくじ">もくじ</a><a href="#作成したコード">作成したコード</a><a class="nested" href="#依存関係の追加">依存関係の追加</a><a class="nested" href="#モジュールのロード">モジュールのロード</a><a class="nested" href="#createtoolhelp32snapshot-によるハンドルの取得">CreateToolhelp32Snapshot によるハンドルの取得</a><a class="nested" href="#未使用変数の扱い">未使用変数の扱い</a><a class="nested" href="#ミュータブルな変数の宣言">ミュータブルな変数の宣言</a><a class="nested" href="#ループ処理の実装">ループ処理の実装</a><a class="nested" href="#ハンドルのクローズ処理">ハンドルのクローズ処理</a><a href="#まとめ">まとめ</a></details><div class="prose"><p><a href="/tag/rust-win-api">前回までの記事</a> に続けて、今回も Rust で Windows API を呼び出すプログラムを色々作ってみようと思います。</p>
+<p>今回は以前に以下の記事でも実装したことがある CreateToolhelp32Snapshot と Process32First/Process32Next を使用してシステム内のプロセス情報を列挙するプログラムを作ってみようと思います。</p>
+<p>参考：<a href="/win32api-getprocesslist">Win32 API でシステム内のプロセス情報を列挙してみるやつ</a></p>
+<p>詳しい API の説明などは上記で記載した通りなので、今回はとにかくこのコードを Rust で再実装することを目指します。</p>
+<!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#%E4%BD%9C%E6%88%90%E3%81%97%E3%81%9F%E3%82%B3%E3%83%BC%E3%83%89">作成したコード</a>
+<ul>
+<li><a href="#%E4%BE%9D%E5%AD%98%E9%96%A2%E4%BF%82%E3%81%AE%E8%BF%BD%E5%8A%A0">依存関係の追加</a></li>
+<li><a href="#%E3%83%A2%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB%E3%81%AE%E3%83%AD%E3%83%BC%E3%83%89">モジュールのロード</a></li>
+<li><a href="#createtoolhelp32snapshot-%E3%81%AB%E3%82%88%E3%82%8B%E3%83%8F%E3%83%B3%E3%83%89%E3%83%AB%E3%81%AE%E5%8F%96%E5%BE%97">CreateToolhelp32Snapshot によるハンドルの取得</a></li>
+<li><a href="#%E6%9C%AA%E4%BD%BF%E7%94%A8%E5%A4%89%E6%95%B0%E3%81%AE%E6%89%B1%E3%81%84">未使用変数の扱い</a></li>
+<li><a href="#%E3%83%9F%E3%83%A5%E3%83%BC%E3%82%BF%E3%83%96%E3%83%AB%E3%81%AA%E5%A4%89%E6%95%B0%E3%81%AE%E5%AE%A3%E8%A8%80">ミュータブルな変数の宣言</a></li>
+<li><a href="#%E3%83%AB%E3%83%BC%E3%83%97%E5%87%A6%E7%90%86%E3%81%AE%E5%AE%9F%E8%A3%85">ループ処理の実装</a></li>
+<li><a href="#%E3%83%8F%E3%83%B3%E3%83%89%E3%83%AB%E3%81%AE%E3%82%AF%E3%83%AD%E3%83%BC%E3%82%BA%E5%87%A6%E7%90%86">ハンドルのクローズ処理</a></li>
+</ul>
+</li>
+<li><a href="#%E3%81%BE%E3%81%A8%E3%82%81">まとめ</a></li>
+</ul>
+<h2 id="作成したコード">作成したコード</h2>
+<p>最終的に作成したのは以下のコードです。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-comment)">// cargo run --bin EnumProcess.rs</span>
+
+<span style="color:var(--astro-code-token-keyword)">use</span> windows<span style="color:var(--astro-code-token-keyword)">::</span>Win32<span style="color:var(--astro-code-token-keyword)">::</span>{
+    System<span style="color:var(--astro-code-token-keyword)">::</span>Diagnostics<span style="color:var(--astro-code-token-keyword)">::</span>ToolHelp<span style="color:var(--astro-code-token-keyword)">::</span>{
+        <span style="color:var(--astro-code-token-function)">CreateToolhelp32Snapshot</span>, <span style="color:var(--astro-code-token-function)">Process32FirstW</span>, <span style="color:var(--astro-code-token-function)">Process32NextW</span>, <span style="color:var(--astro-code-token-function)">PROCESSENTRY32W</span>, <span style="color:var(--astro-code-token-function)">TH32CS_SNAPPROCESS</span>
+    },
+    Foundation<span style="color:var(--astro-code-token-keyword)">::</span>{<span style="color:var(--astro-code-token-function)">CloseHandle</span>, <span style="color:var(--astro-code-token-function)">INVALID_HANDLE_VALUE</span>},
+};
+
+
+<span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">main</span>() {
+    <span style="color:var(--astro-code-token-keyword)">unsafe</span> {
+        <span style="color:var(--astro-code-token-comment)">//HANDLE CreateToolhelp32Snapshot(</span>
+        <span style="color:var(--astro-code-token-comment)">//	[in] DWORD dwFlags,</span>
+        <span style="color:var(--astro-code-token-comment)">//	[in] DWORD th32ProcessID</span>
+        <span style="color:var(--astro-code-token-comment)">//);</span>
+
+        <span style="color:var(--astro-code-token-comment)">// Result&lt;HANDLE&gt; を返すため unwrap で HANDLE を取得</span>
+        <span style="color:var(--astro-code-token-keyword)">let</span> h_toolhelp32_snapshot <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">CreateToolhelp32Snapshot</span>(TH32CS_SNAPPROCESS, <span style="color:var(--astro-code-token-constant)">0</span>)<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">unwrap</span>();
+        <span style="color:var(--astro-code-token-keyword)">if</span> h_toolhelp32_snapshot <span style="color:var(--astro-code-token-keyword)">==</span> INVALID_HANDLE_VALUE {
+            <span style="color:var(--astro-code-token-function)">eprintln!</span>(<span style="color:var(--astro-code-token-string-expression)">"ERROR: Could not get a Toolhelp32Snapshot"</span>);
+            <span style="color:var(--astro-code-token-keyword)">return</span>;
+        }
+        
+        
+        <span style="color:var(--astro-code-token-comment)">//typedef struct tagPROCESSENTRY32</span>
+        <span style="color:var(--astro-code-token-comment)">//{</span>
+        <span style="color:var(--astro-code-token-comment)">//	DWORD   dwSize;</span>
+        <span style="color:var(--astro-code-token-comment)">//	DWORD   cntUsage;</span>
+        <span style="color:var(--astro-code-token-comment)">//	DWORD   th32ProcessID;</span>
+        <span style="color:var(--astro-code-token-comment)">//	ULONG_PTR th32DefaultHeapID;</span>
+        <span style="color:var(--astro-code-token-comment)">//	DWORD   th32ModuleID;</span>
+        <span style="color:var(--astro-code-token-comment)">//	DWORD   cntThreads;</span>
+        <span style="color:var(--astro-code-token-comment)">//	DWORD   th32ParentProcessID;</span>
+        <span style="color:var(--astro-code-token-comment)">//	LONG    pcPriClassBase;</span>
+        <span style="color:var(--astro-code-token-comment)">//	DWORD   dwFlags;</span>
+        <span style="color:var(--astro-code-token-comment)">//	CHAR    szExeFile[MAX_PATH];</span>
+        <span style="color:var(--astro-code-token-comment)">//} PROCESSENTRY32;</span>
+
+        <span style="color:var(--astro-code-token-comment)">// BOOL Process32First(</span>
+        <span style="color:var(--astro-code-token-comment)">//     [in]      HANDLE           hSnapshot,</span>
+        <span style="color:var(--astro-code-token-comment)">//     [in, out] LPPROCESSENTRY32 lppe</span>
+        <span style="color:var(--astro-code-token-comment)">// );</span>
+
+        <span style="color:var(--astro-code-token-keyword)">let</span> <span style="color:var(--astro-code-token-keyword)">mut</span> pe32 <span style="color:var(--astro-code-token-keyword)">=</span> PROCESSENTRY32W {
+            dwSize<span style="color:var(--astro-code-token-keyword)">:</span> std<span style="color:var(--astro-code-token-keyword)">::</span>mem<span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">size_of</span><span style="color:var(--astro-code-token-keyword)">::</span>&lt;PROCESSENTRY32W&gt;() <span style="color:var(--astro-code-token-keyword)">as</span> <span style="color:var(--astro-code-token-function)">u32</span>,
+            <span style="color:var(--astro-code-token-keyword)">..</span><span style="color:var(--astro-code-token-function)">Default</span><span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">default</span>()
+        };
+
+        <span style="color:var(--astro-code-token-keyword)">match</span> <span style="color:var(--astro-code-token-function)">Process32FirstW</span>(h_toolhelp32_snapshot, <span style="color:var(--astro-code-token-keyword)">&amp;mut</span> pe32) {
+            <span style="color:var(--astro-code-token-function)">Ok</span>(_) <span style="color:var(--astro-code-token-keyword)">=&gt;</span> {
+                <span style="color:var(--astro-code-token-function)">println!</span>(<span style="color:var(--astro-code-token-string-expression)">"Got process snapshot."</span>);
+                
+                <span style="color:var(--astro-code-token-keyword)">loop</span> {
+                    <span style="color:var(--astro-code-token-keyword)">let</span> exe_file <span style="color:var(--astro-code-token-keyword)">=</span> {
+                        <span style="color:var(--astro-code-token-keyword)">let</span> len <span style="color:var(--astro-code-token-keyword)">=</span> pe32<span style="color:var(--astro-code-token-keyword)">.</span>szExeFile<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">iter</span>()
+                                                        <span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">position</span>(<span style="color:var(--astro-code-token-keyword)">|&amp;</span>c<span style="color:var(--astro-code-token-keyword)">|</span> c <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0</span>)
+                                                        <span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">unwrap_or</span>(pe32<span style="color:var(--astro-code-token-keyword)">.</span>szExeFile<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">len</span>());
+                        <span style="color:var(--astro-code-token-function)">String</span><span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">from_utf16_lossy</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>pe32<span style="color:var(--astro-code-token-keyword)">.</span>szExeFile[<span style="color:var(--astro-code-token-keyword)">..</span>len])
+                    };
+
+                    <span style="color:var(--astro-code-token-function)">println!</span>(<span style="color:var(--astro-code-token-string-expression)">"Process name: {}"</span>, exe_file);
+                    <span style="color:var(--astro-code-token-function)">println!</span>(<span style="color:var(--astro-code-token-string-expression)">"=====&gt; PID: {}"</span>, pe32<span style="color:var(--astro-code-token-keyword)">.</span>th32ProcessID);
+                    <span style="color:var(--astro-code-token-function)">println!</span>(<span style="color:var(--astro-code-token-string-expression)">"=====&gt; Threads count: {}"</span>, pe32<span style="color:var(--astro-code-token-keyword)">.</span>cntThreads);
+
+                    <span style="color:var(--astro-code-token-keyword)">match</span> <span style="color:var(--astro-code-token-function)">Process32NextW</span>(h_toolhelp32_snapshot, <span style="color:var(--astro-code-token-keyword)">&amp;mut</span> pe32) {
+                        <span style="color:var(--astro-code-token-function)">Ok</span>(_) <span style="color:var(--astro-code-token-keyword)">=&gt;</span> {  },
+                        <span style="color:var(--astro-code-token-function)">Err</span>(_e) <span style="color:var(--astro-code-token-keyword)">=&gt;</span> {
+                            <span style="color:var(--astro-code-token-comment)">// eprintln!("Failed to get next process: {}", e);</span>
+                            <span style="color:var(--astro-code-token-keyword)">break</span>; 
+                        }
+                    }
+
+                }
+
+            },
+            <span style="color:var(--astro-code-token-function)">Err</span>(e) <span style="color:var(--astro-code-token-keyword)">=&gt;</span> {
+                <span style="color:var(--astro-code-token-function)">eprintln!</span>(<span style="color:var(--astro-code-token-string-expression)">"Failed to get first process: {}"</span>, e);
+            }
+        }
+
+        <span style="color:var(--astro-code-token-comment)">// Close h_toolhelp32_snapshot handle.</span>
+        <span style="color:var(--astro-code-token-keyword)">let</span> handle_name <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"h_toolhelp32_snapshot"</span>;
+        <span style="color:var(--astro-code-token-keyword)">match</span> <span style="color:var(--astro-code-token-function)">CloseHandle</span>(h_toolhelp32_snapshot) {
+            <span style="color:var(--astro-code-token-function)">Ok</span>(_) <span style="color:var(--astro-code-token-keyword)">=&gt;</span> {
+                <span style="color:var(--astro-code-token-function)">println!</span>(<span style="color:var(--astro-code-token-string-expression)">"Handle closed: {}"</span>, handle_name);
+            },
+            <span style="color:var(--astro-code-token-function)">Err</span>(e) <span style="color:var(--astro-code-token-keyword)">=&gt;</span> {
+                <span style="color:var(--astro-code-token-function)">eprintln!</span>(<span style="color:var(--astro-code-token-string-expression)">"Failed to close handle:{} {}"</span>, handle_name, e);
+            }
+        }
+
+    }
+
+    <span style="color:var(--astro-code-token-keyword)">return</span>;
+
+}
+</code></pre>
+<p>このコードをビルドして実行すると、C で作成していたコードと同じようにシステム内のプロセス情報を列挙することができました。</p>
+<p><img src="/media/2025-04-04-rust-winapi-process-enum/image-20250404234949034.png" alt="image-20250404234949034"></p>
+<h3 id="依存関係の追加">依存関係の追加</h3>
+<p>Windows Crate を使用して上記のコードを実装するため、features で <code>Win32_System_Diagnostics_ToolHelp</code> を指定した設定を Cargo.toml に追加しました。</p>
+<pre class="astro-code" data-language="toml" tabindex="0"><code class="language-toml">[dependencies]
+windows <span style="color:var(--astro-code-token-keyword)">=</span> { version <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"0.60.0"</span><span style="color:var(--astro-code-token-punctuation)">,</span> features <span style="color:var(--astro-code-token-keyword)">=</span> [
+    <span style="color:var(--astro-code-token-string-expression)">"Win32_System_Diagnostics_ToolHelp"</span>
+] }
+</code></pre>
+<h3 id="モジュールのロード">モジュールのロード</h3>
+<p>プロセスの列挙に必要な Windows API を呼び出すため、以下のモジュールをロードしました。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-keyword)">use</span> windows<span style="color:var(--astro-code-token-keyword)">::</span>Win32<span style="color:var(--astro-code-token-keyword)">::</span>{
+    System<span style="color:var(--astro-code-token-keyword)">::</span>Diagnostics<span style="color:var(--astro-code-token-keyword)">::</span>ToolHelp<span style="color:var(--astro-code-token-keyword)">::</span>{
+        <span style="color:var(--astro-code-token-function)">CreateToolhelp32Snapshot</span>, <span style="color:var(--astro-code-token-function)">Process32FirstW</span>, <span style="color:var(--astro-code-token-function)">Process32NextW</span>, <span style="color:var(--astro-code-token-function)">PROCESSENTRY32W</span>, <span style="color:var(--astro-code-token-function)">TH32CS_SNAPPROCESS</span>
+    },
+    Foundation<span style="color:var(--astro-code-token-keyword)">::</span>{<span style="color:var(--astro-code-token-function)">CloseHandle</span>, <span style="color:var(--astro-code-token-function)">INVALID_HANDLE_VALUE</span>},
+};
+</code></pre>
+<p>CreateToolhelp32Snapshot と Process32FirstW/Process32NextW の 3 つの API は Windows Crate の <code>windows::Win32::System::Diagnostics::ToolHelp</code> に存在しているようでしたのでこちらをロードしています。</p>
+<p>参考：<a href="https://microsoft.github.io/windows-docs-rs/doc/windows/Win32/System/Diagnostics/ToolHelp/index.html">windows::Win32::System::Diagnostics::ToolHelp - Rust</a></p>
+<p>また、作成したハンドルをクローズするための CloseHandle もロードしています。</p>
+<p>参考：<a href="https://microsoft.github.io/windows-docs-rs/doc/windows/Win32/Foundation/fn.CloseHandle.html">CloseHandle in windows::Win32::Foundation - Rust</a></p>
+<h3 id="createtoolhelp32snapshot-によるハンドルの取得">CreateToolhelp32Snapshot によるハンドルの取得</h3>
+<p>main 関数内の unsafe ブロックの中で、まず始めに CreateToolhelp32Snapshot API を呼び出してプロセスのスナップショットに対するハンドルを取得しています。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-comment)">//HANDLE CreateToolhelp32Snapshot(</span>
+<span style="color:var(--astro-code-token-comment)">//	[in] DWORD dwFlags,</span>
+<span style="color:var(--astro-code-token-comment)">//	[in] DWORD th32ProcessID</span>
+<span style="color:var(--astro-code-token-comment)">//);</span>
+
+<span style="color:var(--astro-code-token-comment)">// Result&lt;HANDLE&gt; を返すため unwrap で HANDLE を取得</span>
+<span style="color:var(--astro-code-token-keyword)">let</span> h_toolhelp32_snapshot <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">CreateToolhelp32Snapshot</span>(TH32CS_SNAPPROCESS, <span style="color:var(--astro-code-token-constant)">0</span>)<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">unwrap</span>();
+<span style="color:var(--astro-code-token-keyword)">if</span> h_toolhelp32_snapshot <span style="color:var(--astro-code-token-keyword)">==</span> INVALID_HANDLE_VALUE {
+    <span style="color:var(--astro-code-token-function)">eprintln!</span>(<span style="color:var(--astro-code-token-string-expression)">"ERROR: Could not get a Toolhelp32Snapshot"</span>);
+    <span style="color:var(--astro-code-token-keyword)">return</span>;
+}
+</code></pre>
+<p>Windows Crate の CreateToolhelp32Snapshot は HANDLE ではなく <code>Result&lt;HANDLE&gt;</code> 型の戻り値を返す点が C で実装した場合と異なっていました。</p>
+<p><img src="/media/2025-04-04-rust-winapi-process-enum/image-20250404235702290.png" alt="image-20250404235702290"></p>
+<p>参考：<a href="https://microsoft.github.io/windows-docs-rs/doc/windows/Win32/System/Diagnostics/ToolHelp/fn.CreateToolhelp32Snapshot.html">CreateToolhelp32Snapshot in windows::Win32::System::Diagnostics::ToolHelp - Rust</a></p>
+<p>このような Result 型は、Rust でエラーハンドリングのために用意された特別な型らしいです。</p>
+<p>基本的には、Result は Ok と Err の 2 つのバリアントを持つ列挙型であり、返された値に応じて異なるアクションを実装できるようになっているようです。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-keyword)">enum</span> <span style="color:var(--astro-code-token-function)">Result</span>&lt;<span style="color:var(--astro-code-token-function)">T</span>, <span style="color:var(--astro-code-token-function)">E</span>&gt; {
+    <span style="color:var(--astro-code-token-function)">Ok</span>(<span style="color:var(--astro-code-token-function)">T</span>),
+    <span style="color:var(--astro-code-token-function)">Err</span>(<span style="color:var(--astro-code-token-function)">E</span>),
+}
+</code></pre>
+<p>参考：<a href="https://doc.rust-lang.org/book/ch09-02-recoverable-errors-with-result.html">Recoverable Errors with Result - The Rust Programming Language</a></p>
+<p>参考：<a href="https://zenn.dev/hakoten/articles/8ae9dd0d3a2080">RustによるResult型のエラーハンドリング入門</a></p>
+<p>Result 型からの戻り値の取り出し方法はいくつかあるようですが、今回は unwrap を使用しました。</p>
+<p>unwrap を使用すると、Result 型の値が Ok の場合に、関数の返り値を取り出し、Err の場合には <code>panic!</code> によってプログラムをクラッシュさせてくれるようです。</p>
+<p>参考：<a href="https://zenn.dev/asamin/articles/6a9c29a89a8064">Rustのunwrapと?の違い</a></p>
+<p>これによって、変数 <code>_h_toolhelp32_snapshot</code> に取得したハンドルを格納しています。</p>
+<p>なお、この時 <code>hToolhelp32Snapshot</code> という変数を使用しようとしたところ、コンパイラにスネークケースの変数名を使用するよう怒られてしまいました。</p>
+<p><img src="/media/2025-04-04-rust-winapi-process-enum/image-20250404224723643.png" alt="image-20250404224723643"></p>
+<p>一応 Cargo.toml の設定でこの警告を発生させないようにすることができるようですが、とりあえず Rust のコーディング規約に従ってスネークケースを使用することにしました。</p>
+<p>参考：<a href="https://makandat.wordpress.com/2022/02/05/rust-%E3%81%AE%E5%8B%89%E5%BC%B7-snake-case-name/">Rust の勉強: snake case name ? | Jura-Zakki 樹羅雑記</a></p>
+<h3 id="未使用変数の扱い">未使用変数の扱い</h3>
+<p>このコードの中では、<code>Ok(T)</code> の T など、いくつかコード内で使用しない変数を定義する必要があったのですが、そのまま実装したところビルド時にコンパイラから警告されることになりました。</p>
+<p>回避方法を探してみたところ、変数名の先頭に <code>_</code> を付与することで未使用変数の警告を出力させないようにしたり、変数名を <code>_</code> のみにすることでその変数自体を使用しないことを示すことができるという情報がありました。</p>
+<p>参考：<a href="https://rs.nkmk.me/rust-underscore-variable/">Rustの変数名におけるアンダースコアの意味 | rs.nkmk.me</a></p>
+<p>そこで、今回のコードでは <code>Ok(_)</code> のような使用しない変数についてはアンダースコアを使用することにして警告を回避しました。</p>
+<h3 id="ミュータブルな変数の宣言">ミュータブルな変数の宣言</h3>
+<p>Rust では、let で宣言した変数は基本的にミュータブルな変数として扱われるらしく、変数の値を変更するとエラーが発生します。</p>
+<p><img src="/media/2025-04-04-rust-winapi-process-enum/image-20250405113856888.png" alt="image-20250405113856888"></p>
+<p>そのため、あとから値を変更する変数を宣言する場合は mut を使用してイミュータブルな変数として宣言してあげる必要があります。</p>
+<p>そこで、PROCESSENTRY32 構造体の方法を格納する pe32 変数は以下のように <code>let mut pe32</code> のように宣言しています。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-comment)">//typedef struct tagPROCESSENTRY32</span>
+<span style="color:var(--astro-code-token-comment)">//{</span>
+<span style="color:var(--astro-code-token-comment)">//	DWORD   dwSize;</span>
+<span style="color:var(--astro-code-token-comment)">//	DWORD   cntUsage;</span>
+<span style="color:var(--astro-code-token-comment)">//	DWORD   th32ProcessID;</span>
+<span style="color:var(--astro-code-token-comment)">//	ULONG_PTR th32DefaultHeapID;</span>
+<span style="color:var(--astro-code-token-comment)">//	DWORD   th32ModuleID;</span>
+<span style="color:var(--astro-code-token-comment)">//	DWORD   cntThreads;</span>
+<span style="color:var(--astro-code-token-comment)">//	DWORD   th32ParentProcessID;</span>
+<span style="color:var(--astro-code-token-comment)">//	LONG    pcPriClassBase;</span>
+<span style="color:var(--astro-code-token-comment)">//	DWORD   dwFlags;</span>
+<span style="color:var(--astro-code-token-comment)">//	CHAR    szExeFile[MAX_PATH];</span>
+<span style="color:var(--astro-code-token-comment)">//} PROCESSENTRY32;</span>
+
+<span style="color:var(--astro-code-token-keyword)">let</span> <span style="color:var(--astro-code-token-keyword)">mut</span> pe32 <span style="color:var(--astro-code-token-keyword)">=</span> PROCESSENTRY32W {
+    dwSize<span style="color:var(--astro-code-token-keyword)">:</span> std<span style="color:var(--astro-code-token-keyword)">::</span>mem<span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">size_of</span><span style="color:var(--astro-code-token-keyword)">::</span>&lt;PROCESSENTRY32W&gt;() <span style="color:var(--astro-code-token-keyword)">as</span> <span style="color:var(--astro-code-token-function)">u32</span>,
+    <span style="color:var(--astro-code-token-keyword)">..</span><span style="color:var(--astro-code-token-function)">Default</span><span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">default</span>()
+};
+</code></pre>
+<p>また、その際この構造体の dwSize に構造体のサイズを指定し、構造体のメンバを初期化する必要があります。</p>
+<p>構造体のメンバの初期化は以下のように明示的に指定する形でも実装できるようですが、今回は <code>..Default::default()</code> により他の構造体のメンバをデフォルト値に設定しています。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-comment)">// Initialise a process entry. In order to use `Process32First`, you need to set `dwSize`.</span>
+<span style="color:var(--astro-code-token-keyword)">let</span> <span style="color:var(--astro-code-token-keyword)">mut</span> process_entry <span style="color:var(--astro-code-token-keyword)">:</span> PROCESSENTRY32W <span style="color:var(--astro-code-token-keyword)">=</span> PROCESSENTRY32W {
+    dwSize<span style="color:var(--astro-code-token-keyword)">:</span> mem<span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">size_of</span><span style="color:var(--astro-code-token-keyword)">::</span>&lt;PROCESSENTRY32W&gt;() <span style="color:var(--astro-code-token-keyword)">as</span> <span style="color:var(--astro-code-token-function)">u32</span>,
+    cntUsage<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-constant)">0</span>,
+    th32ProcessID<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-constant)">0</span>,
+    th32DefaultHeapID<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-constant)">0</span>,
+    th32ModuleID<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-constant)">0</span>,
+    cntThreads<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-constant)">0</span>,
+    th32ParentProcessID<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-constant)">0</span>,
+    pcPriClassBase<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-constant)">0</span>,
+    dwFlags<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-constant)">0</span>,
+    szExeFile<span style="color:var(--astro-code-token-keyword)">:</span> [<span style="color:var(--astro-code-token-constant)">0</span>; MAX_PATH],
+};
+</code></pre>
+<p>参考：<a href="https://users.rust-lang.org/t/comparing-a-string-to-an-array-of-i8/5120/5">Comparing a string to an array of i8 - help - The Rust Programming Language Forum</a></p>
+<p>この方法による初期化は Default トレイトというものを用意している構造体で使用できるようです。</p>
+<p>参考：<a href="https://www.utam0k.jp/blog/2018/05/28/rust_std_default/">Rustのstd::default::Default – うたもく</a></p>
+<p>PROCESSENTRY32W では、(たぶん) 以下の記載の通り Default トレイトを使用できます。</p>
+<p><img src="/media/2025-04-04-rust-winapi-process-enum/image-20250405114942672.png" alt="image-20250405114942672"></p>
+<h3 id="ループ処理の実装">ループ処理の実装</h3>
+<p>ここまでのすべての操作が完了したら、後は Process32FirstW/Process32NextW の API を使用してスナップショットのハンドルからプロセス情報を順に取り出していきます。</p>
+<p>Windows Crate の Process32FirstW と Process32NextW はどちらも空(?)の Result を戻り値として返します。</p>
+<p>そのため、今回は unwrap ではなく match を使用しています。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-keyword)">match</span> <span style="color:var(--astro-code-token-function)">Process32FirstW</span>(h_toolhelp32_snapshot, <span style="color:var(--astro-code-token-keyword)">&amp;mut</span> pe32) {
+    <span style="color:var(--astro-code-token-function)">Ok</span>(_) <span style="color:var(--astro-code-token-keyword)">=&gt;</span> {
+        <span style="color:var(--astro-code-token-function)">println!</span>(<span style="color:var(--astro-code-token-string-expression)">"Got process snapshot."</span>);
+
+        <span style="color:var(--astro-code-token-keyword)">loop</span> {
+            <span style="color:var(--astro-code-token-keyword)">let</span> exe_file <span style="color:var(--astro-code-token-keyword)">=</span> {
+                <span style="color:var(--astro-code-token-keyword)">let</span> len <span style="color:var(--astro-code-token-keyword)">=</span> pe32<span style="color:var(--astro-code-token-keyword)">.</span>szExeFile<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">iter</span>()
+                                                <span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">position</span>(<span style="color:var(--astro-code-token-keyword)">|&amp;</span>c<span style="color:var(--astro-code-token-keyword)">|</span> c <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0</span>)
+                                                <span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">unwrap_or</span>(pe32<span style="color:var(--astro-code-token-keyword)">.</span>szExeFile<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">len</span>());
+                <span style="color:var(--astro-code-token-function)">String</span><span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">from_utf16_lossy</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>pe32<span style="color:var(--astro-code-token-keyword)">.</span>szExeFile[<span style="color:var(--astro-code-token-keyword)">..</span>len])
+            };
+
+            <span style="color:var(--astro-code-token-function)">println!</span>(<span style="color:var(--astro-code-token-string-expression)">"Process name: {}"</span>, exe_file);
+            <span style="color:var(--astro-code-token-function)">println!</span>(<span style="color:var(--astro-code-token-string-expression)">"=====&gt; PID: {}"</span>, pe32<span style="color:var(--astro-code-token-keyword)">.</span>th32ProcessID);
+            <span style="color:var(--astro-code-token-function)">println!</span>(<span style="color:var(--astro-code-token-string-expression)">"=====&gt; Threads count: {}"</span>, pe32<span style="color:var(--astro-code-token-keyword)">.</span>cntThreads);
+
+            <span style="color:var(--astro-code-token-keyword)">match</span> <span style="color:var(--astro-code-token-function)">Process32NextW</span>(h_toolhelp32_snapshot, <span style="color:var(--astro-code-token-keyword)">&amp;mut</span> pe32) {
+                <span style="color:var(--astro-code-token-function)">Ok</span>(_) <span style="color:var(--astro-code-token-keyword)">=&gt;</span> {  },
+                <span style="color:var(--astro-code-token-function)">Err</span>(_e) <span style="color:var(--astro-code-token-keyword)">=&gt;</span> {
+                    <span style="color:var(--astro-code-token-comment)">// eprintln!("Failed to get next process: {}", e);</span>
+                    <span style="color:var(--astro-code-token-keyword)">break</span>; 
+                }
+            }
+
+        }
+
+    },
+    <span style="color:var(--astro-code-token-function)">Err</span>(e) <span style="color:var(--astro-code-token-keyword)">=&gt;</span> {
+        <span style="color:var(--astro-code-token-function)">eprintln!</span>(<span style="color:var(--astro-code-token-string-expression)">"Failed to get first process: {}"</span>, e);
+    }
+}
+</code></pre>
+<p>Result に対して match を使用すると、Ok と Err が返却された場合のそれぞれに対する処理を実装できます。</p>
+<p>上記の例では、Process32FirstW による情報の取得に成功した処理の中で loop ブロックによるループ処理を行い、Process32NextW による情報の取得に失敗するまでプロセス情報を出力し続ける処理を行っています。</p>
+<h3 id="ハンドルのクローズ処理">ハンドルのクローズ処理</h3>
+<p>すべての処理が完了した後には CloseHandle で取得したプロセススナップショットのハンドルをクローズします。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-comment)">// Close h_toolhelp32_snapshot handle.</span>
+<span style="color:var(--astro-code-token-keyword)">let</span> handle_name <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"h_toolhelp32_snapshot"</span>;
+<span style="color:var(--astro-code-token-keyword)">match</span> <span style="color:var(--astro-code-token-function)">CloseHandle</span>(h_toolhelp32_snapshot) {
+    <span style="color:var(--astro-code-token-function)">Ok</span>(_) <span style="color:var(--astro-code-token-keyword)">=&gt;</span> {
+        <span style="color:var(--astro-code-token-function)">println!</span>(<span style="color:var(--astro-code-token-string-expression)">"Handle closed: {}"</span>, handle_name);
+    },
+    <span style="color:var(--astro-code-token-function)">Err</span>(e) <span style="color:var(--astro-code-token-keyword)">=&gt;</span> {
+        <span style="color:var(--astro-code-token-function)">eprintln!</span>(<span style="color:var(--astro-code-token-string-expression)">"Failed to close handle:{} {}"</span>, handle_name, e);
+    }
+}
+</code></pre>
+<h2 id="まとめ">まとめ</h2>
+<p>Rust は結構癖が強いように思いますが、書いていて結構楽しいです。</p>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="rust-winapi-process-enum" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

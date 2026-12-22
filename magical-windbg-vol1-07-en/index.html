@@ -1,0 +1,528 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Magical WinDbg VOL.1 [Chapter 7: Investigating a User-Mode Memory Leak from a Full Memory Dump] | かえるのひみつきち</title><meta name="description" content="This is the web edition of Magical WinDbg - Enjoying Windows Dump Analysis and Troubleshooting by Feel - VOL.1, distributed at Tech Book Fest 15."><link rel="canonical" href="https://kashiwaba-yuki.com/magical-windbg-vol1-07-en/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/magical-windbg-vol1-07-en/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Magical WinDbg VOL.1 [Chapter 7: Investigating a User-Mode Memory Leak from a Full Memory Dump] | かえるのひみつきち"><meta property="og:description" content="This is the web edition of Magical WinDbg - Enjoying Windows Dump Analysis and Troubleshooting by Feel - VOL.1, distributed at Tech Book Fest 15."><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/magical-windbg-vol1-07-en/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/magical-windbg-vol1.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="Main"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="Search articles" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Search articles</span><kbd>/</kbd></button><a class="language" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>日本語</a><button class="icon-button theme" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> All articles</a><header><h1>Magical WinDbg VOL.1 [Chapter 7: Investigating a User-Mode Memory Leak from a Full Memory Dump]</h1><time datetime="2023-11-15T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2023.11.15</time><div class="chips"><a href="/tag/magical-win-dbg-en/">Magical WinDbg (en)</a><a href="/tag/windows-en/">Windows (en)</a><a href="/tag/win-dbg-en/">WinDbg (en)</a><a href="/tag/english/">English</a></div></header><details class="toc" open><summary>Contents</summary><a href="#table-of-contents">Table of contents</a><a href="#obtaining-a-full-system-memory-dump">Obtaining a full system memory dump</a><a href="#loading-the-full-memory-dump-into-windbg">Loading the full memory dump into WinDbg</a><a href="#collecting-hardware-information-about-the-machine">Collecting hardware information about the machine</a><a href="#collecting-system-information">Collecting system information</a><a href="#exploring-the-system-registry">Exploring the system registry</a><a href="#investigating-memory-resource-usage">Investigating memory resource usage</a><a href="#investigating-information-about-running-processes">Investigating information about running processes</a><a href="#investigating-the-stack-backtrace-of-a-specific-process">Investigating the stack backtrace of a specific process</a><a href="#investigating-heap-information-for-a-user-mode-process">Investigating heap information for a user-mode process</a><a href="#summary-of-chapter-7">Summary of Chapter 7</a><a href="#links-to-each-chapter">Links to each chapter</a><a href="#footnote-label">Footnotes</a></details><div class="prose"><blockquote>
+<p>This page has been machine-translated from the <a href="/magical-windbg-vol1-07">original page</a>.</p>
+</blockquote>
+<p>In Chapter 7, the final chapter of this book, we will analyze the same user-mode memory leak issue covered in Chapter 6, this time from a full system memory dump.</p>
+<p>Since the method of investigating the memory leak itself is the same as in Chapter 6, Chapter 7 focuses more on introducing techniques for extracting various kinds of information from a full memory dump.</p>
+<p>However, when analyzing a full memory dump that includes kernel-mode memory information, the available commands and their output differ from those used in user-mode process dump analysis, so I think you will be able to enjoy a different style of analysis here as well.</p>
+<!-- omit in toc -->
+<h2 id="table-of-contents">Table of contents</h2>
+<ul>
+<li><a href="#obtaining-a-full-system-memory-dump">Obtaining a full system memory dump</a></li>
+<li><a href="#loading-the-full-memory-dump-into-windbg">Loading the full memory dump into WinDbg</a></li>
+<li><a href="#collecting-hardware-information-about-the-machine">Collecting hardware information about the machine</a></li>
+<li><a href="#collecting-system-information">Collecting system information</a></li>
+<li><a href="#exploring-the-system-registry">Exploring the system registry</a></li>
+<li><a href="#investigating-memory-resource-usage">Investigating memory resource usage</a></li>
+<li><a href="#investigating-information-about-running-processes">Investigating information about running processes</a></li>
+<li><a href="#investigating-the-stack-backtrace-of-a-specific-process">Investigating the stack backtrace of a specific process</a></li>
+<li><a href="#investigating-heap-information-for-a-user-mode-process">Investigating heap information for a user-mode process</a></li>
+<li><a href="#summary-of-chapter-7">Summary of Chapter 7</a></li>
+<li><a href="#links-to-each-chapter">Links to each chapter</a></li>
+</ul>
+<h2 id="obtaining-a-full-system-memory-dump">Obtaining a full system memory dump</h2>
+<p>To obtain the full memory dump for analysis, just as in Chapter 6, start D4C.exe, choose menu item 2, and reproduce the application's memory leak issue.</p>
+<p><img src="/media/MagicalWinDbgv1/mem-leak-001.png" alt="Reproducing the user-mode memory leak with D4C.exe"></p>
+<p>Once you have confirmed with a tool such as Process Explorer that the virtual memory region used by the D4C.exe process has ballooned, obtain a full memory dump by causing a system crash with a keyboard operation.</p>
+<p>A keyboard-triggered system crash can be caused using the same steps as in Chapter 1: while holding down the right Ctrl key, tap the Space key twice in quick succession.</p>
+<p>If the keyboard-crash settings configured in Chapter 1 are in effect, performing the above key sequence will crash the system and display a blue screen.</p>
+<p><img src="/media/MagicalWinDbgv1/fulldump-003.png" alt="Blue screen (BSOD)"></p>
+<p>After the system reboots, a <code>FULL_MEMORY.DMP</code> file roughly the same size as the virtual machine's physical memory will be created directly under the <code>C:\Windows</code> folder.</p>
+<p>In this chapter, we will use this full memory dump to investigate the application's memory leak issue.</p>
+<p>Incidentally, as mentioned in Chapter 1, the keyboard-crash configuration described in this book does not work when you are connected over RDP.</p>
+<p>If you can use a physical keyboard, you need to sign in directly to the local machine and cause the system crash by pressing the right Ctrl key while tapping the Space key twice.</p>
+<p>If you are using a Hyper-V virtual machine, you can also trigger the keyboard crash by signing in with Enhanced Session Mode disabled and then pressing the right Ctrl key while tapping the Space key twice.</p>
+<p>If you are using another kind of virtual machine, try using a software keyboard.</p>
+<p>If your environment does not allow you to perform a keyboard crash, you can also intentionally reproduce a system crash by using notmyfault.exe included in the SysinternalsSuite downloaded in <a href="/magical-windbg-vol1-01-en#installing-the-sysinternals-utilities">Installing the Sysinternals utilities</a>.</p>
+<h2 id="loading-the-full-memory-dump-into-windbg">Loading the full memory dump into WinDbg</h2>
+<p>Once you have obtained the dump file for analysis, let's load it right away into WinDbg running with administrator privileges.</p>
+<p>As in the previous chapters, when we run the <code>!analyze -v</code> command and inspect the Bug Check information contained in the dump file, it is displayed as <code>MANUALLY_INITIATED_CRASH (e2)</code><sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref="" aria-describedby="footnote-label">1</a></sup>, as shown below.</p>
+<pre><code>0: kd&gt; !analyze -v
+
+MANUALLY_INITIATED_CRASH (e2)
+The user manually initiated this crash dump.
+Arguments:
+Arg1: 0000000000000000
+Arg2: 0000000000000000
+Arg3: 0000000000000000
+Arg4: 0000000000000000
+</code></pre>
+<p>This is the value recorded when a user intentionally causes a system crash through a kernel debugger or a keyboard operation.</p>
+<p>In other words, just like the process dump that was generated manually in Chapter 6, the exception context stored in this full memory dump is not useful for analyzing the memory leak issue.</p>
+<p>Therefore, when investigating problems other than crashes from a full memory dump, you first need to narrow down the appropriate analysis target and set the debugger context accordingly.</p>
+<p>So, in the following sections, we will comprehensively collect information from the full memory dump to identify the proper analysis target.</p>
+<p>A full memory dump contains information about every page currently held in the system's physical memory, and by fully using the capabilities of WinDbg as a powerful debugger, you can retrieve virtually any information in the system from that full memory dump.</p>
+<p>Depending on the command you run, the output can be enormous, so it is a good idea to use the <code>.logopen</code> command to write the results to a file as needed.</p>
+<h2 id="collecting-hardware-information-about-the-machine">Collecting hardware information about the machine</h2>
+<p>To begin with, let's use the <code>!sysinfo</code> extension command<sup><a href="#user-content-fn-2" id="user-content-fnref-2" data-footnote-ref="" aria-describedby="footnote-label">2</a></sup> to collect hardware information recorded in the dump file.</p>
+<p>The <code>!sysinfo</code> extension command has several options, but in this book we use <code>!sysinfo cpuinfo</code> to display CPU information and <code>!sysinfo machineid</code> to display machine information.</p>
+<pre><code># Display CPU information
+0: kd&gt; !sysinfo cpuinfo
+[CPU Information]
+~MHz = REG_DWORD 1992
+Component Information = REG_BINARY 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+Configuration Data = REG_FULL_RESOURCE_DESCRIPTOR ff,ff,ff,ff,ff,ff,ff,ff,0,0,0,0,0,0,0,0
+Identifier = REG_SZ Intel64 Family 6 Model 142 Stepping 10
+ProcessorNameString = REG_SZ Intel(R) Core(TM) i7-8550U CPU @ 1.80GHz
+Update Status = REG_DWORD 7
+VendorIdentifier = REG_SZ GenuineIntel
+MSR8B = REG_QWORD ea00000000
+
+# Display machine information
+0: kd&gt; !sysinfo machineid
+Machine ID Information [From Smbios 3.0, DMIVersion 0, Size=3046]
+BiosMajorRelease = 1
+BiosMinorRelease = 43
+FirmwareMajorRelease = 1
+FirmwareMinorRelease = 10
+BiosVendor = LENOVO
+BiosVersion = N20ET58W (1.43 )
+BiosReleaseDate = 07/26/2021
+SystemManufacturer = LENOVO
+SystemProductName = 20KES0KB00
+SystemFamily = ThinkPad X280
+SystemVersion = ThinkPad X280
+SystemSKU = LENOVO_MT_20KE_BU_Think_FM_ThinkPad X280
+BaseBoardManufacturer = LENOVO
+BaseBoardProduct = 20KES0KB00
+BaseBoardVersion = Not Defined
+</code></pre>
+<p>By running these commands, we were able to confirm, as shown above, that the machine on which the system crash occurred was a ThinkPad X280 equipped with an Intel i7-8550U.</p>
+<p>If you want to display even more detailed CPU information, you can use the <code>!cpuinfo</code> extension command<sup><a href="#user-content-fn-3" id="user-content-fnref-3" data-footnote-ref="" aria-describedby="footnote-label">3</a></sup>.</p>
+<p>When you run <code>!cpuinfo</code> without any options, information for all processors is displayed.</p>
+<p><img src="/media/MagicalWinDbgv1/system-windbg-001.png" alt="Output of the !cpuinfo extension command"></p>
+<p>Because the Intel i7-8550U is a 4-core, 8-thread CPU, the output of <code>!cpuinfo</code> also has 8 lines.</p>
+<p>The values from 0 to 7 in the CP column represent each processor, and the MHz column represents the clock frequency.</p>
+<h2 id="collecting-system-information">Collecting system information</h2>
+<p>Next, we will collect OS system information from the full memory dump.</p>
+<p>Regarding OS system information, if you set the context to a process the user is running and execute the <code>!peb</code> command, you can refer to it through the user's environment variable information contained in the PEB.</p>
+<p>In fact, from the full memory dump analyzed this time as well, we were able to retrieve information such as the computer name, the number of CPUs, the PATH environment variable, and the username, as shown below.</p>
+<pre><code>0: kd&gt; !peb
+{{ omitted }}
+Environment:  000001d5a58027f0
+  ...
+  COMPUTERNAME=THINKPAD-X280
+  ...
+  NUMBER_OF_PROCESSORS=8
+  OS=Windows_NT
+  Path=C:\Program Files\Common Files\Oracle\Java\javapath;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\Intel\WiFi\bin\;C:\Program Files\Common Files\Intel\WirelessCommon\;C:\WINDOWS\ServiceProfiles\NetworkService\AppData\Local\Microsoft\WindowsApps
+  ...
+  PROCESSOR_ARCHITECTURE=AMD64
+  PROCESSOR_IDENTIFIER=Intel64 Family 6 Model 142 Stepping 10, GenuineIntel
+  ...
+  USERDOMAIN=THINKPAD-X280
+  USERDOMAIN_ROAMINGPROFILE=THINKPAD-X280
+  USERNAME=Win10
+  USERPROFILE=C:\Users\Win10
+</code></pre>
+<p>In addition, you can also collect OS information and the computer name by using the <code>!mex.ver</code> and <code>!mex.computername</code> commands provided by the MEX extension<sup><a href="#user-content-fn-4" id="user-content-fnref-4" data-footnote-ref="" aria-describedby="footnote-label">4</a></sup>, which is introduced in "Appendix A: WinDbg Tips" in this book.</p>
+<pre><code># Check OS version information with the MEX extension
+0: kd&gt; !mex.ver
+Platform ID: 2
+Major Version: 10
+Minor Version: 0
+WinXP: False
+Win2K3: False
+Win2k3SP1OrNewer: True
+Vista: False
+VistaOrNewer: True
+Win7: False
+Win8: False
+Blue: False
+19041.1.amd64fre.vb_release.191206-1406
+Build Number: 19041
+Kernel Start Address: ffff800000000000
+System Version Build String: 19041.1.amd64fre.vb_release.191206-1406
+
+# Check the computer name with the MEX extension
+0: kd&gt; !mex.computername
+Computer Name: THINKPAD-X280
+</code></pre>
+<h2 id="exploring-the-system-registry">Exploring the system registry</h2>
+<p>On Windows systems, OS settings, application settings, and various other kinds of information are stored in the registry.</p>
+<p>Therefore, by analyzing a full memory dump and exploring the registry hives, you can access most information related to the system and its configuration.</p>
+<p>To search the registry from a full memory dump in WinDbg, use the <code>!reg</code> extension command<sup><a href="#user-content-fn-4a" id="user-content-fnref-4a" data-footnote-ref="" aria-describedby="footnote-label">5</a></sup>.</p>
+<p>For example, by executing commands in the following steps, you can use the <code>!reg</code> extension command to search a specified registry value in a full memory dump.</p>
+<ol>
+<li>Use the <code>!reg hivelist</code> command to obtain the addresses of the registry hives in the system.</li>
+<li>Use the <code>!reg openkeys &lt;hive address&gt;</code> command to obtain the exact hive name and the address of the key control block (KCB).</li>
+<li>Use the <code>!reg querykey &lt;hive name&gt;</code> command to obtain address information for the subkeys.</li>
+<li>Use the <code>!reg keyinfo &lt;hive address&gt; &lt;subkey address&gt;</code> command to obtain the keys and registry values inside the subkey.</li>
+</ol>
+<p>Using these commands, let's actually retrieve some registry information from the full memory dump that is the target of this analysis.</p>
+<p>First, enumerate the registry hive information in the system with the <code>!reg hivelist</code> command.</p>
+<p><img src="/media/MagicalWinDbgv1/system-reg-001.png" alt="Enumerating registry hives"></p>
+<p>Although it may be difficult to read at this image scale, the seventh line of the output shows information for a hive whose FileName is <code>emRoot\System32\Config\SOFTWARE</code>. (Because of the character limit, the FileName column shows only the last 32 characters of the path.)</p>
+<p>This matches the default path of the SOFTWARE hive, <code>%SystemRoot%\System32\Config\SOFTWARE</code>.<sup><a href="#user-content-fn-5" id="user-content-fnref-5" data-footnote-ref="" aria-describedby="footnote-label">6</a></sup></p>
+<p>In other words, when exploring the registry corresponding to <code>HKEY_LOCAL_MACHINE\SOFTWARE</code>, we can see that we should use the address <code>0xffffa58428b62000</code> shown in the HiveAddr column on the seventh line.</p>
+<p>Next, use the SOFTWARE hive address we obtained and run the <code>!reg openkeys ffffa58428b62000</code> command.</p>
+<p>The <code>!reg openkeys</code> command can also be run without arguments, but because the output becomes very large, we specify the address of the hive we want to analyze.</p>
+<pre><code>0: kd&gt; !reg openkeys ffffa58428b62000
+
+Hive: \REGISTRY\MACHINE\SOFTWARE
+===========================================================================================
+Index 0:  00000000 kcb=ffffa5842b2d1d50 cell=00000020 f=002c0000 \REGISTRY\MACHINE\SOFTWARE
+Index 1:  f386608f kcb=ffffa584316e1d00 cell=017c4288 f=00200000 \REGISTRY\MACHINE\SOFTWARE\SYNAPTICS\SYNTPENH\ZONECONFIG\DEFAULTS\PALMCHECK GROUP\2FVSCROLL ZONE
+ 8a10ced9 kcb=ffffa5842d346350 cell=80008f90 f=00200000 \REGISTRY\MACHINE\SOFTWARE\MICROSOFT\WINDOWS\CURRENTVERSION\APPMODEL\STATEREPOSITORY\CACHE\PACKAGEEXTERNALLOCATION
+Index 2:  5c8055db kcb=ffffa58433820390 cell=002a8cf8 f=00200000 \REGISTRY\MACHINE\SOFTWARE\CLASSES\CLSID\{896664F7-12E1-490F-8782-C0835AFD98FC}\INSTANCE
+{{ omitted }}
+</code></pre>
+<p>When you actually run this command, you can confirm, as shown above, that the first line of the output displays <code>Hive: \REGISTRY\MACHINE\SOFTWARE</code>.</p>
+<p>Therefore, use this result to run the <code>!reg querykey \REGISTRY\MACHINE\SOFTWARE</code> command. (If you are already comfortable with this kind of analysis, there is no problem running this command from the start.)</p>
+<p>The output of this command was as follows.</p>
+<p>At this point, you can see that the hive address <code>0xffffa58428b62000</code> identified so far, the key control block (KCB) address, and a list of subkeys together with their SubKeyAddr values are all displayed.</p>
+<pre><code>0: kd&gt; !reg querykey \REGISTRY\MACHINE\SOFTWARE
+
+Found KCB = ffffa5842b2d1d50 :: \REGISTRY\MACHINE\SOFTWARE
+
+Hive         ffffa58428b62000
+KeyNode      0000022eaab61024
+
+[SubKeyAddr]         [SubKeyName]
+22eaab61174          Classes
+22eab25daec          Clients
+22eab5b2184          CVSM
+22eab5b244c          DefaultUserEnvironment
+22eab5b2624          Dolby
+22eab5b297c          Fortemedia
+22eab5b2b0c          Google
+22eab5b2dec          InstalledOptions
+22eab5b2e4c          Intel
+22eab5b7af4          JavaSoft
+22eab5b7b4c          Lenovo
+22eab5b8524          Microsoft
+22eac3103ac          Mozilla
+22eac310614          Nuance
+22eac31066c          ODBC
+22eac3106c4          OEM
+22eac310894          OpenSSH
+22eac31097c          Oracle
+22eac3109d4          Partner
+22eac310a2c          Policies
+22eac313854          Realtek
+22eac313d34          RegisteredApplications
+22eac3144bc          SRS Labs
+22eac31467c          Synaptics
+22eac32d2c4          Windows
+22eac32d31c          WOW6432Node
+
+ Use '!reg keyinfo ffffa58428b62000 &lt;SubKeyAddr&gt;' to dump the subkey details
+
+[ValueType]         [ValueName]                   [ValueData]
+ Key has no Values
+</code></pre>
+<p>Now that we have the necessary information, use the <code>!reg keyinfo &lt;hive address&gt; &lt;subkey address&gt;</code> command to retrieve the keys and registry values inside a subkey.</p>
+<p>For example, to explore the Microsoft subkey whose SubKeyAddr is <code>0x22eab5b8524</code> inside the SOFTWARE hive, the command is <code>!reg keyinfo ffffa58428b62000 22eab5b8524</code>.</p>
+<p>When you actually run this command, the list of subkeys under <code>HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft</code> and their SubKeyAddr values are displayed as follows.</p>
+<pre><code>0: kd&gt; !reg keyinfo ffffa58428b62000 22eab5b8524
+
+KeyPath \REGISTRY\MACHINE\SOFTWARE\Microsoft
+
+[SubKeyAddr]         [SubKeyName]
+22eab5b8694          .NETFramework
+22eab5fc13c          AccountsControl
+22eab5fc19c          Active Setup
+22eab5ff7dc          ActiveSync
+22eab6009ac          ADs
+22eab600a04          Advanced INF Setup
+22eab600a6c          ALG
+22eab600ce4          AllUserInstallAgent
+22eab600e94          AMSI
+
+22eab79a0ec          Windows
+22eac107024          Windows Advanced Threat Protection
+22eac1073ac          Windows Defender
+22eac10bcf4          Windows Defender Security Center
+
+</code></pre>
+<p>If you want to explore registry information at a deeper level, specify one of the SubKeyAddr values obtained above and issue the <code>!reg keyinfo</code> command again.</p>
+<p>For example, to retrieve information for the <code>Windows Defender</code> subkey whose SubKeyAddr is <code>0x22eac1073ac</code>, run <code>!reg keyinfo ffffa58428b62000 22eac1073ac</code>.</p>
+<p>When you actually run this command, the upper part of the output shows the list of subkeys under <code>HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows Defender</code>, and the lower part shows the list of values present in this registry key.</p>
+<p><img src="/media/MagicalWinDbgv1/system-reg-002.png" alt="Registry information for HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows Defender"></p>
+<p>With that, we have finished exploring registry information inside the system from the full memory dump.</p>
+<h2 id="investigating-memory-resource-usage">Investigating memory resource usage</h2>
+<p>In the sections so far, we have collected hardware information and OS configuration information.</p>
+<p>Next, we will investigate memory resource usage at the time the full memory dump was captured (that is, when the system crash occurred).</p>
+<p>This kind of information is especially useful when investigating performance-related problems such as the memory leak issue in this chapter.</p>
+<p>First, use the <code>!vm</code> extension command<sup><a href="#user-content-fn-6" id="user-content-fnref-6" data-footnote-ref="" aria-describedby="footnote-label">7</a></sup>, which can investigate virtual memory usage in the system.</p>
+<p>When you run <code>!vm</code> without any option arguments, you can obtain system-wide statistical information about virtual memory usage as well as information about the commit size of each process.</p>
+<p>By loading the full memory dump that is the target of this analysis and running the <code>!vm</code> command, we can identify that the D4C.exe process is consuming the largest amount of virtual memory in the system and is therefore highly likely to be experiencing a user-mode memory leak.</p>
+<p><img src="/media/MagicalWinDbgv1/system-resource-001.png" alt="Virtual memory usage by process"></p>
+<p>Now that we have confirmed virtual memory resource consumption, let's next investigate physical memory resource consumption.</p>
+<p>To investigate physical memory resource consumption, you can use the <code>!memusage</code> extension command<sup><a href="#user-content-fn-7" id="user-content-fnref-7" data-footnote-ref="" aria-describedby="footnote-label">8</a></sup>.</p>
+<p>The <code>!memusage</code> extension command outputs physical memory statistics by using information from the page frame number (PFN) database that Windows uses to manage physical memory.</p>
+<p>Because the output of the <code>!memusage</code> command is extremely large, this time we run <code>!memusage 0x08</code>, which displays only summary information.</p>
+<pre><code>0: kd&gt; !memusage 0x08
+loading PFN database
+loading (100% complete)
+Compiling memory usage data (99% Complete).
+          Zeroed:   319761 ( 1279044 kb)
+            Free:      460 (    1840 kb)
+         Standby:  1669387 ( 6677548 kb)
+        Modified:    50530 (  202120 kb)
+ ModifiedNoWrite:        7 (      28 kb)
+    Active/Valid:  1118305 ( 4473220 kb)
+      Transition:  1002519 ( 4010076 kb)
+      SLIST/Temp:     6687 (   26748 kb)
+             Bad:        0 (       0 kb)
+         Unknown:        0 (       0 kb)
+           TOTAL:  4167656 (16670624 kb)
+
+Dangling Yes Commit:      169 (     676 kb)
+ Dangling No Commit:    50768 (  203072 kb)
+</code></pre>
+<p>By running this command, you can obtain statistical information about the system's physical memory usage as shown above.</p>
+<p>Each item in the output corresponds to information about the state of physical pages contained in the PFN database.</p>
+<p>A summary of some frequently referenced items is given below.<sup><a href="#user-content-fn-8" id="user-content-fnref-8" data-footnote-ref="" aria-describedby="footnote-label">9</a></sup></p>
+<ul>
+<li>Zeroed: free pages that are initialized to zero, or pages that are already known to be zero</li>
+<li>Free: free pages that have not been initialized to zero</li>
+<li>Standby: pages that were previously registered in a working set but are now on the standby page list</li>
+<li>Active or Valid: pages that are part of a working set, or nonpaged kernel pages</li>
+<li>Transition: temporary pages that are not in a working set or any other page list (for example, when I/O is being performed on that page)</li>
+<li>Bad: pages that cannot be read because of a hardware error</li>
+</ul>
+<p>If you want to learn more about the PFN database, I recommend <em>Windows Internals, 7th Edition, Part 1</em>, which is listed in the references.</p>
+<h2 id="investigating-information-about-running-processes">Investigating information about running processes</h2>
+<p>Next, we will collect information about processes running in the system.</p>
+<p>Information about running processes is used in a variety of situations, such as setting the appropriate process context and investigating problems like spikes in CPU usage.</p>
+<p>There are multiple ways to collect process information, but in this book I will introduce only some of them.</p>
+<p>First, let's use the <code>!process</code> extension command<sup><a href="#user-content-fn-9" id="user-content-fnref-9" data-footnote-ref="" aria-describedby="footnote-label">10</a></sup>.</p>
+<p>When memory information from kernel space that includes EPROCESS structure data—such as a full system memory dump—is loaded into WinDbg, you can enumerate summary information for all processes in the system by running <code>!process 0 0</code>.</p>
+<p>The output of this command includes the addresses of EPROCESS structures and the process names, as shown below.</p>
+<p>Therefore, by using the EPROCESS structure address obtained from this command, you can change the process context or retrieve more detailed information about the target process.</p>
+<pre><code>0: kd&gt; !process 0 0
+
+**** NT ACTIVE PROCESS DUMP ****
+PROCESS ffffcb0c8a6bf080
+    SessionId: none  Cid: 0004    Peb: 00000000  ParentCid: 0000
+    DirBase: 001ad002  ObjectTable: ffffa58427e2e600  HandleCount: 3952.
+    Image: System
+
+PROCESS ffffcb0c8a71f080
+    SessionId: none  Cid: 007c    Peb: 00000000  ParentCid: 0004
+    DirBase: 007dc002  ObjectTable: ffffa58427e5c5c0  HandleCount:   0.
+    Image: Registry
+
+{{ omitted }}
+</code></pre>
+<p>Also, if you have already identified the name of the process to investigate, you can search for the address of a specific process object (EPROCESS) by using <code>!process 0 0 &lt;process name&gt;</code>.</p>
+<p>When we actually specify D4C.exe and run the <code>!process 0 0 D4C.exe</code> command, we can identify that the process object for D4C.exe exists at address <code>0xffffcb0c950ea0c0</code>. (We will use this address later.)</p>
+<pre><code>0: kd&gt; !process 0 0 D4C.exe
+
+PROCESS ffffcb0c950ea0c0
+    SessionId: 3  Cid: 0d40    Peb: 13c75e4000  ParentCid: 3758
+    DirBase: 27cd1f002  ObjectTable: ffffa5843cdd8c00  HandleCount:  51.
+    Image: D4C.exe
+</code></pre>
+<p>Incidentally, you can also output information about a specific process by giving the address of its process object as the first argument to the <code>!process</code> command. (If <code>0</code> is specified, information about all active processes is displayed.)</p>
+<p>The second argument, meanwhile, is a flag that controls how much information is displayed, and when <code>0</code> is specified only minimal information is output.</p>
+<p>If you specify <code>7</code> for the second argument, on the other hand, you can display detailed information including threads associated with the process and their stack backtraces.</p>
+<p>Therefore, if you have already identified the name of the target process, you can collect more detailed information by running a command such as <code>!process 0 7 D4C.exe</code>.</p>
+<p><img src="/media/MagicalWinDbgv1/system-process-001.png" alt="Detailed output for the D4C.exe process"></p>
+<p>The <code>!for_each_process</code> extension command<sup><a href="#user-content-fn-10" id="user-content-fnref-10" data-footnote-ref="" aria-describedby="footnote-label">11</a></sup>, when run with no option arguments, also outputs information equivalent to <code>!process 0 0</code>.</p>
+<p>However, unlike the <code>!process</code> extension command, it can issue arbitrary debugger commands to all active processes in the system.</p>
+<p>For example, if you run the <code>!for_each_process ".echo @#Process"</code> command, you can print the addresses of all process objects. (Inside the command string for <code>!for_each_process</code>, <code>@#Process</code> is automatically replaced with the process object address.)</p>
+<p>Therefore, a command such as <code>!for_each_process ".process /r /p @#Process; lm"</code> lets you change the process context to each active process and then execute the <code>lm</code> command.</p>
+<p>As a more advanced application, you can use a command such as <code>!for_each_process ".process @#Process; dt ntdll!_EPROCESS @#Process Peb-&gt;ProcessParameters-&gt;CommandLine"</code>.</p>
+<p>This retrieves the PEB information from the EPROCESS structure of every process obtained by <code>!for_each_process</code> and enumerates the command-line information.</p>
+<p>In this way, <code>!for_each_process</code> can issue very flexible commands when enumerating processes.</p>
+<p>Also, when enumerating processes in the system, <code>!mex.tlist</code>, which is included in the MEX extension, is very convenient as well.</p>
+<p>When you run the <code>!mex.tlist</code> command, it can format and output the PID, the address of the process object, and the process name as shown below.</p>
+<p><img src="/media/MagicalWinDbgv1/system-process-002.png" alt="Getting the process list with !mex.tlist"></p>
+<p>Another very convenient command included in the MEX extension is <code>!mex.commandline -a</code>.</p>
+<p>This command can enumerate the command lines of all active processes in the system.</p>
+<p>By running this command, you can output the addresses of all processes and their command-line information, as shown below.</p>
+<p><img src="/media/MagicalWinDbgv1/system-process-004.png" alt="Enumerating command-line information for processes"></p>
+<p>There are other ways to obtain a list of processes in WinDbg, but in practice, using any of the above should be sufficient.</p>
+<p>Next, after changing the process context to a specific process, we will refer to more detailed information.</p>
+<p>You can change the process context with <code>.process /r /p &lt;process object address&gt;</code>.</p>
+<p>To change the context to the D4C.exe process identified earlier, run the <code>.process /r /p 0xffffcb0c950ea0c0</code> command.</p>
+<p>To check whether the process context change succeeded, you can try running commands such as <code>!peb</code> and <code>lm</code>.</p>
+<p>Because these commands output information based on the debugger's process context, if information about D4C.exe is displayed, you can determine that the process context was changed successfully.</p>
+<p><img src="/media/MagicalWinDbgv1/system-process-003.png" alt="Changing the process context"></p>
+<p>As mentioned above, by changing the process context, you can investigate detailed information about the process with commands such as <code>!peb</code> and <code>lm</code>, just as when analyzing a user-mode process dump.</p>
+<h2 id="investigating-the-stack-backtrace-of-a-specific-process">Investigating the stack backtrace of a specific process</h2>
+<p>Now that we can enumerate system process information and change the debugger's process context, next we will obtain stack backtrace information for a specific process.</p>
+<p>We already confirmed in the previous section that the <code>!process 0 7 D4C.exe</code> command can output stack backtraces for all threads in the process, but here we intentionally obtain the information using the <code>k</code> command.</p>
+<p>However, even if you set the debugger's process context to D4C.exe by following the steps in the previous section, the <code>k</code> command, which outputs the stack backtrace for the current thread, does not output information about D4C.exe.</p>
+<p>This is because the <code>k</code> command depends on the debugger's register context.<sup><a href="#user-content-fn-11" id="user-content-fnref-11" data-footnote-ref="" aria-describedby="footnote-label">12</a></sup></p>
+<p>Therefore, we first change the debugger's register context by using the <code>.thread</code> command<sup><a href="#user-content-fn-12" id="user-content-fnref-12" data-footnote-ref="" aria-describedby="footnote-label">13</a></sup>.</p>
+<p>To change the register context with the <code>.thread</code> command, you need to specify the address of the thread to switch to.</p>
+<p>There are several ways to find the threads of a process from a full system memory dump, but the method using the <code>!process</code> extension command introduced in the previous section is simple.</p>
+<p>To display thread information with the <code>!process</code> extension command, specify <code>2</code> for the optional Flag argument. (You can also use <code>7</code>, which outputs all available information.)</p>
+<p>To retrieve thread information for the D4C.exe process with the <code>!process</code> extension command, run the <code>!process 0 2 D4C.exe</code> command.</p>
+<p><img src="/media/MagicalWinDbgv1/system-thread-001.png" alt="Displaying thread information for D4C.exe"></p>
+<p>This lets us identify that the three thread addresses associated with the D4C.exe process are <code>0xffffcb0c93f24080</code>, <code>0xffffcb0c93d17080</code>, and <code>0xffffcb0c95645080</code>.</p>
+<p>Now, by setting the thread context with these three addresses, we can use the <code>k</code> command to inspect stack backtrace information for D4C.exe's threads.</p>
+<pre><code># Set the first thread context and print the stack backtrace
+0: kd&gt; .thread 0xffffcb0c93f24080; k
+Implicit thread is now ffffcb0c`93f24080
+  *** Stack trace for last set context - .thread/.cxr resets it
+ # Child-SP          RetAddr               Call Site
+00 ffffef81`2c6ef5e0 fffff806`72e1bca0     nt!KiSwapContext+0x76
+01 ffffef81`2c6ef720 fffff806`72e1b1cf     nt!KiSwapThread+0x500
+02 ffffef81`2c6ef7d0 fffff806`72e1aa73     nt!KiCommitThreadWait+0x14f
+03 ffffef81`2c6ef870 fffff806`73201b11     nt!KeWaitForSingleObject+0x233
+04 ffffef81`2c6ef960 fffff806`73201a6a     nt!ObWaitForSingleObject+0x91
+{{ omitted }}
+
+# Set the second thread context and print the stack backtrace
+0: kd&gt; .thread 0xffffcb0c93d17080; k
+Implicit thread is now ffffcb0c`93d17080
+  *** Stack trace for last set context - .thread/.cxr resets it
+ # Child-SP          RetAddr               Call Site
+00 ffffef81`2c7476e0 fffff806`72e1bca0     nt!KiSwapContext+0x76
+01 ffffef81`2c747820 fffff806`72e1b1cf     nt!KiSwapThread+0x500
+02 ffffef81`2c7478d0 fffff806`72ef51a4     nt!KiCommitThreadWait+0x14f
+03 ffffef81`2c747970 fffff806`732b1d20     nt!KeWaitForAlertByThreadId+0xc4
+04 ffffef81`2c7479d0 fffff806`730105f5     nt!NtWaitForAlertByThreadId+0x30
+{{ omitted }}
+
+# Set the third thread context and print the stack backtrace
+0: kd&gt; .thread 0xffffcb0c95645080; k
+Implicit thread is now ffffcb0c`95645080
+  *** Stack trace for last set context - .thread/.cxr resets it
+ # Child-SP          RetAddr               Call Site
+00 ffffef81`2c847310 fffff806`72e1bca0     nt!KiSwapContext+0x76
+01 ffffef81`2c847450 fffff806`72e1b1cf     nt!KiSwapThread+0x500
+02 ffffef81`2c847500 fffff806`72e1aa73     nt!KiCommitThreadWait+0x14f
+03 ffffef81`2c8475a0 fffff806`72ff1494     nt!KeWaitForSingleObject+0x233
+04 ffffef81`2c847690 fffff806`732011ab     nt!IopWaitForSynchronousIoEvent+0x50
+{{ omitted }}
+</code></pre>
+<p>Furthermore, by passing a thread object's address as an argument to the <code>!thread</code> extension command<sup><a href="#user-content-fn-13" id="user-content-fnref-13" data-footnote-ref="" aria-describedby="footnote-label">14</a></sup>, you can display the target thread's execution time and stack backtrace together without changing the thread context.</p>
+<p>Below is the output of running the <code>!thread 0xffffcb0c93d17080</code> command.</p>
+<p><img src="/media/MagicalWinDbgv1/system-thread-002.png" alt="Output of the !thread extension command"></p>
+<p>Incidentally, as mentioned in Chapter 3, Windows threads are represented by the ETHREAD structure, and the TEB (Thread Environment Block) is contained within the KTHREAD structure, which is its first member.</p>
+<p>In other words, by using the thread object address obtained here and running the <code>dt ntdll!_ETHREAD &lt;thread object address&gt; Tcb-&gt;Teb</code> command, you can easily refer to the TEB address of a specific thread object.</p>
+<p>By passing the TEB address you obtained as an argument to the <code>!teb</code> extension command, you can display information about the target TEB in the debugger.</p>
+<pre><code>0: kd&gt; dt ntdll!_ETHREAD 0xffffcb0c93f24080 Tcb-&gt;Teb
+   +0x000 Tcb      : 
+      +0x0f0 Teb      : 0x00000013`c75e5000 Void
+
+0: kd&gt; !teb 0x00000013c75e5000
+TEB at 00000013c75e5000
+  ExceptionList:        0000000000000000
+  StackBase:            00000013c7360000
+  StackLimit:           00000013c735c000
+  SubSystemTib:         0000000000000000
+  FiberData:            0000000000001e00
+  ArbitraryUserPointer: 0000000000000000
+  Self:                 00000013c75e5000
+  EnvironmentPointer:   0000000000000000
+  ClientId:             0000000000000d40 . 00000000000029c8
+  RpcHandle:            0000000000000000
+  Tls Storage:          000001244e6d33c0
+  PEB Address:          00000013c75e4000
+  LastErrorValue:       0
+  LastStatusValue:      c0000034
+  Count Owned Locks:    0
+  HardErrorMode:        0
+</code></pre>
+<h2 id="investigating-heap-information-for-a-user-mode-process">Investigating heap information for a user-mode process</h2>
+<p>Even when the analysis target is a full system memory dump, once the debugger's process context is set appropriately, you can also inspect process heap information with the <code>!heap</code> extension command.</p>
+<pre><code>0: kd&gt; .process /r /p 0xffffcb0c950ea0c0
+
+0: kd&gt; !heap
+Heap Address      NT/Segment Heap
+ 1244e6d0000       NT Heap
+ 1244e500000       NT Heap
+ 1244e950000       NT Heap
+
+0: kd&gt; !heap -a
+HEAPEXT: Unable to get address of ntdll!RtlpHeapInvalidBadAddress.
+Index   Address  Name      Debugging options enabled
+  1:   1244e6d0000 
+    Segment at 000001244e6d0000 to 000001244e7cf000 (000ef000 bytes committed)
+    Segment at 000001244e810000 to 000001244e90f000 (000f8000 bytes committed)
+    Segment at 000001244e960000 to 000001244eb5f000 (001f8000 bytes committed)
+    Segment at 000001244eb60000 to 000001244ef5f000 (003f7000 bytes committed)
+{{ omitted }}
+</code></pre>
+<p>The method for investigating user-mode heaps with the <code>!heap</code> command is the same as in Chapter 6, so I will omit it here.</p>
+<p>If, as in Chapter 6, you dump a few heap entries in an arbitrary heap segment, you can confirm that strings beginning with <code>==&gt; Allocated addr:</code> have been written there, as shown below.</p>
+<p><img src="/media/MagicalWinDbgv1/system-heap-001.png" alt="Dumping memory information from the heap region"></p>
+<p>From here, by using the Ghidra decompiler just as in Chapter 6 to investigate the code that writes to the heap, you can identify the location that caused the user-mode memory leak.</p>
+<p>Incidentally, although this book does not use them, when you investigate kernel-mode memory leak issues rather than user-mode ones, you inspect paged pool and nonpaged pool information with commands such as the <code>!pool</code> extension command<sup><a href="#user-content-fn-14" id="user-content-fnref-14" data-footnote-ref="" aria-describedby="footnote-label">15</a></sup> and the <code>!poolused</code> extension command<sup><a href="#user-content-fn-15" id="user-content-fnref-15" data-footnote-ref="" aria-describedby="footnote-label">16</a></sup>.</p>
+<h2 id="summary-of-chapter-7">Summary of Chapter 7</h2>
+<p>In Chapters 6 and 7, we analyzed memory leak issues in user-mode applications as examples of investigating the causes of problems that do not involve a crash from dump files.</p>
+<p>Unlike process dump analysis, when troubleshooting a specific process from a full system memory dump, you need to set the appropriate process context and register context in the debugger.</p>
+<p>I think this point can easily become a hurdle for people who are analyzing dump files for the first time, so I hope you will read this chapter while comparing it with the analysis in Chapter 6.</p>
+<p>Although this book dealt with memory leaks in user applications as a non-crash problem, there are many other kinds of problems like this.</p>
+<p>For example, spikes in CPU usage, process hangs, application deadlocks, handle leaks, and even depletion of the system's memory pools can all be investigated by analyzing dump files.</p>
+<p>When you investigate these problems, you can enjoy dump file analysis with approaches that differ yet again from those used for crashes and memory leaks.</p>
+<p>Unfortunately, Vol.1 cannot cover these analysis methods, but if you want to learn Windows dump file analysis more deeply, I recommend reproducing various troubles with tools such as Crash Me from "Welcome to WinDbg.info" and NotMyFault, then obtaining and analyzing dump files.</p>
+<br>
+<p>Crash Me:</p>
+<p><a href="http://windbg.info/">http://windbg.info/</a></p>
+<br>
+<h2 id="links-to-each-chapter">Links to each chapter</h2>
+<ul>
+<li><a href="/magical-windbg-vol1-00-en">Preface</a></li>
+<li><a href="/magical-windbg-vol1-01-en">Chapter 1: Environment Setup</a></li>
+<li><a href="/magical-windbg-vol1-02-en">Chapter 2: Basic WinDbg Operations</a></li>
+<li><a href="/magical-windbg-vol1-03-en">Chapter 3: Prerequisites for Analysis</a></li>
+<li><a href="/magical-windbg-vol1-04-en">Chapter 4: Analyzing an Application Crash Dump</a></li>
+<li><a href="/magical-windbg-vol1-05-en">Chapter 5: Analyzing a Full Memory Dump from a System Crash</a></li>
+<li><a href="/magical-windbg-vol1-06-en">Chapter 6: Investigating a User-Mode Application Memory Leak from a Process Dump</a></li>
+<li><a href="/magical-windbg-vol1-07-en">Chapter 7: Investigating a User-Mode Memory Leak from a Full Memory Dump</a></li>
+<li><a href="/magical-windbg-vol1-50-en">Appendix A: WinDbg Tips</a></li>
+<li><a href="/magical-windbg-vol1-51-en">Appendix B: Analyzing Crash Dumps with Volatility 3</a></li>
+</ul>
+<section data-footnotes="" class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2>
+<ol>
+<li id="user-content-fn-1">
+<p>Bug Check <code>0xE2:MANUALLY_INITIATED_CRASH</code> <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/bug-check-0xe2--manually-initiated-crash">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/bug-check-0xe2--manually-initiated-crash</a> <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-2">
+<p><code>!sysinfo</code> extension command <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-sysinfo">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-sysinfo</a> <a href="#user-content-fnref-2" data-footnote-backref="" aria-label="Back to reference 2" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-3">
+<p><code>!cpuinfo</code> extension command <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-cpuinfo">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-cpuinfo</a> <a href="#user-content-fnref-3" data-footnote-backref="" aria-label="Back to reference 3" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-4">
+<p>MEX extension <a href="https://www.microsoft.com/en-us/download/details.aspx?id=53304">https://www.microsoft.com/en-us/download/details.aspx?id=53304</a> <a href="#user-content-fnref-4" data-footnote-backref="" aria-label="Back to reference 4" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-4a">
+<p><code>!reg</code> extension command <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-reg">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-reg</a> <a href="#user-content-fnref-4a" data-footnote-backref="" aria-label="Back to reference 5" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-5">
+<p>Advanced Windows registry information for power users <a href="https://learn.microsoft.com/ja-jp/troubleshoot/windows-server/performance/windows-registry-advanced-users">https://learn.microsoft.com/ja-jp/troubleshoot/windows-server/performance/windows-registry-advanced-users</a> <a href="#user-content-fnref-5" data-footnote-backref="" aria-label="Back to reference 6" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-6">
+<p><code>!vm</code> extension command <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-vm">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-vm</a> <a href="#user-content-fnref-6" data-footnote-backref="" aria-label="Back to reference 7" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-7">
+<p><code>!memusage</code> extension command <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-memusage">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-memusage</a> <a href="#user-content-fnref-7" data-footnote-backref="" aria-label="Back to reference 8" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-8">
+<p><em>Windows Internals, 7th Edition, Part 1</em>, p.471 (by Pavel Yosifovich, Alex Ionescu, Mark E. Russinovich, David A. Solomon / translated by 山内 和朗 / 日系 BP 社 / 2018) <a href="#user-content-fnref-8" data-footnote-backref="" aria-label="Back to reference 9" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-9">
+<p><code>!process</code> extension command <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-process">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-process</a> <a href="#user-content-fnref-9" data-footnote-backref="" aria-label="Back to reference 10" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-10">
+<p><code>!for_each_process</code> extension command <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-for-each-process">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-for-each-process</a> <a href="#user-content-fnref-10" data-footnote-backref="" aria-label="Back to reference 11" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-11">
+<p>Displaying a stack backtrace with k, kb, kc, kd, kp, kP, and kv <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/k--kb--kc--kd--kp--kp--kv--display-stack-backtrace-">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/k--kb--kc--kd--kp--kp--kv--display-stack-backtrace-</a> <a href="#user-content-fnref-11" data-footnote-backref="" aria-label="Back to reference 12" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-12">
+<p>Setting register context with <code>.thread</code> <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-thread--set-register-context-">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-thread--set-register-context-</a> <a href="#user-content-fnref-12" data-footnote-backref="" aria-label="Back to reference 13" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-13">
+<p><code>!thread</code> extension command <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-thread">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-thread</a> <a href="#user-content-fnref-13" data-footnote-backref="" aria-label="Back to reference 14" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-14">
+<p><code>!pool</code> extension command <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-pool">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-pool</a> <a href="#user-content-fnref-14" data-footnote-backref="" aria-label="Back to reference 15" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-15">
+<p><code>!poolused</code> extension command <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-poolused">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-poolused</a> <a href="#user-content-fnref-15" data-footnote-backref="" aria-label="Back to reference 16" class="data-footnote-backref">↩</a></p>
+</li>
+</ol>
+</section>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>Comments</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>Sign in with GitHub to comment.</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="magical-windbg-vol1-07-en" data-strict="1" data-lang="en" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="About the author" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>I used to work in reverse engineering. Now I’m exploring local LLMs. I’m a fan of WinDbg and antivirus software.</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="Search articles" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="Keyword" placeholder="Title, description or tag"><form method="dialog"><button class="icon-button" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

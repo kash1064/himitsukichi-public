@@ -1,0 +1,380 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Rust のユニットテストと結合テストに関するメモ書き | かえるのひみつきち</title><meta name="description" content="Rust のユニットテストと結合テストに関するメモ書きです。"><link rel="canonical" href="https://kashiwaba-yuki.com/rust-test/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/rust-test/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Rust のユニットテストと結合テストに関するメモ書き | かえるのひみつきち"><meta property="og:description" content="Rust のユニットテストと結合テストに関するメモ書きです。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/rust-test/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/rust-test.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>Rust のユニットテストと結合テストに関するメモ書き</h1><time datetime="2026-06-01T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2026.06.01</time><div class="chips"><a href="/tag/rust/">Rust</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#もくじ">もくじ</a><a href="#rust-のテストについて">Rust のテストについて</a><a href="#ユニットテスト">ユニットテスト</a><a class="nested" href="#ユニットテストの基本構造">ユニットテストの基本構造</a><a class="nested" href="#ユニットテストテストのサンプル-1">ユニットテストテストのサンプル 1</a><a class="nested" href="#ユニットテストテストのサンプル-2">ユニットテストテストのサンプル 2</a><a class="nested" href="#ユニットテストテストのサンプル-3">ユニットテストテストのサンプル 3</a><a class="nested" href="#ユニットテストテストのサンプル-4">ユニットテストテストのサンプル 4</a><a class="nested" href="#その他ユニットテストの注意点">その他ユニットテストの注意点</a><a href="#結合テスト">結合テスト</a><a class="nested" href="#結合テストの基本構造">結合テストの基本構造</a><a class="nested" href="#結合テストのサンプル-1">結合テストのサンプル 1</a><a class="nested" href="#結合テストのサンプル-2">結合テストのサンプル 2</a><a class="nested" href="#結合テストのサンプル-3">結合テストのサンプル 3</a><a href="#まとめ">まとめ</a></details><div class="prose"><p>今回は Rust のテスト記法に関するメモ書きです。</p>
+<!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#rust-%E3%81%AE%E3%83%86%E3%82%B9%E3%83%88%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6">Rust のテストについて</a></li>
+<li><a href="#%E3%83%A6%E3%83%8B%E3%83%83%E3%83%88%E3%83%86%E3%82%B9%E3%83%88">ユニットテスト</a>
+<ul>
+<li><a href="#%E3%83%A6%E3%83%8B%E3%83%83%E3%83%88%E3%83%86%E3%82%B9%E3%83%88%E3%81%AE%E5%9F%BA%E6%9C%AC%E6%A7%8B%E9%80%A0">ユニットテストの基本構造</a></li>
+<li><a href="#%E3%83%A6%E3%83%8B%E3%83%83%E3%83%88%E3%83%86%E3%82%B9%E3%83%88%E3%83%86%E3%82%B9%E3%83%88%E3%81%AE%E3%82%B5%E3%83%B3%E3%83%97%E3%83%AB-1">ユニットテストテストのサンプル 1</a></li>
+<li><a href="#%E3%83%A6%E3%83%8B%E3%83%83%E3%83%88%E3%83%86%E3%82%B9%E3%83%88%E3%83%86%E3%82%B9%E3%83%88%E3%81%AE%E3%82%B5%E3%83%B3%E3%83%97%E3%83%AB-2">ユニットテストテストのサンプル 2</a></li>
+<li><a href="#%E3%83%A6%E3%83%8B%E3%83%83%E3%83%88%E3%83%86%E3%82%B9%E3%83%88%E3%83%86%E3%82%B9%E3%83%88%E3%81%AE%E3%82%B5%E3%83%B3%E3%83%97%E3%83%AB-3">ユニットテストテストのサンプル 3</a></li>
+<li><a href="#%E3%83%A6%E3%83%8B%E3%83%83%E3%83%88%E3%83%86%E3%82%B9%E3%83%88%E3%83%86%E3%82%B9%E3%83%88%E3%81%AE%E3%82%B5%E3%83%B3%E3%83%97%E3%83%AB-4">ユニットテストテストのサンプル 4</a></li>
+<li><a href="#%E3%81%9D%E3%81%AE%E4%BB%96%E3%83%A6%E3%83%8B%E3%83%83%E3%83%88%E3%83%86%E3%82%B9%E3%83%88%E3%81%AE%E6%B3%A8%E6%84%8F%E7%82%B9">その他ユニットテストの注意点</a></li>
+</ul>
+</li>
+<li><a href="#%E7%B5%90%E5%90%88%E3%83%86%E3%82%B9%E3%83%88">結合テスト</a>
+<ul>
+<li><a href="#%E7%B5%90%E5%90%88%E3%83%86%E3%82%B9%E3%83%88%E3%81%AE%E5%9F%BA%E6%9C%AC%E6%A7%8B%E9%80%A0">結合テストの基本構造</a></li>
+<li><a href="#%E7%B5%90%E5%90%88%E3%83%86%E3%82%B9%E3%83%88%E3%81%AE%E3%82%B5%E3%83%B3%E3%83%97%E3%83%AB-1">結合テストのサンプル 1</a></li>
+<li><a href="#%E7%B5%90%E5%90%88%E3%83%86%E3%82%B9%E3%83%88%E3%81%AE%E3%82%B5%E3%83%B3%E3%83%97%E3%83%AB-2">結合テストのサンプル 2</a></li>
+<li><a href="#%E7%B5%90%E5%90%88%E3%83%86%E3%82%B9%E3%83%88%E3%81%AE%E3%82%B5%E3%83%B3%E3%83%97%E3%83%AB-3">結合テストのサンプル 3</a></li>
+</ul>
+</li>
+<li><a href="#%E3%81%BE%E3%81%A8%E3%82%81">まとめ</a></li>
+</ul>
+<h2 id="rust-のテストについて">Rust のテストについて</h2>
+<p>Rust では標準で以下の 3 つのテスト機能を利用できます。</p>
+<ul>
+<li>ユニットテスト</li>
+<li>結合テスト</li>
+<li>ドキュメントテスト</li>
+</ul>
+<p>他にもサードパーティーのクレートを追加することで様々なテスト機能を追加することができるようですが、今回は標準で利用可能なテスト方法のうち、主にユニットテストと結合テストを中心に扱うことにします。</p>
+<p>ドキュメントテストは今回は使用しないので割愛します。</p>
+<h2 id="ユニットテスト">ユニットテスト</h2>
+<p>ユニットテストとは、個々の関数やモジュールを単独で検証するテストです。</p>
+<p>Rust の場合は、テスト対象のコードと同じファイル内に <code>#[cfg(test)]</code> モジュールとして配置することで実装できます。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">internal_helper</span>(x<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-function)">i32</span>) <span style="color:var(--astro-code-token-keyword)">-&gt;</span> <span style="color:var(--astro-code-token-function)">i32</span> {
+    x <span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-constant)">2</span>
+}
+
+<span style="color:var(--astro-code-token-keyword)">pub</span> <span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">public_function</span>(x<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-function)">i32</span>) <span style="color:var(--astro-code-token-keyword)">-&gt;</span> <span style="color:var(--astro-code-token-function)">i32</span> {
+    <span style="color:var(--astro-code-token-function)">internal_helper</span>(x) <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">1</span>
+}
+
+#[cfg(test)]  <span style="color:var(--astro-code-token-comment)">// cargo test 時のみコンパイルされる</span>
+<span style="color:var(--astro-code-token-keyword)">mod</span> tests {
+    <span style="color:var(--astro-code-token-keyword)">use</span> super<span style="color:var(--astro-code-token-keyword)">::*</span>;  <span style="color:var(--astro-code-token-comment)">// 親モジュールの全アイテムをインポート</span>
+
+    #[test]
+    <span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">test_internal_helper</span>() {
+        <span style="color:var(--astro-code-token-comment)">// private 関数にも直接アクセスできる</span>
+        <span style="color:var(--astro-code-token-function)">assert_eq!</span>(<span style="color:var(--astro-code-token-function)">internal_helper</span>(<span style="color:var(--astro-code-token-constant)">5</span>), <span style="color:var(--astro-code-token-constant)">10</span>);
+    }
+
+    #[test]
+    <span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">test_public_function</span>() {
+        <span style="color:var(--astro-code-token-function)">assert_eq!</span>(<span style="color:var(--astro-code-token-function)">public_function</span>(<span style="color:var(--astro-code-token-constant)">5</span>), <span style="color:var(--astro-code-token-constant)">11</span>);
+    }
+}
+</code></pre>
+<h3 id="ユニットテストの基本構造">ユニットテストの基本構造</h3>
+<p>シンプルなユニットテストの実装のため、以下の関数を実装します。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-comment)">/// 二つの整数を加算する</span>
+<span style="color:var(--astro-code-token-keyword)">pub</span> <span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">add</span>(a<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-function)">i32</span>, b<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-function)">i32</span>) <span style="color:var(--astro-code-token-keyword)">-&gt;</span> <span style="color:var(--astro-code-token-function)">i32</span> {
+    a <span style="color:var(--astro-code-token-keyword)">+</span> b
+}
+</code></pre>
+<p>これに対して、テストモジュールは同じファイルに <code>#[cfg(test)]</code> アノテーションを記述した上で実装します。</p>
+<p>参考：<a href="https://doc.rust-lang.org/book/ch11-03-test-organization.html">Test Organization - The Rust Programming Language</a></p>
+<p><code>#[cfg(test)]</code> アノテーションが記述されたテストモジュールは cargo test を実行したときにだけ Rust によりコンパイル/実行されます。</p>
+<p>ユニットテストはプロダクションのソースコードと同じファイルに記載するため、ビルド時に生成物にテストモジュールが含まれないようにするためにも <code>#[cfg(test)]</code> アノテーションを使用しています。(結合テストの場合は別のファイルに記述するため、<code>#[cfg(test)]</code> アノテーションは不要です。)</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust">#[cfg(test)]
+<span style="color:var(--astro-code-token-keyword)">mod</span> tests {
+
+    <span style="color:var(--astro-code-token-keyword)">use</span> super<span style="color:var(--astro-code-token-keyword)">::*</span>;
+
+    #[test]
+    <span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">test_add_basic</span>() {
+        <span style="color:var(--astro-code-token-keyword)">let</span> result <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">add</span>(<span style="color:var(--astro-code-token-constant)">2</span>, <span style="color:var(--astro-code-token-constant)">3</span>);
+        <span style="color:var(--astro-code-token-function)">assert!</span>(result <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">5</span>);
+    }
+
+}
+</code></pre>
+<p>このようなテストモジュールについては <code>cargo test</code> もしくは <code>cargo test &lt;テスト関数&gt;</code> でテストを実行できます。</p>
+<p>例えば上記の例では、<code>cargo test test_add_basic</code> を実行することで add 関数のテストに成功することを確認できます。</p>
+<p><img src="/media/2026-05-31-rust-test/image-20260531161743127.png" alt="image-20260531161743127"></p>
+<h3 id="ユニットテストテストのサンプル-1">ユニットテストテストのサンプル 1</h3>
+<p>Rust のユニットテストでは、標準の assert! マクロにより評価を行うことができます。</p>
+<p>例えば、以下の 3 つの関数をテスト用に作成します。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-comment)">/// 二つの整数を加算する</span>
+<span style="color:var(--astro-code-token-keyword)">pub</span> <span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">add</span>(a<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-function)">i32</span>, b<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-function)">i32</span>) <span style="color:var(--astro-code-token-keyword)">-&gt;</span> <span style="color:var(--astro-code-token-function)">i32</span> {
+    a <span style="color:var(--astro-code-token-keyword)">+</span> b
+}
+
+<span style="color:var(--astro-code-token-comment)">/// 二つの整数を乗算する</span>
+<span style="color:var(--astro-code-token-keyword)">pub</span> <span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">multiply</span>(a<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-function)">i32</span>, b<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-function)">i32</span>) <span style="color:var(--astro-code-token-keyword)">-&gt;</span> <span style="color:var(--astro-code-token-function)">i32</span> {
+    a <span style="color:var(--astro-code-token-keyword)">*</span> b
+}
+
+<span style="color:var(--astro-code-token-comment)">/// 文字列が空かどうかを判定する</span>
+<span style="color:var(--astro-code-token-keyword)">pub</span> <span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">is_empty</span>(s<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">str</span>) <span style="color:var(--astro-code-token-keyword)">-&gt;</span> <span style="color:var(--astro-code-token-function)">bool</span> {
+    s<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">is_empty</span>()
+}
+</code></pre>
+<p>これらの関数の挙動をテストするため、いくつかのテスト関数をそれぞれ使用できます。</p>
+<p>まず以下の関数は、assert! マクロを使用して <code>add(2, 3)</code> が 5 となるかを検証します。</p>
+<p><code>assert!</code> は条件が true であることを検証できます。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust">
+#[test]
+<span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">test_add_basic</span>() {
+    <span style="color:var(--astro-code-token-keyword)">let</span> result <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">add</span>(<span style="color:var(--astro-code-token-constant)">2</span>, <span style="color:var(--astro-code-token-constant)">3</span>);
+    <span style="color:var(--astro-code-token-function)">assert!</span>(result <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">5</span>);
+}
+</code></pre>
+<p><code>assert!</code> マクロではテスト失敗時のテキストを定義することもできます。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust">#[test]
+<span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">test_add_with_text</span>() {
+    <span style="color:var(--astro-code-token-keyword)">let</span> result <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">add</span>(<span style="color:var(--astro-code-token-constant)">2</span>, <span style="color:var(--astro-code-token-constant)">3</span>);
+    <span style="color:var(--astro-code-token-function)">assert!</span>(result <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">5</span>,<span style="color:var(--astro-code-token-string-expression)">"2 + 3 = 5 ですが、実際の結果は {} でした。"</span>,result);
+}
+</code></pre>
+<p>上記のテストに失敗した場合、以下のようなテキストを表示できます。</p>
+<p><img src="/media/2026-05-31-rust-test/image-20260531163634374.png" alt="image-20260531163634374"></p>
+<p>また、<code>assert_eq!</code> というマクロを使用することもできます。</p>
+<p>このマクロでは、パラメータとして与えられた 2 つの要素の値が一致することを確認できます。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust">#[test]
+<span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">test_add_with_assert_eq</span>() {
+    <span style="color:var(--astro-code-token-function)">assert_eq!</span>(<span style="color:var(--astro-code-token-function)">add</span>(<span style="color:var(--astro-code-token-constant)">2</span>, <span style="color:var(--astro-code-token-constant)">3</span>), <span style="color:var(--astro-code-token-constant)">5</span>);
+    <span style="color:var(--astro-code-token-function)">assert_eq!</span>(<span style="color:var(--astro-code-token-function)">add</span>(<span style="color:var(--astro-code-token-constant)">0</span>, <span style="color:var(--astro-code-token-constant)">0</span>), <span style="color:var(--astro-code-token-constant)">0</span>);
+    <span style="color:var(--astro-code-token-function)">assert_eq!</span>(<span style="color:var(--astro-code-token-function)">add</span>(<span style="color:var(--astro-code-token-keyword)">-</span><span style="color:var(--astro-code-token-constant)">1</span>, <span style="color:var(--astro-code-token-constant)">1</span>), <span style="color:var(--astro-code-token-constant)">0</span>);
+}
+</code></pre>
+<p>逆に、<code>assert_ne!</code> マクロは 2 つの要素が一致しないことを確認することができます。</p>
+<p>以下の例の場合には、<code>multiply(3, 4)</code> の実行結果が 12 となるため、2 つめのパラメータが 12 の場合にテストに失敗します。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust">#[test]
+<span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">test_multiply_not_zero</span>() {
+    <span style="color:var(--astro-code-token-function)">assert_ne!</span>(<span style="color:var(--astro-code-token-function)">multiply</span>(<span style="color:var(--astro-code-token-constant)">3</span>, <span style="color:var(--astro-code-token-constant)">4</span>), <span style="color:var(--astro-code-token-constant)">0</span>);
+}
+
+</code></pre>
+<p>また、テスト関数は通常の関数のように使用できるため、以下のように変数の宣言などをテストに含めることもできます。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust">#[test]
+<span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">test_with_setup</span>() {
+    <span style="color:var(--astro-code-token-keyword)">let</span> input_a <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">100</span>;
+    <span style="color:var(--astro-code-token-keyword)">let</span> input_b <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">200</span>;
+    <span style="color:var(--astro-code-token-keyword)">let</span> actual <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">add</span>(input_a, input_b);
+
+    <span style="color:var(--astro-code-token-function)">assert_eq!</span>(actual, input_a <span style="color:var(--astro-code-token-keyword)">+</span> input_b);
+}
+</code></pre>
+<h3 id="ユニットテストテストのサンプル-2">ユニットテストテストのサンプル 2</h3>
+<p>次に、カスタム構造体 Point を使用した以下のようなシンプルなコードを実装します。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-keyword)">use</span> std<span style="color:var(--astro-code-token-keyword)">::</span>fmt;
+
+<span style="color:var(--astro-code-token-keyword)">pub</span> <span style="color:var(--astro-code-token-keyword)">struct</span> <span style="color:var(--astro-code-token-function)">Point</span> {
+    <span style="color:var(--astro-code-token-keyword)">pub</span> x<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-function)">f64</span>,
+    <span style="color:var(--astro-code-token-keyword)">pub</span> y<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-function)">f64</span>,
+}
+
+<span style="color:var(--astro-code-token-keyword)">impl</span> <span style="color:var(--astro-code-token-function)">Point</span> {
+    <span style="color:var(--astro-code-token-keyword)">pub</span> <span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">new</span>(x<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-function)">f64</span>, y<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-function)">f64</span>) <span style="color:var(--astro-code-token-keyword)">-&gt;</span> Self {
+        Self { x, y }
+    }
+
+    <span style="color:var(--astro-code-token-keyword)">pub</span> <span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">origin</span>() <span style="color:var(--astro-code-token-keyword)">-&gt;</span> Self {
+        Self { x<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">0</span>, y<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">0</span> }
+    }
+
+    <span style="color:var(--astro-code-token-keyword)">pub</span> <span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">distance_from_origin</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>self) <span style="color:var(--astro-code-token-keyword)">-&gt;</span> <span style="color:var(--astro-code-token-function)">f64</span> {
+        (self<span style="color:var(--astro-code-token-keyword)">.</span>x <span style="color:var(--astro-code-token-keyword)">*</span> self<span style="color:var(--astro-code-token-keyword)">.</span>x <span style="color:var(--astro-code-token-keyword)">+</span> self<span style="color:var(--astro-code-token-keyword)">.</span>y <span style="color:var(--astro-code-token-keyword)">*</span> self<span style="color:var(--astro-code-token-keyword)">.</span>y)<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">sqrt</span>()
+    }
+    
+}
+
+<span style="color:var(--astro-code-token-keyword)">impl</span> fmt<span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">Display</span> <span style="color:var(--astro-code-token-keyword)">for</span> <span style="color:var(--astro-code-token-function)">Point</span> {
+    <span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">fmt</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>self, f<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-keyword)">&amp;mut</span> fmt<span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">Formatter</span>&lt;'<span style="color:var(--astro-code-token-function)">_</span>&gt;) <span style="color:var(--astro-code-token-keyword)">-&gt;</span> fmt<span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">Result</span> {
+        <span style="color:var(--astro-code-token-function)">write!</span>(f, <span style="color:var(--astro-code-token-string-expression)">"({}, {})"</span>, self<span style="color:var(--astro-code-token-keyword)">.</span>x, self<span style="color:var(--astro-code-token-keyword)">.</span>y)
+    }
+}
+
+<span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">main</span>() {
+
+    <span style="color:var(--astro-code-token-comment)">// new を使って Point を作成</span>
+    <span style="color:var(--astro-code-token-keyword)">let</span> p1 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">Point</span><span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">new</span>(<span style="color:var(--astro-code-token-constant)">3</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">0</span>, <span style="color:var(--astro-code-token-constant)">4</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">0</span>);
+    <span style="color:var(--astro-code-token-function)">println!</span>(<span style="color:var(--astro-code-token-string-expression)">"p1 の座標 = {}"</span>, p1);
+
+    <span style="color:var(--astro-code-token-comment)">// origin を使って原点を作成</span>
+    <span style="color:var(--astro-code-token-keyword)">let</span> origin <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">Point</span><span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">origin</span>();
+    <span style="color:var(--astro-code-token-function)">println!</span>(<span style="color:var(--astro-code-token-string-expression)">"原点の座標 = {}"</span>, origin);
+
+
+    <span style="color:var(--astro-code-token-comment)">// distance_from_origin を使って原点からの距離を計算</span>
+    <span style="color:var(--astro-code-token-keyword)">let</span> distance <span style="color:var(--astro-code-token-keyword)">=</span> p1<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">distance_from_origin</span>();
+    <span style="color:var(--astro-code-token-function)">println!</span>(<span style="color:var(--astro-code-token-string-expression)">"p1 の原点からの距離 = {}"</span>, distance);
+
+    <span style="color:var(--astro-code-token-function)">println!</span>(<span style="color:var(--astro-code-token-string-expression)">"\n"</span>);
+}
+</code></pre>
+<p>このコードに対して、例えば以下のようにユニットテスト内でロードしたカスタム構造体 Point を使用することができます。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust">#[cfg(test)]
+<span style="color:var(--astro-code-token-keyword)">mod</span> tests {
+    <span style="color:var(--astro-code-token-keyword)">use</span> super<span style="color:var(--astro-code-token-keyword)">::*</span>;
+
+    #[test]
+    <span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">test_main_ne_custom_struct</span>() {
+        <span style="color:var(--astro-code-token-keyword)">let</span> p <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">Point</span><span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">new</span>(<span style="color:var(--astro-code-token-constant)">1</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">0</span>, <span style="color:var(--astro-code-token-constant)">1</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">0</span>);
+        <span style="color:var(--astro-code-token-function)">assert_ne!</span>(p, <span style="color:var(--astro-code-token-function)">Point</span><span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">origin</span>());
+    }
+
+}
+</code></pre>
+<p>ただし、このコードで上記のテストを実行すると、<code>assert_ne!</code> の依存関係にある Debug や PartialEq の実装が存在しないためテストがエラーとなってしまいます。</p>
+<p><img src="/media/2026-05-31-rust-test/image-20260531224028164.png" alt="image-20260531224028164"></p>
+<p>このように <code>assert_ne!</code> などのマクロをカスタム構造体のテストに使用する場合は、構造体に <code>#[derive(Debug,PartialEq)]</code> を付けて実装を導出しておく必要があります。</p>
+<h3 id="ユニットテストテストのサンプル-3">ユニットテストテストのサンプル 3</h3>
+<p>ここまではテスト関数内でパニックが発生した場合にテストが失敗していましたが、意図的にパニックを発生させたい関数について、「適切にパニックが発生するか」をテストすることもできます。</p>
+<p>例えば、以下のような 0 除算が発生した場合に panic をトリガーする除算関数をテストするとします。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-keyword)">pub</span> <span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">divide</span>(a<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-function)">i32</span>, b<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-function)">i32</span>) <span style="color:var(--astro-code-token-keyword)">-&gt;</span> <span style="color:var(--astro-code-token-function)">i32</span> {
+    <span style="color:var(--astro-code-token-keyword)">if</span> b <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0</span> {
+        <span style="color:var(--astro-code-token-function)">panic!</span>(<span style="color:var(--astro-code-token-string-expression)">"ゼロで除算することはできません: {} / {}"</span>, a, b);
+    }
+    a <span style="color:var(--astro-code-token-keyword)">/</span> b
+}
+</code></pre>
+<p>この場合には、以下のように <code>#[should_panic]</code> アトリビュートをテスト関数に付与します。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust">#[test]
+#[should_panic]
+<span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">test_divide_by_zero_panics</span>() {
+    <span style="color:var(--astro-code-token-function)">divide</span>(<span style="color:var(--astro-code-token-constant)">10</span>, <span style="color:var(--astro-code-token-constant)">0</span>); <span style="color:var(--astro-code-token-comment)">// パニックするので、テストは成功</span>
+}
+</code></pre>
+<p>このテストが実行された場合には、0 除算によるパニックが発生すればテストが成功となり、逆にパニックが発生せず divide 関数による除算が成功するとテストは失敗となります。</p>
+<p>参考：<a href="https://doc.rust-lang.org/rust-by-example/testing/unit_testing.html">Unit testing - Rust By Example</a></p>
+<p>また、<code>#[should_panic(expected = "message")]</code> のようにパニック発生時のメッセージをアトリビュートで指定することもできます。</p>
+<h3 id="ユニットテストテストのサンプル-4">ユニットテストテストのサンプル 4</h3>
+<p>以下はドキュメントのサンプルのそのまま引用ですが、<code> #[ignore]</code> アトリビュートを記述することで、特定のテスト関数を <code>cargo test</code> 時に実行させないようにすることができます。</p>
+<p>このような除外されたテストについては <code>cargo test -- --ignored</code> で実行することができます。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-keyword)">pub</span> <span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">add</span>(a<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-function)">i32</span>, b<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-function)">i32</span>) <span style="color:var(--astro-code-token-keyword)">-&gt;</span> <span style="color:var(--astro-code-token-function)">i32</span> {
+    a <span style="color:var(--astro-code-token-keyword)">+</span> b
+}
+
+#[cfg(test)]
+<span style="color:var(--astro-code-token-keyword)">mod</span> tests {
+    <span style="color:var(--astro-code-token-keyword)">use</span> super<span style="color:var(--astro-code-token-keyword)">::*</span>;
+
+    #[test]
+    <span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">test_add</span>() {
+        <span style="color:var(--astro-code-token-function)">assert_eq!</span>(<span style="color:var(--astro-code-token-function)">add</span>(<span style="color:var(--astro-code-token-constant)">2</span>, <span style="color:var(--astro-code-token-constant)">2</span>), <span style="color:var(--astro-code-token-constant)">4</span>);
+    }
+
+    #[test]
+    <span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">test_add_hundred</span>() {
+        <span style="color:var(--astro-code-token-function)">assert_eq!</span>(<span style="color:var(--astro-code-token-function)">add</span>(<span style="color:var(--astro-code-token-constant)">100</span>, <span style="color:var(--astro-code-token-constant)">2</span>), <span style="color:var(--astro-code-token-constant)">102</span>);
+        <span style="color:var(--astro-code-token-function)">assert_eq!</span>(<span style="color:var(--astro-code-token-function)">add</span>(<span style="color:var(--astro-code-token-constant)">2</span>, <span style="color:var(--astro-code-token-constant)">100</span>), <span style="color:var(--astro-code-token-constant)">102</span>);
+    }
+
+    #[test]
+    #[ignore]
+    <span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">ignored_test</span>() {
+        <span style="color:var(--astro-code-token-function)">assert_eq!</span>(<span style="color:var(--astro-code-token-function)">add</span>(<span style="color:var(--astro-code-token-constant)">0</span>, <span style="color:var(--astro-code-token-constant)">0</span>), <span style="color:var(--astro-code-token-constant)">0</span>);
+    }
+}
+</code></pre>
+<h3 id="その他ユニットテストの注意点">その他ユニットテストの注意点</h3>
+<p>Rust のテストは、デフォルトでは複数スレッドで並列実行されるようです。</p>
+<p>そのため、複数のテスト間でファイルや DB などのリソースを共有する必要がある場合には適切に Mutex などによりリソースを保護するなどの注意が必要です。</p>
+<p>テスト時の並列実行を無効化したい場合は <code>cargo test -- --test-threads=1</code> を使用できます。</p>
+<p>参考：<a href="https://doc.rust-jp.rs/book-ja/ch11-02-running-tests.html">テストの実行のされ方を制御する - The Rust Programming Language 日本語版</a></p>
+<p>また、テストの実行順序は保証されていないため、複数のテスト間に依存関係が発生しないように注意する必要があります。</p>
+<h2 id="結合テスト">結合テスト</h2>
+<h3 id="結合テストの基本構造">結合テストの基本構造</h3>
+<p>Rust の結合テストは、クレートの外側から、ユーザーと同じ視点でプログラムの公開されたインターフェースのみを使用してテストを行います。</p>
+<p>結合テストは、ライブラリの各モジュールの連携が正しく動作するかをテストする目的で行われます。</p>
+<p>Cargo は、以下のように src ディレクトリと並んで配置された tests  ディレクトリを結合テストとして扱います。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">my_project/</span>
+<span style="color:var(--astro-code-token-function)">├──</span> <span style="color:var(--astro-code-token-string)">Cargo.toml</span>
+<span style="color:var(--astro-code-token-function)">├──</span> <span style="color:var(--astro-code-token-string)">src/</span>
+<span style="color:var(--astro-code-token-function)">│</span>   <span style="color:var(--astro-code-token-string)">├──</span> <span style="color:var(--astro-code-token-string)">lib.rs</span>          <span style="color:var(--astro-code-token-comment)"># ライブラリ本体</span>
+<span style="color:var(--astro-code-token-function)">│</span>   <span style="color:var(--astro-code-token-string)">└──</span> <span style="color:var(--astro-code-token-string)">utils.rs</span>
+<span style="color:var(--astro-code-token-function)">└──</span> <span style="color:var(--astro-code-token-string)">tests/</span>              <span style="color:var(--astro-code-token-comment)"># 結合テスト専用ディレクトリ</span>
+    <span style="color:var(--astro-code-token-function)">├──</span> <span style="color:var(--astro-code-token-string)">api_test.rs</span>     <span style="color:var(--astro-code-token-comment)"># 個別のテストファイル（各自が独立クレート）</span>
+    <span style="color:var(--astro-code-token-function)">├──</span> <span style="color:var(--astro-code-token-string)">edge_cases.rs</span>
+    <span style="color:var(--astro-code-token-function)">└──</span> <span style="color:var(--astro-code-token-string)">common/</span>         <span style="color:var(--astro-code-token-comment)"># テスト共有ユーティリティ</span>
+        <span style="color:var(--astro-code-token-function)">└──</span> <span style="color:var(--astro-code-token-string)">mod.rs</span>      <span style="color:var(--astro-code-token-comment)"># mod.rs にすることでテストファイルと認識されないため、テスト用のヘルパーコードを配置できる</span>
+</code></pre>
+<p>参考：<a href="https://doc.rust-jp.rs/rust-by-example-ja/testing/integration_testing.html">インテグレーションテスト - Rust By Example 日本語版</a></p>
+<h3 id="結合テストのサンプル-1">結合テストのサンプル 1</h3>
+<p>今回は、Claude に適当に作らせた電卓ライブラリに対する結合テストを作成します。</p>
+<p>クライアントプログラムからこのライブラリを使用する場合、アプリケーションは <code>rust_integration_test_samples</code> クレートの各種モジュールを以下のようにインポートする必要があります。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-keyword)">use</span> rust_integration_test_samples<span style="color:var(--astro-code-token-keyword)">::</span>calculator<span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">Calculator</span>;
+<span style="color:var(--astro-code-token-keyword)">use</span> rust_integration_test_samples<span style="color:var(--astro-code-token-keyword)">::</span>storage<span style="color:var(--astro-code-token-keyword)">::</span>{<span style="color:var(--astro-code-token-function)">Storage</span>, <span style="color:var(--astro-code-token-function)">StorageValue</span>};
+<span style="color:var(--astro-code-token-keyword)">use</span> rust_integration_test_samples<span style="color:var(--astro-code-token-keyword)">::</span>user<span style="color:var(--astro-code-token-keyword)">::</span>{<span style="color:var(--astro-code-token-function)">Role</span>, <span style="color:var(--astro-code-token-function)">UserService</span>};
+</code></pre>
+<p>これは、結合テストを行うテストコードについても同様で、テストコード側でもクライアントプログラムを実装する場合と同じく外部からライブラリを利用するためにモジュールのインポートを行う必要があります。</p>
+<p>以下は最もシンプルな結合テストの実装です。</p>
+<p>以下では、クライアントプログラムと同様にライブラリの Calculator モジュールをインポートし、<code>test_calculator_basic_operations</code> というテスト関数で add や subtract、multiply などの関数の戻り値をテストしています。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-keyword)">use</span> rust_integration_test_samples<span style="color:var(--astro-code-token-keyword)">::</span>calculator<span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">Calculator</span>;
+
+#[test]
+<span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">test_calculator_basic_operations</span>() {
+    <span style="color:var(--astro-code-token-keyword)">let</span> <span style="color:var(--astro-code-token-keyword)">mut</span> calc <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">Calculator</span><span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">new</span>();
+
+    <span style="color:var(--astro-code-token-function)">assert_eq!</span>(calc<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">add</span>(<span style="color:var(--astro-code-token-constant)">2</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">0</span>, <span style="color:var(--astro-code-token-constant)">3</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">0</span>), <span style="color:var(--astro-code-token-constant)">5</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">0</span>);
+    <span style="color:var(--astro-code-token-function)">assert_eq!</span>(calc<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">subtract</span>(<span style="color:var(--astro-code-token-constant)">10</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">0</span>, <span style="color:var(--astro-code-token-constant)">4</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">0</span>), <span style="color:var(--astro-code-token-constant)">6</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">0</span>);
+    <span style="color:var(--astro-code-token-function)">assert_eq!</span>(calc<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">multiply</span>(<span style="color:var(--astro-code-token-constant)">3</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">0</span>, <span style="color:var(--astro-code-token-constant)">7</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">0</span>), <span style="color:var(--astro-code-token-constant)">21</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">0</span>);
+}
+</code></pre>
+<p>このテストコードは、tests 配下に配置したファイルに記述します。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">my_project/</span>
+<span style="color:var(--astro-code-token-function)">├──</span> <span style="color:var(--astro-code-token-string)">Cargo.toml</span>
+<span style="color:var(--astro-code-token-function)">├──</span> <span style="color:var(--astro-code-token-string)">src/</span>
+<span style="color:var(--astro-code-token-function)">│</span>   <span style="color:var(--astro-code-token-string)">├──</span> <span style="color:var(--astro-code-token-string)">lib.rs</span>          <span style="color:var(--astro-code-token-comment)"># ライブラリ本体</span>
+<span style="color:var(--astro-code-token-function)">│</span>   <span style="color:var(--astro-code-token-string)">└──</span> <span style="color:var(--astro-code-token-string)">utils.rs</span>
+<span style="color:var(--astro-code-token-function)">└──</span> <span style="color:var(--astro-code-token-string)">tests/</span>              <span style="color:var(--astro-code-token-comment)"># 結合テスト専用ディレクトリ</span>
+    <span style="color:var(--astro-code-token-function)">└──</span> <span style="color:var(--astro-code-token-string)">api_test.rs</span>     <span style="color:var(--astro-code-token-comment)"># 個別のテストファイル（各自が独立クレート）</span>
+</code></pre>
+<h3 id="結合テストのサンプル-2">結合テストのサンプル 2</h3>
+<p>同じテストコード内で、以下のように正常系や異常系のテストを行うこともできます。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-comment)">/// 除算のテスト（正常系）</span>
+#[test]
+<span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">test_calculator_division</span>() {
+    <span style="color:var(--astro-code-token-keyword)">let</span> <span style="color:var(--astro-code-token-keyword)">mut</span> calc <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">Calculator</span><span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">new</span>();
+
+    <span style="color:var(--astro-code-token-keyword)">let</span> result <span style="color:var(--astro-code-token-keyword)">=</span> calc<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">divide</span>(<span style="color:var(--astro-code-token-constant)">10</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">0</span>, <span style="color:var(--astro-code-token-constant)">2</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">0</span>);
+    <span style="color:var(--astro-code-token-function)">assert_eq!</span>(result, <span style="color:var(--astro-code-token-function)">Ok</span>(<span style="color:var(--astro-code-token-constant)">5</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">0</span>));
+}
+
+<span style="color:var(--astro-code-token-comment)">/// 除算のテスト（エラー系：ゼロ除算）</span>
+#[test]
+<span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">test_calculator_division_by_zero</span>() {
+    <span style="color:var(--astro-code-token-keyword)">let</span> <span style="color:var(--astro-code-token-keyword)">mut</span> calc <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">Calculator</span><span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">new</span>();
+
+    <span style="color:var(--astro-code-token-keyword)">let</span> result <span style="color:var(--astro-code-token-keyword)">=</span> calc<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">divide</span>(<span style="color:var(--astro-code-token-constant)">10</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">0</span>, <span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">0</span>);
+    <span style="color:var(--astro-code-token-function)">assert_eq!</span>(result, <span style="color:var(--astro-code-token-function)">Err</span>(<span style="color:var(--astro-code-token-function)">CalcError</span><span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">DivisionByZero</span>));
+}
+</code></pre>
+<p>ライブラリ側の divide 関数は以下のように実装されており戻り値として <code>Result&lt;f64, CalcError&gt;</code> を返すため、結合テスト側のテストコードでも <code>assert_eq!(result, Ok(5.0));</code> や <code>assert_eq!(result, Err(CalcError::DivisionByZero));</code> による結果の評価を行っています。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-keyword)">pub</span> <span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">divide</span>(<span style="color:var(--astro-code-token-keyword)">&amp;mut</span> self, a<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-function)">f64</span>, b<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-function)">f64</span>) <span style="color:var(--astro-code-token-keyword)">-&gt;</span> <span style="color:var(--astro-code-token-function)">Result</span>&lt;<span style="color:var(--astro-code-token-function)">f64</span>, <span style="color:var(--astro-code-token-function)">CalcError</span>&gt; {
+    <span style="color:var(--astro-code-token-keyword)">if</span> b <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">0</span> {
+        <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-function)">Err</span>(<span style="color:var(--astro-code-token-function)">CalcError</span><span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">DivisionByZero</span>);
+    }
+    <span style="color:var(--astro-code-token-keyword)">let</span> result <span style="color:var(--astro-code-token-keyword)">=</span> a <span style="color:var(--astro-code-token-keyword)">/</span> b;
+    self<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">record</span>(<span style="color:var(--astro-code-token-function)">format!</span>(<span style="color:var(--astro-code-token-string-expression)">"{} / {}"</span>, a, b), result);
+    <span style="color:var(--astro-code-token-function)">Ok</span>(result)
+}
+</code></pre>
+<h3 id="結合テストのサンプル-3">結合テストのサンプル 3</h3>
+<p>結合テストでは、ユーザーがクライアントプログラムを操作した場合と同じように一連の操作後の状態を順にテストすることもできます。</p>
+<p>例えば以下の例では、ライブラリ側で管理する計算履歴の情報に対して、計算の実行後や履歴のクリア後のカウント数をテストしたり、履歴のテスト後も計算を継続することが可能であることを確認するテストを実装しています。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust">#[test]
+<span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">test_calculator_history_management</span>() {
+    <span style="color:var(--astro-code-token-keyword)">let</span> <span style="color:var(--astro-code-token-keyword)">mut</span> calc <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">Calculator</span><span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">new</span>();
+
+    <span style="color:var(--astro-code-token-comment)">// 初期状態</span>
+    <span style="color:var(--astro-code-token-function)">assert_eq!</span>(calc<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">history</span>()<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">len</span>(), <span style="color:var(--astro-code-token-constant)">0</span>);
+
+    <span style="color:var(--astro-code-token-comment)">// 操作を実行</span>
+    calc<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">add</span>(<span style="color:var(--astro-code-token-constant)">1</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">0</span>, <span style="color:var(--astro-code-token-constant)">2</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">0</span>);
+    calc<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">multiply</span>(<span style="color:var(--astro-code-token-constant)">3</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">0</span>, <span style="color:var(--astro-code-token-constant)">4</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">0</span>);
+    <span style="color:var(--astro-code-token-function)">assert_eq!</span>(calc<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">history</span>()<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">len</span>(), <span style="color:var(--astro-code-token-constant)">2</span>);
+
+    <span style="color:var(--astro-code-token-comment)">// 履歴クリア</span>
+    calc<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">clear_history</span>();
+    <span style="color:var(--astro-code-token-function)">assert_eq!</span>(calc<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">history</span>()<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">len</span>(), <span style="color:var(--astro-code-token-constant)">0</span>);
+
+    <span style="color:var(--astro-code-token-comment)">// クリア後も操作は可能</span>
+    calc<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">add</span>(<span style="color:var(--astro-code-token-constant)">5</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">0</span>, <span style="color:var(--astro-code-token-constant)">6</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-constant)">0</span>);
+    <span style="color:var(--astro-code-token-function)">assert_eq!</span>(calc<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">history</span>()<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">len</span>(), <span style="color:var(--astro-code-token-constant)">1</span>);
+}
+</code></pre>
+<h2 id="まとめ">まとめ</h2>
+<p>ユニットテストや結合テストにはもっと色々な記法があり、より複雑なテストの実装も可能なようですが、とりあえず今回はここまでにします。</p>
+<p>最近は AI 使ってばっかりなのでもっとテストをガリガリ書けるようになりたいですね。</p>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="rust-test" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

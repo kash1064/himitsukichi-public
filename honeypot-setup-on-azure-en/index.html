@@ -1,0 +1,450 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A Novice Honeypotter Wants to Play Safely with T-Pot [Azure/Honeypot] | かえるのひみつきち</title><meta name="description" content="リバースエンジニアリングや CTF、日々の技術メモ。"><link rel="canonical" href="https://kashiwaba-yuki.com/honeypot-setup-on-azure-en/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/honeypot-setup-on-azure-en/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="A Novice Honeypotter Wants to Play Safely with T-Pot [Azure/Honeypot] | かえるのひみつきち"><meta property="og:description" content="リバースエンジニアリングや CTF、日々の技術メモ。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/honeypot-setup-on-azure-en/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/honeypot-setup-on-azure.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="Main"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="Search articles" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Search articles</span><kbd>/</kbd></button><a class="language" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>日本語</a><button class="icon-button theme" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> All articles</a><header><h1>A Novice Honeypotter Wants to Play Safely with T-Pot [Azure/Honeypot]</h1><time datetime="2022-02-11T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2022.02.11</time><div class="chips"><a href="/tag/security-en/">Security (en)</a><a href="/tag/honey-pot-en/">HoneyPot (en)</a><a href="/tag/azure-en/">Azure (en)</a><a href="/tag/備忘録/">備忘録</a><a href="/tag/english/">English</a></div></header><details class="toc" open><summary>Contents</summary><a href="#about-this-article">About this Article</a><a href="#table-of-contents">Table of Contents</a><a href="#things-decided--confirmed-in-advance">Things Decided &amp; Confirmed in Advance</a><a href="#avoiding-police-trouble">Avoiding Police Trouble</a><a class="nested" href="#do-not-acquire-or-store-malware-or-unauthorized-programs">Do Not Acquire or Store Malware or Unauthorized Programs</a><a class="nested" href="#not-247-operation-automatic-shutdown-except-when-manually-started">Not 24/7 Operation, Automatic Shutdown Except When Manually Started</a><a class="nested" href="#ensure-adequate-host-security-measures">Ensure Adequate Host Security Measures</a><a class="nested" href="#establish-monitoring-and-notification-systems-for-host-operation-status">Establish Monitoring and Notification Systems for Host Operation Status</a><a class="nested" href="#use-a-bastion-machine-built-on-azure-to-connect-to-the-honeypot">Use a Bastion Machine Built on Azure to Connect to the Honeypot</a><a class="nested" href="#additional-note-on-bastion-server">Additional Note on Bastion Server</a><a href="#comply-with-azure-terms">Comply with Azure Terms</a><a class="nested" href="#prohibited-actions">Prohibited Actions</a><a class="nested" href="#permitted-actions">Permitted Actions</a><a href="#building-virtual-machines-on-azure">Building Virtual Machines on Azure</a><a class="nested" href="#create-resource-group-for-honeypot-environment">Create Resource Group for Honeypot Environment</a><a class="nested" href="#create-security-group-to-apply-to-honeypot-machine">Create Security Group to Apply to Honeypot Machine</a><a class="nested" href="#create-virtual-network-for-honeypot-machine">Create Virtual Network for Honeypot Machine</a><a class="nested" href="#create-virtual-machines">Create Virtual Machines</a><a class="nested" href="#honeypot-machine">Honeypot Machine</a><a class="nested" href="#bastion-server">Bastion Server</a><a class="nested" href="#about-bastion-server-size-added">About Bastion Server Size (Added)</a><a class="nested" href="#environment-setup">Environment Setup</a><a class="nested" href="#dns-name-configuration">DNS Name Configuration</a><a href="#building-azure-sentinel">Building Azure Sentinel</a><a class="nested" href="#install-linux-agent-on-bastion-server">Install Linux Agent on Bastion Server</a><a class="nested" href="#enable-port-514-listening-on-bastion-server">Enable Port 514 Listening on Bastion Server</a><a class="nested" href="#configure-cloud-one-syslog-events-to-forward-from-honeypot-machine-to-bastion-server">Configure Cloud One Syslog Events to Forward from Honeypot Machine to Bastion Server</a><a href="#supplement-expanding-honeypot-machine-disk">Supplement: Expanding Honeypot Machine Disk</a><a href="#creating-snapshots">Creating Snapshots</a><a href="#installing-t-pot">Installing T-Pot</a><a class="nested" href="#adding-docker-user">Adding Docker User</a><a class="nested" href="#connecting-to-t-pot-via-bastion-using-ssh-dynamic-forwarding">Connecting to T-Pot via Bastion Using SSH Dynamic Forwarding</a><a href="#summary">Summary</a><a href="#reference-books">Reference Books</a></details><div class="prose"><blockquote>
+<p>This page has been machine-translated from the <a href="/honeypot-setup-on-azure">original page</a>.</p>
+</blockquote>
+<p>I'm planning to start playing around with Azure, and first of all, I'd like to deploy <a href="https://github.com/telekom-security/tpotce">T-Pot</a>, a honeypot I've been interested in for a while.</p>
+<p>Ever since I read the book <a href="https://amzn.to/34tqh58">Analyzing the Footprints of Cyber Attacks: Honeypot Observation Records</a>, I've wanted to try this, but I couldn't commit due to risks and cost concerns.</p>
+<p>This time, it seems I can do this nicely using Azure, so I'll be setting up T-Pot on an Azure environment.</p>
+<p>I'm figuring things out as I go, but I'll proceed with safety first.</p>
+<p>As I'm a beginner, the content of this article is not necessarily best practice, so I'll add improvements as I find them.</p>
+<h2 id="about-this-article">About this Article</h2>
+<p><strong>The content of this article is not intended to encourage acts that violate social order.</strong></p>
+<p>Please be aware that attempting attacks on environments other than your own or those you have permission to access may violate the "Act on Prohibition of Unauthorized Computer Access (Unauthorized Access Prohibition Act)".</p>
+<p>All statements are attributed to me personally, not to any organization I belong to.</p>
+<!-- omit in toc -->
+<h2 id="table-of-contents">Table of Contents</h2>
+<ul>
+<li><a href="#about-this-article">About this Article</a></li>
+<li><a href="#things-decided--confirmed-in-advance">Things Decided &amp; Confirmed in Advance</a></li>
+<li><a href="#avoiding-police-trouble">Avoiding Police Trouble</a>
+<ul>
+<li><a href="#do-not-acquire-or-store-malware-or-unauthorized-programs">Do Not Acquire or Store Malware or Unauthorized Programs</a></li>
+<li><a href="#not-247-operation-automatic-shutdown-except-when-manually-started">Not 24/7 Operation, Automatic Shutdown Except When Manually Started</a></li>
+<li><a href="#ensure-adequate-host-security-measures">Ensure Adequate Host Security Measures</a></li>
+<li><a href="#establish-monitoring-and-notification-systems-for-host-operation-status">Establish Monitoring and Notification Systems for Host Operation Status</a></li>
+<li><a href="#use-a-bastion-machine-built-on-azure-to-connect-to-the-honeypot">Use a Bastion Machine Built on Azure to Connect to the Honeypot</a></li>
+<li><a href="#additional-note-on-bastion-server">Additional Note on Bastion Server</a></li>
+</ul>
+</li>
+<li><a href="#comply-with-azure-terms">Comply with Azure Terms</a>
+<ul>
+<li><a href="#prohibited-actions">Prohibited Actions</a></li>
+<li><a href="#permitted-actions">Permitted Actions</a></li>
+</ul>
+</li>
+<li><a href="#building-virtual-machines-on-azure">Building Virtual Machines on Azure</a>
+<ul>
+<li><a href="#create-resource-group-for-honeypot-environment">Create Resource Group for Honeypot Environment</a></li>
+<li><a href="#create-security-group-to-apply-to-honeypot-machine">Create Security Group to Apply to Honeypot Machine</a></li>
+<li><a href="#create-virtual-network-for-honeypot-machine">Create Virtual Network for Honeypot Machine</a></li>
+<li><a href="#create-virtual-machines">Create Virtual Machines</a></li>
+<li><a href="#honeypot-machine">Honeypot Machine</a></li>
+<li><a href="#bastion-server">Bastion Server</a></li>
+<li><a href="#about-bastion-server-size-added">About Bastion Server Size (Added)</a></li>
+<li><a href="#environment-setup">Environment Setup</a></li>
+<li><a href="#dns-name-configuration">DNS Name Configuration</a></li>
+</ul>
+</li>
+<li><a href="#building-azure-sentinel">Building Azure Sentinel</a>
+<ul>
+<li><a href="#install-linux-agent-on-bastion-server">Install Linux Agent on Bastion Server</a></li>
+<li><a href="#enable-port-514-listening-on-bastion-server">Enable Port 514 Listening on Bastion Server</a></li>
+<li><a href="#configure-cloud-one-syslog-events-to-forward-from-honeypot-machine-to-bastion-server">Configure Cloud One Syslog Events to Forward from Honeypot Machine to Bastion Server</a></li>
+</ul>
+</li>
+<li><a href="#supplement-expanding-honeypot-machine-disk">Supplement: Expanding Honeypot Machine Disk</a></li>
+<li><a href="#creating-snapshots">Creating Snapshots</a></li>
+<li><a href="#installing-t-pot">Installing T-Pot</a>
+<ul>
+<li><a href="#adding-docker-user">Adding Docker User</a></li>
+<li><a href="#connecting-to-t-pot-via-bastion-using-ssh-dynamic-forwarding">Connecting to T-Pot via Bastion Using SSH Dynamic Forwarding</a></li>
+</ul>
+</li>
+<li><a href="#summary">Summary</a></li>
+<li><a href="#reference-books">Reference Books</a></li>
+</ul>
+<h2 id="things-decided--confirmed-in-advance">Things Decided &amp; Confirmed in Advance</h2>
+<p>Before creating a honeypot environment on Azure, I made the following two decisions and confirmations:</p>
+<ul>
+<li>Avoiding police trouble</li>
+<li>Comply with Azure terms</li>
+</ul>
+<p>I'll pay particular attention to these two points.</p>
+<h2 id="avoiding-police-trouble">Avoiding Police Trouble</h2>
+<p>I'm prioritizing this above all else lol</p>
+<p>If I were to be arrested and detained by the police, or summarily prosecuted like in the Coinhive case or Wizard Bible case, my PC would be seized and I wouldn't be able to work, which would be game over.</p>
+<p>Even if I'm completely innocent, there can be losing events where the police misunderstand and conduct a home search, so it's an impossible game, but I want to take as many countermeasures as possible.</p>
+<p>Reference: <a href="https://yashio.hatenablog.com/entry/20220208/1644325200">Life Continuation Plan in Case of Arrest - yashio</a></p>
+<p>In other cases, there are quite a few scary stories like "the police conducted a home search as a result of a site operated on a rental server being cracked" or "the administrator of a rental server where a fraudulent site was operated was questioned".</p>
+<p>Honestly, I think there's considerable risk for individuals living in Japan to engage in personal security-related activities.</p>
+<p>(That's also why I've been avoiding setting up a honeypot for so long.)</p>
+<p>However, since I've decided to do it, I'll work on operations that can avoid risks as much as possible.</p>
+<p>Specifically, as of 2022/02/09 when I decided to build this environment, I'm assuming the following points:</p>
+<ul>
+<li>Do not acquire or store malware or unauthorized programs</li>
+<li>Not 24/7 operation, automatic shutdown except when manually started</li>
+<li>Ensure adequate host security measures</li>
+<li>Establish monitoring and notification systems for host operation status</li>
+<li>Use a bastion machine built on Azure to connect to the honeypot</li>
+</ul>
+<h3 id="do-not-acquire-or-store-malware-or-unauthorized-programs">Do Not Acquire or Store Malware or Unauthorized Programs</h3>
+<p>First of all, <a href="https://github.com/telekom-security/tpotce">T-Pot</a> is roughly speaking a tool that can run various honeypots.</p>
+<p>Among these, there are honeypots aimed at collecting malware.</p>
+<p>Reference: <a href="https://tech-lab.sios.jp/archives/26325">What is a Honeypot? Actually Making and Touching One - Construction Edition | SIOS Tech. Lab</a></p>
+<p>For now, I plan to operate without using honeypots aimed at collecting malware.</p>
+<p>The reason is that I'm afraid of violating the <a href="https://www.keishicho.metro.tokyo.lg.jp/kurashi/cyber/law/virus.html">crime related to unauthorized command electromagnetic records</a>.</p>
+<p>While this law prohibits possession of malware "for malicious purposes", unfortunately the criteria for this are quite ambiguous at present.</p>
+<blockquote>
+<p>What is the crime of acquiring and storing viruses</p>
+<p>Without legitimate reason, for the purpose of having them executed automatically regardless of the user's intention, acquiring or storing computer viruses or computer virus source code.</p>
+</blockquote>
+<p>Reference: <a href="https://www.keishicho.metro.tokyo.lg.jp/kurashi/cyber/law/virus.html">Crimes Related to Unauthorized Command Electromagnetic Records, Metropolitan Police Department</a></p>
+<p>The following site is very helpful as it summarizes the results of <a href="https://twitter.com/it_giron">@it_giron</a>'s disclosure requests to various prefectural police departments regarding the constituent requirements of "crimes related to unauthorized command electromagnetic records".</p>
+<p>Reference: <a href="https://it-giron.com/262">Status of Disclosure Requests to Prefectural Police Departments Regarding "Crimes Related to Unauthorized Command Electromagnetic Records" | IT Discussion</a></p>
+<h3 id="not-247-operation-automatic-shutdown-except-when-manually-started">Not 24/7 Operation, Automatic Shutdown Except When Manually Started</h3>
+<p>For the time being, I plan to operate the honeypot machine by stopping it at night using Azure's auto-shutdown function.</p>
+<p>Once the operation is established to some extent, I'll extend the operating hours.</p>
+<h3 id="ensure-adequate-host-security-measures">Ensure Adequate Host Security Measures</h3>
+<p>This is probably where the biggest risk lies.</p>
+<p>If the honeypot is compromised for some reason and becomes a BOT, it may attack other users or become a relay server for unauthorized files.</p>
+<p>To prevent this, I want to create security measures and monitoring mechanisms.</p>
+<p>For now, I'll install the agent of <a href="https://www.trendmicro.com/ja_jp/business/products/hybrid-cloud/cloud-one-workload-security.html">Trend Micro Cloud One Workload Security</a> on the machine where the honeypot is built.</p>
+<p>This security software can manage up to 5 machines for free, and can perform anti-malware, host-based IDS, critical file change monitoring, and application whitelist operations.</p>
+<p>(Also, I used it at my previous job and am personally familiar with its operation)</p>
+<p>Added note</p>
+<p>Unfortunately, as of 2022/01/31, the license system has changed and the free use of up to 5 machines is no longer available.</p>
+<p>Sad.</p>
+<p>Reference: <a href="https://community-trendmicro.force.com/solution/000290385">"Free - 5 Computers" End of Support for Trend Micro Cloud One - Workload Security and Deep Security as a Service</a></p>
+<p>I'll switch to an OSS EDR tool or similar soon.</p>
+<h3 id="establish-monitoring-and-notification-systems-for-host-operation-status">Establish Monitoring and Notification Systems for Host Operation Status</h3>
+<p>I'll properly monitor and operate the host's operation status.</p>
+<p>I'll forward various logs and events to Slack or Discord.</p>
+<p>For costs, I'm implementing SMS and email notifications.</p>
+<p>I summarized the cost alert settings in the following article.</p>
+<p>Reference: <a href="/azure-setup-on-money">Checking Azure Active Directory ID Security Score</a></p>
+<!-- ### Controlling Outbound Communication
+
+In case the honeypot host becomes a BOT, I plan to control outbound communication with security groups.
+
+Note that if all outbound communication is blocked, handshaking won't be possible either, so I'll only control outbound communication to ports in the 0-1023 range.
+
+This way, if something goes wrong, the risk of the honeypot machine actively attacking other services can be minimized.
+
+Note that necessary outbound communications such as connections with the Cloud One management manager and Syslog forwarding mentioned later need to be explicitly allowed. -->
+<h3 id="use-a-bastion-machine-built-on-azure-to-connect-to-the-honeypot">Use a Bastion Machine Built on Azure to Connect to the Honeypot</h3>
+<p>Since I'm not planning to collect malware this time, I don't think there's much risk, but to avoid accidentally bringing bad things from the honeypot to my environment, connections to the honeypot will be made via a bastion.</p>
+<h3 id="additional-note-on-bastion-server">Additional Note on Bastion Server</h3>
+<p>Although I created a virtual machine for bastion access and allowed access via SSH port forwarding, the communication became very unstable.</p>
+<p>This is probably because the bastion machine has specs of 1vCPU / 1 RAM, but since increasing the bastion server's specs is costly, I ultimately decided to access the T-Pot machine from a virtual machine built on my private machine.</p>
+<p>The bastion server on Azure will be used as a Syslog server running the Sentinel Agent, and for running honeypot monitoring tools and notification programs.</p>
+<p>Access to the T-Pot console was restricted by my home's global IP address.</p>
+<h2 id="comply-with-azure-terms">Comply with Azure Terms</h2>
+<p>This time I'm setting up a honeypot on Azure, so I checked the terms.</p>
+<p>Looking at Azure's Q&amp;A site, it seems that operating honeypots is not particularly prohibited.</p>
+<p>Reference: <a href="https://docs.microsoft.com/en-us/answers/questions/318375/deployed-tpot-on-azure-vm.html">Deployed tpot on azure VM - Microsoft Q&amp;A</a></p>
+<p>Reference: <a href="https://blackle0pard.net/wxn7jq/">Investigating Whether Honeypot Operation Violates Terms #2 - Black Leopard's Blog</a></p>
+<p>However, the following acts are prohibited, so care must be taken not to fall under these.</p>
+<p>In all cases, it's okay if the scope of impact is only your own environment, and attacks on other users or Azure itself are NG.</p>
+<h3 id="prohibited-actions">Prohibited Actions</h3>
+<ul>
+<li>Scanning or testing assets owned by other Microsoft cloud customers.</li>
+<li>Accessing data that is not entirely your own.</li>
+<li>Performing any kind of denial of service testing.</li>
+<li>Performing network-intensive fuzzing against assets other than your Azure virtual machines.</li>
+<li>Conducting automated testing of services that generate large amounts of traffic.</li>
+<li>Intentionally accessing other customers' data.</li>
+<li>Performing reproduction steps beyond "proof of concept" for infrastructure execution issues.
+(For example, proving that you have system administrator access with SQLi is acceptable, but executing xp_cmdshell is not)</li>
+<li>Using our services in a manner that violates the Acceptable Use Policy stipulated in the Microsoft Online Service Terms.</li>
+<li>Attempting phishing or other social engineering attacks against our employees.</li>
+</ul>
+<h3 id="permitted-actions">Permitted Actions</h3>
+<p>Conversely, the following acts seem to be permitted:</p>
+<ul>
+<li>
+<p>Creating a small number of test accounts and/or trial tenants to demonstrate and prove data access between accounts or tenants.
+※ However, using one of these accounts to access other customers' or accounts' data is prohibited.</p>
+</li>
+<li>
+<p>Running fuzzing, port scanning, or vulnerability assessment tools against your own Azure virtual machines.</p>
+</li>
+<li>
+<p>Load testing your applications by generating traffic expected to occur in normal business operations. This includes testing surge capacity.</p>
+</li>
+<li>
+<p>Conducting security monitoring and detection testing. (For example, generating abnormal security logs, dropping EICAR, etc.)</p>
+</li>
+<li>
+<p>Attempting to escape from shared service containers such as Azure Websites or Azure Functions.</p>
+<p>However, if successful, you must immediately report to Microsoft and stop further investigation. Intentionally accessing other customers' data violates the terms.</p>
+</li>
+<li>
+<p>Applying conditional access or mobile application management (MAM) policies within Microsoft Intune and testing the enforcement of restrictions imposed by these policies.</p>
+</li>
+</ul>
+<h2 id="building-virtual-machines-on-azure">Building Virtual Machines on Azure</h2>
+<p>The system requirements for <a href="https://github.com/telekom-security/tpotce">T-Pot</a> are as follows:</p>
+<ul>
+<li>RAM 8GB</li>
+<li>SSD 128GB</li>
+<li>Network via DHCP</li>
+<li>Internet access environment (without proxy)</li>
+</ul>
+<p>To meet the above, I'll create a Debian 10 (Buster) machine.</p>
+<p>To create the virtual machine, I'll create the following resources first:</p>
+<ul>
+<li>Resource group for honeypot environment</li>
+<li>Security group to apply to honeypot machine</li>
+<li>Virtual network for honeypot machine</li>
+</ul>
+<h3 id="create-resource-group-for-honeypot-environment">Create Resource Group for Honeypot Environment</h3>
+<p>By setting up a resource group, you can manage multiple resources together.</p>
+<p>Reference: <a href="https://docs.microsoft.com/ja-jp/azure/azure-resource-manager/management/manage-resource-groups-portal">Managing Resource Groups - Azure portal - Azure Resource Manager | Microsoft Docs</a></p>
+<p>This time I created a resource group as follows and also set tags.</p>
+<p><img src="/media/2022-02-11-honeypot-setup-on-azure/image-17.png" alt="image-17.png"></p>
+<h3 id="create-security-group-to-apply-to-honeypot-machine">Create Security Group to Apply to Honeypot Machine</h3>
+<p>Network security groups are filters for network traffic that Azure resources send and receive.</p>
+<p>Filters can be applied by associating them with virtual machine network interfaces or subnets.</p>
+<p>Reference: <a href="https://docs.microsoft.com/ja-jp/azure/virtual-network/network-security-groups-overview">Azure Network Security Groups Overview | Microsoft Docs</a></p>
+<p>Reference: <a href="https://docs.microsoft.com/ja-jp/azure/virtual-network/network-security-group-how-it-works">Network Security Groups - How It Works | Microsoft Docs</a></p>
+<p><img src="/media/2022-02-11-honeypot-setup-on-azure/image-18-164640095564925.png" alt="image-18.png"></p>
+<p>Here, I created the following two types of security groups:</p>
+<ul>
+<li>Security group to apply to honeypot machine</li>
+<li>Security group for bastion server connecting to honeypot machine</li>
+</ul>
+<p>The bastion server's security group allows inbound connections from my private machine to SSH and HTTPS ports, and all outbound communications.</p>
+<p>For the SSH port, I'll use a random port instead of port 22 just to be safe.</p>
+<p>By the way, security groups are designed with "default rules" that allow all inbound communication from VirtualNetwork, so here I explicitly add a setting to deny all inbound communication from VirtualNetwork.</p>
+<p><img src="/media/2022-02-11-honeypot-setup-on-azure/image-24.png" alt="image-24.png"></p>
+<p>The idea is to set communications allowed on a VirtualNetwork basis, such as SSH, at higher priorities than this.</p>
+<h3 id="create-virtual-network-for-honeypot-machine">Create Virtual Network for Honeypot Machine</h3>
+<p>Azure virtual networks are elements that constitute private networks within Azure.</p>
+<p>By using Azure virtual networks, you can build private networks within Azure that are logically separated from other networks.</p>
+<p>Reference: <a href="https://docs.microsoft.com/ja-jp/azure/virtual-network/virtual-networks-overview">Azure Virtual Network | Microsoft Docs</a></p>
+<p>Reference: <a href="https://www.rworks.jp/cloud/azure/azure-column/azure-entry/22165/">What is Azure's Virtual Network Azure VNet? Explaining Communication Methods and Fees</a></p>
+<p>This time I created a tightly restricted subnet space for now.</p>
+<p><img src="/media/2022-02-11-honeypot-setup-on-azure/image-20.png" alt="image-20.png"></p>
+<p>At this stage, settings such as firewall are disabled for now.</p>
+<h3 id="create-virtual-machines">Create Virtual Machines</h3>
+<p>Next, I'll create Azure virtual machines with the following configuration.</p>
+<h3 id="honeypot-machine">Honeypot Machine</h3>
+<ul>
+<li>OS: Ubuntu20.04</li>
+<li>Infrastructure redundancy: None</li>
+<li>Security type: Standard</li>
+<li>Deletion type: Capacity only</li>
+<li>Deletion policy: Stop/deallocate</li>
+<li>Machine size: Standard_D2s_v3 (2vCPU 8GB RAM)</li>
+</ul>
+<p>Also, for networking, I'll use the security group and virtual network created in advance.</p>
+<p><img src="/media/2022-02-11-honeypot-setup-on-azure/image-21-164640097030027.png" alt="image-21.png"></p>
+<p>Also, in case SSH connection becomes unavailable for some reason, it's good to enable the serial console for operation.</p>
+<p>Enable boot diagnostics to enable the serial console.</p>
+<p><img src="/media/2022-02-11-honeypot-setup-on-azure/image-29.png" alt="image-29.png"></p>
+<p>If the managed storage account is not compatible, create a custom storage account.</p>
+<p><img src="/media/2022-02-11-honeypot-setup-on-azure/image-30.png" alt="image-30.png"></p>
+<h3 id="bastion-server">Bastion Server</h3>
+<p>This time I want to prevent direct connection from my environment to the honeypot machine.</p>
+<p>Therefore, I'll also create a bastion server on the same network.</p>
+<p>This time, I created the bastion server with Ubuntu.</p>
+<p>Since the bastion server is intended for continuous operation, I selected the size Standard_B1s (1vCPU 1GB RAM) (mainly for cost reasons). (It might be a bit tight for GUI use, though)</p>
+<p>Standard_B1s costs about 1000 yen per month.</p>
+<p>Since it's for bastion use, I won't create a disk and will assign the bastion security group created earlier.</p>
+<p>Standard_D2s_v3 used for the honeypot costs about 10,000 yen per month, so the difference is quite large.</p>
+<p>I want to access T-Pot's web console from the bastion, so I'll install a GUI and RDP connect from the host machine.</p>
+<p>For now, install the necessary packages.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">ubuntu-desktop</span> <span style="color:var(--astro-code-token-string)">xrdp</span> <span style="color:var(--astro-code-token-string)">-y</span>
+</code></pre>
+<p>For RDP setup, I referred to the link below and others.</p>
+<p>Reference: <a href="https://gihyo.jp/admin/serial/01/ubuntu-recipe/0621">Episode 621: Using xrdp on Ubuntu 20.04 LTS: Ubuntu Weekly Recipe | gihyo.jp … Gijutsu-Hyohron</a></p>
+<p>Don't forget to allow RDP from the host machine in the security group settings.</p>
+<p>SSH and RDP to the bastion will be attacked if opened to the internet, so it's better to fix them with your own IP address.</p>
+<h3 id="about-bastion-server-size-added">About Bastion Server Size (Added)</h3>
+<p>I was thinking of using GUI with Standard_B1s, but it's terribly slow and unusable, so I gave up.</p>
+<p>The bastion server will be CLI only, and I'll connect to the T-Pot console from the host machine using the bastion server as a proxy via SSH dynamic forwarding.</p>
+<p>The setup method will be described later.</p>
+<h3 id="environment-setup">Environment Setup</h3>
+<p>Once SSH connection to the machine is available, upgrade the packages on both the honeypot and bastion server.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">update</span> <span style="color:var(--astro-code-token-punctuation)">&amp;&amp;</span> <span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">upgrade</span> <span style="color:var(--astro-code-token-string)">-y</span>
+</code></pre>
+<p>Next, install the agent for <a href="https://www.trendmicro.com/ja_jp/business/products/hybrid-cloud/cloud-one-workload-security.html">Trend Micro Cloud One Workload Security</a> and set up policies appropriately.</p>
+<p>(It's really painful that the 5-machine permanent free license is gone..)</p>
+<p>Roughly speaking, I'm setting policies like this.</p>
+<p><img src="/media/2022-02-11-honeypot-setup-on-azure/image-22.png" alt="image-22.png"></p>
+<p>I've enabled real-time anti-malware and host-based IDS.</p>
+<p>This host-based IDS can (probably) filter communication between Docker containers within the terminal, so it should prevent various things.</p>
+<p>I've also enabled a feature called "Change Monitoring, Security Log Monitoring" to prevent the host machine from being compromised.</p>
+<p>This will generate events when configuration files or important files in the system are tampered with.</p>
+<h3 id="dns-name-configuration">DNS Name Configuration</h3>
+<p>To access the virtual machine, configure the DNS name in the public IP settings assigned to the machine.</p>
+<p>By making this setting, it's possible to always connect with the same FQDN even if the public IP is dynamically assigned.</p>
+<p><img src="/media/2022-02-11-honeypot-setup-on-azure/image-55-164640097941129.png" alt="image-55.png"></p>
+<p>You could also connect with a fixed IP, but it wastes costs and IP access lacks flexibility, so I think it's good to set a DNS name.</p>
+<h2 id="building-azure-sentinel">Building Azure Sentinel</h2>
+<p>Azure Sentinel is a SIEM service provided by Azure.</p>
+<p>Reference: <a href="https://azure.microsoft.com/ja-jp/services/microsoft-sentinel/#overview">Azure Sentinel - Cloud-Native SIEM Solution | Microsoft Azure</a></p>
+<ul>
+<li>Install Linux agent that collects Common Event Format (CEF) Syslog messages on bastion server</li>
+<li>On the bastion server, allow inbound communication on port 514 from the honeypot machine</li>
+<li>Configure Cloud One Syslog events to forward from honeypot machine to bastion server</li>
+</ul>
+<h3 id="install-linux-agent-on-bastion-server">Install Linux Agent on Bastion Server</h3>
+<p>For linking Cloud One and Azure Sentinel, detailed procedures are written in the "Data Connector" on the Azure Sentinel side as follows.</p>
+<p><img src="/media/2022-02-11-honeypot-setup-on-azure/image-23.png" alt="image-23.png"></p>
+<p>Referring to this, install the Syslog Agent on the bastion server.</p>
+<p>Python is required for installation, so first install the package.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">python</span> <span style="color:var(--astro-code-token-string)">-y</span>
+</code></pre>
+<p>Next, run a command like the following displayed in the "Data Connector" to install the Agent.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">wget</span> <span style="color:var(--astro-code-token-string)">-O</span> <span style="color:var(--astro-code-token-string)">cef_installer.py</span> <span style="color:var(--astro-code-token-string)">https://raw.githubusercontent.com/Azure/Azure-Sentinel/master/DataConnectors/CEF/cef_installer.py</span><span style="color:var(--astro-code-token-punctuation)">&amp;&amp;</span><span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">python</span> <span style="color:var(--astro-code-token-string)">cef_installer.py</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">TENAN</span>T<span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">TOKE</span>N<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+</code></pre>
+<h3 id="enable-port-514-listening-on-bastion-server">Enable Port 514 Listening on Bastion Server</h3>
+<p>I changed the security group settings to accept traffic to port 514 from the honeypot machine.</p>
+<h3 id="configure-cloud-one-syslog-events-to-forward-from-honeypot-machine-to-bastion-server">Configure Cloud One Syslog Events to Forward from Honeypot Machine to Bastion Server</h3>
+<p>First, on the Cloud One side, configure to forward detection events to port 514 of the bastion server.</p>
+<p><img src="/media/2022-02-11-honeypot-setup-on-azure/image-25.png" alt="image-25.png"></p>
+<p>When I tried detecting Eicar on the honeypot machine, I could confirm the detection event on the Azure Sentinel portal.</p>
+<p><img src="/media/2022-02-11-honeypot-setup-on-azure/image-26.png" alt="image-26.png"></p>
+<p>This is all for now, but in the future it would be good to do some analysis on Azure Sentinel.</p>
+<h2 id="supplement-expanding-honeypot-machine-disk">Supplement: Expanding Honeypot Machine Disk</h2>
+<p>If you need to add a disk to the virtual machine, after setting up the additional disk from the Azure console, you need to configure it the same way as mounting normally in Linux.</p>
+<p>First, check the disk list with `lsblk`.</p>
+<p>``` bash
+$ lsblk
+NAME    MAJ:MIN RM  SIZE RO TYPE MOUNTPOINT
+loop0     7:0    0 61.9M  1 loop /snap/core20/1328
+loop1     7:1    0 43.4M  1 loop /snap/snapd/14549
+loop2     7:2    0 67.2M  1 loop /snap/lxd/21835
+sda       8:0    0  128G  0 disk
+sdb       8:16   0   30G  0 disk
+sdb1    8:17   0 29.9G  0 part /
+sdb14   8:30   0    4M  0 part
+sdb15   8:31   0  106M  0 part /boot/efi
+sdc       8:32   0   16G  0 disk
+sdc1    8:33   0   16G  0 part /mnt
+```</p>
+<p>The disk I added this time is recognized as `sda`, so I'll mount it.</p>
+<p>Since I added it as an empty new disk this time, I first need to create a partition.</p>
+<p>``` bash
+sudo parted /dev/sda --script mklabel gpt mkpart xfspart xfs 0% 100%
+```</p>
+<p>If you run `lsblk` again, `sda1` has been created, so format the XFS file system with the following command.</p>
+<p>``` bash
+sudo mkfs.xfs /dev/sda1
+sudo partprobe /dev/sda1
+```</p>
+<p>In the case of Debian instead of Ubuntu, you may need to install `xfsprogs` beforehand.</p>
+<p>``` bash
+sudo apt install xfsprogs
+```</p>
+<p>Reference: <a href="https://techviewleo.com/fix-mkfs-xfs-no-such-file-or-directory/">Fix "mkfs.xfs: No such file or directory" on CentOS/Ubuntu/Debian - TechViewLeo</a></p>
+<p>Finally, I created a `tpot` directory to install the honeypot and mounted `/dev/sda1`.</p>
+<p>``` bash
+mkdir ~/tpot
+sudo mount /dev/sda1 ~/tpot
+```</p>
+<p>If you run `lsblk` again, you can see that the mount is properly reflected.</p>
+<p>``` bash
+$ lsblk
+NAME    MAJ:MIN RM  SIZE RO TYPE MOUNTPOINT
+loop0     7:0    0 61.9M  1 loop /snap/core20/1328
+loop1     7:1    0 43.4M  1 loop /snap/snapd/14549
+loop2     7:2    0 67.2M  1 loop /snap/lxd/21835
+sda       8:0    0  128G  0 disk
+sda1    8:1    0  128G  0 part /home/azureuser/tpot
+sdb       8:16   0   30G  0 disk
+sdb1    8:17   0 29.9G  0 part /
+sdb14   8:30   0    4M  0 part
+sdb15   8:31   0  106M  0 part /boot/efi
+sdc       8:32   0   16G  0 disk
+sdc1    8:33   0   16G  0 part /mnt
+```</p>
+<p>Reference: <a href="https://docs.microsoft.com/ja-jp/azure/virtual-machines/linux/expand-disks">Expanding Virtual Hard Disks for Linux VMs - Azure Virtual Machines | Microsoft Docs</a></p>
+<h2 id="creating-snapshots">Creating Snapshots</h2>
+<p>Since the preparation is mostly complete, I'll finally install T-Pot, but before that, I'll take a snapshot of the disk just in case.</p>
+<p>By taking a snapshot of the Azure disk, you can restore by rebuilding a new machine if there's a problem.</p>
+<p>Honestly, even snapshots cost monthly fees which I don't really want to use personally, but I'll do it for now.</p>
+<p>The link below is easy to understand for detailed instructions.</p>
+<p>Reference: <a href="https://jpaztech.github.io/blog/vm/vm-replica-3/">About VM Cloning Method part.3/3 Procedure to Clone from OS Disk Snapshot | Japan Azure IaaS Core Support Blog</a></p>
+<p>Just turn off the virtual machine and create a snapshot from the disk.</p>
+<p>Once the snapshot is created, finally install T-Pot.</p>
+<h2 id="installing-t-pot">Installing T-Pot</h2>
+<p>Before installing T-Pot, disable Cloud One's anti-malware function.</p>
+<p>Then execute the following commands in order.</p>
+<p>``` bash
+cd ~/tpot
+git clone <a href="https://github.com/telekom-security/tpotce">https://github.com/telekom-security/tpotce</a>
+cd tpotce/iso/installer/
+```</p>
+<p>Here, a file called `tpot.conf.dist` has the following settings written:</p>
+<p>``` bash</p>
+<h1 id="tpot-configuration-file">tpot configuration file</h1>
+<h1 id="myconf_tpot_flavorstandard-sensor-industrial-collector-nextgen-medical">myCONF_TPOT_FLAVOR=[STANDARD, SENSOR, INDUSTRIAL, COLLECTOR, NEXTGEN, MEDICAL]</h1>
+<p>myCONF_TPOT_FLAVOR='STANDARD'
+myCONF_WEB_USER='webuser'
+myCONF_WEB_PW='w3b$ecret'
+```</p>
+<p>By default, the T-Pot type is `STANDARD`.</p>
+<p>Next, after changing the username and password arbitrarily, execute the following command.</p>
+<p>``` bash
+cp tpot.conf.dist tpot.conf
+sudo ./install.sh --type=auto --conf=tpot.conf
+```</p>
+<p>If this completes without problems, you'll get output like the following.</p>
+<p><img src="/media/2022-02-11-honeypot-setup-on-azure/image-28-164640098996331.png" alt="image-28.png"></p>
+<p>This completes the T-Pot installation.</p>
+<p>When T-Pot installation is complete, SSH on port 22 is disabled.</p>
+<p>With default settings, the SSH connection port becomes 64295, so confirm that you can SSH connect.</p>
+<p>``` bash
+ssh -i .ssh/id_rsa -p 64295 <t-pot>
+```</t-pot></p>
+<p>By the way, the ports for each T-Pot service are set to the following by default:</p>
+<ul>
+<li>SSH: 64295</li>
+<li>WEB console: 64297</li>
+<li>ADMIN site: 64294</li>
+</ul>
+<p>Configure these ports in the security group so they are only accessible from the bastion server and not from the internet side.</p>
+<h3 id="adding-docker-user">Adding Docker User</h3>
+<p>When T-Pot installation is complete, Docker is installed on the machine.</p>
+<p>However, immediately after installation, regular users cannot access the Docker service.</p>
+<p>To enable monitoring of Docker services from the Pilot console logged in as a regular user in the future, add the user to the Docker group with the following command.</p>
+<p>``` bash
+sudo usermod -aG docker $USER
+```</p>
+<p>By enabling regular users to use Docker services, you can monitor Docker containers from the Pilot console as follows.</p>
+<p><img src="/media/2022-02-11-honeypot-setup-on-azure/image-56-164640099393233.png" alt="image-56.png"></p>
+<h3 id="connecting-to-t-pot-via-bastion-using-ssh-dynamic-forwarding">Connecting to T-Pot via Bastion Using SSH Dynamic Forwarding</h3>
+<p>Next, connect to T-Pot's web console via the bastion server.</p>
+<p>First, on the host machine side, make an SSH connection to the bastion server as follows.</p>
+<p>``` bash
+ssh -fN -D <forwarding port=""> -i .ssh/honeypot.pem &lt;Username@IP Addr&gt;
+```</forwarding></p>
+<p>Now you can connect to the bastion server via `<forwarding port="">` on the host machine.</forwarding></p>
+<p>Next, set the browser's `SOCKS v5` proxy settings to localhost and the forwarding port you set.</p>
+<p><img src="/media/2022-02-11-honeypot-setup-on-azure/image-31-164640099658235.png" alt="image-31.png"></p>
+<p>Now you can connect to the T-Pot machine's local IP address via the bastion server.</p>
+<p>You can actually open the console by connecting to `https://<t-pot local="" ip="" address="">:64297` in your browser.</t-pot></p>
+<p><img src="/media/2022-02-11-honeypot-setup-on-azure/image-32-164640099891937.png" alt="image-32.png"></p>
+<p>The T-Pot console looks cool!!</p>
+<p><img src="/media/2022-02-11-honeypot-setup-on-azure/image-33-164640100164239.png" alt="image-33.png"></p>
+<h2 id="summary">Summary</h2>
+<p>What I did this time is as follows:</p>
+<ul>
+<li>Built T-Pot and bastion server on Azure</li>
+<li>Installed Cloud One Workload Security Agent on T-Pot machine and linked SIEM with Sentinel</li>
+<li>Connected to T-Pot console via bastion server SSH forwarding (later changed configuration to connect directly from on-premise virtual machine)</li>
+<li>Confirmed T-Pot console login</li>
+</ul>
+<p>I haven't yet opened the inbound ports of the T-Pot machine's security group, so it's not actually operational yet.</p>
+<p>I'll decide from now on which honeypots included in T-Pot to use and what kind of analysis to do with Azure Sentinel.</p>
+<h2 id="reference-books">Reference Books</h2>
+<ul>
+<li><a href="https://amzn.to/34tqh58">Analyzing the Footprints of Cyber Attacks: Honeypot Observation Records</a></li>
+<li><a href="https://amzn.to/34tPAnt">How to Play with WOWHoneypot: Observing Cyber Attacks with "Hospitality" Features!</a></li>
+</ul>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>Comments</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>Sign in with GitHub to comment.</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="honeypot-setup-on-azure-en" data-strict="1" data-lang="en" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="About the author" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>I used to work in reverse engineering. Now I’m exploring local LLMs. I’m a fan of WinDbg and antivirus software.</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="Search articles" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="Keyword" placeholder="Title, description or tag"><form method="dialog"><button class="icon-button" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

@@ -1,0 +1,464 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Issuing AMSI Scan Requests from a Custom Application | かえるのひみつきち</title><meta name="description" content="This article summarizes how a custom application can issue AMSI scan requests."><link rel="canonical" href="https://kashiwaba-yuki.com/amsi-create-interface-en/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/amsi-create-interface-en/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Issuing AMSI Scan Requests from a Custom Application | かえるのひみつきち"><meta property="og:description" content="This article summarizes how a custom application can issue AMSI scan requests."><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/amsi-create-interface-en/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/amsi-create-interface.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="Main"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="Search articles" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Search articles</span><kbd>/</kbd></button><a class="language" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>日本語</a><button class="icon-button theme" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> All articles</a><header><h1>Issuing AMSI Scan Requests from a Custom Application</h1><time datetime="2025-06-28T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2025.06.28</time><div class="chips"><a href="/tag/windows-en/">Windows (en)</a><a href="/tag/anti-virus-en/">AntiVirus (en)</a><a href="/tag/amsi-en/">AMSI (en)</a><a href="/tag/english/">English</a></div></header><details class="toc" open><summary>Contents</summary><a href="#table-of-contents">Table of Contents</a><a href="#issuing-amsi-scan-requests-from-a-custom-application">Issuing AMSI Scan Requests from a Custom Application</a><a href="#the-main-function">The main Function</a><a href="#calling-the-scanarguments-function">Calling the ScanArguments Function</a><a href="#initializing-the-cstreamscanner-class">Initializing the CStreamScanner Class</a><a href="#scanning-a-memory-stream">Scanning a Memory Stream</a><a class="nested" href="#the-camsimemorystream-class">The CAmsiMemoryStream Class</a><a class="nested" href="#calling-the-scanstream-method">Calling the ScanStream Method</a><a href="#scanning-a-file-stream">Scanning a File Stream</a><a class="nested" href="#the-camsifilestream-class">The CAmsiFileStream Class</a><a href="#summary">Summary</a></details><div class="prose"><blockquote>
+<p>This page has been machine-translated from the <a href="/amsi-create-interface">original page</a>.</p>
+</blockquote>
+<p>Following the previous post, <a href="/amsi-learn-en">AMSI Overview and How It Works</a>, this time I will summarize an application that issues AMSI scan requests by using the AMSI COM interface, along with its implementation.</p>
+<!-- omit in toc -->
+<h2 id="table-of-contents">Table of Contents</h2>
+<ul>
+<li><a href="#issuing-amsi-scan-requests-from-a-custom-application">Issuing AMSI Scan Requests from a Custom Application</a></li>
+<li><a href="#the-main-function">The main Function</a></li>
+<li><a href="#calling-the-scanarguments-function">Calling the ScanArguments Function</a></li>
+<li><a href="#initializing-the-cstreamscanner-class">Initializing the CStreamScanner Class</a></li>
+<li><a href="#scanning-a-memory-stream">Scanning a Memory Stream</a>
+<ul>
+<li><a href="#the-camsimemorystream-class">The CAmsiMemoryStream Class</a></li>
+<li><a href="#calling-the-scanstream-method">Calling the ScanStream Method</a></li>
+</ul>
+</li>
+<li><a href="#scanning-a-file-stream">Scanning a File Stream</a>
+<ul>
+<li><a href="#the-camsifilestream-class">The CAmsiFileStream Class</a></li>
+</ul>
+</li>
+<li><a href="#summary">Summary</a></li>
+</ul>
+<h2 id="issuing-amsi-scan-requests-from-a-custom-application">Issuing AMSI Scan Requests from a Custom Application</h2>
+<p>Broadly speaking, there seem to be two ways to integrate the AMSI interface into an application: using the AMSI Win32 API, or using the AMSI COM interface.</p>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/windows/win32/amsi/dev-audience#third-party-creators-of-antimalware-products">Developer audience and sample code - Win32 apps | Microsoft Learn</a></p>
+<p>Since the PowerShell example examined in the previous article uses the AMSI Win32 API, this time I decided to try an implementation that uses the AMSI COM interface.</p>
+<p>The official sample code is a good reference for creating an application that uses the AMSI COM interface.</p>
+<p>You can obtain this sample code by downloading <code>amsistream-sample.zip</code> from the following repository.</p>
+<p>Reference: <a href="https://github.com/microsoft/Windows-classic-samples/releases/tag/MicrosoftDocs-Samples">Release MicrosoftDocs-Samples · microsoft/Windows-classic-samples</a></p>
+<p>This sample program scans in-memory data and file contents by using the AMSI COM interface.</p>
+<p><img src="/media/2025-06-20-amsi-create-interface/image-20250628144633707.png" alt="image-20250628144633707"></p>
+<p>The code is implemented as a single file of about 300 lines, so I think it is comparatively easy to read.</p>
+<p>Reference: <a href="https://github.com/microsoft/Windows-classic-samples/blob/main/Samples/AmsiStream/AmsiStream.cpp">Windows-classic-samples/Samples/AmsiStream/AmsiStream.cpp at main · microsoft/Windows-classic-samples</a></p>
+<p>First, I will read through this sample code in order, starting from the <code>main</code> function.</p>
+<h2 id="the-main-function">The main Function</h2>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">int</span> __cdecl <span style="color:var(--astro-code-token-function)">wmain</span>(_In_ <span style="color:var(--astro-code-token-keyword)">int</span> argc<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-function)">_In_reads_</span>(argc) WCHAR <span style="color:var(--astro-code-token-keyword)">**</span>argv)
+{
+
+HRESULT hr <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">CoInitializeEx(nullptr</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> COINIT_MULTITHREADED)</span>;
+<span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-function)">SUCCEEDED(hr)</span>) {
+        hr <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">ScanArguments(argc</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> argv)</span>;
+        <span style="color:var(--astro-code-token-function)">CoUninitialize()</span>;
+}
+
+<span style="color:var(--astro-code-token-function)">wprintf(L</span><span style="color:var(--astro-code-token-string-expression)">"Leaving with hr = 0x</span><span style="color:var(--astro-code-token-constant)">%x</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> hr)</span>;
+
+    <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+}
+</code></pre>
+<p>In the <code>main</code> function, the first thing done is initialization of the COM library with the <code>CoInitializeEx</code> function.</p>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/windows/win32/learnwin32/initializing-the-com-library">Initializing the COM Library - Win32 apps | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/combaseapi/nf-combaseapi-coinitializeex">CoInitializeEx function (combaseapi.h) - Win32 apps | Microsoft Learn</a></p>
+<p>This function must be called to initialize the COM library in Windows programs that use COM, and it appears to be called only once per thread that uses the COM library.</p>
+<p>The first argument to <code>CoInitializeEx</code> is reserved and therefore must be <code>NULL</code>, and the second argument is used to specify the threading model the program uses (<code>apartment thread</code> or <code>multithreaded</code>).</p>
+<p>In this sample, the argument is <code>COINIT_MULTITHREADED</code>, which uses the multithreaded model.</p>
+<p>After the COM library is initialized, <code>CoUninitialize</code> is called after <code>ScanArguments(argc, argv)</code>.</p>
+<p>This function must be executed to uninitialize the thread before it exits.</p>
+<h2 id="calling-the-scanarguments-function">Calling the ScanArguments Function</h2>
+<p>After initializing the COM library, the <code>ScanArguments</code> function is called with the command-line arguments.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">HRESULT <span style="color:var(--astro-code-token-function)">ScanArguments</span>(_In_ <span style="color:var(--astro-code-token-keyword)">int</span> argc<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-function)">_In_reads_</span>(argc) <span style="color:var(--astro-code-token-constant)">wchar_t</span><span style="color:var(--astro-code-token-keyword)">**</span> argv)
+{
+    CStreamScanner scanner;
+    HRESULT hr <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">scanner</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">Initialize</span>();
+    <span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-function)">FAILED(hr)</span>)
+    {
+        <span style="color:var(--astro-code-token-keyword)">return</span> hr;
+    }
+
+    <span style="color:var(--astro-code-token-keyword)">if</span> (argc <span style="color:var(--astro-code-token-keyword)">&lt;</span> <span style="color:var(--astro-code-token-constant)">2</span>)
+    {
+        <span style="color:var(--astro-code-token-comment)">// Scan a single memory stream.</span>
+        <span style="color:var(--astro-code-token-function)">wprintf(L</span><span style="color:var(--astro-code-token-string-expression)">"Creating memory stream object\n"</span><span style="color:var(--astro-code-token-function)">)</span>;
+
+        ComPtr<span style="color:var(--astro-code-token-keyword)">&lt;</span>IAmsiStream<span style="color:var(--astro-code-token-keyword)">&gt;</span> stream;
+        hr <span style="color:var(--astro-code-token-keyword)">=</span> MakeAndInitialize<span style="color:var(--astro-code-token-keyword)">&lt;</span>CAmsiMemoryStream<span style="color:var(--astro-code-token-keyword)">&gt;</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>stream);
+        <span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-function)">FAILED(hr)</span>) {
+            <span style="color:var(--astro-code-token-keyword)">return</span> hr;
+        }
+
+        hr <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">scanner</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">ScanStream</span>(<span style="color:var(--astro-code-token-constant)">stream</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">Get()</span>);
+        <span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-function)">FAILED(hr)</span>)
+        {
+            <span style="color:var(--astro-code-token-keyword)">return</span> hr;
+        }
+    }
+    <span style="color:var(--astro-code-token-keyword)">else</span>
+    {
+        <span style="color:var(--astro-code-token-comment)">// Scan the files passed on the command line.</span>
+        <span style="color:var(--astro-code-token-keyword)">for</span> (<span style="color:var(--astro-code-token-keyword)">int</span> i <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">1</span>; i <span style="color:var(--astro-code-token-keyword)">&lt;</span> argc; i<span style="color:var(--astro-code-token-keyword)">++</span>)
+        {
+            LPWSTR fileName <span style="color:var(--astro-code-token-keyword)">=</span> argv[i];
+
+            <span style="color:var(--astro-code-token-function)">wprintf(L</span><span style="color:var(--astro-code-token-string-expression)">"Creating stream object with file name: </span><span style="color:var(--astro-code-token-constant)">%s</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> fileName)</span>;
+            ComPtr<span style="color:var(--astro-code-token-keyword)">&lt;</span>IAmsiStream<span style="color:var(--astro-code-token-keyword)">&gt;</span> stream;
+            hr <span style="color:var(--astro-code-token-keyword)">=</span> MakeAndInitialize<span style="color:var(--astro-code-token-keyword)">&lt;</span>CAmsiFileStream<span style="color:var(--astro-code-token-keyword)">&gt;</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>stream<span style="color:var(--astro-code-token-punctuation)">,</span> fileName);
+            <span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-function)">FAILED(hr)</span>) {
+                <span style="color:var(--astro-code-token-keyword)">return</span> hr;
+            }
+
+            hr <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">scanner</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">ScanStream</span>(<span style="color:var(--astro-code-token-constant)">stream</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">Get()</span>);
+            <span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-function)">FAILED(hr)</span>)
+            {
+                <span style="color:var(--astro-code-token-keyword)">return</span> hr;
+            }
+        }
+    }
+
+    <span style="color:var(--astro-code-token-keyword)">return</span> S_OK;
+}
+</code></pre>
+<p>Inside this function, an instance named <code>scanner</code> of the <code>CStreamScanner</code> class is first defined, and then initialized by its <code>Initialize</code> method.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">CStreamScanner scanner;
+HRESULT hr <span style="color:var(--astro-code-token-keyword)">=</span> scanner.<span style="color:var(--astro-code-token-function)">Initialize</span>();
+</code></pre>
+<h2 id="initializing-the-cstreamscanner-class">Initializing the CStreamScanner Class</h2>
+<p>The <code>CStreamScanner</code> class is defined as follows, and its <code>Initialize</code> method initializes the object by calling <code>CoCreateInstance</code>.</p>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/combaseapi/nf-combaseapi-cocreateinstance">CoCreateInstance function (combaseapi.h) - Win32 apps | Microsoft Learn</a></p>
+<p>For the CLSID that specifies the class of the object to create, it uses the value defined in <code>amsi.h</code> and passes <code>__uuidof(CAntimalware)</code> to the <code>CoCreateInstance</code> function.</p>
+<p>Also, the interface identifier (IID) used to communicate with the object is stored in the member defined as <code>ComPtr&lt;IAntimalware&gt; m_antimalware;</code>.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">class CStreamScanner
+{
+public:
+    HRESULT <span style="color:var(--astro-code-token-function)">Initialize()</span>
+    {
+        <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-function)">CoCreateInstance(</span>
+<span style="color:var(--astro-code-token-function)">            __uuidof(CAntimalware)</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">            nullptr</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">            CLSCTX_INPROC_SERVER</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">            IID_PPV_ARGS(</span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">m_antimalware))</span>;
+    }
+
+<span style="color:var(--astro-code-token-comment)">    /* omitted */</span>
+
+private:
+    ComPtr<span style="color:var(--astro-code-token-keyword)">&lt;</span>IAntimalware<span style="color:var(--astro-code-token-keyword)">&gt;</span> m_antimalware;
+};
+</code></pre>
+<h2 id="scanning-a-memory-stream">Scanning a Memory Stream</h2>
+<p>After the <code>CStreamScanner</code> class is initialized, the <code>ScanArguments</code> function decides whether to scan a predefined memory stream or a file received as a command-line argument, depending on whether command-line arguments are present.</p>
+<p>If no command-line arguments are present, the following code is executed.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">if</span> (argc <span style="color:var(--astro-code-token-keyword)">&lt;</span> <span style="color:var(--astro-code-token-constant)">2</span>)
+{
+    <span style="color:var(--astro-code-token-comment)">// Scan a single memory stream.</span>
+    <span style="color:var(--astro-code-token-function)">wprintf(L</span><span style="color:var(--astro-code-token-string-expression)">"Creating memory stream object\n"</span><span style="color:var(--astro-code-token-function)">)</span>;
+
+    ComPtr<span style="color:var(--astro-code-token-keyword)">&lt;</span>IAmsiStream<span style="color:var(--astro-code-token-keyword)">&gt;</span> stream;
+    hr <span style="color:var(--astro-code-token-keyword)">=</span> MakeAndInitialize<span style="color:var(--astro-code-token-keyword)">&lt;</span>CAmsiMemoryStream<span style="color:var(--astro-code-token-keyword)">&gt;</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>stream);
+    <span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-function)">FAILED(hr)</span>) {
+        <span style="color:var(--astro-code-token-keyword)">return</span> hr;
+    }
+
+    hr <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">scanner</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">ScanStream</span>(<span style="color:var(--astro-code-token-constant)">stream</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">Get()</span>);
+    <span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-function)">FAILED(hr)</span>)
+    {
+        <span style="color:var(--astro-code-token-keyword)">return</span> hr;
+    }
+}
+</code></pre>
+<p>In this code, an <code>IAmsiStream</code> interface pointer is first declared with <code>ComPtr&lt;IAmsiStream&gt; stream;</code>.</p>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/amsi/nn-amsi-iamsistream">IAmsiStream (amsi.h) - Win32 apps | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/cpp/cppcx/wrl/comptr-class?view=msvc-170">ComPtr Class | Microsoft Learn</a></p>
+<p>Next, <code>MakeAndInitialize&lt;CAmsiMemoryStream&gt;(&amp;stream);</code> initializes <code>CAmsiMemoryStream</code>, which is a Windows Runtime C++ Template Library (WRL) class, by using the <code>MakeAndInitialize</code> function.</p>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/cpp/cppcx/wrl/makeandinitialize-function?view=msvc-170">MakeAndInitialize function | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/cpp/cppcx/wrl/how-to-instantiate-wrl-components-directly?view=msvc-170">How to: Instantiate WRL Components Directly | Microsoft Learn</a></p>
+<p>To be honest, my understanding of WRL is still a bit vague, but in this sample <code>CAmsiMemoryStream</code> seems to be a WRL class implemented to create a classic COM component.</p>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/cpp/cppcx/wrl/how-to-create-a-classic-com-component-using-wrl?view=msvc-170&amp;utm_source=chatgpt.com">How to: Create a Classic COM Component Using WRL | Microsoft Learn</a></p>
+<h3 id="the-camsimemorystream-class">The CAmsiMemoryStream Class</h3>
+<p>The WRL class <code>CAmsiMemoryStream</code> is used to implement the <code>IAmsiStream</code> interface.</p>
+<p>This class appears to create <code>IAmsiStream</code> and the corresponding interface by using WRL through <code>RuntimeClass&lt;RuntimeClassFlags&lt;ClassicCom&gt;, IAmsiStream&gt;</code>.</p>
+<p>It also inherits from <code>CAmsiStreamBase</code>, a separately defined class that provides common processing.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">class CAmsiMemoryStream : public RuntimeClass<span style="color:var(--astro-code-token-keyword)">&lt;</span>RuntimeClassFlags<span style="color:var(--astro-code-token-keyword)">&lt;</span>ClassicCom<span style="color:var(--astro-code-token-keyword)">&gt;</span><span style="color:var(--astro-code-token-punctuation)">,</span> IAmsiStream<span style="color:var(--astro-code-token-keyword)">&gt;</span><span style="color:var(--astro-code-token-punctuation)">,</span> CAmsiStreamBase
+{
+public:
+    HRESULT <span style="color:var(--astro-code-token-function)">RuntimeClassInitialize()</span>
+    {
+        m_contentSize <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">sizeof</span>(SampleStream);
+        <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-function)">SetContentName(L</span><span style="color:var(--astro-code-token-string-expression)">"Sample content.txt"</span><span style="color:var(--astro-code-token-function)">)</span>;
+    }
+
+    <span style="color:var(--astro-code-token-comment)">// IAmsiStream</span>
+
+    <span style="color:var(--astro-code-token-function)">STDMETHOD(GetAttribute)</span>(
+        _In_ AMSI_ATTRIBUTE attribute<span style="color:var(--astro-code-token-punctuation)">,</span>
+        _In_ ULONG bufferSize<span style="color:var(--astro-code-token-punctuation)">,</span>
+        <span style="color:var(--astro-code-token-function)">_Out_writes_bytes_to_(bufferSize</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-function)">actualSize)</span> PBYTE buffer<span style="color:var(--astro-code-token-punctuation)">,</span>
+        _Out_ ULONG<span style="color:var(--astro-code-token-keyword)">*</span> actualSize)
+    {
+        HRESULT hr <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">BaseGetAttribute(attribute</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> bufferSize</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> buffer</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> actualSize)</span>;
+        <span style="color:var(--astro-code-token-keyword)">if</span> (hr <span style="color:var(--astro-code-token-keyword)">==</span> E_NOTIMPL)
+        {
+            <span style="color:var(--astro-code-token-keyword)">switch</span> (attribute)
+            {
+            <span style="color:var(--astro-code-token-keyword)">case</span> AMSI_ATTRIBUTE_CONTENT_ADDRESS<span style="color:var(--astro-code-token-punctuation)">:</span>
+                <span style="color:var(--astro-code-token-keyword)">const</span> <span style="color:var(--astro-code-token-keyword)">void*</span> contentAddress <span style="color:var(--astro-code-token-keyword)">=</span> SampleStream;
+                hr <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">CopyAttribute</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>contentAddress<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">sizeof</span>(contentAddress)<span style="color:var(--astro-code-token-punctuation)">,</span> bufferSize<span style="color:var(--astro-code-token-punctuation)">,</span> buffer<span style="color:var(--astro-code-token-punctuation)">,</span> actualSize);
+            }
+        }
+        <span style="color:var(--astro-code-token-keyword)">return</span> hr;
+    }
+
+    <span style="color:var(--astro-code-token-function)">STDMETHOD(Read)</span>(
+        _In_ ULONGLONG position<span style="color:var(--astro-code-token-punctuation)">,</span>
+        _In_ ULONG size<span style="color:var(--astro-code-token-punctuation)">,</span>
+        <span style="color:var(--astro-code-token-function)">_Out_writes_bytes_to_(size</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-function)">readSize)</span> PBYTE buffer<span style="color:var(--astro-code-token-punctuation)">,</span>
+        _Out_ ULONG<span style="color:var(--astro-code-token-keyword)">*</span> readSize)
+    {
+        <span style="color:var(--astro-code-token-function)">wprintf(L</span><span style="color:var(--astro-code-token-string-expression)">"Read() called with: position = %I64u, size = </span><span style="color:var(--astro-code-token-constant)">%u</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> position</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> size)</span>;
+
+        <span style="color:var(--astro-code-token-keyword)">*</span>readSize <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+        <span style="color:var(--astro-code-token-keyword)">if</span> (position <span style="color:var(--astro-code-token-keyword)">&gt;=</span> m_contentSize)
+        {
+            <span style="color:var(--astro-code-token-function)">wprintf(L</span><span style="color:var(--astro-code-token-string-expression)">"Reading beyond end of stream\n"</span><span style="color:var(--astro-code-token-function)">)</span>;
+            <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-function)">HRESULT_FROM_WIN32(ERROR_HANDLE_EOF)</span>;
+        }
+
+        <span style="color:var(--astro-code-token-keyword)">if</span> (size <span style="color:var(--astro-code-token-keyword)">&gt;</span> m_contentSize <span style="color:var(--astro-code-token-keyword)">-</span> position) {
+            size <span style="color:var(--astro-code-token-keyword)">=</span> static_cast<span style="color:var(--astro-code-token-keyword)">&lt;</span>ULONG<span style="color:var(--astro-code-token-keyword)">&gt;</span>(m_contentSize <span style="color:var(--astro-code-token-keyword)">-</span> position);
+        }
+
+        <span style="color:var(--astro-code-token-keyword)">*</span>readSize <span style="color:var(--astro-code-token-keyword)">=</span> size;
+        <span style="color:var(--astro-code-token-function)">memcpy_s(buffer</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> size</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> SampleStream </span><span style="color:var(--astro-code-token-keyword)">+</span><span style="color:var(--astro-code-token-function)"> position</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> size)</span>;
+        <span style="color:var(--astro-code-token-keyword)">return</span> S_OK;
+    }
+};
+</code></pre>
+<p>First, the <code>RuntimeClassInitialize</code> function is said to be the function that performs initialization when creating an object by using the <code>MakeAndInitialize</code> function template.</p>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/cpp/cppcx/wrl/runtimeclass-class?view=msvc-170">RuntimeClass Class | Microsoft Learn</a></p>
+<p>In this sample, the string <code>SampleStream</code>, defined as a global variable, is stored in memory, and <code>SetContentName</code>, which is defined separately in <code>CAmsiStreamBase</code>, is used in that process.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">const</span> <span style="color:var(--astro-code-token-keyword)">char</span> SampleStream<span style="color:var(--astro-code-token-keyword)">[]</span> <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"Hello, world"</span>;
+
+HRESULT <span style="color:var(--astro-code-token-function)">RuntimeClassInitialize</span>()
+{
+    m_contentSize <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">sizeof</span>(SampleStream);
+    <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-function)">SetContentName(L</span><span style="color:var(--astro-code-token-string-expression)">"Sample content.txt"</span><span style="color:var(--astro-code-token-function)">)</span>;
+}
+</code></pre>
+<p>The subsequent code implements the <code>IAmsiStream</code> interface.</p>
+<p><code>STDMETHOD</code> apparently is a macro used to define “a function that is <code>__stdcall</code>, virtual, and returns <code>HRESULT</code>.”</p>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/amsi/nn-amsi-iamsistream">IAmsiStream (amsi.h) - Win32 apps | Microsoft Learn</a></p>
+<p>In the <code>CAmsiMemoryStream</code> class, the <code>GetAttribute</code> and <code>Read</code> methods are defined as shown above.</p>
+<p>The <code>GetAttribute</code> method uses <code>BaseGetAttribute</code> from the base class <code>CAmsiStreamBase</code> to handle attributes related to AMSI scanning.</p>
+<p>Inside it, after checking items such as <code>attribute</code> and <code>buffer</code>, it ultimately returns the result of the <code>CopyAttribute</code> method defined in the base class.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-function)">STDMETHOD</span>(GetAttribute)(
+    _In_ AMSI_ATTRIBUTE attribute<span style="color:var(--astro-code-token-punctuation)">,</span>
+    _In_ ULONG bufferSize<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-function)">_Out_writes_bytes_to_</span>(bufferSize<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">*</span>actualSize) PBYTE buffer<span style="color:var(--astro-code-token-punctuation)">,</span>
+    _Out_ ULONG<span style="color:var(--astro-code-token-keyword)">*</span> actualSize)
+{
+    HRESULT hr <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">BaseGetAttribute(attribute</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> bufferSize</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> buffer</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> actualSize)</span>;
+    <span style="color:var(--astro-code-token-keyword)">if</span> (hr <span style="color:var(--astro-code-token-keyword)">==</span> E_NOTIMPL)
+    {
+        <span style="color:var(--astro-code-token-keyword)">switch</span> (attribute)
+        {
+        <span style="color:var(--astro-code-token-keyword)">case</span> AMSI_ATTRIBUTE_CONTENT_ADDRESS<span style="color:var(--astro-code-token-punctuation)">:</span>
+            <span style="color:var(--astro-code-token-keyword)">const</span> <span style="color:var(--astro-code-token-keyword)">void*</span> contentAddress <span style="color:var(--astro-code-token-keyword)">=</span> SampleStream;
+            hr <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">CopyAttribute</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>contentAddress<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">sizeof</span>(contentAddress)<span style="color:var(--astro-code-token-punctuation)">,</span> bufferSize<span style="color:var(--astro-code-token-punctuation)">,</span> buffer<span style="color:var(--astro-code-token-punctuation)">,</span> actualSize);
+        }
+    }
+    <span style="color:var(--astro-code-token-keyword)">return</span> hr;
+}
+</code></pre>
+<p>The <code>CopyAttribute</code> method checks the buffer and size passed as arguments, then copies the received data by using the <code>memcpy_s</code> function.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">HRESULT <span style="color:var(--astro-code-token-function)">CopyAttribute</span>(
+    _In_ <span style="color:var(--astro-code-token-keyword)">const</span> <span style="color:var(--astro-code-token-keyword)">void*</span> resultData<span style="color:var(--astro-code-token-punctuation)">,</span>
+    _In_ <span style="color:var(--astro-code-token-keyword)">size_t</span> resultSize<span style="color:var(--astro-code-token-punctuation)">,</span>
+    _In_ ULONG bufferSize<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-function)">_Out_writes_bytes_to_</span>(bufferSize<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">*</span>actualSize) PBYTE buffer<span style="color:var(--astro-code-token-punctuation)">,</span>
+    _Out_ ULONG<span style="color:var(--astro-code-token-keyword)">*</span> actualSize)
+{
+    <span style="color:var(--astro-code-token-keyword)">*</span>actualSize <span style="color:var(--astro-code-token-keyword)">=</span> (ULONG)resultSize;
+    <span style="color:var(--astro-code-token-keyword)">if</span> (bufferSize <span style="color:var(--astro-code-token-keyword)">&lt;</span> resultSize)
+    {
+        <span style="color:var(--astro-code-token-keyword)">return</span> E_NOT_SUFFICIENT_BUFFER;
+    }
+    <span style="color:var(--astro-code-token-function)">memcpy_s(buffer</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> bufferSize</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> resultData</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> resultSize)</span>;
+    <span style="color:var(--astro-code-token-keyword)">return</span> S_OK;
+}
+</code></pre>
+<p>The other method defined in the <code>CAmsiMemoryStream</code> class is <code>Read</code>, shown below.</p>
+<p>Here, the data of the content to be read is copied into the received buffer.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-function)">STDMETHOD</span>(Read)(
+    _In_ ULONGLONG position<span style="color:var(--astro-code-token-punctuation)">,</span>
+    _In_ ULONG size<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-function)">_Out_writes_bytes_to_</span>(size<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">*</span>readSize) PBYTE buffer<span style="color:var(--astro-code-token-punctuation)">,</span>
+    _Out_ ULONG<span style="color:var(--astro-code-token-keyword)">*</span> readSize)
+{
+    <span style="color:var(--astro-code-token-function)">wprintf(L</span><span style="color:var(--astro-code-token-string-expression)">"Read() called with: position = %I64u, size = </span><span style="color:var(--astro-code-token-constant)">%u</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> position</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> size)</span>;
+
+    <span style="color:var(--astro-code-token-keyword)">*</span>readSize <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+    <span style="color:var(--astro-code-token-keyword)">if</span> (position <span style="color:var(--astro-code-token-keyword)">&gt;=</span> m_contentSize)
+    {
+        <span style="color:var(--astro-code-token-function)">wprintf(L</span><span style="color:var(--astro-code-token-string-expression)">"Reading beyond end of stream\n"</span><span style="color:var(--astro-code-token-function)">)</span>;
+        <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-function)">HRESULT_FROM_WIN32(ERROR_HANDLE_EOF)</span>;
+    }
+
+    <span style="color:var(--astro-code-token-keyword)">if</span> (size <span style="color:var(--astro-code-token-keyword)">&gt;</span> m_contentSize <span style="color:var(--astro-code-token-keyword)">-</span> position) {
+        size <span style="color:var(--astro-code-token-keyword)">=</span> static_cast<span style="color:var(--astro-code-token-keyword)">&lt;</span>ULONG<span style="color:var(--astro-code-token-keyword)">&gt;</span>(m_contentSize <span style="color:var(--astro-code-token-keyword)">-</span> position);
+    }
+
+    <span style="color:var(--astro-code-token-keyword)">*</span>readSize <span style="color:var(--astro-code-token-keyword)">=</span> size;
+    <span style="color:var(--astro-code-token-function)">memcpy_s(buffer</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> size</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> SampleStream </span><span style="color:var(--astro-code-token-keyword)">+</span><span style="color:var(--astro-code-token-function)"> position</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> size)</span>;
+    <span style="color:var(--astro-code-token-keyword)">return</span> S_OK;
+}
+</code></pre>
+<h3 id="calling-the-scanstream-method">Calling the ScanStream Method</h3>
+<p>After copying the content data, <code>scanner.ScanStream(stream.Get());</code> passes a pointer to the <code>IAmsiStream</code> instance obtained by <code>stream.Get()</code> to the <code>ScanStream</code> method of the <code>CStreamScanner</code> class.</p>
+<p>Inside it, the <code>Scan</code> method of the initialized <code>IAntimalware</code> interface is called.</p>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/amsi/nf-amsi-iantimalware-scan">IAntimalware::Scan (amsi.h) - Win32 apps | Microsoft Learn</a></p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">class CStreamScanner
+{
+public:
+    HRESULT <span style="color:var(--astro-code-token-function)">Initialize()</span>
+    {
+        <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-function)">CoCreateInstance(</span>
+<span style="color:var(--astro-code-token-function)">            __uuidof(CAntimalware)</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">            nullptr</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">            CLSCTX_INPROC_SERVER</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">            IID_PPV_ARGS(</span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">m_antimalware))</span>;
+    }
+
+    HRESULT <span style="color:var(--astro-code-token-function)">ScanStream(_In_ IAmsiStream</span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-function)"> stream)</span>
+    {
+        <span style="color:var(--astro-code-token-function)">wprintf(L</span><span style="color:var(--astro-code-token-string-expression)">"Calling antimalware-&gt;Scan() ...\n"</span><span style="color:var(--astro-code-token-function)">)</span>;
+        ComPtr<span style="color:var(--astro-code-token-keyword)">&lt;</span>IAntimalwareProvider<span style="color:var(--astro-code-token-keyword)">&gt;</span> provider;
+        AMSI_RESULT r;
+        HRESULT hr <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">m_antimalware</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">Scan</span>(<span style="color:var(--astro-code-token-function)">stream</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">r</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">provider</span>);
+        <span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-function)">FAILED(hr)</span>) {
+            <span style="color:var(--astro-code-token-keyword)">return</span> hr;
+        }
+
+        <span style="color:var(--astro-code-token-function)">wprintf(L</span><span style="color:var(--astro-code-token-string-expression)">"Scan result is </span><span style="color:var(--astro-code-token-constant)">%u</span><span style="color:var(--astro-code-token-string-expression)">. IsMalware: </span><span style="color:var(--astro-code-token-constant)">%d</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> r</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> AmsiResultIsMalware(r))</span>;
+
+        <span style="color:var(--astro-code-token-keyword)">if</span> (provider) {
+            PWSTR name;
+            hr <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">provider</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">DisplayName</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">name</span>);
+            <span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-function)">SUCCEEDED(hr)</span>) {
+                <span style="color:var(--astro-code-token-function)">wprintf(L</span><span style="color:var(--astro-code-token-string-expression)">"Provider display name: </span><span style="color:var(--astro-code-token-constant)">%s</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> name)</span>;
+                <span style="color:var(--astro-code-token-function)">CoTaskMemFree(name)</span>;
+            }
+            <span style="color:var(--astro-code-token-keyword)">else</span>
+            {
+                <span style="color:var(--astro-code-token-function)">wprintf(L</span><span style="color:var(--astro-code-token-string-expression)">"DisplayName failed with 0x</span><span style="color:var(--astro-code-token-constant)">%x</span><span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> hr)</span>;
+            }
+        }
+
+        <span style="color:var(--astro-code-token-keyword)">return</span> S_OK;
+    }
+
+private:
+    ComPtr<span style="color:var(--astro-code-token-keyword)">&lt;</span>IAntimalware<span style="color:var(--astro-code-token-keyword)">&gt;</span> m_antimalware;
+};
+</code></pre>
+<p>The scan result is stored in the variable <code>r</code> of type <code>AMSI_RESULT</code>.</p>
+<p>Also, by passing this <code>AMSI_RESULT</code> variable to the <code>AmsiResultIsMalware</code> macro, you can determine whether the content needs to be blocked.</p>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/amsi/nf-amsi-amsiresultismalware">AmsiResultIsMalware macro (amsi.h) - Win32 apps | Microsoft Learn</a></p>
+<p>In addition, the sample displays the antimalware provider name from <code>provider</code>, which is an instance of the <code>IAntimalwareProvider</code> interface returned by the <code>Scan</code> method of the <code>IAntimalware</code> interface.</p>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/amsi/nf-amsi-iantimalwareprovider-displayname">IAntimalwareProvider::D isplayName (amsi.h) - Win32 apps | Microsoft Learn</a></p>
+<p>When malware is actually detected, you can confirm that the variable <code>name</code> contains the provider name <code>Microsoft Defender Antivirus</code>, and that the variable <code>r</code> contains the detection result <code>AMSI_RESULT_DETECTED</code>, as shown below.</p>
+<p><img src="/media/2025-06-20-amsi-create-interface/image-20250628173813251.png" alt="image-20250628173813251"></p>
+<h2 id="scanning-a-file-stream">Scanning a File Stream</h2>
+<p>If the sample program is run without command-line arguments, the memory scan discussed in the previous section is performed.</p>
+<p>On the other hand, if a file path is included in the command-line arguments, the <code>CAmsiFileStream</code> class is initialized and the file is scanned.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">else</span>
+{
+    <span style="color:var(--astro-code-token-comment)">// Scan the files passed on the command line.</span>
+    <span style="color:var(--astro-code-token-keyword)">for</span> (<span style="color:var(--astro-code-token-keyword)">int</span> i <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">1</span>; i <span style="color:var(--astro-code-token-keyword)">&lt;</span> argc; i<span style="color:var(--astro-code-token-keyword)">++</span>)
+    {
+        LPWSTR fileName <span style="color:var(--astro-code-token-keyword)">=</span> argv[i];
+
+        <span style="color:var(--astro-code-token-function)">wprintf(L</span><span style="color:var(--astro-code-token-string-expression)">"Creating stream object with file name: </span><span style="color:var(--astro-code-token-constant)">%s</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> fileName)</span>;
+        ComPtr<span style="color:var(--astro-code-token-keyword)">&lt;</span>IAmsiStream<span style="color:var(--astro-code-token-keyword)">&gt;</span> stream;
+        hr <span style="color:var(--astro-code-token-keyword)">=</span> MakeAndInitialize<span style="color:var(--astro-code-token-keyword)">&lt;</span>CAmsiFileStream<span style="color:var(--astro-code-token-keyword)">&gt;</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>stream<span style="color:var(--astro-code-token-punctuation)">,</span> fileName);
+        <span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-function)">FAILED(hr)</span>) {
+            <span style="color:var(--astro-code-token-keyword)">return</span> hr;
+        }
+
+        hr <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">scanner</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">ScanStream</span>(<span style="color:var(--astro-code-token-constant)">stream</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">Get()</span>);
+        <span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-function)">FAILED(hr)</span>)
+        {
+            <span style="color:var(--astro-code-token-keyword)">return</span> hr;
+        }
+    }
+}
+</code></pre>
+<p>When the sample program is executed with the file path to be scanned specified, you can confirm in the debugger that the file path is obtained from the command-line arguments.</p>
+<p><img src="/media/2025-06-20-amsi-create-interface/image-20250628170200679.png" alt="image-20250628170200679"></p>
+<h3 id="the-camsifilestream-class">The CAmsiFileStream Class</h3>
+<p>Like <code>CAmsiMemoryStream</code>, the <code>CAmsiFileStream</code> class creates <code>IAmsiStream</code> and the corresponding interface by using WRL with <code>RuntimeClass&lt;RuntimeClassFlags&lt;ClassicCom&gt;, IAmsiStream&gt;</code>.</p>
+<p>It also inherits from the separately defined <code>CAmsiStreamBase</code> class, which provides common processing.</p>
+<p>In the <code>RuntimeClassInitialize</code> function, which performs initialization when creating an object by using the <code>MakeAndInitialize</code> function template, it is called with a file name as an argument, unlike the memory-scan case.</p>
+<p>Inside it, the file handle of the target file obtained by <code>CreateFileW</code> is stored in the WRL <code>FileHandle</code>-typed variable <code>m_fileHandle</code>.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">m_fileHandle.<span style="color:var(--astro-code-token-function)">Attach</span>(<span style="color:var(--astro-code-token-function)">CreateFileW</span>(fileName<span style="color:var(--astro-code-token-punctuation)">,</span>
+    GENERIC_READ<span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-comment)">             // dwDesiredAccess</span>
+    <span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-comment)">                        // dwShareMode</span>
+    nullptr<span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-comment)">                  // lpSecurityAttributes</span>
+    OPEN_EXISTING<span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-comment)">            // dwCreationDisposition</span>
+    FILE_ATTRIBUTE_NORMAL<span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-comment)">    // dwFlagsAndAttributes</span>
+    nullptr));<span style="color:var(--astro-code-token-comment)">                // hTemplateFile</span>
+
+<span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">!</span>m_fileHandle.<span style="color:var(--astro-code-token-function)">IsValid</span>())
+{
+    hr <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">HRESULT_FROM_WIN32(GetLastError())</span>;
+    <span style="color:var(--astro-code-token-function)">wprintf(L</span><span style="color:var(--astro-code-token-string-expression)">"Unable to open file </span><span style="color:var(--astro-code-token-constant)">%s</span><span style="color:var(--astro-code-token-string-expression)">, hr = 0x</span><span style="color:var(--astro-code-token-constant)">%x</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> fileName</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> hr)</span>;
+    <span style="color:var(--astro-code-token-keyword)">return</span> hr;
+}
+</code></pre>
+<p>It then obtains the file size of this file and completes initialization.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">LARGE_INTEGER fileSize;
+<span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">GetFileSizeEx</span>(m_fileHandle.<span style="color:var(--astro-code-token-function)">Get</span>()<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>fileSize))
+{
+    hr <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">HRESULT_FROM_WIN32(GetLastError())</span>;
+    <span style="color:var(--astro-code-token-function)">wprintf(L</span><span style="color:var(--astro-code-token-string-expression)">"GetFileSizeEx failed with 0x</span><span style="color:var(--astro-code-token-constant)">%x</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> hr)</span>;
+    <span style="color:var(--astro-code-token-keyword)">return</span> hr;
+}
+m_contentSize <span style="color:var(--astro-code-token-keyword)">=</span> (ULONGLONG)fileSize.QuadPart;
+</code></pre>
+<p>Once initialization of the <code>CAmsiFileStream</code> class is complete, you can confirm that the member holding the file path to be scanned is assigned to <code>m_contentName</code>, and the member holding that file's handle is assigned to <code>m_fileHandle</code>.</p>
+<p><img src="/media/2025-06-20-amsi-create-interface/image-20250628170536314.png" alt="image-20250628170536314"></p>
+<p>Also, just like <code>CAmsiMemoryStream</code>, the <code>CAmsiFileStream</code> class defines <code>GetAttribute</code> and <code>Read</code> methods for the <code>IAmsiStream</code> interface.</p>
+<p>Unlike <code>CAmsiMemoryStream</code>, the <code>GetAttribute</code> method of the <code>CAmsiFileStream</code> class appears to simply call the <code>BaseGetAttribute</code> method of the base class.</p>
+<p>Also, in the <code>Read</code> method, the file data is stored into <code>buffer</code> by using the file handle obtained from <code>m_fileHandle</code>.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// IAmsiStream</span>
+
+<span style="color:var(--astro-code-token-function)">STDMETHOD</span>(GetAttribute)(
+    _In_ AMSI_ATTRIBUTE attribute<span style="color:var(--astro-code-token-punctuation)">,</span>
+    _In_ ULONG bufferSize<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-function)">_Out_writes_bytes_to_</span>(bufferSize<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">*</span>actualSize) PBYTE buffer<span style="color:var(--astro-code-token-punctuation)">,</span>
+    _Out_ ULONG<span style="color:var(--astro-code-token-keyword)">*</span> actualSize)
+{
+    <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-function)">BaseGetAttribute(attribute</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> bufferSize</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> buffer</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> actualSize)</span>;
+}
+
+<span style="color:var(--astro-code-token-function)">STDMETHOD</span>(Read)(
+    _In_ ULONGLONG position<span style="color:var(--astro-code-token-punctuation)">,</span>
+    _In_ ULONG size<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-function)">_Out_writes_bytes_to_</span>(size<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">*</span>readSize) PBYTE buffer<span style="color:var(--astro-code-token-punctuation)">,</span>
+    _Out_ ULONG<span style="color:var(--astro-code-token-keyword)">*</span> readSize)
+{
+    <span style="color:var(--astro-code-token-function)">wprintf(L</span><span style="color:var(--astro-code-token-string-expression)">"Read() called with: position = %I64u, size = </span><span style="color:var(--astro-code-token-constant)">%u</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> position</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> size)</span>;
+
+    OVERLAPPED o <span style="color:var(--astro-code-token-keyword)">=</span> {};
+    <span style="color:var(--astro-code-token-constant)">o</span><span style="color:var(--astro-code-token-punctuation)">.</span>Offset <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">LODWORD(position)</span>;
+    <span style="color:var(--astro-code-token-constant)">o</span><span style="color:var(--astro-code-token-punctuation)">.</span>OffsetHigh <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">HIDWORD(position)</span>;
+
+    <span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">ReadFile(</span><span style="color:var(--astro-code-token-constant)">m_fileHandle</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">Get()</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> buffer</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> size</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> readSize</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">o)</span>)
+    {
+        HRESULT hr <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">HRESULT_FROM_WIN32(GetLastError())</span>;
+        <span style="color:var(--astro-code-token-function)">wprintf(L</span><span style="color:var(--astro-code-token-string-expression)">"ReadFile failed with 0x</span><span style="color:var(--astro-code-token-constant)">%x</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> hr)</span>;
+        <span style="color:var(--astro-code-token-keyword)">return</span> hr;
+    }
+
+    <span style="color:var(--astro-code-token-keyword)">return</span> S_OK;
+}
+</code></pre>
+<p>Finally, by calling the <code>ScanStream</code> method, the file contents are scanned just like in the memory-scan case.</p>
+<h2 id="summary">Summary</h2>
+<p>This time, I read through sample code for a custom application that issues scan requests by using the AMSI interface.</p>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>Comments</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>Sign in with GitHub to comment.</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="amsi-create-interface-en" data-strict="1" data-lang="en" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="About the author" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>I used to work in reverse engineering. Now I’m exploring local LLMs. I’m a fan of WinDbg and antivirus software.</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="Search articles" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="Keyword" placeholder="Title, description or tag"><form method="dialog"><button class="icon-button" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

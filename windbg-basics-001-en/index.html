@@ -1,0 +1,1287 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Cheat Sheet for Dump Analysis and Live Debugging with WinDbg | かえるのひみつきち</title><meta name="description" content="A cheat sheet summarizing the WinDbg commands I often use personally. I plan to add more content in the future."><link rel="canonical" href="https://kashiwaba-yuki.com/windbg-basics-001-en/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/windbg-basics-001-en/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Cheat Sheet for Dump Analysis and Live Debugging with WinDbg | かえるのひみつきち"><meta property="og:description" content="A cheat sheet summarizing the WinDbg commands I often use personally. I plan to add more content in the future."><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/windbg-basics-001-en/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/windbg-basics-001.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="Main"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="Search articles" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Search articles</span><kbd>/</kbd></button><a class="language" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>日本語</a><button class="icon-button theme" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> All articles</a><header><h1>Cheat Sheet for Dump Analysis and Live Debugging with WinDbg</h1><time datetime="2023-04-07T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2023.04.07</time><div class="chips"><a href="/tag/win-dbg-en/">WinDbg (en)</a><a href="/tag/reversing-en/">Reversing (en)</a><a href="/tag/english/">English</a></div></header><details class="toc" open><summary>Contents</summary><a href="#table-of-contents">Table of Contents</a><a href="#preface">Preface</a><a href="#frequently-used-links">Frequently Used Links</a><a href="#adding-and-loading-symbol-settings">Adding and Loading Symbol Settings</a><a href="#module-listing-information-retrieval-lm-x-ln">Module Listing, Information Retrieval (lm, x, ln)</a><a href="#register-reference-and-operation-r">Register Reference and Operation (r)</a><a href="#memory-reference-and-editing-dc-dps-etc">Memory Reference and Editing (dc, dps, etc..)</a><a href="#searching-in-memory-s">Searching in Memory (s)</a><a href="#saving-memory-data-as-a-file">Saving Memory Data as a File</a><a href="#outputting-assembly-code-u-ub-etc">Outputting Assembly Code (u, ub, etc...)</a><a href="#outputting-variables-and-structures-dv-dt">Outputting Variables and Structures (dv, dt)</a><a class="nested" href="#referencing-pe-binary-information">Referencing PE Binary Information</a><a href="#setting-breakpoints-bp-bu-bm">Setting Breakpoints (bp, bu, bm)</a><a class="nested" href="#monitoring-read-and-write-access-ba">Monitoring Read and Write Access (ba)</a><a class="nested" href="#managing-breakpoint-settings-bl-bd-etc">Managing Breakpoint Settings (bl, bd, etc...)</a><a class="nested" href="#breaking-when-loading-dlls-or-kernel-drivers">Breaking When Loading DLLs or Kernel Drivers</a><a href="#code-execution-commands">Code Execution Commands</a><a class="nested" href="#step-over-p">Step Over (p)</a><a class="nested" href="#step-into-t">Step Into (t)</a><a class="nested" href="#go-g">go (g)</a><a href="#saving-command-output-to-a-file">Saving Command Output to a File</a><a class="nested" href="#saving-output-to-a-file-using-command-line-options">Saving Output to a File Using Command Line Options</a><a href="#extensions">Extensions</a><a class="nested" href="#help-extension-help">!help: Extension Help</a><a class="nested" href="#analyze-obtaining-information-on-exceptions-or-bug-checks">!analyze: Obtaining Information on Exceptions or Bug Checks</a><a class="nested" href="#address-referencing-information-on-memory-or-processes">!address: Referencing Information on Memory or Processes</a><a class="nested" href="#handle-referencing-system-or-process-handle-information">!handle: Referencing System or Process Handle Information</a><a class="nested" href="#obtaining-thread-environment-block-teb-information">Obtaining Thread Environment Block (TEB) Information</a><a class="nested" href="#obtaining-process-environment-block-peb-information">Obtaining Process Environment Block (PEB) Information</a><a class="nested" href="#extracting-pe-files-using-dumpext-extension">Extracting PE Files Using !dumpext Extension</a><a class="nested" href="#using-mex">Using MEX</a><a href="#config-commands">Config Commands</a><a href="#other-commands">Other Commands</a><a href="#using-script-files">Using Script Files</a><a class="nested" href="#conditional-branching">Conditional Branching</a><a class="nested" href="#loop-commands">Loop Commands</a><a class="nested" href="#creating-blocks">Creating Blocks</a><a class="nested" href="#creating-and-deleting-aliases">Creating and Deleting Aliases</a><a class="nested" href="#using-pseudo-registers">Using Pseudo Registers</a><a class="nested" href="#sample-enumerating-processes-and-obtaining-file-names">Sample: Enumerating Processes and Obtaining File Names</a><a class="nested" href="#sample-one-liner-to-rewrite-zf-while-continuing-loop-processing">Sample: One-liner to Rewrite ZF While Continuing Loop Processing</a><a href="#javascript-based-debugging-scripts">JavaScript-based Debugging Scripts</a><a href="#user-mode-process-analysis">User Mode Process Analysis</a><a class="nested" href="#user-mode-threads">User Mode Threads</a><a class="nested" href="#user-mode-processes">User Mode Processes</a><a class="nested" href="#displaying-stack-backtrace-and-frames">Displaying Stack Backtrace and Frames</a><a class="nested" href="#investigating-user-mode-heaps">Investigating User Mode Heaps</a><a href="#kernel-mode-dump-analysis">Kernel Mode Dump Analysis</a><a class="nested" href="#setting-up-full-memory-dump-acquisition">Setting Up Full Memory Dump Acquisition</a><a class="nested" href="#enumerating-kernel-structure-information">Enumerating Kernel Structure Information</a><a class="nested" href="#enumerating-process-information">Enumerating Process Information</a><a class="nested" href="#enumerating-thread-information">Enumerating Thread Information</a><a class="nested" href="#enumerating-process-handle-information">Enumerating Process Handle Information</a><a class="nested" href="#outputting-physical-and-virtual-memory-information">Outputting Physical and Virtual Memory Information</a><a class="nested" href="#aligning-context-in-kernel-memory-dump">Aligning Context in Kernel Memory Dump</a><a class="nested" href="#investigating-session-id-and-processes">Investigating Session ID and Processes</a><a class="nested" href="#exploring-system-registry-information">Exploring System Registry Information</a><a class="nested" href="#reading-cpu-statistics-by-referencing-kpcr-and-kprcb">Reading CPU Statistics by Referencing KPCR and KPRCB</a><a class="nested" href="#investigating-pool">Investigating Pool</a><a href="#analyzing-the-net-runtime-using-the-sos-debugger-extension">Analyzing the .NET Runtime Using the SOS Debugger Extension</a><a class="nested" href="#displaying-stack-traces-for-managed-code">Displaying Stack Traces for Managed Code</a><a class="nested" href="#examining-objects-on-the-managed-stack">Examining Objects on the Managed Stack</a><a class="nested" href="#displaying-managed-threads-in-the-process">Displaying Managed Threads in the Process</a><a href="#remote-debugging">Remote Debugging</a><a class="nested" href="#debugging-a-process-in-a-virtual-machine-from-the-client-side-windbg">Debugging a Process in a Virtual Machine from the Client-side WinDbg</a><a href="#live-debugging">Live Debugging</a><a class="nested" href="#connecting-kernel-debugger-hyper-v-virtualbox">Connecting Kernel Debugger (Hyper-V, VirtualBox)</a><a class="nested" href="#setting-debugger-operations-for-exceptions-or-specific-events">Setting Debugger Operations for Exceptions or Specific Events</a><a href="#filter-driver-investigation">Filter Driver Investigation</a><a class="nested" href="#commands-of-fltkd-extension">Commands of fltkd Extension</a><a href="#knowledge-required-for-analysis">Knowledge Required for Analysis</a><a class="nested" href="#understanding-32-bit-and-64-bit-calling-conventions">Understanding 32-bit and 64-bit Calling Conventions</a><a class="nested" href="#ntglobalflag">NTGLOBALFLAG</a><a class="nested" href="#exception_record">EXCEPTION_RECORD</a><a class="nested" href="#eprocess-ethread">EPROCESS, ETHREAD</a><a class="nested" href="#guard-page">Guard page</a><a class="nested" href="#sysenter-instruction">sysenter instruction</a><a href="#common-exceptions">Common Exceptions</a><a class="nested" href="#access-violation-exception">Access Violation Exception</a><a href="#environment-settings">Environment Settings</a><a class="nested" href="#changing-visual-studio-linker-settings">Changing Visual Studio Linker Settings</a><a class="nested" href="#disabling-optimization-in-release-builds">Disabling Optimization in Release Builds</a><a href="#windbg-troubleshooting">WinDbg Troubleshooting</a><a class="nested" href="#when-nt-symbols-are-incorrect-please-fix-symbols-error-is-output">When &quot;NT symbols are incorrect, please fix symbols&quot; Error is Output</a><a href="#other-tips">Other Tips</a><a class="nested" href="#which-windbgx86-and-windbgx64-should-be-used">Which WinDbg(X86) and WinDbg(X64) Should Be Used?</a><a class="nested" href="#using-dark-theme-in-windbgclassic">Using Dark Theme in WinDbg(Classic)</a></details><div class="prose"><blockquote>
+<p>This page has been machine-translated from the <a href="/windbg-basics-001">original page</a>.</p>
+</blockquote>
+<p>A cheat sheet summarizing the WinDbg commands I often use personally.</p>
+<p>I plan to add more content in the future.</p>
+<!-- omit in toc -->
+<h2 id="table-of-contents">Table of Contents</h2>
+<ul>
+<li><a href="#frequently-used-links">Frequently Used Links</a></li>
+<li><a href="#adding-and-loading-symbol-settings">Adding and Loading Symbol Settings</a></li>
+<li><a href="#module-listing-information-retrieval-lm-x-ln">Module Listing, Information Retrieval (lm, x, ln)</a></li>
+<li><a href="#register-reference-and-operation-r">Register Reference and Operation (r)</a></li>
+<li><a href="#memory-reference-and-editing-dc-dps-etc">Memory Reference and Editing (dc, dps, etc..)</a></li>
+<li><a href="#searching-in-memory-s">Searching in Memory (s)</a></li>
+<li><a href="#saving-memory-data-as-a-file">Saving Memory Data as a File</a></li>
+<li><a href="#outputting-assembly-code-u-ub-etc">Outputting Assembly Code (u, ub, etc...)</a></li>
+<li><a href="#outputting-variables-and-structures-dv-dt">Outputting Variables and Structures (dv, dt)</a>
+<ul>
+<li><a href="#referencing-pe-binary-information">Referencing PE Binary Information</a></li>
+</ul>
+</li>
+<li><a href="#setting-breakpoints-bp-bu-bm">Setting Breakpoints (bp, bu, bm)</a>
+<ul>
+<li><a href="#monitoring-read-and-write-access-ba">Monitoring Read and Write Access (ba)</a></li>
+<li><a href="#managing-breakpoint-settings-bl-bd-etc">Managing Breakpoint Settings (bl, bd, etc...)</a></li>
+<li><a href="#breaking-when-loading-dlls-or-kernel-drivers">Breaking When Loading DLLs or Kernel Drivers</a></li>
+</ul>
+</li>
+<li><a href="#code-execution-commands">Code Execution Commands</a>
+<ul>
+<li><a href="#step-over-p">Step Over (p)</a></li>
+<li><a href="#step-into-t">Step Into (t)</a></li>
+<li><a href="#go-g">go (g)</a></li>
+</ul>
+</li>
+<li><a href="#saving-command-output-to-a-file">Saving Command Output to a File</a>
+<ul>
+<li><a href="#saving-output-to-a-file-using-command-line-options">Saving Output to a File Using Command Line Options</a></li>
+</ul>
+</li>
+<li><a href="#extensions">Extensions</a>
+<ul>
+<li><a href="#help-extension-help">!help: Extension Help</a></li>
+<li><a href="#analyze-obtaining-information-on-exceptions-or-bug-checks">!analyze: Obtaining Information on Exceptions or Bug Checks</a></li>
+<li><a href="#address-referencing-information-on-memory-or-processes">!address: Referencing Information on Memory or Processes</a></li>
+<li><a href="#handle-referencing-system-or-process-handle-information">!handle: Referencing System or Process Handle Information</a></li>
+<li><a href="#obtaining-thread-environment-block-teb-information">Obtaining Thread Environment Block (TEB) Information</a></li>
+<li><a href="#obtaining-process-environment-block-peb-information">Obtaining Process Environment Block (PEB) Information</a></li>
+<li><a href="#extracting-pe-files-using-dumpext-extension">Extracting PE Files Using !dumpext Extension</a></li>
+<li><a href="#using-mex">Using MEX</a></li>
+</ul>
+</li>
+<li><a href="#config-commands">Config Commands</a></li>
+<li><a href="#other-commands">Other Commands</a></li>
+<li><a href="#using-script-files">Using Script Files</a>
+<ul>
+<li><a href="#conditional-branching">Conditional Branching</a></li>
+<li><a href="#loop-commands">Loop Commands</a></li>
+<li><a href="#creating-blocks">Creating Blocks</a></li>
+<li><a href="#creating-and-deleting-aliases">Creating and Deleting Aliases</a></li>
+<li><a href="#using-pseudo-registers">Using Pseudo Registers</a></li>
+<li><a href="#sample-enumerating-processes-and-obtaining-file-names">Sample: Enumerating Processes and Obtaining File Names</a></li>
+<li><a href="#sample-one-liner-to-rewrite-zf-while-continuing-loop-processing">Sample: One-liner to Rewrite ZF While Continuing Loop Processing</a></li>
+</ul>
+</li>
+<li><a href="#javascript-based-debugging-scripts">JavaScript-based Debugging Scripts</a></li>
+<li><a href="#user-mode-process-analysis">User Mode Process Analysis</a>
+<ul>
+<li><a href="#user-mode-threads">User Mode Threads</a></li>
+<li><a href="#user-mode-processes">User Mode Processes</a></li>
+<li><a href="#displaying-stack-backtrace-and-frames">Displaying Stack Backtrace and Frames</a></li>
+<li><a href="#investigating-user-mode-heaps">Investigating User Mode Heaps</a></li>
+</ul>
+</li>
+<li><a href="#kernel-mode-dump-analysis">Kernel Mode Dump Analysis</a>
+<ul>
+<li><a href="#setting-up-full-memory-dump-acquisition">Setting Up Full Memory Dump Acquisition</a></li>
+<li><a href="#enumerating-kernel-structure-information">Enumerating Kernel Structure Information</a></li>
+<li><a href="#enumerating-process-information">Enumerating Process Information</a></li>
+<li><a href="#enumerating-thread-information">Enumerating Thread Information</a></li>
+<li><a href="#enumerating-process-handle-information">Enumerating Process Handle Information</a></li>
+<li><a href="#outputting-physical-and-virtual-memory-information">Outputting Physical and Virtual Memory Information</a></li>
+<li><a href="#aligning-context-in-kernel-memory-dump">Aligning Context in Kernel Memory Dump</a></li>
+<li><a href="#investigating-session-id-and-processes">Investigating Session ID and Processes</a></li>
+<li><a href="#exploring-system-registry-information">Exploring System Registry Information</a></li>
+<li><a href="#reading-cpu-statistics-by-referencing-kpcr-and-kprcb">Reading CPU Statistics by Referencing KPCR and KPRCB</a></li>
+<li><a href="#investigating-pool">Investigating Pool</a></li>
+</ul>
+</li>
+<li><a href="#analyzing-the-net-runtime-using-the-sos-debugger-extension">Analyzing the .NET Runtime Using the SOS Debugger Extension</a>
+<ul>
+<li><a href="#displaying-stack-traces-for-managed-code">Displaying Stack Traces for Managed Code</a></li>
+<li><a href="#examining-objects-on-the-managed-stack">Examining Objects on the Managed Stack</a></li>
+<li><a href="#displaying-managed-threads-in-the-process">Displaying Managed Threads in the Process</a></li>
+</ul>
+</li>
+<li><a href="#remote-debugging">Remote Debugging</a>
+<ul>
+<li><a href="#debugging-a-process-in-a-virtual-machine-from-the-client-side-windbg">Debugging a Process in a Virtual Machine from the Client-side WinDbg</a></li>
+</ul>
+</li>
+<li><a href="#live-debugging">Live Debugging</a>
+<ul>
+<li><a href="#connecting-kernel-debugger-hyper-v-virtualbox">Connecting Kernel Debugger (Hyper-V, VirtualBox)</a></li>
+<li><a href="#setting-debugger-operations-for-exceptions-or-specific-events">Setting Debugger Operations for Exceptions or Specific Events</a></li>
+</ul>
+</li>
+<li><a href="#filter-driver-investigation">Filter Driver Investigation</a>
+<ul>
+<li><a href="#commands-of-fltkd-extension">Commands of fltkd Extension</a></li>
+</ul>
+</li>
+<li><a href="#knowledge-required-for-analysis">Knowledge Required for Analysis</a>
+<ul>
+<li><a href="#understanding-32-bit-and-64-bit-calling-conventions">Understanding 32-bit and 64-bit Calling Conventions</a></li>
+<li><a href="#ntglobalflag">NTGLOBALFLAG</a></li>
+<li><a href="#exception_record">EXCEPTION_RECORD</a></li>
+<li><a href="#eprocess-ethread">EPROCESS, ETHREAD</a></li>
+<li><a href="#guard-page">Guard page</a></li>
+<li><a href="#sysenter-instruction">sysenter instruction</a></li>
+</ul>
+</li>
+<li><a href="#common-exceptions">Common Exceptions</a>
+<ul>
+<li><a href="#access-violation-exception">Access Violation Exception</a></li>
+</ul>
+</li>
+<li><a href="#environment-settings">Environment Settings</a>
+<ul>
+<li><a href="#changing-visual-studio-linker-settings">Changing Visual Studio Linker Settings</a></li>
+<li><a href="#disabling-optimization-in-release-builds">Disabling Optimization in Release Builds</a></li>
+</ul>
+</li>
+<li><a href="#windbg-troubleshooting">WinDbg Troubleshooting</a>
+<ul>
+<li><a href="#when-nt-symbols-are-incorrect-please-fix-symbols-error-is-output">When "NT symbols are incorrect, please fix symbols" Error is Output</a></li>
+</ul>
+</li>
+<li><a href="#other-tips">Other Tips</a>
+<ul>
+<li><a href="#which-windbgx86-and-windbgx64-should-be-used">Which WinDbg(X86) and WinDbg(X64) Should Be Used?</a></li>
+<li><a href="#using-dark-theme-in-windbgclassic">Using Dark Theme in WinDbg(Classic)</a></li>
+</ul>
+</li>
+</ul>
+<!-- omit in toc -->
+<h2 id="preface">Preface</h2>
+<p>The content of this article is created based solely on publicly available information, published books, or results verified in my personal testing environment.</p>
+<p>Related articles are here.</p>
+<ul>
+<li><a href="/windbg-process-001">Memo for Reading Windows Process Information with WinDbg</a></li>
+<li><a href="/windbg-gflags-tutorial">Knowledge Collection for Setting Global Flags with GFlags for Detailed Debugging</a></li>
+</ul>
+<h2 id="frequently-used-links">Frequently Used Links</h2>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/debugging-resources">Debugging Resources - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/commands">Commands - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://www.google.com/search?q=site%3Ahttps%3A%2F%2Flearn.microsoft.com%2Fen-us%2Fwindows-hardware%2Fdrivers%2Fdebugger%20">Docs Search Link</a></p>
+<p>Reference: <a href="https://degiuli.github.io/WinDBG/Intro.html">WinDBG</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/windbg-release-notes">WinDbg Release notes - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="http://windbg.info/download/doc/pdf/WinDbg_A_to_Z_color_JP.pdf">WinDbg_A_to_Z</a></p>
+<p>Reference: <a href="http://www.windbg.info/apps/46-crashme.html">CrashMe Application</a> / <a href="https://mikedoszhang.blogspot.com/search?q=WinDbg">Mike Dos Zhang: Search results for WinDbg</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/shows/inside/">Inside Show | Microsoft Learn</a></p>
+<h2 id="adding-and-loading-symbol-settings">Adding and Loading Symbol Settings</h2>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Set cache and symbol store (replace)</span>
+<span style="color:var(--astro-code-token-function)">.sympath</span> <span style="color:var(--astro-code-token-string)">cache*C:</span>\U<span style="color:var(--astro-code-token-string)">sers</span>\k<span style="color:var(--astro-code-token-string)">ash1064</span>\D<span style="color:var(--astro-code-token-string)">ocuments</span>\s<span style="color:var(--astro-code-token-string)">ymbols</span>;<span style="color:var(--astro-code-token-function)">srv*C:\Users\kash1064\Documents\symbols*https://msdl.microsoft.com/download/symbols</span>
+
+<span style="color:var(--astro-code-token-comment)"># Add symbol store setting</span>
+<span style="color:var(--astro-code-token-function)">.sympath+</span> <span style="color:var(--astro-code-token-string)">C:</span>\U<span style="color:var(--astro-code-token-string)">sers</span>\k<span style="color:var(--astro-code-token-string)">ash1064</span>\D<span style="color:var(--astro-code-token-string)">ownloads</span>
+
+<span style="color:var(--astro-code-token-comment)"># Confirm current settings</span>
+<span style="color:var(--astro-code-token-function)">.sympath</span>
+
+<span style="color:var(--astro-code-token-comment)"># Load symbol files</span>
+<span style="color:var(--astro-code-token-function)">.reload</span> <span style="color:var(--astro-code-token-string)">/f</span> <span style="color:var(--astro-code-token-string)">HEVD.sys</span>
+<span style="color:var(--astro-code-token-function)">.reload</span> <span style="color:var(--astro-code-token-string)">/f</span>
+
+<span style="color:var(--astro-code-token-comment)"># To confirm detailed logs when loading symbols</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">sym</span> <span style="color:var(--astro-code-token-string)">noisy</span>
+<span style="color:var(--astro-code-token-function)">.reload</span> <span style="color:var(--astro-code-token-string)">/f</span> <span style="color:var(--astro-code-token-string)">HEVD.sys</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">sym</span> <span style="color:var(--astro-code-token-string)">quiet</span>
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/symbol-path">Configuring Symbol Paths: Windows Debugger - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/-sympath--set-symbol-path-">.sympath (Set Symbol Path) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/-reload--reload-module-">.reload (Reload Module) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/-sym">!sym (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<p>Usually not necessary, but for minidumps, etc., .exepath is required to specify the executable file search path.</p>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/-exepath--set-executable-path-">.exepath (Set Executable Path) - Windows drivers | Microsoft Learn</a></p>
+<h2 id="module-listing-information-retrieval-lm-x-ln">Module Listing, Information Retrieval (lm, x, ln)</h2>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Enumerate modules</span>
+<span style="color:var(--astro-code-token-function)">lm</span>
+
+<span style="color:var(--astro-code-token-comment)"># Enumerate modules starting with a</span>
+<span style="color:var(--astro-code-token-function)">lm</span> <span style="color:var(--astro-code-token-string)">m</span> <span style="color:var(--astro-code-token-string)">a*</span>
+
+<span style="color:var(--astro-code-token-comment)"># Display module information, can also display timestamps, etc.</span>
+<span style="color:var(--astro-code-token-comment)"># !lmi can also be used to get detailed module information</span>
+<span style="color:var(--astro-code-token-function)">lm</span> <span style="color:var(--astro-code-token-string)">Dvm</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">modulenam</span>e<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+
+<span style="color:var(--astro-code-token-comment)"># Resolve the address of the main function of the module from symbols</span>
+<span style="color:var(--astro-code-token-function)">x</span> <span style="color:var(--astro-code-token-string)">modulename!*main*</span>
+
+<span style="color:var(--astro-code-token-comment)"># Enumerate function names starting with a</span>
+<span style="color:var(--astro-code-token-function)">x</span> <span style="color:var(--astro-code-token-string)">/D</span> <span style="color:var(--astro-code-token-string)">/f</span> <span style="color:var(--astro-code-token-string)">modulename!a*</span>
+
+<span style="color:var(--astro-code-token-comment)"># Resolve symbol name from address</span>
+<span style="color:var(--astro-code-token-function)">ln</span> <span style="color:var(--astro-code-token-string)">address</span>
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/lm--list-loaded-modules-">lm (List Loaded Modules) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/x--examine-symbols-">x (Examine Symbols) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/ln--list-nearest-symbols-">ln (List Nearest Symbols) - Windows drivers | Microsoft Learn</a></p>
+<h2 id="register-reference-and-operation-r">Register Reference and Operation (r)</h2>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Display list of registers</span>
+<span style="color:var(--astro-code-token-function)">r</span>
+
+<span style="color:var(--astro-code-token-comment)"># Display specific registers, multiple registers</span>
+<span style="color:var(--astro-code-token-function)">r</span> <span style="color:var(--astro-code-token-string)">eip</span>
+<span style="color:var(--astro-code-token-function)">r</span> <span style="color:var(--astro-code-token-string)">zf</span>
+<span style="color:var(--astro-code-token-function)">r</span> <span style="color:var(--astro-code-token-string)">eax,ebx,ecx,edx,ebp,eip</span>
+
+<span style="color:var(--astro-code-token-comment)"># Rewrite register values</span>
+<span style="color:var(--astro-code-token-function)">r</span> <span style="color:var(--astro-code-token-string)">eax=</span><span style="color:var(--astro-code-token-constant)">00000001</span>
+<span style="color:var(--astro-code-token-function)">r</span> <span style="color:var(--astro-code-token-string)">zf=</span><span style="color:var(--astro-code-token-constant)">0</span>
+
+<span style="color:var(--astro-code-token-comment)"># Display registers assigned to the second thread</span>
+<span style="color:var(--astro-code-token-comment)"># Or switch the current thread with ~1s and then output</span>
+<span style="color:var(--astro-code-token-keyword)">~</span>1 r
+
+<span style="color:var(--astro-code-token-comment)"># Display registers associated with all threads</span>
+<span style="color:var(--astro-code-token-keyword)">~*</span> r eax
+
+<span style="color:var(--astro-code-token-comment)"># Display xmm0 as unsigned 16-byte, xmm1 as double-precision floating-point</span>
+<span style="color:var(--astro-code-token-function)">r</span> <span style="color:var(--astro-code-token-string)">xmm0:16ub,</span> <span style="color:var(--astro-code-token-string)">xmm1:d</span>
+
+<span style="color:var(--astro-code-token-comment)"># Display pseudo registers</span>
+<span style="color:var(--astro-code-token-function)">r</span> $peb<span style="color:var(--astro-code-token-string)">,</span>$teb
+
+<span style="color:var(--astro-code-token-comment)"># Copy the value of ebx to eax</span>
+<span style="color:var(--astro-code-token-function)">r</span> <span style="color:var(--astro-code-token-string)">eax</span> <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-string)">@ebx</span>
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/r--registers-">r (Registers) - Windows drivers | Microsoft Learn</a></p>
+<h2 id="memory-reference-and-editing-dc-dps-etc">Memory Reference and Editing (dc, dps, etc..)</h2>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Output Hex and ASCII in memory range or offset</span>
+<span style="color:var(--astro-code-token-function)">dc</span> <span style="color:var(--astro-code-token-constant)">0x1000</span> <span style="color:var(--astro-code-token-constant)">0x1200</span>
+
+<span style="color:var(--astro-code-token-comment)"># L indicates object count</span>
+<span style="color:var(--astro-code-token-comment)"># dc @addr L1 is 1 DWORD, dq @addr L1 is 1 QWORD</span>
+<span style="color:var(--astro-code-token-function)">dc</span> <span style="color:var(--astro-code-token-string)">@eip</span> <span style="color:var(--astro-code-token-string)">L1</span>
+<span style="color:var(--astro-code-token-function)">dc</span> <span style="color:var(--astro-code-token-constant)">0x1000</span> <span style="color:var(--astro-code-token-string)">L20</span>
+
+<span style="color:var(--astro-code-token-comment)"># Can also reference addresses or registers holding addresses</span>
+<span style="color:var(--astro-code-token-function)">dc</span> <span style="color:var(--astro-code-token-constant)">0x1000</span>
+<span style="color:var(--astro-code-token-function)">dc</span> <span style="color:var(--astro-code-token-string)">eax</span>
+
+<span style="color:var(--astro-code-token-comment)"># dps, dqs display values in pointer size and symbols if resolvable</span>
+<span style="color:var(--astro-code-token-function)">dps</span> <span style="color:var(--astro-code-token-string)">rsp</span>
+<span style="color:var(--astro-code-token-function)">dqs</span> <span style="color:var(--astro-code-token-string)">rsp</span>
+
+<span style="color:var(--astro-code-token-comment)"># Display memory in 32bit(ddp), 64bit(dqp)</span>
+<span style="color:var(--astro-code-token-function)">ddp</span> <span style="color:var(--astro-code-token-constant)">0x1000</span>
+<span style="color:var(--astro-code-token-function)">dqp</span> <span style="color:var(--astro-code-token-constant)">0x1000</span>
+
+<span style="color:var(--astro-code-token-comment)"># Display as ASCII string</span>
+<span style="color:var(--astro-code-token-function)">da</span> <span style="color:var(--astro-code-token-constant)">0x1000</span>
+
+<span style="color:var(--astro-code-token-comment)"># Display as UNICODE string</span>
+<span style="color:var(--astro-code-token-function)">du</span> <span style="color:var(--astro-code-token-string)">rsp+0x40</span>
+
+<span style="color:var(--astro-code-token-comment)"># Rewrite byte values</span>
+<span style="color:var(--astro-code-token-function)">eb</span> <span style="color:var(--astro-code-token-constant)">0x1000</span> 
+
+<span style="color:var(--astro-code-token-comment)"># Rewrite ASCII string</span>
+<span style="color:var(--astro-code-token-function)">ea</span> <span style="color:var(--astro-code-token-constant)">0x1000</span> <span style="color:var(--astro-code-token-string-expression)">"change ascii"</span>
+
+<span style="color:var(--astro-code-token-comment)"># Using pseudo registers, $p holds the result of the most recent d* command</span>
+<span style="color:var(--astro-code-token-function)">dd</span> <span style="color:var(--astro-code-token-string)">r11</span> <span style="color:var(--astro-code-token-string)">L1</span> ; <span style="color:var(--astro-code-token-function)">?</span> $p
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/d--da--db--dc--dd--dd--df--dp--dq--du--dw--dw--dyb--dyd--display-memor">d, da, db, dc, dd, dD, df, dp, dq, du, dw (Display Memory) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/dda--ddp--ddu--dpa--dpp--dpu--dqa--dqp--dqu--display-referenced-memory">dda, ddp, ddu, dpa, dpp, dpu, dqa, dqp, dqu (Display Referenced Memory) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/dds--dps--dqs--display-words-and-symbols-">dds, dps, dqs (Display Words and Symbols) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/e--ea--eb--ed--ed--ef--ep--eq--eu--ew--eza--ezu--enter-values-">e, ea, eb, ed, eD, ef, ep, eq, eu, ew, eza (Enter Values) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/pseudo-register-syntax">Pseudo Register Syntax - Windows drivers | Microsoft Learn</a></p>
+<h2 id="searching-in-memory-s">Searching in Memory (s)</h2>
+<p>Basic memory search can be achieved with the following commands.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Search for DWORD value H in the range from RSP address to 1000000 bytes</span>
+<span style="color:var(--astro-code-token-function)">s</span> <span style="color:var(--astro-code-token-string)">-d</span> <span style="color:var(--astro-code-token-string)">@rsp</span> <span style="color:var(--astro-code-token-string)">L1000000</span> <span style="color:var(--astro-code-token-string-expression)">'H'</span>
+
+<span style="color:var(--astro-code-token-comment)"># Search for ASCII string Hello in the range from RSP address to 10000000 bytes</span>
+<span style="color:var(--astro-code-token-function)">s</span> <span style="color:var(--astro-code-token-string)">-a</span> <span style="color:var(--astro-code-token-string)">@rsp</span> <span style="color:var(--astro-code-token-string)">L10000000</span> <span style="color:var(--astro-code-token-string-expression)">"Hello"</span>  
+
+<span style="color:var(--astro-code-token-comment)"># Search for ASCII string Hello in a wide range from 0 to 0x7fffffff</span>
+<span style="color:var(--astro-code-token-comment)"># L? specification is mandatory when searching ranges larger than 256 MB</span>
+<span style="color:var(--astro-code-token-function)">s</span> <span style="color:var(--astro-code-token-string)">-a</span> <span style="color:var(--astro-code-token-constant)">0</span> <span style="color:var(--astro-code-token-string)">L?7fffffff</span> <span style="color:var(--astro-code-token-string-expression)">"Hello"</span>
+
+<span style="color:var(--astro-code-token-comment)"># Unicode strings can also be searched similarly</span>
+<span style="color:var(--astro-code-token-function)">s</span> <span style="color:var(--astro-code-token-string)">-u</span> <span style="color:var(--astro-code-token-string)">@rsp</span> <span style="color:var(--astro-code-token-string)">L1000000</span> <span style="color:var(--astro-code-token-string-expression)">'Hello'</span>
+<span style="color:var(--astro-code-token-function)">s</span> <span style="color:var(--astro-code-token-string)">-u</span> <span style="color:var(--astro-code-token-constant)">0</span> <span style="color:var(--astro-code-token-string)">L?7fffffff</span> <span style="color:var(--astro-code-token-string-expression)">"Hello"</span>
+</code></pre>
+<p>The following shows the difference between searching for ASCII strings and Unicode strings.</p>
+<p><img src="/media/2023-03-31-windbg-basics-001/image-20230401234723850.png" alt="image-20230401234723850"></p>
+<p>You can also specify specific byte patterns to search for memory information.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Search for "ASCII strings longer than 4 characters" in the range from RSP address to 400 bytes</span>
+<span style="color:var(--astro-code-token-function)">s</span> <span style="color:var(--astro-code-token-string)">-[l4]sa</span> <span style="color:var(--astro-code-token-string)">@rsp</span> <span style="color:var(--astro-code-token-string)">L400</span>
+
+<span style="color:var(--astro-code-token-comment)"># Search for "ASCII strings longer than 4 characters" from "writable addresses" in the range from RSP address to 400 bytes</span>
+<span style="color:var(--astro-code-token-function)">s</span> <span style="color:var(--astro-code-token-string)">-[wl4]sa</span> <span style="color:var(--astro-code-token-string)">@rsp</span> <span style="color:var(--astro-code-token-string)">L400</span>
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/s--search-memory-">s (Search Memory) - Windows drivers | Microsoft Learn</a></p>
+<h2 id="saving-memory-data-as-a-file">Saving Memory Data as a File</h2>
+<p>Using the <code>.writemem</code> command, you can save data in a specific address range in memory to a file during debugging.</p>
+<p>For example, you can export keys expanded in memory during program execution or decrypted execution code to a file.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Save 0x100 bytes of memory data from address 0xb3f668 to C:\Temp\output.bin</span>
+<span style="color:var(--astro-code-token-function)">.writemem</span> <span style="color:var(--astro-code-token-string)">C:</span>\T<span style="color:var(--astro-code-token-string)">emp</span>\o<span style="color:var(--astro-code-token-string)">utput.bin</span> <span style="color:var(--astro-code-token-constant)">0xb3f668</span> <span style="color:var(--astro-code-token-string)">L0x100</span>
+
+<span style="color:var(--astro-code-token-comment)"># Save 0x1ce00 bytes of memory data from binary offset 3000 to C:\Temp\output.exe</span>
+<span style="color:var(--astro-code-token-function)">.writemem</span> <span style="color:var(--astro-code-token-string)">C:</span>\T<span style="color:var(--astro-code-token-string)">emp</span>\o<span style="color:var(--astro-code-token-string)">utput.exe</span> <span style="color:var(--astro-code-token-string)">binary+3000</span> <span style="color:var(--astro-code-token-string)">L0x1ce00</span>
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/-writemem--write-memory-to-file-">.writemem (Write Memory to File) - Windows drivers | Microsoft Learn</a></p>
+<h2 id="outputting-assembly-code-u-ub-etc">Outputting Assembly Code (u, ub, etc...)</h2>
+<p>You can output the same assembly code as seen in the Disassembly window with the following commands.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Output assembly code from EIP (ub outputs in reverse direction)</span>
+<span style="color:var(--astro-code-token-function)">u</span>
+<span style="color:var(--astro-code-token-function)">ub</span>
+
+<span style="color:var(--astro-code-token-comment)"># Output 10 lines of assembly code from specified address</span>
+<span style="color:var(--astro-code-token-function)">u</span> <span style="color:var(--astro-code-token-constant)">0x1000</span> <span style="color:var(--astro-code-token-string)">L10</span>
+
+<span style="color:var(--astro-code-token-comment)"># Can also use registers containing addresses</span>
+<span style="color:var(--astro-code-token-function)">u</span> <span style="color:var(--astro-code-token-string)">eax</span> <span style="color:var(--astro-code-token-string)">L10</span>
+<span style="color:var(--astro-code-token-function)">u</span> <span style="color:var(--astro-code-token-string)">eip</span> <span style="color:var(--astro-code-token-string)">L20</span>
+
+<span style="color:var(--astro-code-token-comment)"># Output the entire code of a specific function from function address or symbol name</span>
+<span style="color:var(--astro-code-token-function)">uf</span> <span style="color:var(--astro-code-token-constant)">0x1000</span>
+<span style="color:var(--astro-code-token-function)">uf</span> <span style="color:var(--astro-code-token-string)">module!function</span>
+
+<span style="color:var(--astro-code-token-comment)"># Extract only call instructions in the target routine</span>
+<span style="color:var(--astro-code-token-function)">uf</span> <span style="color:var(--astro-code-token-string)">/c</span> <span style="color:var(--astro-code-token-constant)">0x1000</span>
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/u--unassemble-">u, ub, uu (Unassemble) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/uf--unassemble-function-">uf (Unassemble Function) - Windows drivers | Microsoft Learn</a></p>
+<h2 id="outputting-variables-and-structures-dv-dt">Outputting Variables and Structures (dv, dt)</h2>
+<p>Commands to obtain variable or structure information.</p>
+<p>Especially, using <code>dt</code> to obtain kernel structure information is very common.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Output local variables in current scope (/t displays type names)</span>
+<span style="color:var(--astro-code-token-function)">dv</span>
+<span style="color:var(--astro-code-token-function)">dv</span> <span style="color:var(--astro-code-token-string)">/t</span>
+
+<span style="color:var(--astro-code-token-comment)"># Variable type names can also be resolved with dt command</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">local_val_name</span>
+
+<span style="color:var(--astro-code-token-comment)"># Resolve structures from symbol names or addresses</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">MyStruct</span>
+
+<span style="color:var(--astro-code-token-comment)"># To enumerate substructures recursively, use -r or -b</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">-r</span> <span style="color:var(--astro-code-token-string)">MyStruct</span>
+
+<span style="color:var(--astro-code-token-comment)"># You can specify the hierarchy of structures to display recursively with -r1 -r2, etc.</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">-r2</span> <span style="color:var(--astro-code-token-string)">MyStruct</span>
+
+<span style="color:var(--astro-code-token-comment)"># Can enumerate type information of kernel structures</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">nt!_*</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">nt!*PEB*</span>
+
+<span style="color:var(--astro-code-token-comment)"># To get actual values, specify the address of the structure</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">nt!_EPROCESS</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">EPROCESS</span> <span style="color:var(--astro-code-token-string)">addres</span>s<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+
+<span style="color:var(--astro-code-token-comment)"># Can extract only specific values by specifying subtype names</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">nt!_EPROCESS</span> <span style="color:var(--astro-code-token-string)">ImageFileName</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">EPROCESS</span> <span style="color:var(--astro-code-token-string)">addres</span>s<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+
+<span style="color:var(--astro-code-token-comment)"># -l option traverses linked lists to dump structure information</span>
+<span style="color:var(--astro-code-token-comment)"># -y option outputs lines that start with the specified string</span>
+<span style="color:var(--astro-code-token-comment)"># -o option hides offsets</span>
+<span style="color:var(--astro-code-token-comment)"># -i option does not indent subtypes</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">nt!_EPROCESS</span> <span style="color:var(--astro-code-token-string)">-l</span> <span style="color:var(--astro-code-token-string)">ActiveProcessLinks.Flink</span>  <span style="color:var(--astro-code-token-string)">-y</span> <span style="color:var(--astro-code-token-string)">Ima</span> <span style="color:var(--astro-code-token-string)">-yoi</span> <span style="color:var(--astro-code-token-string)">Uni</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">EPROCESS</span> <span style="color:var(--astro-code-token-string)">addres</span>s<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+
+<span style="color:var(--astro-code-token-comment)"># dt cannot get substructure information, so use -r or -b switch</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">ntdll!_EPROCESS</span> <span style="color:var(--astro-code-token-string)">-r</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">EPROCESS</span> <span style="color:var(--astro-code-token-string)">addres</span>s<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">ntdll!_EPROCESS</span> <span style="color:var(--astro-code-token-string)">-b</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">EPROCESS</span> <span style="color:var(--astro-code-token-string)">addres</span>s<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/dv--display-local-variables-">dv (Display Local Variables) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/dt--display-type-">dt (Display Type) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/sysinternals/resources/windows-internals">Inside Windows 7th Edition Upper P.44</a></p>
+<p>When the structure to be analyzed contains bidirectional lists, the dt command can recursively obtain information linked in the list. (Enumerating _EPROCESS structures during kernel debugging, etc.)</p>
+<p>Also, the dv command does not work effectively in 64-bit calling conventions or <code>Fast calling convention</code> (calling conventions that pass arguments as much as possible via registers).</p>
+<p>For example, the <code>__cdecl</code> calling convention commonly used in x86 Windows stably passes all arguments via stack, so local arguments can be referenced stably with dv command.</p>
+<p>Reference: <a href="https://www.glamenv-septzen.net/view/581#id2d585d">Calling Conventions Demystified (Japanese translation memo) - Glamenv-Septzen.net</a></p>
+<h3 id="referencing-pe-binary-information">Referencing PE Binary Information</h3>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Reference table information</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">dh</span> <span style="color:var(--astro-code-token-string)">-f</span> <span style="color:var(--astro-code-token-string)">!</span><span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">module_nam</span>e<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+
+<span style="color:var(--astro-code-token-comment)"># Enumerate import table information from identified address and size</span>
+<span style="color:var(--astro-code-token-function)">dps</span> <span style="color:var(--astro-code-token-string)">!</span><span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">module_nam</span>e<span style="color:var(--astro-code-token-keyword)">&gt;</span><span style="color:var(--astro-code-token-string)">+</span><span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">IAT</span> <span style="color:var(--astro-code-token-string)">addres</span>s<span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-string)">!</span><span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">module_nam</span>e<span style="color:var(--astro-code-token-keyword)">&gt;</span><span style="color:var(--astro-code-token-string)">+</span><span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">IAT</span> <span style="color:var(--astro-code-token-string)">addres</span>s<span style="color:var(--astro-code-token-keyword)">&gt;</span><span style="color:var(--astro-code-token-string)">+</span><span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">IAT</span> <span style="color:var(--astro-code-token-string)">siz</span>e<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+
+<span style="color:var(--astro-code-token-comment)"># Enumerate DOS header</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">/r</span> <span style="color:var(--astro-code-token-string)">_IMAGE_DOS_HEADER</span> <span style="color:var(--astro-code-token-string)">@@masm</span>(<span style="color:var(--astro-code-token-keyword)">!&lt;</span>module_name<span style="color:var(--astro-code-token-keyword)">&gt;</span>)
+
+<span style="color:var(--astro-code-token-comment)"># Enumerate NT header (FileHeader / OptionalHeader)</span>
+<span style="color:var(--astro-code-token-comment)"># e_lfanew is obtained from the PE header pointer at 0x3C of DOS header</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">/r</span> <span style="color:var(--astro-code-token-string)">_IMAGE_NT_HEADERS64</span> <span style="color:var(--astro-code-token-string)">@@masm</span>(<span style="color:var(--astro-code-token-keyword)">!&lt;</span>module_name<span style="color:var(--astro-code-token-keyword)">&gt;</span>+<span style="color:var(--astro-code-token-keyword)">&lt;</span>e_lfanew value<span style="color:var(--astro-code-token-keyword)">&gt;</span>)
+
+<span style="color:var(--astro-code-token-comment)"># Get the first SectionHeader by adding the size of NT header FileHeader to the address where SizeOfOptionalHeader value is added</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">/r</span> <span style="color:var(--astro-code-token-string)">_IMAGE_SECTION_HEADER</span> <span style="color:var(--astro-code-token-string)">@@masm</span>(<span style="color:var(--astro-code-token-keyword)">!&lt;</span>module_name<span style="color:var(--astro-code-token-keyword)">&gt;</span>+0xF8+0x018+<span style="color:var(--astro-code-token-keyword)">&lt;</span>SizeOfOptionalHeader<span style="color:var(--astro-code-token-keyword)">&gt;</span>)
+
+<span style="color:var(--astro-code-token-comment)"># By adding the size of _IMAGE_SECTION_HEADER which is 0x28, you can refer to the information of the next section (need to load structure symbols in advance)</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">/r</span> <span style="color:var(--astro-code-token-string)">_IMAGE_SECTION_HEADER</span> <span style="color:var(--astro-code-token-string)">@@masm</span>(<span style="color:var(--astro-code-token-keyword)">!&lt;</span>module_name<span style="color:var(--astro-code-token-keyword)">&gt;</span>+0xF8+0x018+<span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span>SizeOfOptionalHeader&gt;+0x28&gt;)
+</code></pre>
+<h2 id="setting-breakpoints-bp-bu-bm">Setting Breakpoints (bp, bu, bm)</h2>
+<p>Breakpoints can be set using three commands: bp, bu, bm.</p>
+<p>bp is for normal breakpoint setting, setting breakpoints at symbols or addresses specified in the command.</p>
+<p>On the other hand, for unresolved addresses or addresses that cannot be resolved with bp, use bu to set breakpoints.</p>
+<p>※ Using bu command allows setting breakpoints on system drivers loaded later during kernel debugging, for example.</p>
+<p>Furthermore, using bm command allows setting breakpoints on symbols using patterns.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Set breakpoint at offset</span>
+<span style="color:var(--astro-code-token-function)">bp</span> <span style="color:var(--astro-code-token-string)">module+0x123</span>
+<span style="color:var(--astro-code-token-function)">bu</span> <span style="color:var(--astro-code-token-string)">dllmodule!DLLMain</span>
+
+<span style="color:var(--astro-code-token-comment)"># Set breakpoints collectively on multiple modules starting with mem</span>
+<span style="color:var(--astro-code-token-function)">bm</span> <span style="color:var(--astro-code-token-string)">myprogram!mem*</span>
+</code></pre>
+<p>When setting breakpoints, you can also specify the processing when the breakpoint matches, or the number of times the relevant code is called before stopping execution.</p>
+<p>Additionally, you can finely condition the behavior at break time by defining conditional branching such as IF statements.</p>
+<p>Operators that can be used in conditional expressions include <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/masm-numbers-and-operators">MASM Numbers and Operators</a>, etc.</p>
+<p>Conditional branching is defined with .if or j commands, but this notation is now recommended to use the notation <code>bp /w "(Condition)" Address</code> as per <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/setting-a-conditional-breakpoint">Conditional breakpoints in WinDbg</a>.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Stop execution on the 7th time the processing set with breakpoint is called</span>
+<span style="color:var(--astro-code-token-function)">bp</span> <span style="color:var(--astro-code-token-string)">MyTest+0xb</span> <span style="color:var(--astro-code-token-constant)">7</span>
+
+<span style="color:var(--astro-code-token-comment)"># After matching the breakpoint, output EAX and variable MyVar, then automatically resume execution</span>
+<span style="color:var(--astro-code-token-function)">bp</span> <span style="color:var(--astro-code-token-string)">ntdll!RtlRaiseException</span> <span style="color:var(--astro-code-token-string-expression)">"r eax; dt MyVar; gc"</span>
+
+<span style="color:var(--astro-code-token-comment)"># Output arbitrary string with echo and continue processing</span>
+<span style="color:var(--astro-code-token-function)">bp</span> <span style="color:var(--astro-code-token-string)">module!myFunction</span> <span style="color:var(--astro-code-token-string-expression)">".echo myFunction executed; gc"</span>
+
+<span style="color:var(--astro-code-token-comment)"># Basic syntax of IF conditional expression</span>
+<span style="color:var(--astro-code-token-function)">bp</span> <span style="color:var(--astro-code-token-string)">module!myFunction</span> <span style="color:var(--astro-code-token-string-expression)">".if () {} .else {}"</span>
+
+<span style="color:var(--astro-code-token-comment)"># Dereference var address with poi, compare with decimal 10</span>
+<span style="color:var(--astro-code-token-comment)"># If matches, do nothing and break; if not, continue processing</span>
+<span style="color:var(--astro-code-token-function)">bp</span> <span style="color:var(--astro-code-token-string)">module!myFunction</span> <span style="color:var(--astro-code-token-string-expression)">".if ( poi(var) == 0n10 ) {} .else { gc }"</span>
+
+<span style="color:var(--astro-code-token-comment)"># The following achieves the same result</span>
+<span style="color:var(--astro-code-token-function)">bp</span> <span style="color:var(--astro-code-token-string)">module!myFunction</span> <span style="color:var(--astro-code-token-string-expression)">"j ( poi(var) == 0n10 ) ''; 'gc'"</span>
+
+<span style="color:var(--astro-code-token-comment)"># Clear all breakpoints</span>
+<span style="color:var(--astro-code-token-function)">bc</span> <span style="color:var(--astro-code-token-string)">*</span>
+
+<span style="color:var(--astro-code-token-comment)"># Set one-shot breakpoint with /1 (breaks only once)</span>
+<span style="color:var(--astro-code-token-function)">bp</span> <span style="color:var(--astro-code-token-string)">/1</span> <span style="color:var(--astro-code-token-string)">nt!IoCreateDevice</span>
+</code></pre>
+<p>Incidentally, the gc command instructs to move from conditional breakpoints, and when included in the command at break time, it specifies to proceed with the same method as the execution command (g or F10, etc.) when reaching this breakpoint.</p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/bp--bu--bm--set-breakpoint-">bp, bu, bm (Set Breakpoint) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/gc--go-from-conditional-breakpoint-">gc (Go from Conditional Breakpoint) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/j--execute-if---else-">j (Execute If - Else) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/setting-a-conditional-breakpoint">Conditional breakpoints in WinDbg and other Windows debuggers - Windows drivers | Microsoft Learn</a></p>
+<p>Conditional breakpoints can also be controlled using script files.</p>
+<p>See <a href="#using-script-files">Using Script Files</a> for details.</p>
+<h3 id="monitoring-read-and-write-access-ba">Monitoring Read and Write Access (ba)</h3>
+<p>Using the ba command, you can set breakpoints when access occurs to specific memory areas, not just execution code.</p>
+<p>The specifiable values are mainly "execute (e)", "read/write (r)", "write (w)".</p>
+<p>Additionally, limited to kernel debugging, you can configure breakpoints when I/O occurs on specific I/O ports with the "I/O (i)" option.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Break when read access occurs on 4-byte area from variable name or variable address</span>
+<span style="color:var(--astro-code-token-function)">ba</span> <span style="color:var(--astro-code-token-string)">r4</span> <span style="color:var(--astro-code-token-string)">myVar</span>
+<span style="color:var(--astro-code-token-function)">ba</span> <span style="color:var(--astro-code-token-string)">r4</span> <span style="color:var(--astro-code-token-constant)">0x1000</span>
+
+<span style="color:var(--astro-code-token-comment)"># Break when write access occurs on target</span>
+<span style="color:var(--astro-code-token-function)">ba</span> <span style="color:var(--astro-code-token-string)">w4</span> <span style="color:var(--astro-code-token-constant)">0x1000</span>
+
+<span style="color:var(--astro-code-token-comment)"># Break when I/O occurs on ports from 3f8 to 3f8+4 (kernel debugging only)</span>
+<span style="color:var(--astro-code-token-function)">ba</span> <span style="color:var(--astro-code-token-string)">i4</span> <span style="color:var(--astro-code-token-string)">3f8</span>
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/ba--break-on-access-">ba (Break on Access) - Windows drivers | Microsoft Learn</a></p>
+<h3 id="managing-breakpoint-settings-bl-bd-etc">Managing Breakpoint Settings (bl, bd, etc...)</h3>
+<p>You can confirm, enable/disable current breakpoint settings with the following commands.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Enumerate currently set breakpoints</span>
+<span style="color:var(--astro-code-token-comment)"># The breakpoint ID displayed here can be used to specify targets in other management commands</span>
+<span style="color:var(--astro-code-token-function)">bl</span>
+
+<span style="color:var(--astro-code-token-comment)"># Disable all breakpoints</span>
+<span style="color:var(--astro-code-token-function)">bd</span> <span style="color:var(--astro-code-token-string)">*</span>
+
+<span style="color:var(--astro-code-token-comment)"># Disable only breakpoint with ID 1</span>
+<span style="color:var(--astro-code-token-function)">bd</span> <span style="color:var(--astro-code-token-constant)">1</span>
+
+<span style="color:var(--astro-code-token-comment)"># Enable all breakpoints</span>
+<span style="color:var(--astro-code-token-function)">be</span> <span style="color:var(--astro-code-token-string)">*</span>
+
+<span style="color:var(--astro-code-token-comment)"># Enable only breakpoint with ID 1</span>
+<span style="color:var(--astro-code-token-function)">be</span> <span style="color:var(--astro-code-token-constant)">1</span>
+
+<span style="color:var(--astro-code-token-comment)"># List the commands used for current breakpoint settings in order from top</span>
+<span style="color:var(--astro-code-token-function)">.bpcmds</span>
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/bl--breakpoint-list-">bl (Breakpoint List) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/be--breakpoint-enable-">be (Breakpoint Enable) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/bd--breakpoint-disable-">bd (Breakpoint Disable) - Windows drivers | Microsoft Learn</a></p>
+<p>You can also update current breakpoint settings or conditions with the following commands.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Change breakpoint ID</span>
+<span style="color:var(--astro-code-token-comment)"># Can also batch change multiple IDs</span>
+<span style="color:var(--astro-code-token-function)">br</span> <span style="color:var(--astro-code-token-string)">OldID</span> <span style="color:var(--astro-code-token-string)">NewID</span>
+<span style="color:var(--astro-code-token-function)">br</span> <span style="color:var(--astro-code-token-string)">OldID</span> <span style="color:var(--astro-code-token-string)">NewID</span> <span style="color:var(--astro-code-token-string)">OldID2</span> <span style="color:var(--astro-code-token-string)">NewID2</span> <span style="color:var(--astro-code-token-string)">OldID3</span> <span style="color:var(--astro-code-token-string)">NewID3</span> 
+
+<span style="color:var(--astro-code-token-comment)"># Can modify the command part of the breakpoint</span>
+<span style="color:var(--astro-code-token-function)">bs</span> <span style="color:var(--astro-code-token-string)">ID</span> [<span style="color:var(--astro-code-token-string-expression)">"CommandString"</span>] 
+
+<span style="color:var(--astro-code-token-comment)"># Can change breakpoint condition statements</span>
+<span style="color:var(--astro-code-token-function)">bsc</span> <span style="color:var(--astro-code-token-string)">ID</span> <span style="color:var(--astro-code-token-string)">Condition</span> [<span style="color:var(--astro-code-token-string-expression)">"CommandString"</span>] 
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/br--breakpoint-renumber-">br (Breakpoint Renumber) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/bs--update-breakpoint-command-">bs (Update Breakpoint Command) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/bsc--update-conditional-breakpoint-">bsc (Update Conditional Breakpoint) - Windows drivers | Microsoft Learn</a></p>
+<h3 id="breaking-when-loading-dlls-or-kernel-drivers">Breaking When Loading DLLs or Kernel Drivers</h3>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Break when loading HEVD.sys driver</span>
+<span style="color:var(--astro-code-token-function)">sxe</span> <span style="color:var(--astro-code-token-string)">ld</span> <span style="color:var(--astro-code-token-string)">HEVD.sys</span>
+
+<span style="color:var(--astro-code-token-comment)"># Set one-shot breakpoint on nt!IoCreateDevice after load break</span>
+<span style="color:var(--astro-code-token-function)">bp</span> <span style="color:var(--astro-code-token-string)">/1</span> <span style="color:var(--astro-code-token-string)">nt!IoCreateDevice</span>
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/sx--sxd--sxe--sxi--sxn--sxr--sx---set-exceptions-">sx, sxd, sxe, sxi, sxn, sxr, sx- (Set Exceptions) - Windows drivers | Microsoft Learn</a></p>
+<h2 id="code-execution-commands">Code Execution Commands</h2>
+<p>In WinDbg, code execution can be performed in three main operations.</p>
+<ul>
+<li>Step: Execute a single instruction or code (Step Over)</li>
+<li>Trace: Execute a single instruction or source line (Step Into)</li>
+<li>Go: Resume execution of process or thread</li>
+</ul>
+<h3 id="step-over-p">Step Over (p)</h3>
+<p>Execute a single instruction or code with p command or F10 key.</p>
+<p>In WinDbg, the operation executed with p command or F10 key corresponds to Step Over, and in call instructions, it does not move to the called function, but proceeds to the next line of the call instruction.</p>
+<p>By default, registers and flags are output when Step Over, but you can disable the output of registers and flags by adding r like pr, or by executing <code>.prompt_allow -reg</code> command. (Execute <code>.prompt_allow +reg</code> to restore)</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Perform step over operation</span>
+<span style="color:var(--astro-code-token-function)">p</span> (or <span style="color:var(--astro-code-token-string)">F10</span>)
+
+<span style="color:var(--astro-code-token-comment)"># Execute 5 lines of step over</span>
+<span style="color:var(--astro-code-token-function)">p</span> <span style="color:var(--astro-code-token-constant)">5</span>
+
+<span style="color:var(--astro-code-token-comment)"># Execute WinDbg command after step over</span>
+<span style="color:var(--astro-code-token-function)">p</span> <span style="color:var(--astro-code-token-string-expression)">"k;r eax"</span>
+
+<span style="color:var(--astro-code-token-comment)"># Repeat Step Over until reaching specified address</span>
+<span style="color:var(--astro-code-token-function)">pa</span> <span style="color:var(--astro-code-token-string)">StopAddress</span>
+
+<span style="color:var(--astro-code-token-comment)"># Step Over until next call instruction line</span>
+<span style="color:var(--astro-code-token-function)">pc</span>
+
+<span style="color:var(--astro-code-token-comment)"># pc can also execute count</span>
+<span style="color:var(--astro-code-token-function)">pc</span> <span style="color:var(--astro-code-token-constant)">3</span>
+
+<span style="color:var(--astro-code-token-comment)"># Step Over until next ret instruction line</span>
+<span style="color:var(--astro-code-token-function)">pt</span>
+
+<span style="color:var(--astro-code-token-comment)"># Step Over until next call or ret instruction line</span>
+<span style="color:var(--astro-code-token-function)">pct</span>
+
+<span style="color:var(--astro-code-token-comment)"># Step Over until next branching instruction</span>
+<span style="color:var(--astro-code-token-function)">ph</span>
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/p--step-">p (Step) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/pa--step-to-address-">pa (Step to Address) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/pc--step-to-next-call-">pc (Step to Next Call) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/pt--step-to-next-return-">pt (Step to Next Return) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/pct--step-to-next-call-or-return-">pct (Step to Next Call or Return) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/ph--step-to-next-branching-instruction-">ph (Step to Next Branching Instruction) - Windows drivers | Microsoft Learn</a></p>
+<h3 id="step-into-t">Step Into (t)</h3>
+<p>Planned to be added later.</p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/t--trace-">t (Trace) - Windows drivers | Microsoft Learn</a></p>
+<h3 id="go-g">go (g)</h3>
+<p>Planned to be added later.</p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/g--go-">g (Go) - Windows drivers | Microsoft Learn</a></p>
+<h2 id="saving-command-output-to-a-file">Saving Command Output to a File</h2>
+<p>Using the <code>.logopen</code> command, you can save WinDbg command execution and its output to any file.</p>
+<p>By default, the output text is ASCII, but you can specify Unicode text with the <code>/u</code> option.</p>
+<p>This is especially useful when outputting a large amount of information at once, such as with the process command.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Record command output in any log file (ASCII text)</span>
+<span style="color:var(--astro-code-token-function)">.logopen</span> <span style="color:var(--astro-code-token-string)">C:</span>\U<span style="color:var(--astro-code-token-string)">sers</span>\P<span style="color:var(--astro-code-token-string)">ublic</span>\w<span style="color:var(--astro-code-token-string)">indbg.log</span>
+
+<span style="color:var(--astro-code-token-comment)"># Record command output in any log file with the process ID and current date/time added (/t)</span>
+<span style="color:var(--astro-code-token-function)">.logopen</span> <span style="color:var(--astro-code-token-string)">/t</span> <span style="color:var(--astro-code-token-string)">C:</span>\U<span style="color:var(--astro-code-token-string)">sers</span>\P<span style="color:var(--astro-code-token-string)">ublic</span>\w<span style="color:var(--astro-code-token-string)">indbg.log</span>
+
+<span style="color:var(--astro-code-token-comment)"># Automatically determine the file name from process or file information and save it</span>
+<span style="color:var(--astro-code-token-function)">.logopen</span> <span style="color:var(--astro-code-token-string)">/d</span>
+
+<span style="color:var(--astro-code-token-comment)"># Append to an existing log file</span>
+<span style="color:var(--astro-code-token-function)">.logappend</span> <span style="color:var(--astro-code-token-string)">C:</span>\U<span style="color:var(--astro-code-token-string)">sers</span>\P<span style="color:var(--astro-code-token-string)">ublic</span>\w<span style="color:var(--astro-code-token-string)">indbg.log</span>
+
+<span style="color:var(--astro-code-token-comment)"># Close the file and stop recording</span>
+<span style="color:var(--astro-code-token-function)">.logclose</span>
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/keeping-a-log-file-in-windbg">Keeping a Log File in WinDbg - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-logopen--open-log-file-">.logopen (Open Log File) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-logappend--append-log-file-">.logappend (Append Log File) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-logclose--close-log-file-">.logclose (Close Log File) - Windows drivers | Microsoft Learn</a></p>
+<h3 id="saving-output-to-a-file-using-command-line-options">Saving Output to a File Using Command Line Options</h3>
+<p>By starting WinDbg with the <code>-logo FilePath</code> option, you can record all output from the command window to the specified file.</p>
+<p>This can also be used when specifying the path to WinDbg in an application's Debugger flag.</p>
+<p>You can also specify the <code>-logo</code> option when launching WinDbg by editing a shortcut.</p>
+<p>For example, if you set the following command line in a shortcut, the output will always be saved to <code>C:\Users\Public\debug.log</code>.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">C:\Program</span> <span style="color:var(--astro-code-token-string)">Files</span> (x86)\Windows Kits\10\Debuggers\x64\windbg.exe -logo  C:\Users\Public\debug.log
+</code></pre>
+<p>Note that when using the <code>-logo</code> option as above, the file is overwritten each time WinDbg starts.</p>
+<h2 id="extensions">Extensions</h2>
+<p>Loaded extensions can be checked with <code>.chain</code>.</p>
+<p>The default extensions are of the following types, and each is loaded as a DLL.</p>
+<ul>
+<li>ext</li>
+<li>wow64exts</li>
+<li>dbghelp</li>
+<li>exts</li>
+<li>uext</li>
+<li>ntsdexts</li>
+</ul>
+<h3 id="help-extension-help">!help: Extension Help</h3>
+<p>The <code>!help</code> extension outputs the command list for the ext extension by default.</p>
+<p>However, help commands also exist in several other extensions, and you can access each extension's command list with notation such as <code>!ext.help</code> or <code>!wow64exts.help</code>.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Output help for the ext extension</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">ext.help</span>
+
+<span style="color:var(--astro-code-token-function)">analyze</span> [-v][level]        - Analyzes current exception or bugcheck (<span style="color:var(--astro-code-token-function)">levels</span> <span style="color:var(--astro-code-token-string)">are</span> <span style="color:var(--astro-code-token-string)">0..9</span>)
+<span style="color:var(--astro-code-token-function)">owner</span> [symbol!module]      - Displays the Owner <span style="color:var(--astro-code-token-keyword)">for</span> current exception or bugcheck
+<span style="color:var(--astro-code-token-function)">comment</span>                    <span style="color:var(--astro-code-token-string)">-</span> <span style="color:var(--astro-code-token-string)">Displays</span> <span style="color:var(--astro-code-token-string)">the</span> <span style="color:var(--astro-code-token-string)">Dump</span><span style="color:var(--astro-code-token-string-expression)">'s Comment(s)</span>
+
+<span style="color:var(--astro-code-token-string-expression)">error [errorcode]          - Displays Win32 or NTSTATUS error string</span>
+<span style="color:var(--astro-code-token-string-expression)">gle [-all]                 - Displays the Last Error &amp; Last Status of the current thread</span>
+
+<span style="color:var(--astro-code-token-string-expression)">address [address]          - Displays the address space layout</span>
+<span style="color:var(--astro-code-token-string-expression)">        [-UsageType]       - Displays the address space regions of the given type</span>
+
+<span style="color:var(--astro-code-token-string-expression)">cpuid [processor]          - Displays the CPU information for a specific or all CPUs</span>
+
+<span style="color:var(--astro-code-token-string-expression)">exchain                    - Displays exception chain for the current thread</span>
+
+<span style="color:var(--astro-code-token-string-expression)">for_each_process &lt;cmd&gt;     - Executes command for each process</span>
+<span style="color:var(--astro-code-token-string-expression)">for_each_thread &lt;cmd&gt;      - Executes command for each thread</span>
+<span style="color:var(--astro-code-token-string-expression)">for_each_frame &lt;cmd&gt;       - Executes command for each frame in the current thread</span>
+<span style="color:var(--astro-code-token-string-expression)">for_each_local &lt;cmd&gt; $$&lt;n&gt; - Executes command for each local variable in the current frame,</span>
+<span style="color:var(--astro-code-token-string-expression)">                             substituting the fixed-name alias $u&lt;n&gt; for each occurrence of $$&lt;n&gt;</span>
+
+<span style="color:var(--astro-code-token-string-expression)">imggp &lt;imagebase&gt;          - Displays GP directory entry for 64-bit image</span>
+<span style="color:var(--astro-code-token-string-expression)">imgreloc &lt;imagebase&gt;       - Relocates modules for an image</span>
+
+<span style="color:var(--astro-code-token-string-expression)">str &lt;address&gt;              - Displays ANSI_STRING or OEM_STRING</span>
+<span style="color:var(--astro-code-token-string-expression)">ustr &lt;address&gt;             - Displays UNICODE_STRING</span>
+
+<span style="color:var(--astro-code-token-string-expression)">list [-? | parameters]     - Displays lists</span>
+
+<span style="color:var(--astro-code-token-string-expression)">cppexr &lt;exraddress&gt;        - Displays a C++ EXCEPTION_RECORD</span>
+<span style="color:var(--astro-code-token-string-expression)">obja &lt;address&gt;             - Displays OBJECT_ATTRIBUTES[32|64]</span>
+<span style="color:var(--astro-code-token-string-expression)">rtlavl &lt;address&gt;           - Displays RTL_AVL_TABLE</span>
+<span style="color:var(--astro-code-token-string-expression)">std_map &lt;address&gt;          - Displays a std::map&lt;&gt;</span>
+</code></pre>
+<h3 id="analyze-obtaining-information-on-exceptions-or-bug-checks">!analyze: Obtaining Information on Exceptions or Bug Checks</h3>
+<p><code>!analyze</code> is a command included in the ext extension and is very useful when analyzing crash dumps and similar data.</p>
+<p>It also includes information such as the output of the <code>.ecxr</code> command, which displays the register context associated with the exception that occurred. (<code>.exr -1</code> displays information about the most recent exception that occurred in the system.)</p>
+<p>For system dumps, you can also examine information about the cause of the system crash with the <code>.bugcheck</code> command.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Run the main analysis</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">analyze</span> <span style="color:var(--astro-code-token-string)">-v</span>
+
+<span style="color:var(--astro-code-token-comment)"># Global flags</span>
+<span style="color:var(--astro-code-token-function)">NTGLOBALFLAG</span>
+
+<span style="color:var(--astro-code-token-comment)"># Information related to the process or application is recorded</span>
+<span style="color:var(--astro-code-token-function)">PROCESS_BAM_CURRENT_THROTTLED</span>
+<span style="color:var(--astro-code-token-function)">PROCESS_BAM_PREVIOUS_THROTTLED</span>
+<span style="color:var(--astro-code-token-function)">APPLICATION_VERIFIER_FLAGS</span>
+
+<span style="color:var(--astro-code-token-comment)"># EXCEPTION_RECORD contains information about the exception and the process that crashed</span>
+<span style="color:var(--astro-code-token-function)">EXCEPTION_RECORD:</span>  (.exr <span style="color:var(--astro-code-token-string)">-1</span>)
+<span style="color:var(--astro-code-token-function)">ExceptionAddress:</span> <span style="color:var(--astro-code-token-string)">00007ffce5c60910</span> (ntdll!LdrpDoDebuggerBreak+0x0000000000000030)
+<span style="color:var(--astro-code-token-function)">ExceptionCode:</span> <span style="color:var(--astro-code-token-constant)">80000003</span> (Break <span style="color:var(--astro-code-token-string)">instruction</span> <span style="color:var(--astro-code-token-string)">exception</span>)
+<span style="color:var(--astro-code-token-function)">ExceptionFlags:</span> <span style="color:var(--astro-code-token-constant)">00000000</span>
+
+<span style="color:var(--astro-code-token-comment)"># The call stack at the time of the exception is recorded</span>
+<span style="color:var(--astro-code-token-comment)"># The same content can also be output with the command ~0s ; .cxr ; kb</span>
+<span style="color:var(--astro-code-token-function)">STACK_TEXT</span>
+
+<span style="color:var(--astro-code-token-comment)"># Display the problem category</span>
+<span style="color:var(--astro-code-token-function)">FAILURE_BUCKET_ID</span>
+</code></pre>
+<p>Reference: <a href="https://degiuli.github.io/WinDBG/WinDBG.html">WinDBG !analyze extension command</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-analyze">analyze (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="/magical-windbg-vol1-04#analyze-%E6%8B%A1%E5%BC%B5%E6%A9%9F%E8%83%BD%E3%81%A7%E3%82%AF%E3%83%A9%E3%83%83%E3%82%B7%E3%83%A5%E3%83%80%E3%83%B3%E3%83%97%E3%82%92%E5%88%86%E6%9E%90%E3%81%99%E3%82%8B">Magical WinDbg VOL.1 (Chapter 4: Analyzing Application Crash Dumps) - Analyzing crash dumps with the !analyze extension</a></p>
+<p>Reference: <a href="/magical-windbg-vol1-05#analyze-%E6%8B%A1%E5%BC%B5%E6%A9%9F%E8%83%BD%E3%81%A7%E3%82%AF%E3%83%A9%E3%83%83%E3%82%B7%E3%83%A5%E3%83%80%E3%83%B3%E3%83%97%E3%82%92%E5%88%86%E6%9E%90%E3%81%99%E3%82%8B">Magical WinDbg VOL.1 (Chapter 5: Analyzing Full Memory Dumps After a System Crash) - Analyzing crash dumps with the !analyze extension</a></p>
+<h3 id="address-referencing-information-on-memory-or-processes">!address: Referencing Information on Memory or Processes</h3>
+<p><code>!address</code> is also a command included in the ext extension and displays information about the memory region or process for the specified address.</p>
+<p>For example, by issuing the <code>!address</code> command for the return value address of the <code>malloc</code> function, you can obtain information about the target memory region.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Output information for each memory block</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">address</span>
+
+<span style="color:var(--astro-code-token-comment)"># Output information for the specified address</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">address</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">Addres</span>s<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+
+<span style="color:var(--astro-code-token-comment)"># Output memory statistics in user-mode debugging</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">address</span> <span style="color:var(--astro-code-token-string)">-summary</span>
+</code></pre>
+<p>As shown in the parameter table in the Docs below, you can obtain various information such as the purpose of the target memory region, its state, and its protection.</p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-address">address (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<h3 id="handle-referencing-system-or-process-handle-information">!handle: Referencing System or Process Handle Information</h3>
+<p><code>!handle</code> is also a command included in the ext extension and can obtain information about system or process handles.</p>
+<p>When used in user-mode debugging, it can display a list of handle information and statistics for that process.</p>
+<p>The information you can obtain with <code>!handle</code> without options is very similar to the handle view in Process Explorer.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Obtain handle information</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">handle</span>
+
+<span style="color:var(--astro-code-token-comment)"># Dump detailed information for all handles</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">handle</span> <span style="color:var(--astro-code-token-constant)">0</span> <span style="color:var(--astro-code-token-constant)">0xf</span>
+
+<span style="color:var(--astro-code-token-comment)"># Obtain detailed information for the handle whose handle ID is 430</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">handle</span> <span style="color:var(--astro-code-token-constant)">430</span> <span style="color:var(--astro-code-token-constant)">0xf</span>
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-handle">handle (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<h3 id="obtaining-thread-environment-block-teb-information">Obtaining Thread Environment Block (TEB) Information</h3>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Dump TEB information</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">teb</span>
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-teb">teb (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<h3 id="obtaining-process-environment-block-peb-information">Obtaining Process Environment Block (PEB) Information</h3>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Dump PEB information</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">peb</span>
+</code></pre>
+<h3 id="extracting-pe-files-using-dumpext-extension">Extracting PE Files Using !dumpext Extension</h3>
+<p>By using the open-source <code>!dumpext</code> extension, you can easily dump PE header information or extract PE binaries from dump files.</p>
+<p>Beforehand, build the extension by following the steps in the GitHub repository below.</p>
+<p>Reference: <a href="https://github.com/pstolarz/dumpext">pstolarz/dumpext: WinDbg debugger extension library providing various tools to analyse, dump and fix (restore) Microsoft Portable Executable files for both 32 (PE) and 64-bit (PE+) platforms.</a></p>
+<p>After that, you can export a PE binary from a dump file as follows.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Download the built binary in advance from https://kashiwaba-yuki.com/file/dumpext.dll.</span>
+<span style="color:var(--astro-code-token-function)">.load</span> <span style="color:var(--astro-code-token-string)">C:</span>\U<span style="color:var(--astro-code-token-string)">sers</span>\U<span style="color:var(--astro-code-token-string)">ser</span>\D<span style="color:var(--astro-code-token-string)">ownloads</span>\d<span style="color:var(--astro-code-token-string)">umpext.dll</span>
+
+<span style="color:var(--astro-code-token-comment)"># Export the PE binary from a process dump as dump.out to "C:\Program Files (x86)\Windows Kits\10\Debuggers\x64"</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">dumpext.dump_pe</span> <span style="color:var(--astro-code-token-string)">!</span><span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">module_nam</span>e<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-peb">peb (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<h3 id="using-mex">Using MEX</h3>
+<p>Reference: <a href="/magical-windbg-vol1-50">Magical WinDbg VOL.1 (Appendix A: WinDbg Tips)</a></p>
+<h2 id="config-commands">Config Commands</h2>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Check symbol settings</span>
+<span style="color:var(--astro-code-token-function)">.sympath</span>
+
+<span style="color:var(--astro-code-token-comment)"># Set the symbol cache and source</span>
+<span style="color:var(--astro-code-token-function)">.sympath</span> <span style="color:var(--astro-code-token-string)">cache*C:</span>\s<span style="color:var(--astro-code-token-string)">ymbols</span>;<span style="color:var(--astro-code-token-function)">srv*https://msdl.microsoft.com/download/symbols</span>
+<span style="color:var(--astro-code-token-function)">.reload</span>
+
+<span style="color:var(--astro-code-token-comment)"># Output or suppress detailed information when loading symbols</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">sym</span> <span style="color:var(--astro-code-token-string)">noisy</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">sym</span> <span style="color:var(--astro-code-token-string)">quiet</span>
+
+<span style="color:var(--astro-code-token-comment)"># Force-load mismatched symbols (not recommended)</span>
+<span style="color:var(--astro-code-token-function)">.reload</span> <span style="color:var(--astro-code-token-string)">/f</span> <span style="color:var(--astro-code-token-string)">/i</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">modulenam</span>e<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+
+<span style="color:var(--astro-code-token-comment)"># Output the list of loaded extensions</span>
+<span style="color:var(--astro-code-token-function)">.chain</span>
+
+<span style="color:var(--astro-code-token-comment)"># Load an additional extension</span>
+<span style="color:var(--astro-code-token-function)">.load</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">Extension</span> <span style="color:var(--astro-code-token-string)">DLL</span> <span style="color:var(--astro-code-token-string)">pat</span>h<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+
+<span style="color:var(--astro-code-token-comment)"># Display extension details</span>
+<span style="color:var(--astro-code-token-function)">.extmatch</span> <span style="color:var(--astro-code-token-string)">/D</span> <span style="color:var(--astro-code-token-string)">/e</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">Modul</span>e<span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-string)">*</span>
+
+<span style="color:var(--astro-code-token-comment)"># Open the help window</span>
+<span style="color:var(--astro-code-token-function)">.hh</span>
+
+<span style="color:var(--astro-code-token-comment)"># Save as a dump file</span>
+<span style="color:var(--astro-code-token-comment)"># https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-dump--create-dump-file-</span>
+<span style="color:var(--astro-code-token-function)">.dump</span> [options] FileName
+</code></pre>
+<h2 id="other-commands">Other Commands</h2>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># ?&lt;Hex&gt; can convert to decimal</span>
+<span style="color:var(--astro-code-token-keyword)">?</span>ff
+<span style="color:var(--astro-code-token-keyword)">&gt;</span> Evaluate expression: 255 = 000000ff
+
+<span style="color:var(--astro-code-token-comment)"># You can also evaluate arithmetic results like this</span>
+<span style="color:var(--astro-code-token-keyword)">?</span>ffff-f
+<span style="color:var(--astro-code-token-keyword)">&gt;</span> Evaluate expression: 65520 = 0000fff0
+
+<span style="color:var(--astro-code-token-comment)"># Display the status of the current process in user-mode debugging</span>
+<span style="color:var(--astro-code-token-keyword)">|</span>
+
+<span style="color:var(--astro-code-token-comment)"># Display the systems being debugged</span>
+<span style="color:var(--astro-code-token-keyword)">||</span>
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/commands">Commands - Windows drivers | Microsoft Learn</a></p>
+<h2 id="using-script-files">Using Script Files</h2>
+<p>By using a text file that contains WinDbg commands, you can automate WinDbg command execution to some extent.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Run the script defined in the file</span>
+<span style="color:var(--astro-code-token-function)">$</span>&lt;C:\windbgcmd.txt
+
+<span style="color:var(--astro-code-token-comment)"># Run as a single command block (better if you use breakpoints)</span>
+<span style="color:var(--astro-code-token-function)">$</span>&gt;&lt;C:\windbgcmd.txt
+
+<span style="color:var(--astro-code-token-comment)"># Set command arguments (not standard input)</span>
+<span style="color:var(--astro-code-token-comment)"># Can be used with commands such as .echo argument is ${$arg1}</span>
+$$<span style="color:var(--astro-code-token-keyword)">&gt;</span>a<span style="color:var(--astro-code-token-keyword)">&lt;</span>C:\windbgcmd.txt test_text
+
+<span style="color:var(--astro-code-token-comment)"># Recursively call the eaxstep script that continues execution until eax contains 1234</span>
+<span style="color:var(--astro-code-token-comment)"># .if (@eax == 1234) { .echo 1234 } .else { t "$&lt;eaxstep" }</span>
+<span style="color:var(--astro-code-token-function)">t</span> <span style="color:var(--astro-code-token-string-expression)">"$&lt;C:\\eaxstep"</span>
+</code></pre>
+<p><img src="/media/2023-03-31-windbg-basics-001/image-20230407210644712.png" alt="image-20230407210644712"></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-----------------------a---run-script-file-">$ , $ , $$ , $$ , $$ a (Run Script File) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/executing-until-a-specified-state-is-reached">Executing Until a Specified State is Reached - Windows drivers | Microsoft Learn</a></p>
+<h3 id="conditional-branching">Conditional Branching</h3>
+<p>Within WinDbg commands or scripts, you can use conditional expressions like the following.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Using the IF token</span>
+<span style="color:var(--astro-code-token-function)">.if</span> (Condition) { <span style="color:var(--astro-code-token-function)">Commands</span> <span style="color:var(--astro-code-token-string)">}</span>
+<span style="color:var(--astro-code-token-function)">.if</span> (Condition) { <span style="color:var(--astro-code-token-function)">Commands</span> <span style="color:var(--astro-code-token-string)">}</span> <span style="color:var(--astro-code-token-string)">.else</span> <span style="color:var(--astro-code-token-string)">{</span> <span style="color:var(--astro-code-token-string)">Commands</span> <span style="color:var(--astro-code-token-string)">}</span>
+<span style="color:var(--astro-code-token-function)">.if</span> (Condition) { <span style="color:var(--astro-code-token-function)">Commands</span> <span style="color:var(--astro-code-token-string)">}</span> <span style="color:var(--astro-code-token-string)">.elsif</span> (Condition) { <span style="color:var(--astro-code-token-function)">Commands</span> <span style="color:var(--astro-code-token-string)">}</span>
+<span style="color:var(--astro-code-token-function)">.if</span> (Condition) { <span style="color:var(--astro-code-token-function)">Commands</span> <span style="color:var(--astro-code-token-string)">}</span> <span style="color:var(--astro-code-token-string)">.elsif</span> (Condition) { <span style="color:var(--astro-code-token-function)">Commands</span> <span style="color:var(--astro-code-token-string)">}</span> <span style="color:var(--astro-code-token-string)">.else</span> <span style="color:var(--astro-code-token-string)">{</span> <span style="color:var(--astro-code-token-string)">Commands</span> <span style="color:var(--astro-code-token-string)">}</span>
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-if">.if (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/control-flow-tokens">Control Flow Tokens - Windows drivers | Microsoft Learn</a></p>
+<p>At this point, <code>Condition</code> can include various operators.</p>
+<p>In WinDbg, both MASM operators and C++ operators are supported.</p>
+<p>In particular, address dereferencing with the MASM operator <code>poi</code> and string comparison with the non-numeric operator <code>$scmp("String1", "String2")</code> are used frequently.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># $scmp evaluates like C++ strcmp, so it returns 0 when the strings match</span>
+<span style="color:var(--astro-code-token-function)">.if</span> ($scmp(<span style="color:var(--astro-code-token-string-expression)">"${$ImageName}"</span>,<span style="color:var(--astro-code-token-string-expression)">"notepad.exe"</span>)) {  } .else { <span style="color:var(--astro-code-token-function)">.echo</span> <span style="color:var(--astro-code-token-string)">match</span> <span style="color:var(--astro-code-token-string)">}</span>
+
+<span style="color:var(--astro-code-token-comment)"># Reassign to pseudo-register $t1 the value pointed to by the address in $t1</span>
+<span style="color:var(--astro-code-token-function)">r</span> $t1 <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-string)">poi</span>(<span style="color:var(--astro-code-token-function)">@$t1</span>)
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/masm-numbers-and-operators">MASM Numbers and Operators - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/c---numbers-and-operators">C++ numbers and operators - Windows drivers | Microsoft Learn</a></p>
+<p>You can look for other operators that can be used in conditions at the following link as well.</p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/numerical-expression-syntax">Numerical Expression Syntax - Windows drivers | Microsoft Learn</a></p>
+<h3 id="loop-commands">Loop Commands</h3>
+<p>WinDbg's <code>.for</code> command behaves almost the same as C's <code>for</code>.</p>
+<p>Also, the <code>.foreach</code> command can split the output of a WinDbg command or the contents of a file into elements and pass them one by one to the specified command.</p>
+<p>The elements given to <code>.foreach</code> replace the placeholder currently being processed.</p>
+<p>Also, <code>.while</code> and <code>.do</code> can be used as loop commands.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># WinDbg for syntax (separated with semicolons, not commas)</span>
+<span style="color:var(--astro-code-token-function)">.for</span> (InitialCommand ; <span style="color:var(--astro-code-token-function)">Condition</span> ; <span style="color:var(--astro-code-token-function)">IncrementCommands</span>) { <span style="color:var(--astro-code-token-function)">Commands</span> <span style="color:var(--astro-code-token-string)">}</span>
+
+<span style="color:var(--astro-code-token-comment)"># foreach syntax</span>
+<span style="color:var(--astro-code-token-function)">.foreach</span> [Options] ( <span style="color:var(--astro-code-token-function)">Variable</span>  <span style="color:var(--astro-code-token-string)">{</span> <span style="color:var(--astro-code-token-string)">InCommands</span> <span style="color:var(--astro-code-token-string)">}</span> ) { <span style="color:var(--astro-code-token-function)">OutCommands</span> <span style="color:var(--astro-code-token-string)">}</span>
+<span style="color:var(--astro-code-token-function)">.foreach</span> [Options] /s ( <span style="color:var(--astro-code-token-function)">Variable</span>  <span style="color:var(--astro-code-token-string-expression)">"InString"</span> ) { <span style="color:var(--astro-code-token-function)">OutCommands</span> <span style="color:var(--astro-code-token-string)">}</span>
+<span style="color:var(--astro-code-token-function)">.foreach</span> [Options] /f ( <span style="color:var(--astro-code-token-function)">Variable</span>  <span style="color:var(--astro-code-token-string-expression)">"InFile"</span> ) { <span style="color:var(--astro-code-token-function)">OutCommands</span> <span style="color:var(--astro-code-token-string)">}</span>
+
+<span style="color:var(--astro-code-token-comment)"># If you want to keep looping</span>
+<span style="color:var(--astro-code-token-function)">.while</span> (1) { <span style="color:var(--astro-code-token-function)">Commands</span> <span style="color:var(--astro-code-token-string)">}</span>
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-for">.for (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-foreach">.foreach (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-while">.while (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-do">.do (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<p>The <code>.for</code> command can be used with syntax like the following.</p>
+<p>Loop control with <code>.continue</code> and <code>.break</code> works the same as in C.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Run a for loop using pseudo-registers</span>
+<span style="color:var(--astro-code-token-function)">.for</span> (r $t1 <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>; $t1 <span style="color:var(--astro-code-token-keyword)">&lt;</span> <span style="color:var(--astro-code-token-constant)">7</span>; <span style="color:var(--astro-code-token-function)">r</span> $t1 <span style="color:var(--astro-code-token-string)">=</span> $t1 <span style="color:var(--astro-code-token-string)">+</span> <span style="color:var(--astro-code-token-constant)">1</span>) { <span style="color:var(--astro-code-token-function)">r</span> $t1 <span style="color:var(--astro-code-token-string)">}</span>
+
+<span style="color:var(--astro-code-token-comment)"># Jump to the next loop with continue</span>
+<span style="color:var(--astro-code-token-function)">.for</span> (r $t1 <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>; $t1 <span style="color:var(--astro-code-token-keyword)">&lt;</span> <span style="color:var(--astro-code-token-constant)">7</span>; <span style="color:var(--astro-code-token-function)">r</span> $t1 <span style="color:var(--astro-code-token-string)">=</span> $t1 <span style="color:var(--astro-code-token-string)">+</span> <span style="color:var(--astro-code-token-constant)">1</span>) { <span style="color:var(--astro-code-token-function)">.if</span> ( $t1 <span style="color:var(--astro-code-token-string)">==</span> <span style="color:var(--astro-code-token-constant)">3</span> ) { <span style="color:var(--astro-code-token-function)">.echo</span> <span style="color:var(--astro-code-token-string)">skip</span> ; <span style="color:var(--astro-code-token-function)">.continue</span> <span style="color:var(--astro-code-token-string)">}</span> ; <span style="color:var(--astro-code-token-function)">r</span> $t1 <span style="color:var(--astro-code-token-string)">}</span>
+
+<span style="color:var(--astro-code-token-comment)"># Stop the loop with break</span>
+<span style="color:var(--astro-code-token-function)">.for</span> (r $t1 <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>; $t1 <span style="color:var(--astro-code-token-keyword)">&lt;</span> <span style="color:var(--astro-code-token-constant)">7</span>; <span style="color:var(--astro-code-token-function)">r</span> $t1 <span style="color:var(--astro-code-token-string)">=</span> $t1 <span style="color:var(--astro-code-token-string)">+</span> <span style="color:var(--astro-code-token-constant)">1</span>) { <span style="color:var(--astro-code-token-function)">.if</span> ( $t1 <span style="color:var(--astro-code-token-string)">==</span> <span style="color:var(--astro-code-token-constant)">3</span> ) { <span style="color:var(--astro-code-token-function)">.echo</span> <span style="color:var(--astro-code-token-string)">stop</span> ; <span style="color:var(--astro-code-token-function)">.break</span> <span style="color:var(--astro-code-token-string)">}</span> ; <span style="color:var(--astro-code-token-function)">r</span> $t1 <span style="color:var(--astro-code-token-string)">}</span>
+</code></pre>
+<p>The following is a sample that can dump all arguments at the time of each call inside a function to a file.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">.logopen</span> <span style="color:var(--astro-code-token-string)">/t</span> <span style="color:var(--astro-code-token-string)">C:</span>\U<span style="color:var(--astro-code-token-string)">sers</span>\P<span style="color:var(--astro-code-token-string)">ublic</span>\w<span style="color:var(--astro-code-token-string)">indbg.log</span>
+<span style="color:var(--astro-code-token-function)">.while</span> (1) { <span style="color:var(--astro-code-token-function)">pc</span>;<span style="color:var(--astro-code-token-function)">.echo</span> <span style="color:var(--astro-code-token-string)">rcd</span>;<span style="color:var(--astro-code-token-function)">dc</span> <span style="color:var(--astro-code-token-string)">@rcx</span> <span style="color:var(--astro-code-token-string)">L10</span>;<span style="color:var(--astro-code-token-function)">.echo</span> <span style="color:var(--astro-code-token-string)">rdx</span>; <span style="color:var(--astro-code-token-function)">dc</span> <span style="color:var(--astro-code-token-string)">@rdx</span> <span style="color:var(--astro-code-token-string)">L10</span>;<span style="color:var(--astro-code-token-function)">.echo</span> <span style="color:var(--astro-code-token-string)">r8</span>; <span style="color:var(--astro-code-token-function)">dc</span> <span style="color:var(--astro-code-token-string)">@r8</span> <span style="color:var(--astro-code-token-string)">L10</span>;<span style="color:var(--astro-code-token-function)">.echo</span> <span style="color:var(--astro-code-token-string)">r9</span>; <span style="color:var(--astro-code-token-function)">dc</span> <span style="color:var(--astro-code-token-string)">@r9</span> <span style="color:var(--astro-code-token-string)">L10</span>;<span style="color:var(--astro-code-token-function)">.echo</span> <span style="color:var(--astro-code-token-string)">stack</span>; <span style="color:var(--astro-code-token-function)">dc</span> <span style="color:var(--astro-code-token-string)">@rsp</span> <span style="color:var(--astro-code-token-string)">L10</span>;<span style="color:var(--astro-code-token-function)">.echo</span> <span style="color:var(--astro-code-token-string)">rip</span>; <span style="color:var(--astro-code-token-function)">u</span> <span style="color:var(--astro-code-token-string)">rip</span> <span style="color:var(--astro-code-token-string)">L1</span> <span style="color:var(--astro-code-token-string)">}</span>
+</code></pre>
+<h3 id="creating-blocks">Creating Blocks</h3>
+<p>The <code>.block</code> command adds a new block inside the code.</p>
+<p>This is often used, for example, when you want to use the Alias described later like a variable.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">Commands</span> ; <span style="color:var(--astro-code-token-function)">.block</span> <span style="color:var(--astro-code-token-string)">{</span> <span style="color:var(--astro-code-token-string)">Commands</span> <span style="color:var(--astro-code-token-string)">}</span> ; <span style="color:var(--astro-code-token-function)">Commands</span>
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-block">.block (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<h3 id="creating-and-deleting-aliases">Creating and Deleting Aliases</h3>
+<p>The <code>as</code> and <code>aS</code> commands define aliases.</p>
+<p>In WinDbg, you can use aliases like variables, just as you do pseudo-registers.</p>
+<p>However, defined aliases do not work in the current block, so after defining an alias you need to create a new block with the <code>.block</code> command.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Define a string or number</span>
+<span style="color:var(--astro-code-token-function)">as</span> <span style="color:var(--astro-code-token-string)">Name</span> <span style="color:var(--astro-code-token-constant)">10</span>
+<span style="color:var(--astro-code-token-function)">aS</span> <span style="color:var(--astro-code-token-string)">Name</span> <span style="color:var(--astro-code-token-string-expression)">"Test Value"</span> ; <span style="color:var(--astro-code-token-function)">.block</span> <span style="color:var(--astro-code-token-string)">{</span> <span style="color:var(--astro-code-token-string)">.echo</span> <span style="color:var(--astro-code-token-string)">Name</span> <span style="color:var(--astro-code-token-string)">}</span>
+
+<span style="color:var(--astro-code-token-comment)"># Define an ASCII string from Address up to the null terminator</span>
+<span style="color:var(--astro-code-token-function)">as</span> <span style="color:var(--astro-code-token-string)">/ma</span> <span style="color:var(--astro-code-token-string)">Name</span> <span style="color:var(--astro-code-token-string)">Address</span>
+
+<span style="color:var(--astro-code-token-comment)"># Define a Unicode string from Address up to the null terminator</span>
+<span style="color:var(--astro-code-token-function)">as</span> <span style="color:var(--astro-code-token-string)">/mu</span> <span style="color:var(--astro-code-token-string)">Name</span> <span style="color:var(--astro-code-token-string)">Address</span>
+
+<span style="color:var(--astro-code-token-comment)"># Define a 64-bit value from Address</span>
+<span style="color:var(--astro-code-token-function)">as</span> <span style="color:var(--astro-code-token-string)">/x</span> <span style="color:var(--astro-code-token-string)">Name</span> <span style="color:var(--astro-code-token-string)">Expression</span>
+
+<span style="color:var(--astro-code-token-comment)"># Define a value equivalent to the contents of a file</span>
+<span style="color:var(--astro-code-token-function)">aS</span> <span style="color:var(--astro-code-token-string)">/f</span> <span style="color:var(--astro-code-token-string)">Name</span> <span style="color:var(--astro-code-token-string)">File</span>
+
+<span style="color:var(--astro-code-token-comment)"># Define a value from command output</span>
+<span style="color:var(--astro-code-token-function)">as</span> <span style="color:var(--astro-code-token-string)">/c</span> <span style="color:var(--astro-code-token-string)">Name</span> <span style="color:var(--astro-code-token-string)">CommandString</span>
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/as--as--set-alias-">as, aS (Set Alias) - Windows drivers | Microsoft Learn</a></p>
+<h3 id="using-pseudo-registers">Using Pseudo Registers</h3>
+<p>WinDbg supports pseudo-registers for holding values, and you can refer to values through the default pseudo-registers or define your own pseudo-registers.</p>
+<p>Pseudo-registers start with a <code>$</code> mark. When using MASM syntax, you can add <code>@</code>.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Output the value of a pseudo-register</span>
+<span style="color:var(--astro-code-token-keyword)">?</span> $ip
+<span style="color:var(--astro-code-token-keyword)">?</span> @$ip
+<span style="color:var(--astro-code-token-function)">r</span> $ip
+<span style="color:var(--astro-code-token-function)">r</span> <span style="color:var(--astro-code-token-string)">@</span>$ip
+
+<span style="color:var(--astro-code-token-comment)"># Define an arbitrary pseudo-register</span>
+<span style="color:var(--astro-code-token-function)">r</span> $t0 <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-constant)">7</span>
+
+<span style="color:var(--astro-code-token-comment)"># Use a pseudo-register to dereference a pointer at an arbitrary address with poi</span>
+<span style="color:var(--astro-code-token-function)">r</span> $t0 <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-string)">nt!PsActiveProcessHead</span>;<span style="color:var(--astro-code-token-function)">r</span> $t1 <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-string)">poi</span>(<span style="color:var(--astro-code-token-function)">@$t0</span>);<span style="color:var(--astro-code-token-function)">r</span> $t1
+
+<span style="color:var(--astro-code-token-comment)"># Perform arithmetic using pseudo-registers</span>
+<span style="color:var(--astro-code-token-keyword)">??</span> @$t0+10
+
+<span style="color:var(--astro-code-token-comment)"># Define a pseudo-register with a type using the r command</span>
+<span style="color:var(--astro-code-token-function)">r?</span> $t15 <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-string)">*</span> (UNICODE_STRING*) 0x12ffbc
+
+<span style="color:var(--astro-code-token-comment)"># Stop execution only when the current thread calls ntopenfile</span>
+<span style="color:var(--astro-code-token-function)">bp</span> <span style="color:var(--astro-code-token-string)">/t</span> <span style="color:var(--astro-code-token-string)">@</span>$thread <span style="color:var(--astro-code-token-string)">nt!ntopenfile</span>
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/pseudo-register-syntax">Pseudo-Register Syntax - Windows drivers | Microsoft Learn</a></p>
+<p>The pseudo-registers set by default are summarized in <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/pseudo-register-syntax#automatic-pseudo-registers">Pseudo-Registers</a>, but several are listed below.</p>
+<ul>
+<li><code>$ea</code>: effective address of the last instruction</li>
+<li><code>$ip</code>: instruction pointer register</li>
+<li><code>$scopeip</code>: instruction pointer for the current local context</li>
+<li><code>$exentry</code>: address of the entry point of the executable file for the current process</li>
+<li><code>$thread</code>: address of the current thread (the ETHREAD block in kernel debugging, or the TEB address in user mode)</li>
+<li><code>$peb</code>: address of the PEB for the current process</li>
+<li><code>$teb</code>: address of the TEB for the current process</li>
+<li><code>$tpid</code>: get the PID of the current process</li>
+</ul>
+<h3 id="sample-enumerating-processes-and-obtaining-file-names">Sample: Enumerating Processes and Obtaining File Names</h3>
+<ul>
+<li>A script that enumerates processes during kernel debugging and obtains the address of <code>notepad.exe</code>.</li>
+</ul>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash">$$  Get process list LIST_ENTRY in $t0.
+<span style="color:var(--astro-code-token-function)">r</span> $t0 <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-string)">nt!PsActiveProcessHead</span>
+
+$$  Iterate over all processes in list.
+<span style="color:var(--astro-code-token-function)">.for</span> (r $t1 <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-string)">poi</span>(<span style="color:var(--astro-code-token-function)">@$t0</span>);
+      (<span style="color:var(--astro-code-token-function)">@$t1</span> <span style="color:var(--astro-code-token-string)">!=</span> <span style="color:var(--astro-code-token-constant)">0</span>) <span style="color:var(--astro-code-token-punctuation)">&amp;</span> (<span style="color:var(--astro-code-token-function)">@$t1</span> <span style="color:var(--astro-code-token-string)">!=</span> <span style="color:var(--astro-code-token-string)">@</span>$t0);
+      <span style="color:var(--astro-code-token-function)">r</span> $t1 <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-string)">poi</span>(<span style="color:var(--astro-code-token-function)">@$t1</span>))
+{
+    <span style="color:var(--astro-code-token-function)">r?</span> $t2 <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-comment)">#CONTAINING_RECORD(@$t1, nt!_EPROCESS, ActiveProcessLinks);</span>
+    <span style="color:var(--astro-code-token-function)">as</span> <span style="color:var(--astro-code-token-string)">/x</span> <span style="color:var(--astro-code-token-string)">Procc</span> <span style="color:var(--astro-code-token-string)">@</span>$t2
+
+    $$  <span style="color:var(--astro-code-token-string)">Get</span> <span style="color:var(--astro-code-token-string)">image</span> <span style="color:var(--astro-code-token-string)">name</span> <span style="color:var(--astro-code-token-string)">into</span> $ImageName<span style="color:var(--astro-code-token-string)">.</span>
+    <span style="color:var(--astro-code-token-function)">as</span> <span style="color:var(--astro-code-token-string)">/ma</span> $ImageName <span style="color:var(--astro-code-token-string)">@@c++</span>(<span style="color:var(--astro-code-token-punctuation)">&amp;</span><span style="color:var(--astro-code-token-function)">@$t2-</span>&gt;<span style="color:var(--astro-code-token-string)">ImageFileName[0]</span>)
+
+    <span style="color:var(--astro-code-token-function)">.block</span>
+    {
+<span style="color:var(--astro-code-token-function)">.if</span> ($scmp(<span style="color:var(--astro-code-token-string-expression)">"notepad.exe"</span>,<span style="color:var(--astro-code-token-string-expression)">"${$ImageName}"</span>)) { } .else {<span style="color:var(--astro-code-token-function)">.echo</span> ${$ImageName} <span style="color:var(--astro-code-token-string)">at</span> ${Procc}<span style="color:var(--astro-code-token-string)">}</span>
+    }
+
+    <span style="color:var(--astro-code-token-function)">ad</span> $ImageName
+    <span style="color:var(--astro-code-token-function)">ad</span> <span style="color:var(--astro-code-token-string)">Procc</span>
+}
+</code></pre>
+<h3 id="sample-one-liner-to-rewrite-zf-while-continuing-loop-processing">Sample: One-liner to Rewrite ZF While Continuing Loop Processing</h3>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">g</span> ;<span style="color:var(--astro-code-token-function)">p</span> ;<span style="color:var(--astro-code-token-function)">.if</span> (@zf <span style="color:var(--astro-code-token-string)">==</span> <span style="color:var(--astro-code-token-constant)">1</span>) { <span style="color:var(--astro-code-token-function)">.printf</span> <span style="color:var(--astro-code-token-string-expression)">"Solver: R8 is %d\n"</span><span style="color:var(--astro-code-token-string)">,</span> <span style="color:var(--astro-code-token-string)">@r8</span> ; $$&lt; <span style="color:var(--astro-code-token-string)">C:</span>\C<span style="color:var(--astro-code-token-string)">TF</span>\s<span style="color:var(--astro-code-token-string)">cript.txt</span> <span style="color:var(--astro-code-token-string)">}</span> <span style="color:var(--astro-code-token-string)">.else</span> <span style="color:var(--astro-code-token-string)">{</span> <span style="color:var(--astro-code-token-string)">.echo</span> <span style="color:var(--astro-code-token-string-expression)">"Fail."</span> ; <span style="color:var(--astro-code-token-function)">.kill</span> <span style="color:var(--astro-code-token-string)">}</span>
+</code></pre>
+<p>Reference: <a href="/magical-windbg-vol2-04#%E7%B7%8F%E5%BD%93%E3%81%9F%E3%82%8A%E6%94%BB%E6%92%83%E3%81%A7%E6%AD%A3%E3%81%97%E3%81%84-flag-%E3%82%92%E7%89%B9%E5%AE%9A%E3%81%99%E3%82%8B">Magical WinDbg VOL.2 (Chapter 4: Dynamically Analyzing DoPClient) - Identify the correct Flag by brute-force attack</a></p>
+<h2 id="javascript-based-debugging-scripts">JavaScript-based Debugging Scripts</h2>
+<p>Reference: <a href="/magical-windbg-vol2-04#javascript-%E3%83%99%E3%83%BC%E3%82%B9%E3%81%AE%E3%83%87%E3%83%90%E3%83%83%E3%82%B0%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%E3%82%92%E4%BD%BF%E7%94%A8%E3%81%99%E3%82%8B">Magical WinDbg VOL.2 (Chapter 4: Dynamically Analyzing DoPClient) - Using JavaScript-based debugging scripts</a></p>
+<p>Reference: <a href="/magical-windbg-vol2-06#javascript-%E3%83%99%E3%83%BC%E3%82%B9%E3%81%AE%E3%83%87%E3%83%90%E3%83%83%E3%82%AC%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%E3%81%A7%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E5%90%8D%E3%82%92%E7%89%B9%E5%AE%9A%E3%81%99%E3%82%8B">Magical WinDbg VOL.2 (Chapter 6: Dynamically Analyzing DoPDriver) - Identifying the image file name with a JavaScript-based debugger script</a></p>
+<h2 id="user-mode-process-analysis">User Mode Process Analysis</h2>
+<h3 id="user-mode-threads">User Mode Threads</h3>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># In user-mode debugging or process dump analysis, dump the call stacks of all threads</span>
+<span style="color:var(--astro-code-token-keyword)">~*</span>k
+
+<span style="color:var(--astro-code-token-comment)"># Set thread number 3 as the current context</span>
+<span style="color:var(--astro-code-token-keyword)">~</span>3s
+
+<span style="color:var(--astro-code-token-comment)"># Dump TEB information</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">teb</span>
+
+<span style="color:var(--astro-code-token-comment)"># Output the structure using the TEB address identified by !teb</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">ntdll!_TEB</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">TEB</span> <span style="color:var(--astro-code-token-string)">addres</span>s<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+</code></pre>
+<h3 id="user-mode-processes">User Mode Processes</h3>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Dump PEB information</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">peb</span>
+
+<span style="color:var(--astro-code-token-comment)"># Output the structure using the PEB address identified by !peb</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">ntdll!_PEB</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">PEB</span> <span style="color:var(--astro-code-token-string)">addres</span>s<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+</code></pre>
+<h3 id="displaying-stack-backtrace-and-frames">Displaying Stack Backtrace and Frames</h3>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Display the stack backtrace (the leading number is the frame number)</span>
+<span style="color:var(--astro-code-token-comment)"># Display it together with the frame number (n), frame pointer (v), and memory size used by the frame (f)</span>
+<span style="color:var(--astro-code-token-function)">kvnf</span>
+
+<span style="color:var(--astro-code-token-comment)"># Display the stack backtrace of all threads</span>
+<span style="color:var(--astro-code-token-keyword)">~*</span>kvnf
+
+<span style="color:var(--astro-code-token-comment)"># Display only the stack backtrace of a specific thread</span>
+<span style="color:var(--astro-code-token-keyword)">~</span>1kvnf
+
+<span style="color:var(--astro-code-token-comment)"># Display the call stacks of all threads in the current process</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">uniqstack</span>
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/k--kb--kc--kd--kp--kp--kv--display-stack-backtrace-">k, kb, kc, kd, kp, kP, kv (Display Stack Backtrace) - Windows drivers | Microsoft Learn</a></p>
+<p>By running commands such as <code>kvn</code>, you can obtain <code>ChildEBP</code> (saved EBP), <code>RetAddr</code>, and <code>Args to Child</code> from the stack trace, but these values basically come from information on the stack.</p>
+<p>Because of that, note that they do not contain valid values in the 64-bit binary calling convention.</p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/cpp/build/x64-calling-convention?view=msvc-170">x64 calling convention | Microsoft Learn</a></p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Display local variables for the specified frame number</span>
+<span style="color:var(--astro-code-token-comment)"># /t displays variable types, and /V displays relative addresses of local variables</span>
+<span style="color:var(--astro-code-token-function)">.frame</span> <span style="color:var(--astro-code-token-constant)">01</span>;<span style="color:var(--astro-code-token-function)">dv</span>
+<span style="color:var(--astro-code-token-function)">.frame</span> <span style="color:var(--astro-code-token-constant)">01</span>;<span style="color:var(--astro-code-token-function)">dv</span> <span style="color:var(--astro-code-token-string)">/t</span> <span style="color:var(--astro-code-token-string)">/V</span>
+
+<span style="color:var(--astro-code-token-comment)"># Display register information for the specified frame number</span>
+<span style="color:var(--astro-code-token-function)">.frame</span> <span style="color:var(--astro-code-token-string)">/r</span> <span style="color:var(--astro-code-token-constant)">9</span>
+
+<span style="color:var(--astro-code-token-comment)"># Specify a frame number and set that frame as the current context</span>
+<span style="color:var(--astro-code-token-function)">.frame</span> <span style="color:var(--astro-code-token-string)">/c</span> <span style="color:var(--astro-code-token-constant)">9</span>
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/dv--display-local-variables-">dv (Display Local Variables) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-frame--set-local-context-">.frame (Set Local Context) - Windows drivers | Microsoft Learn</a></p>
+<h3 id="investigating-user-mode-heaps">Investigating User Mode Heaps</h3>
+<p>Reference: <a href="https://kashiwaba-yuki.com/magical-windbg-vol1-06#%E3%83%97%E3%83%AD%E3%82%BB%E3%82%B9%E3%83%80%E3%83%B3%E3%83%97%E3%81%8B%E3%82%89-heap-%E9%A0%98%E5%9F%9F%E3%82%92%E8%AA%BF%E6%9F%BB%E3%81%99%E3%82%8B">Magical WinDbg VOL.1 (Chapter 6: Investigating a User-mode Application Memory Leak from a Process Dump) - Investigating the Heap area from a process dump</a></p>
+<h2 id="kernel-mode-dump-analysis">Kernel Mode Dump Analysis</h2>
+<h3 id="setting-up-full-memory-dump-acquisition">Setting Up Full Memory Dump Acquisition</h3>
+<p>This is summarized in the following article.</p>
+<p>Reference: <a href="/windows-windbg-005-kernel-dump">How to manually capture a kernel memory dump on Windows and analyze it with WinDbg</a></p>
+<h3 id="enumerating-kernel-structure-information">Enumerating Kernel Structure Information</h3>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Enumerate information about NT kernel structures</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">nt!_*</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">nt!_*interrupt*</span>
+
+<span style="color:var(--astro-code-token-comment)"># Dump information about a kernel structure</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">nt!_KINTERRUPT</span>
+</code></pre>
+<h3 id="enumerating-process-information">Enumerating Process Information</h3>
+<p>When performing kernel debugging or analyzing a full dump, you can dump process information with the following commands.</p>
+<p><code>.process</code> is a very useful command that can change the debugger context.</p>
+<p>Normally, kernel debugging does not display most information from user-mode address spaces, but by switching the context to a specific user-mode process with <code>.process</code>, you can analyze that user-mode process during kernel debugging.</p>
+<p>Note: I do not know how to return to the original state where kernel information is displayed after changing the context, so I reconnect the kernel debugger each time.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Enumerate all processes in the system</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">process</span> <span style="color:var(--astro-code-token-constant)">0</span> <span style="color:var(--astro-code-token-constant)">0</span>
+
+<span style="color:var(--astro-code-token-comment)"># Get full detailed information for a specific process</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">process</span> <span style="color:var(--astro-code-token-constant)">0</span> <span style="color:var(--astro-code-token-constant)">7</span> <span style="color:var(--astro-code-token-string)">notepad.exe</span>
+
+<span style="color:var(--astro-code-token-comment)"># Get information about the EPROCESS structure for the specified process</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">nt_EPROCESS</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">address</span> <span style="color:var(--astro-code-token-string)">of</span> <span style="color:var(--astro-code-token-string)">the</span> <span style="color:var(--astro-code-token-string)">EPROCESS</span> <span style="color:var(--astro-code-token-string)">block</span> <span style="color:var(--astro-code-token-string)">identified</span> <span style="color:var(--astro-code-token-string)">by</span> <span style="color:var(--astro-code-token-string)">!proces</span>s<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+
+<span style="color:var(--astro-code-token-comment)"># Change the debugger context to the specified process (so that commands like !peb become available)</span>
+<span style="color:var(--astro-code-token-function)">.process</span> <span style="color:var(--astro-code-token-string)">/r</span> <span style="color:var(--astro-code-token-string)">/P</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">address</span> <span style="color:var(--astro-code-token-string)">of</span> <span style="color:var(--astro-code-token-string)">the</span> <span style="color:var(--astro-code-token-string)">EPROCESS</span> <span style="color:var(--astro-code-token-string)">block</span> <span style="color:var(--astro-code-token-string)">identified</span> <span style="color:var(--astro-code-token-string)">by</span> <span style="color:var(--astro-code-token-string)">!proces</span>s<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+
+<span style="color:var(--astro-code-token-comment)"># Traverse all processes (you can also issue commands to all processes)</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">for_each_process</span>
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-process">!process (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-process--set-process-context-">.process (Set Process Context) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-for-each-process">for_each_process - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/changing-contexts">Changing Contexts - Windows drivers | Microsoft Learn</a></p>
+<p>You can also enumerate process information directly from <code>nt!_EPROCESS</code>.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Get the pointer address to ActiveProcessLinks of the System process</span>
+<span style="color:var(--astro-code-token-function)">r</span> $t0 <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-string)">nt!PsActiveProcessHead</span>;<span style="color:var(--astro-code-token-function)">r</span> $t1 <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-string)">poi</span>(<span style="color:var(--astro-code-token-function)">@$t0</span>);<span style="color:var(--astro-code-token-function)">r</span> $t1
+
+<span style="color:var(--astro-code-token-comment)"># Check the offset of ActiveProcessLinks.Flink</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">nt!_EPROCESS</span> <span style="color:var(--astro-code-token-string)">ActiveProcessLinks</span>
+<span style="color:var(--astro-code-token-keyword)">&gt;</span> +0x448 ActiveProcessLinks
+
+<span style="color:var(--astro-code-token-comment)"># Dump _EPROCESS (output equivalent to .process 0 0)</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">nt!_EPROCESS</span> <span style="color:var(--astro-code-token-string)">-l</span> <span style="color:var(--astro-code-token-string)">ActiveProcessLinks.Flink</span> <span style="color:var(--astro-code-token-string)">-y</span> <span style="color:var(--astro-code-token-string)">Ima</span> <span style="color:var(--astro-code-token-string)">-yoi</span> <span style="color:var(--astro-code-token-string)">Uni</span> $t1<span style="color:var(--astro-code-token-string)">-0x448</span>
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/debugger-command-program-examples">Debugger command program examples - Windows drivers | Microsoft Learn</a></p>
+<h3 id="enumerating-thread-information">Enumerating Thread Information</h3>
+<p>Even in kernel debugging, you can reference the TEB with the <code>!teb</code> command in the same way as in user mode.</p>
+<p>In that case, specify the target TEB address as follows.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Reference TEB information</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">teb</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">TEB</span> <span style="color:var(--astro-code-token-string)">addres</span>s<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+</code></pre>
+<h3 id="enumerating-process-handle-information">Enumerating Process Handle Information</h3>
+<p>The <code>!handle</code> command is used a little differently between user-mode debugging and kernel debugging.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">handle</span> <span style="color:var(--astro-code-token-string)">notepad.exe</span>
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-handle">handle (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<h3 id="outputting-physical-and-virtual-memory-information">Outputting Physical and Virtual Memory Information</h3>
+<p>With the <code>!memusage</code> command, you can obtain usage statistics for physical memory, and with the <code>!vm</code> command, usage statistics for virtual memory.</p>
+<p>The output of <code>!memusage</code> is especially large, so I think it is better to enable output logging in advance.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Output physical memory usage statistics</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">memusage</span>
+
+<span style="color:var(--astro-code-token-comment)"># Output virtual memory usage statistics</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">vm</span>
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-memusage">memusage (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-vm">vm (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<p>Also, the <code>!address</code> command can be used in kernel debugging.</p>
+<p>However, when debugging the kernel, the amount of output information is slightly smaller.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Identify the memory region used by a specific process</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">address</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">address</span> <span style="color:var(--astro-code-token-string)">of</span> <span style="color:var(--astro-code-token-string)">the</span> <span style="color:var(--astro-code-token-string)">EPROCESS</span> <span style="color:var(--astro-code-token-string)">block</span> <span style="color:var(--astro-code-token-string)">identified</span> <span style="color:var(--astro-code-token-string)">by</span> <span style="color:var(--astro-code-token-string)">!proces</span>s<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-address">address (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<h3 id="aligning-context-in-kernel-memory-dump">Aligning Context in Kernel Memory Dump</h3>
+<p>After identifying the context record from the output of <code>!analyze -v</code>, use the <code>.cxr</code> command.</p>
+<p>You can align the register context with the context record by using it as follows.</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">.cxr <span style="color:var(--astro-code-token-keyword)">&lt;</span>Address<span style="color:var(--astro-code-token-keyword)">&gt;</span> ; kb
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/-cxr--display-context-record-">.cxr (Display Context Record) - Windows drivers | Microsoft Learn</a></p>
+<h3 id="investigating-session-id-and-processes">Investigating Session ID and Processes</h3>
+<p>By examining the session ID, you can determine which session a process belongs to.</p>
+<p>You can also dump structure information by using the <code>_MM_SESSION_SPACE</code> address obtained with <code>!sprocess</code>.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Get a list of active sessions</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">session</span>
+
+<span style="color:var(--astro-code-token-comment)"># Set session ID 1 as the current active session</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">session</span> <span style="color:var(--astro-code-token-string)">-s</span> <span style="color:var(--astro-code-token-constant)">1</span>
+
+<span style="color:var(--astro-code-token-comment)"># Enumerate processes in the current session</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">sprocess</span>
+
+<span style="color:var(--astro-code-token-comment)"># View detailed information for the session</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">nt!_MM_SESSION_SPACE</span> <span style="color:var(--astro-code-token-string)">ffffd080ba83d000</span>
+
+<span style="color:var(--astro-code-token-comment)"># You can also output memory usage for each session region</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">vm</span> <span style="color:var(--astro-code-token-constant)">4</span>
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-session">session (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/sysinternals/resources/windows-internals">Inside Windows, 7th Edition, Part 1, p.389</a></p>
+<p>Reference: <a href="https://www.nirsoft.net/kernel_struct/vista/MM_SESSION_SPACE.html">struct MM_SESSION_SPACE</a></p>
+<h3 id="exploring-system-registry-information">Exploring System Registry Information</h3>
+<p>Reference: <a href="https://kashiwaba-yuki.com/magical-windbg-vol1-07#%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0%E3%81%AE%E3%83%AC%E3%82%B8%E3%82%B9%E3%83%88%E3%83%AA%E6%83%85%E5%A0%B1%E3%82%92%E6%8E%A2%E7%B4%A2%E3%81%99%E3%82%8B">Magical WinDbg VOL.1 (Chapter 7: Investigating a User-mode Memory Leak from a Full Memory Dump) - Exploring system registry information</a></p>
+<h3 id="reading-cpu-statistics-by-referencing-kpcr-and-kprcb">Reading CPU Statistics by Referencing KPCR and KPRCB</h3>
+<p>The Kernel Processor Control Region (KPCR) and Kernel Processor Control Block (KPRCB) contain information about processor-specific data, state, and statistics.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Output KPRCB information for the specified processor</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">prcb</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">CPU</span> <span style="color:var(--astro-code-token-string)">numbe</span>r<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+
+<span style="color:var(--astro-code-token-comment)"># Dump KPCR information</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">nt!_KPCR</span> <span style="color:var(--astro-code-token-string)">@</span>$pcr
+</code></pre>
+<h3 id="investigating-pool">Investigating Pool</h3>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Investigate a pool tag name</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">poolused</span> <span style="color:var(--astro-code-token-constant)">0</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">tag</span> <span style="color:var(--astro-code-token-string)">nam</span>e<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+
+<span style="color:var(--astro-code-token-comment)"># Investigate pool</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">pool</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">address</span> <span style="color:var(--astro-code-token-string)">of</span> <span style="color:var(--astro-code-token-string)">pool</span> <span style="color:var(--astro-code-token-string)">regio</span>n<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+
+<span style="color:var(--astro-code-token-comment)"># Find the pool address from a pool tag (very slow, so use PoolHitTag in live debugging)</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">poolfind</span> <span style="color:var(--astro-code-token-string)">-tag</span> <span style="color:var(--astro-code-token-string-expression)">"&lt;tag name&gt;"</span>
+</code></pre>
+<p>Reference: <a href="/magical-windbg-vol2-06#%E3%83%9A%E3%83%BC%E3%82%B8%E3%83%97%E3%83%BC%E3%83%AB%E3%81%AE%E6%83%85%E5%A0%B1%E3%82%92%E7%A2%BA%E8%AA%8D%E3%81%99%E3%82%8B">Magical WinDbg VOL.2 (Chapter 6: Dynamically Analyzing DoPDriver) - Checking page pool information</a></p>
+<p>Reference: <a href="https://kashiwaba-yuki.com/magical-windbg-vol2-06#%E3%83%97%E3%83%BC%E3%83%AB%E3%82%BF%E3%82%B0%E3%81%8B%E3%82%89%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%96%E3%83%AD%E3%83%83%E3%82%AF%E3%81%AE%E3%82%A2%E3%83%89%E3%83%AC%E3%82%B9%E3%82%92%E7%89%B9%E5%AE%9A%E3%81%99%E3%82%8B">Magical WinDbg VOL.2 (Chapter 6: Dynamically Analyzing DoPDriver) - Identifying the address of a memory block from a pool tag</a></p>
+<h2 id="analyzing-the-net-runtime-using-the-sos-debugger-extension">Analyzing the .NET Runtime Using the SOS Debugger Extension</h2>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/dotnet/core/diagnostics/sos-debugging-extension">SOS debugging extension for .NET - .NET | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/dotnet/framework/tools/sos-dll-sos-debugging-extension">SOS.dll (SOS Debugging Extension) - .NET Framework | Microsoft Learn</a></p>
+<h3 id="displaying-stack-traces-for-managed-code">Displaying Stack Traces for Managed Code</h3>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Display a managed code stack trace</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">clrstack</span>
+
+<span style="color:var(--astro-code-token-comment)"># Switch to a specific thread context and display a managed code stack trace</span>
+<span style="color:var(--astro-code-token-keyword)">~</span>9s ; <span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">clrstack</span>
+
+<span style="color:var(--astro-code-token-comment)"># Display the managed stacks of all threads</span>
+<span style="color:var(--astro-code-token-keyword)">~*</span>e <span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">clrstack</span>
+
+<span style="color:var(--astro-code-token-comment)"># Display a managed code stack trace together with parameter and local variable information</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">clrstack</span> <span style="color:var(--astro-code-token-string)">-p</span> <span style="color:var(--astro-code-token-string)">-l</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">clrstack</span> <span style="color:var(--astro-code-token-string)">-a</span>
+</code></pre>
+<h3 id="examining-objects-on-the-managed-stack">Examining Objects on the Managed Stack</h3>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># DumpStackObjects: display all managed objects found within the current stack range</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">dso</span>
+
+<span style="color:var(--astro-code-token-comment)"># DumpObj: display information about the object at the specified address</span>
+<span style="color:var(--astro-code-token-keyword)">!</span>do <span style="color:var(--astro-code-token-keyword)">&lt;</span>object address<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+</code></pre>
+<h3 id="displaying-managed-threads-in-the-process">Displaying Managed Threads in the Process</h3>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Display all managed threads in the process</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">threads</span>
+</code></pre>
+<ul>
+<li>With <code>!threads</code>, you can check information such as the Lock Count of managed threads and the thread's Apt (Apartment) information.</li>
+</ul>
+<p><img src="/media/2023-03-31-windbg-basics-001/image-20260515185001457.png" alt="image-20260515185001457"></p>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/windows/win32/com/processes--threads--and-apartments">Processes, Threads, and Apartments - Win32 apps | Microsoft Learn</a></p>
+<h2 id="remote-debugging">Remote Debugging</h2>
+<h3 id="debugging-a-process-in-a-virtual-machine-from-the-client-side-windbg">Debugging a Process in a Virtual Machine from the Client-side WinDbg</h3>
+<p>As a way to debug a process in a remote machine from the client-side WinDbg, you can either remotely attach to WinDbg started on the remote machine or use <code>dbgsrv.exe</code>.</p>
+<p>I mainly want to manage symbol resources and similar items on the client side rather than on the virtual machine side, so I use <code>dbgsrv.exe</code> instead of WinDbg.</p>
+<ol>
+<li>Run the following command on the host (remote machine) side.</li>
+</ol>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Host side</span>
+<span style="color:var(--astro-code-token-function)">dbgsrv.exe</span> <span style="color:var(--astro-code-token-string)">-t</span> <span style="color:var(--astro-code-token-string)">tcp:port=</span><span style="color:var(--astro-code-token-constant)">1234</span>
+</code></pre>
+<ol start="2">
+<li>Run the following command on the client side to start WinDbg and begin debugging.</li>
+</ol>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Client side (after WinDbg starts, you can attach to a process and so on)</span>
+<span style="color:var(--astro-code-token-function)">WinDbgX.exe</span> <span style="color:var(--astro-code-token-string)">-premote</span> <span style="color:var(--astro-code-token-string)">tcp:port=1234,server=</span><span style="color:var(--astro-code-token-constant)">192.168.50.8</span>
+
+<span style="color:var(--astro-code-token-comment)"># Start the notepad.exe process in the virtual machine and debug it</span>
+<span style="color:var(--astro-code-token-function)">WinDbgX.exe</span> <span style="color:var(--astro-code-token-string)">-premote</span> <span style="color:var(--astro-code-token-string)">tcp:port=1234,server=</span><span style="color:var(--astro-code-token-constant)">192.168.50.8</span> <span style="color:var(--astro-code-token-string)">C:</span>\W<span style="color:var(--astro-code-token-string)">indows</span>\S<span style="color:var(--astro-code-token-string)">ystem32</span>\n<span style="color:var(--astro-code-token-string)">otepad.exe</span>
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/remote-debugging-using-windbg">Remote Debugging Using WinDbg - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/process-servers--user-mode-">Process Servers (User Mode) - Windows drivers | Microsoft Learn</a></p>
+<h2 id="live-debugging">Live Debugging</h2>
+<h3 id="connecting-kernel-debugger-hyper-v-virtualbox">Connecting Kernel Debugger (Hyper-V, VirtualBox)</h3>
+<p>This is summarized in the following article.</p>
+<p>Reference: <a href="/windows-windbg-004-kernel-debug">First steps for kernel debugging a Windows 10 environment with WinDbg</a></p>
+<h3 id="setting-debugger-operations-for-exceptions-or-specific-events">Setting Debugger Operations for Exceptions or Specific Events</h3>
+<p>Planned to be added later.</p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/sx--sxd--sxe--sxi--sxn--sxr--sx---set-exceptions-">sx, sxd, sxe, sxi, sxn, sxr, sx- (Set exceptions) - Windows drivers | Microsoft Learn</a></p>
+<h2 id="filter-driver-investigation">Filter Driver Investigation</h2>
+<h3 id="commands-of-fltkd-extension">Commands of fltkd Extension</h3>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Enumerate filter driver information (the fltmc command is also useful)</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">fltkd.filters</span> <span style="color:var(--astro-code-token-constant)">1</span>
+
+<span style="color:var(--astro-code-token-comment)"># Get detailed information for a specific filter by specifying that filter's FLT_FILTER address</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">fltkd.filter</span> <span style="color:var(--astro-code-token-string)">ffffac8ce4df1010</span>
+
+<span style="color:var(--astro-code-token-comment)"># Use the DeviceObject address identified here to display detailed information</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">nt!_DRIVER_OBJECT</span> <span style="color:var(--astro-code-token-string)">ffffac8ce357c850</span>
+<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+<span style="color:var(--astro-code-token-function)">+0x000</span> <span style="color:var(--astro-code-token-string)">Type</span>             <span style="color:var(--astro-code-token-string)">:</span> <span style="color:var(--astro-code-token-string)">0n4</span>
+<span style="color:var(--astro-code-token-function)">+0x030</span> <span style="color:var(--astro-code-token-string)">DriverExtension</span>  <span style="color:var(--astro-code-token-string)">:</span> <span style="color:var(--astro-code-token-constant)">0xffffac8c</span><span style="color:var(--astro-code-token-string-expression)">`</span><span style="color:var(--astro-code-token-function)">e357c9a0</span><span style="color:var(--astro-code-token-string-expression)"> </span><span style="color:var(--astro-code-token-string)">_DRIVER_EXTENSION</span>
+<span style="color:var(--astro-code-token-function)">+0x070</span><span style="color:var(--astro-code-token-string-expression)"> </span><span style="color:var(--astro-code-token-string)">MajorFunction</span><span style="color:var(--astro-code-token-string-expression)">    </span><span style="color:var(--astro-code-token-string)">:</span><span style="color:var(--astro-code-token-string-expression)"> [28] 0xfffff800`</span><span style="color:var(--astro-code-token-function)">65e72000</span>     <span style="color:var(--astro-code-token-string)">long</span>  <span style="color:var(--astro-code-token-string)">+fffff80065e72000</span>
+
+<span style="color:var(--astro-code-token-comment)"># Next, identify the offset to MajorFunction in DeviceObject and display information for MajorFunction</span>
+<span style="color:var(--astro-code-token-comment)"># You can also get similar information by clicking the MajorFunction link</span>
+<span style="color:var(--astro-code-token-function)">dps</span> <span style="color:var(--astro-code-token-string)">ffffac8ce357c850</span> <span style="color:var(--astro-code-token-string)">+</span> <span style="color:var(--astro-code-token-constant)">0x70</span> <span style="color:var(--astro-code-token-string)">L0n28</span>
+
+<span style="color:var(--astro-code-token-comment)"># You can also investigate the structure from the DRIVER_EXTENSION address</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">nt!_DRIVER_EXTENSION</span> <span style="color:var(--astro-code-token-string)">ffffac8ce357c850+0x30</span>
+</code></pre>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/ifs/development-and-testing-tools#fltkd-debugger-extension">Tools for minifilter development and testing - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="http://fsfilters.blogspot.com/2011/12/debugging-minifilters-finding-callbacks.html">Of Filesystems And Other Demons: Debugging Minifilters: Finding the Callbacks</a></p>
+<h2 id="knowledge-required-for-analysis">Knowledge Required for Analysis</h2>
+<h3 id="understanding-32-bit-and-64-bit-calling-conventions">Understanding 32-bit and 64-bit Calling Conventions</h3>
+<p>Planned as a separate article.</p>
+<h3 id="ntglobalflag">NTGLOBALFLAG</h3>
+<p><code>NTGLOBALFLAG</code> exists in the PEB, and its default value is 0, but a value is set during debugging.</p>
+<p>For 32-bit processes it is at offset <code>0x68</code>, and for 64-bit processes it is at offset <code>0xBC</code>.</p>
+<p>Because of this, a program may access the PEB structure address through <code>ZwQueryInformationProcess</code> or similar APIs and use it for anti-debugging purposes.</p>
+<p>Reference: <a href="https://ctf-wiki.mahaloz.re/reverse/windows/anti-debug/ntglobalflag/">NtGlobalFlag - CTF Wiki EN</a></p>
+<p>Reference: <a href="https://osandamalith.com/2016/04/23/debugger-detection-using-ntglobalflag/">Debugger Detection Using NtGlobalFlag | 🔐Blog of Osanda</a></p>
+<h3 id="exception_record">EXCEPTION_RECORD</h3>
+<p><code>EXCEPTION_RECORD</code> contains information about exceptions and crashes.</p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-exception_record?redirectedfrom=MSDN">EXCEPTION_RECORD (winnt.h) - Win32 apps | Microsoft Learn</a></p>
+<p><code>ExceptionCode</code> contains the reason why the exception occurred.</p>
+<p>Common exception types are listed on the page above.</p>
+<h3 id="eprocess-ethread">EPROCESS, ETHREAD</h3>
+<p>The <code>EPROCESS</code> structure is undocumented, but it is known as a kernel memory structure that describes a system process and can be accessed as <code>nt!_EPROCESS</code>.</p>
+<p>This structure is linked by the doubly linked list (<code>LIST_ENTRY</code>) <code>ActiveProcessLinks</code>. When a command such as <code>cmd /c tasklist</code> is run, the list is followed and <code>EPROCESS</code> structures are traversed, so the processes are displayed as a list.</p>
+<p>For that reason, in WinDbg you can also inspect active processes by following this list with the kernel debugger.</p>
+<p>On the other hand, if malware or similar code can access kernel memory, it may rewrite the <code>ActiveProcessLinks</code> pointers so that a malicious process does not appear in the process list.</p>
+<p>Reference: <a href="https://www.nirsoft.net/kernel_struct/vista/EPROCESS.html">struct EPROCESS</a></p>
+<p>Reference: <a href="https://www.nirsoft.net/kernel_struct/vista/ETHREAD.html">struct ETHREAD</a></p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/eprocess">Windows kernel opaque structures - Windows drivers | Microsoft Learn</a></p>
+<p>Reference: <a href="https://www.ired.team/miscellaneous-reversing-forensics/windows-kernel-internals/manipulating-activeprocesslinks-to-unlink-processes-in-userland">Manipulating ActiveProcessLinks to Hide Processes in Userland - Red Team Notes</a></p>
+<h3 id="guard-page">Guard page</h3>
+<p>When a program accesses memory that was created as a Guard Page, a <code>STATUS_GUARD_PAGE_VIOLATION (0x80000001)</code> exception occurs.</p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows/win32/memory/creating-guard-pages">Creating Guard Pages - Win32 apps | Microsoft Learn</a></p>
+<h3 id="sysenter-instruction">sysenter instruction</h3>
+<p>Planned to be added.</p>
+<p>Reference: <a href="https://wiki.osdev.org/SYSENTER">SYSENTER - OSDev Wiki</a></p>
+<h2 id="common-exceptions">Common Exceptions</h2>
+<h3 id="access-violation-exception">Access Violation Exception</h3>
+<p>An Access Violation exception (error code: <code>C0000005</code>) occurs when a program tries to read from or write to protected memory, corrupted memory, or a nonexistent pointer address.</p>
+<p>For example, this exception is also triggered when accessing freed memory, such as in a use-after-free.</p>
+<p>Also, if memory in the range from <code>0x0</code> to <code>0x10000</code> (64K) is accessed, the exception is triggered by a NULL pointer dereference.</p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/shows/Inside/C0000005">Access Violation C0000005 | Microsoft Learn</a></p>
+<h2 id="environment-settings">Environment Settings</h2>
+<h3 id="changing-visual-studio-linker-settings">Changing Visual Studio Linker Settings</h3>
+<p>In the default settings of recent Visual Studio versions, the export table is not included in symbol files.</p>
+<p>Therefore, configure <code>/DEBUG:FULL</code> in the project settings as shown below.</p>
+<p><img src="/media/2023-03-31-windbg-basics-001/image-20230401113053380.png" alt="image-20230401113053380"></p>
+<h3 id="disabling-optimization-in-release-builds">Disabling Optimization in Release Builds</h3>
+<p>When building a program for WinDbg verification purposes, it may be useful to disable the optimization settings for Release builds.</p>
+<p><img src="/media/2023-03-31-windbg-basics-001/image-20230401221935008.png" alt="image-20230401221935008"></p>
+<p>Note that Debug builds have optimization disabled by default.</p>
+<h2 id="windbg-troubleshooting">WinDbg Troubleshooting</h2>
+<h3 id="when-nt-symbols-are-incorrect-please-fix-symbols-error-is-output">When "NT symbols are incorrect, please fix symbols" Error is Output</h3>
+<p>If the error <code>NT symbols are incorrect, please fix symbols</code> is displayed when you run a command such as <code>!process 0 0</code>, there may be some problem with symbol loading.</p>
+<p>In such a case, first use a command like the following example to identify what problem is occurring during symbol loading.</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-comment)"># Output detailed information when loading nt symbols</span>
+<span style="color:var(--astro-code-token-keyword)">!</span>sym noisy; .reload <span style="color:var(--astro-code-token-keyword)">/</span>f nt
+</code></pre>
+<p>Reference: <a href="https://stackoverflow.com/questions/66540126/process-0-0-nt-symbols-are-incorrect-please-fix-symbols">windows 10 - !process 0 0 - NT symbols are incorrect, please fix symbols - Stack Overflow</a></p>
+<p>In my environment, fixing an incorrect symbol path setting also resolved this problem.</p>
+<h2 id="other-tips">Other Tips</h2>
+<h3 id="which-windbgx86-and-windbgx64-should-be-used">Which WinDbg(X86) and WinDbg(X64) Should Be Used?</h3>
+<p>Basically, use WinDbg(X64) when debugging or analyzing dumps for 64-bit applications, and use WinDbg(X86) for 32-bit applications.</p>
+<p>WinDbg(X64) can analyze both 64-bit and 32-bit applications, but when WinDbg(X64) analyzes a 32-bit application, the added WOW64 layer can cause problems that make analysis more difficult, especially when analyzing dumps.</p>
+<p>In some cases, you can avoid the problem with the <code>.effmach x86</code> command, but this is not the same as using WinDbg(X86), so it is better to use WinDbg(X86) whenever possible.</p>
+<p>Reference: <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-effmach--effective-machine-">.effmach (Effective Machine) - Windows drivers | Microsoft Learn</a></p>
+<h3 id="using-dark-theme-in-windbgclassic">Using Dark Theme in WinDbg(Classic)</h3>
+<p>You can get the theme I usually use from the following link.</p>
+<p>Reference: <a href="https://github.com/kash1064/WinDbg-Classic-Dark">kash1064/WinDbg-Classic-Dark: The Dark theme of WinDbg Classic</a></p>
+<p>In appearance, it looks like the following. I customized it to keep the colors as simple as possible, reduce the number of color types, and aim for a color scheme close to the dark theme of VSCode, which I am used to.</p>
+<p><img src="/media/2023-03-31-windbg-basics-001/main-windows.jpg" alt="img"></p>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>Comments</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>Sign in with GitHub to comment.</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="windbg-basics-001-en" data-strict="1" data-lang="en" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="About the author" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>I used to work in reverse engineering. Now I’m exploring local LLMs. I’m a fan of WinDbg and antivirus software.</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="Search articles" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="Keyword" placeholder="Title, description or tag"><form method="dialog"><button class="icon-button" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

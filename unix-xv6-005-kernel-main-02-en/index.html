@@ -1,0 +1,421 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Reading xv6OS Thoroughly to Fully Understand the Kernel - Page Tables (PDT/PT) Edition - | かえるのひみつきち</title><meta name="description" content="I am learning about kernels by reading the source code of the educational OS xv6OS. In this article, I walk through the behavior of the xv6OS kernel's main function."><link rel="canonical" href="https://kashiwaba-yuki.com/unix-xv6-005-kernel-main-02-en/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/unix-xv6-005-kernel-main-02-en/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Reading xv6OS Thoroughly to Fully Understand the Kernel - Page Tables (PDT/PT) Edition - | かえるのひみつきち"><meta property="og:description" content="I am learning about kernels by reading the source code of the educational OS xv6OS. In this article, I walk through the behavior of the xv6OS kernel's main function."><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/unix-xv6-005-kernel-main-02-en/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/unix-xv6-005-kernel-main-02.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="Main"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="Search articles" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Search articles</span><kbd>/</kbd></button><a class="language" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>日本語</a><button class="icon-button theme" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> All articles</a><header><h1>Reading xv6OS Thoroughly to Fully Understand the Kernel - Page Tables (PDT/PT) Edition -</h1><time datetime="2022-01-26T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2022.01.26</time><div class="chips"><a href="/tag/unix-en/">Unix (en)</a><a href="/tag/xv6-en/">xv6 (en)</a><a href="/tag/kernel-en/">Kernel (en)</a><a href="/tag/os-en/">OS (en)</a><a href="/tag/english/">English</a></div></header><details class="toc" open><summary>Contents</summary><a href="#table-of-contents">Table of Contents</a><a href="#about-32-bit-paging">About 32-bit paging</a><a class="nested" href="#pdt-and-pt">PDT and PT</a><a class="nested" href="#how-virtual-addresses-are-resolved-to-physical-addresses">How virtual addresses are resolved to physical addresses</a><a href="#the-kvmalloc-function">The kvmalloc function</a><a class="nested" href="#about-virtual-memory">About virtual memory</a><a class="nested" href="#the-setupkvm-function">The setupkvm function</a><a class="nested" href="#allocating-pages-with-kalloc">Allocating pages with kalloc</a><a class="nested" href="#creating-ptes-for-virtual-addresses">Creating PTEs for virtual addresses</a><a class="nested" href="#the-freevm-function">The freevm function</a><a href="#the-switchkvm-function">The switchkvm function</a><a href="#summary">Summary</a><a href="#reference-books">Reference Books</a></details><div class="prose"><blockquote>
+<p>This page has been machine-translated from the <a href="/unix-xv6-005-kernel-main-02">original page</a>.</p>
+</blockquote>
+<p>Inspired by <a href="https://amzn.to/3q8TU3K">An Introduction to OS Code Reading: Learning Kernel Internals with UNIX V6</a>, I'm reading <a href="https://github.com/mit-pdos/xv6-public">xv6 OS</a>.</p>
+<p>Because UNIX V6 itself does not run on x86 CPUs, I decided to read the source of <a href="https://github.com/kash1064/xv6-public">kash1064/xv6-public: xv6 OS</a>, a fork of the <a href="https://github.com/mit-pdos/xv6-public">xv6 OS</a> repository that makes UNIX V6 run on the x86 architecture.</p>
+<p>In the <a href="/unix-xv6-004-kernel-main-01">previous article</a>, I looked at the locking-related behavior of the <code>kinit1</code> function, which is executed first from <code>main</code>.</p>
+<p>This time, I will trace how <code>kvmalloc</code> initializes the xv6 kernel's page tables.</p>
+<!-- omit in toc -->
+<h2 id="table-of-contents">Table of Contents</h2>
+<ul>
+<li><a href="#about-32-bit-paging">About 32-bit paging</a>
+<ul>
+<li><a href="#pdt-and-pt">PDT and PT</a></li>
+<li><a href="#how-virtual-addresses-are-resolved-to-physical-addresses">How virtual addresses are resolved to physical addresses</a></li>
+</ul>
+</li>
+<li><a href="#the-kvmalloc-function">The <code>kvmalloc</code> function</a>
+<ul>
+<li><a href="#about-virtual-memory">About virtual memory</a></li>
+<li><a href="#the-setupkvm-function">The <code>setupkvm</code> function</a></li>
+<li><a href="#allocating-pages-with-kalloc">Allocating pages with <code>kalloc</code></a></li>
+<li><a href="#creating-ptes-for-virtual-addresses">Creating PTEs for virtual addresses</a></li>
+<li><a href="#the-freevm-function">The <code>freevm</code> function</a></li>
+</ul>
+</li>
+<li><a href="#the-switchkvm-function">The <code>switchkvm</code> function</a></li>
+<li><a href="#summary">Summary</a></li>
+<li><a href="#reference-books">Reference Books</a></li>
+</ul>
+<h2 id="about-32-bit-paging">About 32-bit paging</h2>
+<p>This time I will start from xv6OS's <code>kvmalloc</code> function.</p>
+<p>The <code>kvmalloc</code> function creates the kernel page table.</p>
+<p>Before reading the source code, I want to organize the paging mechanism in a 32-bit environment.</p>
+<p>Paging is implemented by the MMU (Memory Management Unit).</p>
+<p>On x86, the MMU maps memory by using a PD (Page Directory) and PT (Page Table).</p>
+<h3 id="pdt-and-pt">PDT and PT</h3>
+<p>Both the PDT and PT contain PDEs (Page Directory Entries) and PTEs (Page Table Entries), respectively.</p>
+<p>Each PDE and PTE is 4 bytes (32 bits), and a PD contains 1024 PDEs while a PT contains 1024 PTEs.</p>
+<p>That makes both of them 4 KiB in size, which is one default page on x86.</p>
+<p>For the details of each entry, the following page is helpful.</p>
+<p>Reference: <a href="https://wiki.osdev.org/Paging">Paging - OSDev Wiki</a></p>
+<h3 id="how-virtual-addresses-are-resolved-to-physical-addresses">How virtual addresses are resolved to physical addresses</h3>
+<p>When translating a virtual address to a physical address, the virtual address is divided into the following three parts.</p>
+<ul>
+<li>Top 10 bits: PDE index</li>
+<li>Next 10 bits: PTE index</li>
+<li>Bottom 12 bits: page offset</li>
+</ul>
+<p>During address translation, the MMU looks up the PD and uses the virtual-address index to identify the PDE.</p>
+<p>Next, it uses the PDE information together with the virtual-address index to identify the PTE.</p>
+<p>Because the PTE resolves the base address of the physical address, the final physical address can be identified by combining it with the offset inside the virtual address.</p>
+<p>The following diagram explained the flow clearly, so I am quoting it here.</p>
+<p><img src="/media/2022-01-26-unix-xv6-005-kernel-main-02/zu04.jpg" alt="img"></p>
+<p>Reference image: <a href="https://xtech.nikkei.com/it/article/COLUMN/20071107/286632/">6th Episode: Making Data on Memory Invisible (Part 1) | Nikkei Cross Tech (xTECH)</a></p>
+<p>A PD is simply an array of PDEs.</p>
+<p>The starting address of the PD is stored in the CR3 register.</p>
+<h2 id="the-kvmalloc-function">The <code>kvmalloc</code> function</h2>
+<p>Now then, continuing from the <a href="/unix-xv6-004-kernel-main-01">previous article</a>, let's follow the processing of the kernel's <code>main</code> function.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// Bootstrap processor starts running C code here.</span>
+<span style="color:var(--astro-code-token-comment)">// Allocate a real stack and switch to it, first</span>
+<span style="color:var(--astro-code-token-comment)">// doing some setup required for memory allocator to work.</span>
+<span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-function)">main</span>(<span style="color:var(--astro-code-token-keyword)">void</span>)
+{
+  <span style="color:var(--astro-code-token-function)">kinit1(end</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> P2V(</span><span style="color:var(--astro-code-token-constant)">4</span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-constant)">1024</span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-constant)">1024</span><span style="color:var(--astro-code-token-function)">))</span>;<span style="color:var(--astro-code-token-comment)"> // phys page allocator</span>
+  <span style="color:var(--astro-code-token-function)">kvmalloc()</span>;<span style="color:var(--astro-code-token-comment)">      // kernel page table</span>
+  <span style="color:var(--astro-code-token-function)">mpinit()</span>;<span style="color:var(--astro-code-token-comment)">        // detect other processors</span>
+  <span style="color:var(--astro-code-token-function)">lapicinit()</span>;<span style="color:var(--astro-code-token-comment)">     // interrupt controller</span>
+  <span style="color:var(--astro-code-token-function)">seginit()</span>;<span style="color:var(--astro-code-token-comment)">       // segment descriptors</span>
+  <span style="color:var(--astro-code-token-function)">picinit()</span>;<span style="color:var(--astro-code-token-comment)">       // disable pic</span>
+  <span style="color:var(--astro-code-token-function)">ioapicinit()</span>;<span style="color:var(--astro-code-token-comment)">    // another interrupt controller</span>
+  <span style="color:var(--astro-code-token-function)">consoleinit()</span>;<span style="color:var(--astro-code-token-comment)">   // console hardware</span>
+  <span style="color:var(--astro-code-token-function)">uartinit()</span>;<span style="color:var(--astro-code-token-comment)">      // serial port</span>
+  <span style="color:var(--astro-code-token-function)">pinit()</span>;<span style="color:var(--astro-code-token-comment)">         // process table</span>
+  <span style="color:var(--astro-code-token-function)">tvinit()</span>;<span style="color:var(--astro-code-token-comment)">        // trap vectors</span>
+  <span style="color:var(--astro-code-token-function)">binit()</span>;<span style="color:var(--astro-code-token-comment)">         // buffer cache</span>
+  <span style="color:var(--astro-code-token-function)">fileinit()</span>;<span style="color:var(--astro-code-token-comment)">      // file table</span>
+  <span style="color:var(--astro-code-token-function)">ideinit()</span>;<span style="color:var(--astro-code-token-comment)">       // disk </span>
+  <span style="color:var(--astro-code-token-function)">startothers()</span>;<span style="color:var(--astro-code-token-comment)">   // start other processors</span>
+  <span style="color:var(--astro-code-token-function)">kinit2(P2V(</span><span style="color:var(--astro-code-token-constant)">4</span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-constant)">1024</span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-constant)">1024</span><span style="color:var(--astro-code-token-function)">)</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> P2V(PHYSTOP))</span>;<span style="color:var(--astro-code-token-comment)"> // must come after startothers()</span>
+  <span style="color:var(--astro-code-token-function)">userinit()</span>;<span style="color:var(--astro-code-token-comment)">      // first user process</span>
+  <span style="color:var(--astro-code-token-function)">mpmain()</span>;<span style="color:var(--astro-code-token-comment)">        // finish this processor's setup</span>
+}
+</code></pre>
+<p>In the <a href="/unix-xv6-004-kernel-main-01">previous article</a>, I got as far as the end of <code>kinit1</code>, so this time I will start with <code>kvmalloc</code>.</p>
+<p>The <code>kvmalloc</code> function is defined in <code>vm.c</code> as follows.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// Allocate one page table for the machine for the kernel address</span>
+<span style="color:var(--astro-code-token-comment)">// space for scheduler processes.</span>
+<span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">kvmalloc</span>(<span style="color:var(--astro-code-token-keyword)">void</span>)
+{
+  kpgdir <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">setupkvm()</span>;
+  <span style="color:var(--astro-code-token-function)">switchkvm()</span>;
+}
+</code></pre>
+<p>The <code>kvmalloc</code> function changes the kernel page table.</p>
+<p>At this point, it switches to a page table design that lets the kernel manage process address spaces.</p>
+<p>Reference: <a href="https://pdos.csail.mit.edu/6.828/2018/xv6/book-rev11.pdf">P.30 xv6OS</a></p>
+<p>In xv6OS, one page table is created per process, and when a process runs, the kernel uses that process's page table.</p>
+<p>There is also a page table called <code>kpgdir</code> that is used when the CPU is not running a process.</p>
+<h3 id="about-virtual-memory">About virtual memory</h3>
+<p>In xv6OS, as well as in 32-bit OSes such as Windows and Linux on the x86 architecture, each process is given a private memory space called virtual memory.</p>
+<p>Because each process's virtual address space is independent, each one can access memory within its own 2 GiB virtual address space.</p>
+<p>(When a process references an address, the kernel decides which physical memory address it actually points to.)</p>
+<p>Thanks to this mechanism, even when paging is used, a process can always access memory through virtual addresses, so applications can be developed without worrying about changes to physical memory addresses.</p>
+<p>A 32-bit OS can manage at most 4 GiB of address space.</p>
+<p>However, by creating a virtual address space for each process and using paging, the system can operate as if it had a larger memory space than the actual physical memory.</p>
+<p>It also prevents memory conflicts and makes access control possible because each process has its own isolated memory space.</p>
+<p>By the way, the reason the virtual address space is 2 GiB even though a 32-bit OS can handle up to 4 GiB seems to be that the upper 2 GiB are reserved for the kernel.</p>
+<p>The following diagram is helpful if you want more detail.</p>
+<p><img src="/media/2022-01-26-unix-xv6-005-kernel-main-02/image-20.png" alt="img"></p>
+<p>Reference image: <a href="https://pdos.csail.mit.edu/6.828/2018/xv6/book-rev11.pdf">P.31 xv6OS</a></p>
+<h3 id="the-setupkvm-function">The <code>setupkvm</code> function</h3>
+<p>For now, let's trace what <code>kvmalloc</code> does.</p>
+<p>In the line <code>kpgdir = setupkvm();</code>, the return value of <code>setupkvm</code> is stored in <code>kpgdir</code>, which has type <code>pde_t</code>.</p>
+<p>Incidentally, <code>mmu.h</code> shows that these page-table entry types are <code>uint</code>.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">typedef</span> <span style="color:var(--astro-code-token-keyword)">uint</span> <span style="color:var(--astro-code-token-constant)">pte_t</span>;
+</code></pre>
+<p>The <code>setupkvm</code> function is defined in <code>vm.c</code> as follows.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// Set up kernel part of a page table.</span>
+<span style="color:var(--astro-code-token-constant)">pde_t</span><span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-function)">setupkvm</span>(<span style="color:var(--astro-code-token-keyword)">void</span>)
+{
+  <span style="color:var(--astro-code-token-constant)">pde_t</span> <span style="color:var(--astro-code-token-keyword)">*</span>pgdir;
+  <span style="color:var(--astro-code-token-keyword)">struct</span> kmap <span style="color:var(--astro-code-token-keyword)">*</span>k;
+
+  <span style="color:var(--astro-code-token-keyword)">if</span>((pgdir <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-constant)">pde_t</span><span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-function)">kalloc()</span>) <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0</span>) <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+  <span style="color:var(--astro-code-token-function)">memset(pgdir</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> PGSIZE)</span>;
+  <span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-function)">P2V(PHYSTOP)</span> <span style="color:var(--astro-code-token-keyword)">&gt;</span> (<span style="color:var(--astro-code-token-keyword)">void*</span>)DEVSPACE) <span style="color:var(--astro-code-token-function)">panic(</span><span style="color:var(--astro-code-token-string-expression)">"PHYSTOP too high"</span><span style="color:var(--astro-code-token-function)">)</span>;
+  <span style="color:var(--astro-code-token-keyword)">for</span>(k <span style="color:var(--astro-code-token-keyword)">=</span> kmap; k <span style="color:var(--astro-code-token-keyword)">&lt;</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>kmap[<span style="color:var(--astro-code-token-function)">NELEM</span>(kmap)]; k<span style="color:var(--astro-code-token-keyword)">++</span>)
+    <span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-function)">mappages(pgdir</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">k</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">virt</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">k</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">phys_end </span><span style="color:var(--astro-code-token-keyword)">-</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">k</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">phys_start</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">                (</span><span style="color:var(--astro-code-token-keyword)">uint</span><span style="color:var(--astro-code-token-function)">)</span><span style="color:var(--astro-code-token-constant)">k</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">phys_start</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">k</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">perm)</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span> <span style="color:var(--astro-code-token-constant)">0</span>) 
+    {
+      <span style="color:var(--astro-code-token-function)">freevm(pgdir)</span>;
+      <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+    }
+  <span style="color:var(--astro-code-token-keyword)">return</span> pgdir;
+}
+</code></pre>
+<p>First, here are the variable declarations.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-constant)">pde_t</span> <span style="color:var(--astro-code-token-keyword)">*</span>pgdir;
+<span style="color:var(--astro-code-token-keyword)">struct</span> kmap <span style="color:var(--astro-code-token-keyword)">*</span>k;
+</code></pre>
+<p>As noted above, <code>pde_t</code> is the same as <code>uint</code>.</p>
+<p>The next structure, <code>kmap</code>, is the kernel memory-mapping table defined in <code>vm.c</code>.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// This table defines the kernel's mappings, which are present in</span>
+<span style="color:var(--astro-code-token-comment)">// every process's page table.</span>
+<span style="color:var(--astro-code-token-keyword)">static</span> <span style="color:var(--astro-code-token-keyword)">struct</span> kmap {
+  <span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-keyword)">*</span>virt;
+  <span style="color:var(--astro-code-token-keyword)">uint</span> phys_start;
+  <span style="color:var(--astro-code-token-keyword)">uint</span> phys_end;
+  <span style="color:var(--astro-code-token-keyword)">int</span> perm;
+} kmap<span style="color:var(--astro-code-token-keyword)">[]</span> <span style="color:var(--astro-code-token-keyword)">=</span> {
+  { (<span style="color:var(--astro-code-token-keyword)">void*</span>)KERNBASE<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span>             EXTMEM<span style="color:var(--astro-code-token-punctuation)">,</span>    PTE_W}<span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-comment)"> // I/O space</span>
+  { (<span style="color:var(--astro-code-token-keyword)">void*</span>)KERNLINK<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-function)">V2P(KERNLINK)</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-function)">V2P(data)</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">0</span>}<span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-comment)">     // kern text+rodata</span>
+  { (<span style="color:var(--astro-code-token-keyword)">void*</span>)data<span style="color:var(--astro-code-token-punctuation)">,</span>     <span style="color:var(--astro-code-token-function)">V2P(data)</span><span style="color:var(--astro-code-token-punctuation)">,</span>     PHYSTOP<span style="color:var(--astro-code-token-punctuation)">,</span>   PTE_W}<span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-comment)"> // kern data+memory</span>
+  { (<span style="color:var(--astro-code-token-keyword)">void*</span>)DEVSPACE<span style="color:var(--astro-code-token-punctuation)">,</span> DEVSPACE<span style="color:var(--astro-code-token-punctuation)">,</span>      <span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span>         PTE_W}<span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-comment)"> // more devices</span>
+};
+</code></pre>
+<p>It defines the start addresses, end addresses, and permissions.</p>
+<p>The initialized mappings match the layout in the image I showed earlier.</p>
+<p><img src="/media/2022-01-26-unix-xv6-005-kernel-main-02/image-20-16455945916397.png" alt="img"></p>
+<p>Reference image: <a href="https://pdos.csail.mit.edu/6.828/2018/xv6/book-rev11.pdf">P.31 xv6OS</a></p>
+<h3 id="allocating-pages-with-kalloc">Allocating pages with <code>kalloc</code></h3>
+<p>After that, it checks and initializes the memory region to use after creating the page table.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">if</span>((pgdir <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-constant)">pde_t</span><span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-function)">kalloc</span>()) <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0</span>) <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+<span style="color:var(--astro-code-token-function)">memset</span>(pgdir<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span> PGSIZE);
+<span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-function)">P2V</span>(PHYSTOP) <span style="color:var(--astro-code-token-keyword)">&gt;</span> (<span style="color:var(--astro-code-token-keyword)">void*</span>)DEVSPACE) <span style="color:var(--astro-code-token-function)">panic</span>(<span style="color:var(--astro-code-token-string-expression)">"PHYSTOP too high"</span>);
+</code></pre>
+<p>The <code>kalloc</code> function is defined in <code>kalloc.c</code> as follows.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// Allocate one 4096-byte page of physical memory.</span>
+<span style="color:var(--astro-code-token-comment)">// Returns a pointer that the kernel can use.</span>
+<span style="color:var(--astro-code-token-comment)">// Returns 0 if the memory cannot be allocated.</span>
+<span style="color:var(--astro-code-token-keyword)">char*</span> <span style="color:var(--astro-code-token-function)">kalloc</span>(<span style="color:var(--astro-code-token-keyword)">void</span>)
+{
+  <span style="color:var(--astro-code-token-keyword)">struct</span> run <span style="color:var(--astro-code-token-keyword)">*</span>r;
+  <span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-constant)">kmem</span><span style="color:var(--astro-code-token-punctuation)">.</span>use_lock) <span style="color:var(--astro-code-token-function)">acquire(</span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-constant)">kmem</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">lock)</span>;
+  r <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">kmem</span><span style="color:var(--astro-code-token-punctuation)">.</span>freelist;
+  <span style="color:var(--astro-code-token-keyword)">if</span>(r) <span style="color:var(--astro-code-token-constant)">kmem</span><span style="color:var(--astro-code-token-punctuation)">.</span>freelist <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">r</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>next;
+  <span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-constant)">kmem</span><span style="color:var(--astro-code-token-punctuation)">.</span>use_lock) <span style="color:var(--astro-code-token-function)">release(</span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-constant)">kmem</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">lock)</span>;
+  <span style="color:var(--astro-code-token-keyword)">return</span> (<span style="color:var(--astro-code-token-keyword)">char*</span>)r;
+}
+</code></pre>
+<p>As I confirmed in the <a href="/unix-xv6-004-kernel-main-01">previous article</a>, locking is still disabled at this point.</p>
+<p>So I will ignore <code>acquire</code> and <code>release</code>.</p>
+<p><code>kmem.freelist</code> holds freed pages in a singly linked list.</p>
+<p>In other words, it looks like <code>kalloc</code> simply checks whether there is a free region and allocates one page.</p>
+<p>If allocation succeeds, <code>kalloc</code> returns a pointer to the allocated page and stores it in <code>pgdir</code>.</p>
+<p>That makes it possible for <code>memset(pgdir, 0, PGSIZE);</code> in the next line to initialize that one page of memory to zero.</p>
+<p>I already checked the behavior of <code>memset</code> in the <a href="/unix-xv6-004-kernel-main-01">previous article</a>, so I will omit it here.</p>
+<p>The last line only checks whether <code>PHYSTOP</code> exceeds <code>DEVSPACE</code>, so I will skip that as well.</p>
+<p>In the end, the allocated one-page region <code>pgdir</code> is used as the PDT after this.</p>
+<h3 id="creating-ptes-for-virtual-addresses">Creating PTEs for virtual addresses</h3>
+<p>By this point, <code>pgdir</code> contains a reference to the one-page memory region that was allocated.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">for</span>(k <span style="color:var(--astro-code-token-keyword)">=</span> kmap; k <span style="color:var(--astro-code-token-keyword)">&lt;</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>kmap[<span style="color:var(--astro-code-token-function)">NELEM</span>(kmap)]; k<span style="color:var(--astro-code-token-keyword)">++</span>) 
+{
+    <span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-function)">mappages(pgdir</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">k</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">virt</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">k</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">phys_end </span><span style="color:var(--astro-code-token-keyword)">-</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">k</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">phys_start</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> (</span><span style="color:var(--astro-code-token-keyword)">uint</span><span style="color:var(--astro-code-token-function)">)</span><span style="color:var(--astro-code-token-constant)">k</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">phys_start</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">k</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">perm)</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span> <span style="color:var(--astro-code-token-constant)">0</span>) 
+    {
+        <span style="color:var(--astro-code-token-function)">freevm(pgdir)</span>;
+        <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+    }
+}
+<span style="color:var(--astro-code-token-keyword)">return</span> pgdir;
+</code></pre>
+<p><code>NELEM</code> is the following macro defined in <code>defs.h</code>, and it returns the number of elements in a fixed-size array.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// number of elements in fixed-size array</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">NELEM</span>(x) (<span style="color:var(--astro-code-token-keyword)">sizeof</span>(x)<span style="color:var(--astro-code-token-keyword)">/sizeof</span>((x)[<span style="color:var(--astro-code-token-constant)">0</span>]))
+</code></pre>
+<p>In other words, the loop condition <code>k = kmap; k &lt; &amp;kmap[NELEM(kmap)]; k++</code> simply means "process every element in the <code>kmap</code> array."</p>
+<p>The key part is the following lines.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-function)">mappages</span>(pgdir<span style="color:var(--astro-code-token-punctuation)">,</span> k<span style="color:var(--astro-code-token-keyword)">-&gt;</span>virt<span style="color:var(--astro-code-token-punctuation)">,</span> k<span style="color:var(--astro-code-token-keyword)">-&gt;</span>phys_end <span style="color:var(--astro-code-token-keyword)">-</span> k<span style="color:var(--astro-code-token-keyword)">-&gt;</span>phys_start<span style="color:var(--astro-code-token-punctuation)">,</span>(<span style="color:var(--astro-code-token-keyword)">uint</span>)k<span style="color:var(--astro-code-token-keyword)">-&gt;</span>phys_start<span style="color:var(--astro-code-token-punctuation)">,</span> k<span style="color:var(--astro-code-token-keyword)">-&gt;</span>perm) <span style="color:var(--astro-code-token-keyword)">&lt;</span> <span style="color:var(--astro-code-token-constant)">0</span>) 
+{
+    <span style="color:var(--astro-code-token-function)">freevm(pgdir)</span>;
+    <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+}
+</code></pre>
+<p>The <code>mappages</code> function is defined in <code>vm.c</code>. It creates PTEs for the virtual addresses passed as arguments and points them to the physical addresses passed as arguments.</p>
+<p>A PTE stores the physical address of the page together with access-control and attribute information.</p>
+<p><img src="/media/2022-01-26-unix-xv6-005-kernel-main-02/zu03b.jpg" alt="img"></p>
+<p>Reference image: <a href="https://xtech.nikkei.com/it/article/COLUMN/20071107/286632/">6th Episode: Making Data on Memory Invisible (Part 1) | Nikkei Cross Tech (xTECH)</a></p>
+<p>Reference: <a href="http://softwaretechnique.web.fc2.com/OS_Development/kernel_development07.html">０から作るOS開発　ページングその１　ページとPTEとPDE</a></p>
+<p>Let's first look at the source.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// Create PTEs for virtual addresses starting at va that refer to</span>
+<span style="color:var(--astro-code-token-comment)">// physical addresses starting at pa. va and size might not</span>
+<span style="color:var(--astro-code-token-comment)">// be page-aligned.</span>
+<span style="color:var(--astro-code-token-keyword)">static</span> <span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-function)">mappages</span>(<span style="color:var(--astro-code-token-constant)">pde_t</span> <span style="color:var(--astro-code-token-keyword)">*</span>pgdir<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-keyword)">*</span>va<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">uint</span> size<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">uint</span> pa<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">int</span> perm)
+{
+  <span style="color:var(--astro-code-token-keyword)">char</span> <span style="color:var(--astro-code-token-keyword)">*</span>a<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">*</span>last;
+  <span style="color:var(--astro-code-token-constant)">pte_t</span> <span style="color:var(--astro-code-token-keyword)">*</span>pte;
+
+  a <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">char*</span>)<span style="color:var(--astro-code-token-function)">PGROUNDDOWN((</span><span style="color:var(--astro-code-token-keyword)">uint</span><span style="color:var(--astro-code-token-function)">)va)</span>;
+  last <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">char*</span>)<span style="color:var(--astro-code-token-function)">PGROUNDDOWN(((</span><span style="color:var(--astro-code-token-keyword)">uint</span><span style="color:var(--astro-code-token-function)">)va) </span><span style="color:var(--astro-code-token-keyword)">+</span><span style="color:var(--astro-code-token-function)"> size </span><span style="color:var(--astro-code-token-keyword)">-</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">1</span><span style="color:var(--astro-code-token-function)">)</span>;
+  <span style="color:var(--astro-code-token-keyword)">for</span>(;;){
+    <span style="color:var(--astro-code-token-keyword)">if</span>((pte <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">walkpgdir(pgdir</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> a</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">1</span><span style="color:var(--astro-code-token-function)">)</span>) <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0</span>)
+      <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-keyword)">-</span><span style="color:var(--astro-code-token-constant)">1</span>;
+    <span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-keyword)">*</span>pte <span style="color:var(--astro-code-token-keyword)">&amp;</span> PTE_P)
+      <span style="color:var(--astro-code-token-function)">panic(</span><span style="color:var(--astro-code-token-string-expression)">"remap"</span><span style="color:var(--astro-code-token-function)">)</span>;
+    <span style="color:var(--astro-code-token-keyword)">*</span>pte <span style="color:var(--astro-code-token-keyword)">=</span> pa <span style="color:var(--astro-code-token-keyword)">|</span> perm <span style="color:var(--astro-code-token-keyword)">|</span> PTE_P;
+    <span style="color:var(--astro-code-token-keyword)">if</span>(a <span style="color:var(--astro-code-token-keyword)">==</span> last)
+      <span style="color:var(--astro-code-token-keyword)">break</span>;
+    a <span style="color:var(--astro-code-token-keyword)">+=</span> PGSIZE;
+    pa <span style="color:var(--astro-code-token-keyword)">+=</span> PGSIZE;
+  }
+  <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+}
+</code></pre>
+<p><code>mappages</code> takes the following five arguments.</p>
+<ul>
+<li><code>*pgdir</code>: the allocated page (PDT)</li>
+<li><code>*va</code>: the virtual address to create PTEs for</li>
+<li><code>size</code>: the size of the physical address range to associate</li>
+<li><code>pa</code>: the starting physical address to associate</li>
+<li><code>perm</code>: the permissions to assign</li>
+</ul>
+<p>First, based on the virtual address to create PTEs for and the size of the physical-address range to associate, page-aligned addresses are stored in <code>a</code> and <code>last</code>.</p>
+<p>I already explained <code>PGROUNDDOWN</code> in a previous article, so I will skip it here.</p>
+<p>The next loop runs while adding the page size until <code>a</code> becomes equal to <code>last</code>.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">for</span>(;;){
+  <span style="color:var(--astro-code-token-keyword)">if</span>((pte <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">walkpgdir(pgdir</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> a</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">1</span><span style="color:var(--astro-code-token-function)">)</span>) <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0</span>) <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-keyword)">-</span><span style="color:var(--astro-code-token-constant)">1</span>;
+  <span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-keyword)">*</span>pte <span style="color:var(--astro-code-token-keyword)">&amp;</span> PTE_P) <span style="color:var(--astro-code-token-function)">panic(</span><span style="color:var(--astro-code-token-string-expression)">"remap"</span><span style="color:var(--astro-code-token-function)">)</span>;
+  <span style="color:var(--astro-code-token-keyword)">*</span>pte <span style="color:var(--astro-code-token-keyword)">=</span> pa <span style="color:var(--astro-code-token-keyword)">|</span> perm <span style="color:var(--astro-code-token-keyword)">|</span> PTE_P;
+  <span style="color:var(--astro-code-token-keyword)">if</span>(a <span style="color:var(--astro-code-token-keyword)">==</span> last) <span style="color:var(--astro-code-token-keyword)">break</span>;
+  a <span style="color:var(--astro-code-token-keyword)">+=</span> PGSIZE;
+  pa <span style="color:var(--astro-code-token-keyword)">+=</span> PGSIZE;
+}
+</code></pre>
+<p>The function that actually allocates the PTE area is <code>walkpgdir</code>.</p>
+<p><code>walkpgdir</code> is defined in <code>vm.c</code>.</p>
+<p>It returns the address of the PTE in the page table <code>pgdir</code> that corresponds to the virtual address passed as an argument.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">
+<span style="color:var(--astro-code-token-comment)">// Return the address of the PTE in page table pgdir</span>
+<span style="color:var(--astro-code-token-comment)">// that corresponds to virtual address va.  If alloc!=0,</span>
+<span style="color:var(--astro-code-token-comment)">// create any required page table pages.</span>
+<span style="color:var(--astro-code-token-keyword)">static</span> <span style="color:var(--astro-code-token-constant)">pte_t</span> <span style="color:var(--astro-code-token-keyword)">*</span> 
+<span style="color:var(--astro-code-token-function)">walkpgdir</span>(<span style="color:var(--astro-code-token-constant)">pde_t</span> <span style="color:var(--astro-code-token-keyword)">*</span>pgdir<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">const</span> <span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-keyword)">*</span>va<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">int</span> alloc)
+{
+  <span style="color:var(--astro-code-token-constant)">pde_t</span> <span style="color:var(--astro-code-token-keyword)">*</span>pde;
+  <span style="color:var(--astro-code-token-constant)">pte_t</span> <span style="color:var(--astro-code-token-keyword)">*</span>pgtab;
+
+  pde <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>pgdir[<span style="color:var(--astro-code-token-function)">PDX</span>(va)];
+  <span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-keyword)">*</span>pde <span style="color:var(--astro-code-token-keyword)">&amp;</span> PTE_P){
+    pgtab <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-constant)">pte_t</span><span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-function)">P2V(PTE_ADDR(</span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-function)">pde))</span>;
+  } <span style="color:var(--astro-code-token-keyword)">else</span> {
+    <span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-keyword)">!</span>alloc <span style="color:var(--astro-code-token-keyword)">||</span> (pgtab <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-constant)">pte_t</span><span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-function)">kalloc()</span>) <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0</span>) <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+    <span style="color:var(--astro-code-token-comment)">// Make sure all those PTE_P bits are zero.</span>
+    <span style="color:var(--astro-code-token-function)">memset(pgtab</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> PGSIZE)</span>;
+    <span style="color:var(--astro-code-token-comment)">// The permissions here are overly generous, but they can</span>
+    <span style="color:var(--astro-code-token-comment)">// be further restricted by the permissions in the page table</span>
+    <span style="color:var(--astro-code-token-comment)">// entries, if necessary.</span>
+    <span style="color:var(--astro-code-token-keyword)">*</span>pde <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">V2P(pgtab)</span> <span style="color:var(--astro-code-token-keyword)">|</span> PTE_P <span style="color:var(--astro-code-token-keyword)">|</span> PTE_W <span style="color:var(--astro-code-token-keyword)">|</span> PTE_U;
+  }
+  <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>pgtab[<span style="color:var(--astro-code-token-function)">PTX</span>(va)];
+}
+</code></pre>
+<p>First, the line <code>pde = &amp;pgdir[PDX(va)];</code> resolves the index in the PDT used for the virtual address.</p>
+<p><code>PDX(va)</code> is a macro defined in <code>mmu.h</code> that resolves the page-directory index from a virtual address.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// A virtual address 'la' has a three-part structure as follows:</span>
+<span style="color:var(--astro-code-token-comment)">//</span>
+<span style="color:var(--astro-code-token-comment)">// +--------10------+-------10-------+---------12----------+</span>
+<span style="color:var(--astro-code-token-comment)">// | Page Directory |   Page Table   | Offset within Page  |</span>
+<span style="color:var(--astro-code-token-comment)">// |      Index     |      Index     |                     |</span>
+<span style="color:var(--astro-code-token-comment)">// +----------------+----------------+---------------------+</span>
+<span style="color:var(--astro-code-token-comment)">//  \--- PDX(va) --/ \--- PTX(va) --/</span>
+
+<span style="color:var(--astro-code-token-comment)">// page directory index</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">PDX</span>(va)         (((<span style="color:var(--astro-code-token-keyword)">uint</span>)(va) <span style="color:var(--astro-code-token-keyword)">&gt;&gt;</span> PDXSHIFT) <span style="color:var(--astro-code-token-keyword)">&amp;</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">3FF</span>)
+
+<span style="color:var(--astro-code-token-comment)">// page table index</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">PTX</span>(va)         (((<span style="color:var(--astro-code-token-keyword)">uint</span>)(va) <span style="color:var(--astro-code-token-keyword)">&gt;&gt;</span> PTXSHIFT) <span style="color:var(--astro-code-token-keyword)">&amp;</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">3FF</span>)
+
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">PTXSHIFT</span>        <span style="color:var(--astro-code-token-constant)">12</span><span style="color:var(--astro-code-token-comment)">      // offset of PTX in a linear address</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">PDXSHIFT</span>        <span style="color:var(--astro-code-token-constant)">22</span><span style="color:var(--astro-code-token-comment)">      // offset of PDX in a linear address</span>
+</code></pre>
+<p>Next, the line <code>if(*pde &amp; PTE_P)</code> checks the Present bit of the PDE it found.</p>
+<p>The Present bit of a PDE is used to tell whether the page is currently present.</p>
+<p>Reference: <a href="https://wiki.osdev.org/Paging">Paging - OSDev Wiki</a></p>
+<p>Here, it seems to be checking whether a PDE already exists for the virtual address received as an argument.</p>
+<p>In the initial state, the PD has been initialized to 0 by <code>memset</code>, so the following code runs.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-keyword)">!</span>alloc <span style="color:var(--astro-code-token-keyword)">||</span> (pgtab <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-constant)">pte_t</span><span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-function)">kalloc</span>()) <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0</span>) <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+
+<span style="color:var(--astro-code-token-comment)">// Make sure all those PTE_P bits are zero.</span>
+<span style="color:var(--astro-code-token-function)">memset</span>(pgtab<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span> PGSIZE);
+<span style="color:var(--astro-code-token-comment)">// The permissions here are overly generous, but they can</span>
+<span style="color:var(--astro-code-token-comment)">// be further restricted by the permissions in the page table</span>
+<span style="color:var(--astro-code-token-comment)">// entries, if necessary.</span>
+<span style="color:var(--astro-code-token-keyword)">*</span>pde <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">V2P</span>(pgtab) <span style="color:var(--astro-code-token-keyword)">|</span> PTE_P <span style="color:var(--astro-code-token-keyword)">|</span> PTE_W <span style="color:var(--astro-code-token-keyword)">|</span> PTE_U;
+</code></pre>
+<p>If the third argument <code>alloc</code> is set to 1 and there is no PDE corresponding to the virtual address, the necessary PT is created here.</p>
+<p>I already covered the behavior of <code>kalloc</code>, so I will omit it.</p>
+<p>The one-page region obtained here is referenced as <code>pgtab</code>.</p>
+<p>It is also initialized to 0 in every byte by <code>memset</code>.</p>
+<p>Then the PDE is given the address of <code>pgtab</code>, converted to a physical address, together with the permissions to set on the PDE.</p>
+<p>Ultimately, the return value of <code>walkpgdir</code> is a reference to the PTE slot resolved from the PDE corresponding to the virtual address received as an argument.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>pgtab[<span style="color:var(--astro-code-token-function)">PTX</span>(va)];
+</code></pre>
+<p>Now that <code>walkpgdir</code> has finished, we return to <code>mappages</code>.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">for</span>(;;){
+  <span style="color:var(--astro-code-token-keyword)">if</span>((pte <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">walkpgdir(pgdir</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> a</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">1</span><span style="color:var(--astro-code-token-function)">)</span>) <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0</span>) <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-keyword)">-</span><span style="color:var(--astro-code-token-constant)">1</span>;
+  <span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-keyword)">*</span>pte <span style="color:var(--astro-code-token-keyword)">&amp;</span> PTE_P) <span style="color:var(--astro-code-token-function)">panic(</span><span style="color:var(--astro-code-token-string-expression)">"remap"</span><span style="color:var(--astro-code-token-function)">)</span>;
+  <span style="color:var(--astro-code-token-keyword)">*</span>pte <span style="color:var(--astro-code-token-keyword)">=</span> pa <span style="color:var(--astro-code-token-keyword)">|</span> perm <span style="color:var(--astro-code-token-keyword)">|</span> PTE_P;
+  <span style="color:var(--astro-code-token-keyword)">if</span>(a <span style="color:var(--astro-code-token-keyword)">==</span> last) <span style="color:var(--astro-code-token-keyword)">break</span>;
+  a <span style="color:var(--astro-code-token-keyword)">+=</span> PGSIZE;
+  pa <span style="color:var(--astro-code-token-keyword)">+=</span> PGSIZE;
+}
+</code></pre>
+<p>A PTE slot corresponding to this virtual address has now been allocated in <code>pte</code>.</p>
+<p>When <code>walkpgdir</code> finishes, every PTE is still zero-initialized, so the line <code>*pte = pa | perm | PTE_P;</code> assigns the physical address and permissions.</p>
+<p>With that, <code>mappages</code> finishes creating the PTEs that connect virtual addresses and physical addresses.</p>
+<h3 id="the-freevm-function">The <code>freevm</code> function</h3>
+<p>Finally, we return to <code>setupkvm</code>.</p>
+<p>The following loop repeated once for each element in the <code>kmap</code> array.</p>
+<p><code>mappages</code> created the PDEs and PTEs that connect virtual addresses and physical addresses.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">for</span>(k <span style="color:var(--astro-code-token-keyword)">=</span> kmap; k <span style="color:var(--astro-code-token-keyword)">&lt;</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>kmap[<span style="color:var(--astro-code-token-function)">NELEM</span>(kmap)]; k<span style="color:var(--astro-code-token-keyword)">++</span>)
+{
+  <span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-function)">mappages(pgdir</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">k</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">virt</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">k</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">phys_end </span><span style="color:var(--astro-code-token-keyword)">-</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">k</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">phys_start</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">              (</span><span style="color:var(--astro-code-token-keyword)">uint</span><span style="color:var(--astro-code-token-function)">)</span><span style="color:var(--astro-code-token-constant)">k</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">phys_start</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">k</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">perm)</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span> <span style="color:var(--astro-code-token-constant)">0</span>) {
+    <span style="color:var(--astro-code-token-function)">freevm(pgdir)</span>;
+    <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+  }
+}
+<span style="color:var(--astro-code-token-keyword)">return</span> pgdir;
+</code></pre>
+<p>If page-table creation fails, <code>pgdir</code>, the PDT page used up to this point, is passed to <code>freevm</code> and the memory region is freed.</p>
+<p>The <code>freevm</code> function is also defined in <code>vm.c</code>.</p>
+<p>Since <code>freevm</code> is not executed at this point, I will omit the details.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// Free a page table and all the physical memory pages</span>
+<span style="color:var(--astro-code-token-comment)">// in the user part.</span>
+<span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">freevm</span>(<span style="color:var(--astro-code-token-constant)">pde_t</span> <span style="color:var(--astro-code-token-keyword)">*</span>pgdir)
+{
+  <span style="color:var(--astro-code-token-keyword)">uint</span> i;
+  <span style="color:var(--astro-code-token-keyword)">if</span>(pgdir <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0</span>) <span style="color:var(--astro-code-token-function)">panic(</span><span style="color:var(--astro-code-token-string-expression)">"freevm: no pgdir"</span><span style="color:var(--astro-code-token-function)">)</span>;
+  <span style="color:var(--astro-code-token-function)">deallocuvm(pgdir</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> KERNBASE</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-function)">)</span>;
+  <span style="color:var(--astro-code-token-keyword)">for</span>(i <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>; i <span style="color:var(--astro-code-token-keyword)">&lt;</span> NPDENTRIES; i<span style="color:var(--astro-code-token-keyword)">++</span>){
+    <span style="color:var(--astro-code-token-keyword)">if</span>(pgdir[i] <span style="color:var(--astro-code-token-keyword)">&amp;</span> PTE_P){
+      <span style="color:var(--astro-code-token-keyword)">char</span> <span style="color:var(--astro-code-token-keyword)">*</span> v <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">P2V(PTE_ADDR(pgdir[i]))</span>;
+      <span style="color:var(--astro-code-token-function)">kfree(v)</span>;
+    }
+  }
+  <span style="color:var(--astro-code-token-function)">kfree((</span><span style="color:var(--astro-code-token-keyword)">char*</span><span style="color:var(--astro-code-token-function)">)pgdir)</span>;
+}
+</code></pre>
+<h2 id="the-switchkvm-function">The <code>switchkvm</code> function</h2>
+<p>At this point, <code>setupkvm</code> is finished, and it returns the kernel's PDT.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// Allocate one page table for the machine for the kernel address</span>
+<span style="color:var(--astro-code-token-comment)">// space for scheduler processes.</span>
+<span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">kvmalloc</span>(<span style="color:var(--astro-code-token-keyword)">void</span>)
+{
+  kpgdir <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">setupkvm()</span>;
+  <span style="color:var(--astro-code-token-function)">switchkvm()</span>;
+}
+</code></pre>
+<p>As I confirmed in the first half of this article, on x86 the starting address of the PDT referenced by the kernel is stored in the CR3 register.</p>
+<p>The behavior of <code>switchkvm</code> is simple: it converts the virtual address of the created PDT into a physical address and stores it in the CR3 register.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// Switch h/w page table register to the kernel-only page table,</span>
+<span style="color:var(--astro-code-token-comment)">// for when no process is running.</span>
+<span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">switchkvm</span>(<span style="color:var(--astro-code-token-keyword)">void</span>)
+{
+  <span style="color:var(--astro-code-token-function)">lcr3(V2P(kpgdir))</span>;<span style="color:var(--astro-code-token-comment)">   // switch to the kernel page table</span>
+}
+</code></pre>
+<p>The <code>lcr3</code> function is defined in <code>x86.h</code>.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">static</span> <span style="color:var(--astro-code-token-keyword)">inline</span> <span style="color:var(--astro-code-token-keyword)">void</span>
+<span style="color:var(--astro-code-token-function)">lcr3</span>(<span style="color:var(--astro-code-token-keyword)">uint</span> val)
+{
+  <span style="color:var(--astro-code-token-keyword)">asm</span> <span style="color:var(--astro-code-token-keyword)">volatile</span>(<span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-string-expression)">movl %0,%%cr3</span><span style="color:var(--astro-code-token-string-expression)">"</span> <span style="color:var(--astro-code-token-punctuation)">:</span> <span style="color:var(--astro-code-token-punctuation)">:</span> <span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-string-expression)">r</span><span style="color:var(--astro-code-token-string-expression)">"</span> (val));
+}
+</code></pre>
+<p>With that, <code>kvmalloc</code> has finished creating and switching the kernel page table.</p>
+<h2 id="summary">Summary</h2>
+<p>With this, I have read 3 of the 18 functions called from the xv6 kernel's <code>main</code> function.</p>
+<p>There is still a long way to go, but I will keep working through it little by little.</p>
+<h2 id="reference-books">Reference Books</h2>
+<ul>
+<li><a href="https://amzn.to/3qZSCY7">Build an OS in 30 Days!</a></li>
+<li><a href="https://amzn.to/3qXYsZX">Introduction to OS Development from Zero</a></li>
+<li><a href="https://amzn.to/3q8TU3K">An Introduction to OS Code Reading: Learning Kernel Internals with UNIX V6</a></li>
+<li><a href="https://amzn.to/3I6fkVt">Detailed Linux Kernel</a></li>
+<li><a href="https://amzn.to/3JRUdI2">Build and Understand an OS: Theory and Implementation for Running x86 Computers</a></li>
+</ul>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>Comments</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>Sign in with GitHub to comment.</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="unix-xv6-005-kernel-main-02-en" data-strict="1" data-lang="en" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="About the author" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>I used to work in reverse engineering. Now I’m exploring local LLMs. I’m a fan of WinDbg and antivirus software.</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="Search articles" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="Keyword" placeholder="Title, description or tag"><form method="dialog"><button class="icon-button" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

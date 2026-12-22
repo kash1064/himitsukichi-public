@@ -1,0 +1,327 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Magical WinDbg VOL.2 [Chapter 1: Environment Setup] | かえるのひみつきち</title><meta name="description" content="This is the web edition of Magical WinDbg 2 - Learn User-Mode &amp; Kernel Debugging Through CTFs -, distributed at Tech Book Fest 16."><link rel="canonical" href="https://kashiwaba-yuki.com/magical-windbg-vol2-01-en/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/magical-windbg-vol2-01-en/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Magical WinDbg VOL.2 [Chapter 1: Environment Setup] | かえるのひみつきち"><meta property="og:description" content="This is the web edition of Magical WinDbg 2 - Learn User-Mode &amp; Kernel Debugging Through CTFs -, distributed at Tech Book Fest 16."><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/magical-windbg-vol2-01-en/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/magical-windbg-vol2.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="Main"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="Search articles" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Search articles</span><kbd>/</kbd></button><a class="language" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>日本語</a><button class="icon-button theme" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> All articles</a><header><h1>Magical WinDbg VOL.2 [Chapter 1: Environment Setup]</h1><time datetime="2024-05-26T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2024.05.26</time><div class="chips"><a href="/tag/magical-win-dbg-en/">Magical WinDbg (en)</a><a href="/tag/windows-en/">Windows (en)</a><a href="/tag/win-dbg-en/">WinDbg (en)</a><a href="/tag/english/">English</a></div></header><details class="toc" open><summary>Contents</summary><a href="#table-of-contents">Table of Contents</a><a href="#about-the-environment-used-in-this-book">About the Environment Used in This Book</a><a href="#create-the-virtual-machine">Create the Virtual Machine</a><a href="#set-up-the-virtual-machine">Set Up the Virtual Machine</a><a href="#install-windbg">Install WinDbg</a><a href="#install-debugging-tools-for-windows">Install Debugging Tools for Windows</a><a href="#install-sysinternals-utilities">Install Sysinternals Utilities</a><a href="#register-the-symbol-server-in-windbg-and-sysinternals">Register the Symbol Server in WinDbg and Sysinternals</a><a href="#install-ghidra-1102">Install Ghidra 11.0.2</a><a href="#install-binary-ninja">Install Binary Ninja</a><a href="#install-other-analysis-tools">Install Other Analysis Tools</a><a href="#prepare-for-kernel-debugging-with-windbg">Prepare for Kernel Debugging with WinDbg</a><a href="#perform-kernel-debugging-over-the-network">Perform Kernel Debugging over the Network</a><a href="#download-the-target-programs">Download the Target Programs</a><a href="#links-to-each-chapter">Links to Each Chapter</a><a href="#footnote-label">Footnotes</a></details><div class="prose"><blockquote>
+<p>This page has been machine-translated from the <a href="/magical-windbg-vol2-01">original page</a>.</p>
+</blockquote>
+<p>This chapter explains the environment setup procedure used in this book.</p>
+<p>Execution and debugging of the binaries used in this book assume that you will use a virtual machine.</p>
+<p>I recommend using Hyper-V, which is included with the Pro editions of Windows 10/11.</p>
+<p>However, even when using the Home edition of Windows 10/11, you can still create a virtual machine by using third-party virtualization applications such as VirtualBox or VMware.</p>
+<!-- omit in toc -->
+<h2 id="table-of-contents">Table of Contents</h2>
+<ul>
+<li><a href="#about-the-environment-used-in-this-book">About the Environment Used in This Book</a></li>
+<li><a href="#create-the-virtual-machine">Create the Virtual Machine</a></li>
+<li><a href="#set-up-the-virtual-machine">Set Up the Virtual Machine</a></li>
+<li><a href="#install-windbg">Install WinDbg</a></li>
+<li><a href="#install-debugging-tools-for-windows">Install Debugging Tools for Windows</a></li>
+<li><a href="#install-sysinternals-utilities">Install Sysinternals Utilities</a></li>
+<li><a href="#register-the-symbol-server-in-windbg-and-sysinternals">Register the Symbol Server in WinDbg and Sysinternals</a></li>
+<li><a href="#install-ghidra-1102">Install Ghidra 11.0.2</a></li>
+<li><a href="#install-binary-ninja">Install Binary Ninja</a></li>
+<li><a href="#install-other-analysis-tools">Install Other Analysis Tools</a></li>
+<li><a href="#prepare-for-kernel-debugging-with-windbg">Prepare for Kernel Debugging with WinDbg</a></li>
+<li><a href="#perform-kernel-debugging-over-the-network">Perform Kernel Debugging over the Network</a></li>
+<li><a href="#download-the-target-programs">Download the Target Programs</a></li>
+<li><a href="#links-to-each-chapter">Links to Each Chapter</a></li>
+</ul>
+<h2 id="about-the-environment-used-in-this-book">About the Environment Used in This Book</h2>
+<p>The content of this book has been verified in the following environment.</p>
+<p>OS : Windows 10 Pro 22H2</p>
+<p>Because this book assumes that you will prepare a virtual machine, I recommend using a system with at least an Intel Core i3 CPU and at least 8 GB of RAM so that you can work reasonably comfortably.</p>
+<h2 id="create-the-virtual-machine">Create the Virtual Machine</h2>
+<p>This book does not explain the detailed procedure for installing a virtual machine.</p>
+<p>If you are using Windows 10/11 Pro, Enterprise, or Education, I recommend using Hyper-V, which is available free of charge.</p>
+<p>For instructions on enabling Hyper-V and creating a virtual machine, you can follow the official documentation below.</p>
+<br>
+<p>Install Hyper-V on Windows 10:</p>
+<p><a href="https://learn.microsoft.com/ja-jp/virtualization/hyper-v-on-windows/quick-start/enable-hyper-v">https://learn.microsoft.com/ja-jp/virtualization/hyper-v-on-windows/quick-start/enable-hyper-v</a></p>
+<br>
+<p>If your current OS edition is Windows 10/11 Home, you cannot use Hyper-V.</p>
+<p>In that case, you can use a virtual machine platform such as VirtualBox, which can be installed for free. (At least at the time of writing, I confirmed that the then-latest version, VirtualBox 7.0.14, could be installed on Windows 10/11 Home and used to create virtual machines. However, because that version has been reported to contain known vulnerabilities that are easy to exploit, I recommend installing the latest available version whenever possible.)</p>
+<p>VirtualBox can be installed using the installer available from the download page below.</p>
+<br>
+<p>Download VirtualBox:</p>
+<p><a href="https://www.virtualbox.org/wiki/Downloads">https://www.virtualbox.org/wiki/Downloads</a></p>
+<br>
+<p>To install VirtualBox 7.0.14, you also need to run <code>vc_redist.x64.exe</code>, which can be downloaded from the URL below, and install the latest redistributable package.</p>
+<br>
+<p>vc_redist.x64.exe:</p>
+<p><a href="https://aka.ms/vs/17/release/vc_redist.x64.exe">https://aka.ms/vs/17/release/vc_redist.x64.exe</a></p>
+<br>
+<p>Once you have prepared a virtual machine platform such as Hyper-V or VirtualBox, create a Windows 10 virtual machine.</p>
+<p>In general, regardless of which virtualization platform you use, you start by installing the OS from an ISO image file for OS installation.</p>
+<p>When setting up the Windows virtual machine used for analysis in this book, use the evaluation-version OS ISO that can be downloaded below. (Downloading it requires entering an email address and other information.)</p>
+<p>After installing the evaluation OS, you can use the full functionality of Windows 10 for 90 days after installation.</p>
+<br>
+<p>Windows 10 Enterprise (Evaluation):</p>
+<p><a href="https://www.microsoft.com/ja-jp/evalcenter/evaluate-windows-10-enterprise">https://www.microsoft.com/ja-jp/evalcenter/evaluate-windows-10-enterprise</a></p>
+<br>
+<h2 id="set-up-the-virtual-machine">Set Up the Virtual Machine</h2>
+<p>Once the virtual machine for running the program to be analyzed is ready, perform the setup needed to install the device driver and do kernel debugging.</p>
+<p>First, run the following three commands in a Command Prompt started with administrator privileges, and then reboot the OS.</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">bcdedit <span style="color:var(--astro-code-token-keyword)">/</span>set testsigning on
+bcdedit <span style="color:var(--astro-code-token-keyword)">/</span>debug on
+bcdedit <span style="color:var(--astro-code-token-keyword)">/</span>dbgsettings serial debugport:<span style="color:var(--astro-code-token-constant)">1</span> baudrate:<span style="color:var(--astro-code-token-constant)">115200</span>
+</code></pre>
+<p>Running these commands enables installation of the test-signed driver <sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref="" aria-describedby="footnote-label">1</a></sup> and kernel debugging over a COM port <sup><a href="#user-content-fn-2" id="user-content-fnref-2" data-footnote-ref="" aria-describedby="footnote-label">2</a></sup> on the target virtual machine.</p>
+<p>On systems since Windows Vista, all drivers installed on the system must have a valid signature. In particular, on systems running Windows 10 version 1607 or later, drivers must have a valid signature issued by Microsoft.<sup><a href="#user-content-fn-3" id="user-content-fnref-3" data-footnote-ref="" aria-describedby="footnote-label">3</a></sup> <sup><a href="#user-content-fn-4" id="user-content-fnref-4" data-footnote-ref="" aria-describedby="footnote-label">4</a></sup></p>
+<p>However, if you run <code>bcdedit /set testsigning on</code> on Windows to enable installation of test-signed drivers, you can install drivers signed with a test self-signed certificate or similar means.</p>
+<p>For that reason, you need to enable test-signing mode in order to install and run the kernel driver used in this book on the system.</p>
+<p>When test-signing mode is enabled on the system, “Test Mode” is displayed in the lower-right corner of the desktop, as shown below.</p>
+<p><img src="/media/MagicalWinDbgv2/test-signing-001.png" alt="After enabling test-signing mode"></p>
+<p>Note that when test-signing mode is enabled, you can install drivers that do not have a Microsoft signature, which creates the risk that a malicious driver could be installed on the system.</p>
+<p>Therefore, be sure to enable test-signing mode only inside a virtual machine.</p>
+<h2 id="install-windbg">Install WinDbg</h2>
+<p>To analyze the program, install the latest version of WinDbg on your computer.</p>
+<p>Because kernel debugging will be performed, be sure to install WinDbg on the host machine that manages the virtual machine.</p>
+<p>Of course, there is no problem with also installing it inside the virtual machine for user-mode debugging.</p>
+<p>If your environment can use the WinGet package manager, you can easily install the latest WinDbg by running the following command in Command Prompt or PowerShell.</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">winget install Microsoft.WinDbg
+</code></pre>
+<p>If you cannot use the WinGet package manager, download the WinDbg installer from the URL below and install WinDbg manually.</p>
+<br>
+<p>Install the Windows debugger:</p>
+<p><a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/</a></p>
+<br>
+<h2 id="install-debugging-tools-for-windows">Install Debugging Tools for Windows</h2>
+<p>Next, install Debugging Tools for Windows on the machine where you will perform the analysis.</p>
+<p>Debugging Tools for Windows includes debuggers such as WinDbg Classic <sup><a href="#user-content-fn-5" id="user-content-fnref-5" data-footnote-ref="" aria-describedby="footnote-label">5</a></sup> and tools such as GFlags <sup><a href="#user-content-fn-6" id="user-content-fnref-6" data-footnote-ref="" aria-describedby="footnote-label">6</a></sup> that are useful for troubleshooting Windows environments.</p>
+<p>There are several ways to install Debugging Tools for Windows, but in this book we use the Windows SDK (10.0.22621) to install it.</p>
+<p>First, go to the Windows SDK download page at the URL below and download winsdksetup.exe from [Download the installer].</p>
+<br>
+<p>Windows SDK:</p>
+<p><a href="https://developer.microsoft.com/ja-jp/windows/downloads/windows-sdk/">https://developer.microsoft.com/ja-jp/windows/downloads/windows-sdk/</a></p>
+<br>
+<p>Next, double-click the downloaded winsdksetup.exe and run it.</p>
+<p><img src="/media/MagicalWinDbgv2/winsdksetup-001.png" alt="Installing Debugging Tools for Windows"></p>
+<p>By following the installer's instructions with the default settings, you will eventually reach a screen where you choose which packages to install.</p>
+<p>It does not matter which items you download here, but make sure that [Debugging Tools for Windows] is checked.</p>
+<p><img src="/media/MagicalWinDbgv2/winsdksetup-002.png" alt="Selecting Debugging Tools for Windows"></p>
+<p>Run the installer with [Debugging Tools for Windows] checked.</p>
+<p>After installation completes, confirm that windbg.exe and gflags.exe are present in <code>C:\Program Files (x86)\Windows Kits\10\Debuggers\x64</code>.</p>
+<p>The <code>windbg.exe</code> that can be installed through the Windows SDK is the traditional debugger, also known as WinDbg Classic.</p>
+<p>The latest version of WinDbg and WinDbg Classic use the same debugger commands and windows, but the latest version of WinDbg provides powerful debugger features such as JavaScript debugger scripts and Time Travel Debugging (TTD).</p>
+<p>In this book, we use the latest version of WinDbg installed in the [Install WinDbg] section above rather than WinDbg Classic.</p>
+<h2 id="install-sysinternals-utilities">Install Sysinternals Utilities</h2>
+<p>Note: Sysinternals utilities are not used in this book, so installing them is optional.</p>
+<p>Next, download Sysinternals <sup><a href="#user-content-fn-9" id="user-content-fnref-9" data-footnote-ref="" aria-describedby="footnote-label">7</a></sup>, which includes useful tools such as Process Monitor <sup><a href="#user-content-fn-7" id="user-content-fnref-7" data-footnote-ref="" aria-describedby="footnote-label">8</a></sup> and Process Explorer <sup><a href="#user-content-fn-8" id="user-content-fnref-8" data-footnote-ref="" aria-describedby="footnote-label">9</a></sup>.</p>
+<p>This book does not go into detail about these tools.</p>
+<p>If you want to learn more, the official documentation or “Windows Sysinternals徹底解説” <sup><a href="#user-content-fn-10" id="user-content-fnref-10" data-footnote-ref="" aria-describedby="footnote-label">10</a></sup>, for example, should be helpful.</p>
+<p>To install these tools all at once, visit the URL below and click [Sysinternals Suite].</p>
+<br>
+<p>Sysinternals Utilities:</p>
+<p><a href="https://learn.microsoft.com/ja-jp/sysinternals/downloads/">https://learn.microsoft.com/ja-jp/sysinternals/downloads/</a></p>
+<br>
+<p>By extracting the ZIP file downloaded there, you will be able to use tools such as Process Monitor and Process Explorer.</p>
+<h2 id="register-the-symbol-server-in-windbg-and-sysinternals">Register the Symbol Server in WinDbg and Sysinternals</h2>
+<p>When using WinDbg or Process Monitor (Procmon) for troubleshooting, obtaining the correct symbols is extremely important.</p>
+<p>Symbols <sup><a href="#user-content-fn-11" id="user-content-fnref-11" data-footnote-ref="" aria-describedby="footnote-label">11</a></sup> are information such as the names of functions and variables that are not included in executable files such as exe and dll files.</p>
+<p>When using tools such as WinDbg, obtaining and referencing the correct symbols makes analysis much smoother.</p>
+<p>In general, the symbol information used for analyzing dump files can be obtained from Microsoft's public symbol server <sup><a href="#user-content-fn-12" id="user-content-fnref-12" data-footnote-ref="" aria-describedby="footnote-label">12</a></sup>.</p>
+<p>However, symbol information for some non-public modules and symbol information for software independently developed by third parties cannot be downloaded from Microsoft's public symbol server.</p>
+<p>If the program being analyzed was developed by the user, pdb or dbg files generated when the program is built can be loaded into the debugger and used as symbol information.</p>
+<p>In this section, we configure WinDbg and Process Monitor so that they can retrieve symbols from Microsoft's public symbol server.</p>
+<p>Although this book does not use it, you may also want to apply the same configuration to Process Explorer if necessary.</p>
+<p>To configure the symbol server, start WinDbg with administrator privileges and open [File] &gt; [Settings] &gt; [Debugging Settings].</p>
+<p>Enter the following in [Default Symbol Path] in the window that appears, and click [OK].</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">srv<span style="color:var(--astro-code-token-keyword)">*</span>https:<span style="color:var(--astro-code-token-keyword)">//</span><span style="color:var(--astro-code-token-function)">msdl.microsoft.com</span><span style="color:var(--astro-code-token-keyword)">/</span>download<span style="color:var(--astro-code-token-keyword)">/</span>symbols
+</code></pre>
+<p><img src="/media/MagicalWinDbgv2/windbg-symbol-setting-01.png" alt="Configuring the Default Symbol Path window"></p>
+<p>Next, run Procmon64.exe with administrator privileges from the SysinternalsSuite obtained in the [Install Sysinternals Utilities] section.</p>
+<p>From the menu at the top of the Procmon window, click [Options] &gt; [Configure Symbols...].</p>
+<p><img src="/media/MagicalWinDbgv2/procmon-symbol-001.png" alt="Configure Symbols settings"></p>
+<p>By default, <code>C:\WINDOWS\SYSTEM32\dbghelp.dll</code> is registered for [DbgHelp.dll path(version 6.0 or later)].</p>
+<p>However, <code>C:\WINDOWS\SYSTEM32\dbghelp.dll</code> usually does not satisfy the requirement of version 6.0 or later, so you need to specify the path to a dbghelp.dll that does.</p>
+<p>A dbghelp.dll that meets that requirement is located directly under <code>C:\Program Files (x86)\Windows Kits\10\Debuggers\x64</code>, alongside WinDbg x64 and the other tools installed in the [Install Debugging Tools for Windows] section.</p>
+<p>Therefore, specify the following path for [DbgHelp.dll path(version 6.0 or later)].</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">C:\Program Files (x86)\Windows Kits\<span style="color:var(--astro-code-token-constant)">10</span>\Debuggers\x64\dbghelp.dll
+</code></pre>
+<p>Also, for [Symbol paths:], specify the same Microsoft symbol server address you used for WinDbg.</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">srv<span style="color:var(--astro-code-token-keyword)">*</span>https:<span style="color:var(--astro-code-token-keyword)">//</span><span style="color:var(--astro-code-token-function)">msdl.microsoft.com</span><span style="color:var(--astro-code-token-keyword)">/</span>download<span style="color:var(--astro-code-token-keyword)">/</span>symbols
+</code></pre>
+<p><img src="/media/MagicalWinDbgv2/procmon-symbol-002.png" alt="Setting the symbol server in Procmon"></p>
+<p>This completes the symbol server configuration.</p>
+<h2 id="install-ghidra-1102">Install Ghidra 11.0.2</h2>
+<p>Note: Ghidra 11.0.2 is not used in this book, so installing it is optional.</p>
+<p>Next, set up the reverse engineering tool Ghidra 11.0.2.</p>
+<p>This book does not explain Ghidra itself or how to use it in detail, but the built-in Help and books such as a practical guide to Ghidra <sup><a href="#user-content-fn-13" id="user-content-fnref-13" data-footnote-ref="" aria-describedby="footnote-label">13</a></sup> and a comprehensive guide to mastering Ghidra <sup><a href="#user-content-fn-14" id="user-content-fnref-14" data-footnote-ref="" aria-describedby="footnote-label">14</a></sup> should be useful references.</p>
+<p>To set up Ghidra, download the Ghidra 11.0.2 package (<code>ghidra_11.0.2_PUBLIC_20240326.zip</code>) from the GitHub Releases page below and extract it.</p>
+<br>
+<p>Ghidra Release Page:</p>
+<p><a href="https://github.com/NationalSecurityAgency/ghidra/releases">https://github.com/NationalSecurityAgency/ghidra/releases</a></p>
+<br>
+<p>Next, download the Windows x64 MSI Installer from the page below in order to install JDK 17, which is required to run Ghidra.</p>
+<br>
+<p>Java Downloads:</p>
+<p><a href="https://www.oracle.com/jp/java/technologies/downloads/#jdk17-windows">https://www.oracle.com/jp/java/technologies/downloads/#jdk17-windows</a></p>
+<br>
+<p>Run the downloaded JDK 17 MSI installer and complete the installation of JDK 17.</p>
+<p>After installation is complete, launch Ghidra by double-clicking ghidraRun.bat in the extracted <code>ghidra_11.0.2_PUBLIC_20240326.zip</code>.</p>
+<p><img src="/media/MagicalWinDbgv2/ghidra-setup-001.png" alt="Setting up Ghidra"></p>
+<p>Once Ghidra has launched, create a project with any name from [File] &gt; [New Project].</p>
+<h2 id="install-binary-ninja">Install Binary Ninja</h2>
+<p>In addition to Ghidra, there are other strong options for analyzing Windows programs, including IDA and Binary Ninja.</p>
+<p>You can install Binary Ninja by downloading the free installer from [Download For Windows] at the URL below.</p>
+<br>
+<p>Binary Ninja 4.0 Free:</p>
+<p><a href="https://binary.ninja/free/">https://binary.ninja/free/</a></p>
+<br>
+<p>For instructions on installing Binary Ninja and its basic operations, please refer to the official page at the link below.</p>
+<br>
+<p>Binary Ninja 4.0 Getting Started:</p>
+<p><a href="https://docs.binary.ninja/getting-started.html">https://docs.binary.ninja/getting-started.html</a></p>
+<br>
+<p>Incidentally, if you want to learn more about how to use Binary Ninja, I personally recommend the official YouTube channel of VECTOR 35, the company behind Binary Ninja.</p>
+<br>
+<p>YouTube VECTOR 35:</p>
+<p><a href="https://www.youtube.com/@Vector35">https://www.youtube.com/@Vector35</a></p>
+<br>
+<h2 id="install-other-analysis-tools">Install Other Analysis Tools</h2>
+<p>In addition to the tools introduced so far, this book uses PEStudio for analyzing Windows programs.</p>
+<p>Although this book does not use them, PE-bear and CFF Explorer included in Explorer Suite are also convenient tools for similar purposes.</p>
+<p>I will omit the detailed setup procedure, but each tool can be downloaded from the links below.</p>
+<br>
+<p>PEStudio:</p>
+<p><a href="https://www.winitor.com/download">https://www.winitor.com/download</a></p>
+<br>
+<br>
+<p>PE-bear:</p>
+<p><a href="https://github.com/hasherezade/pe-bear">https://github.com/hasherezade/pe-bear</a></p>
+<br>
+<br>
+<p>Explorer Suite:</p>
+<p><a href="https://ntcore.com/explorer-suite/">https://ntcore.com/explorer-suite/</a></p>
+<br>
+<h2 id="prepare-for-kernel-debugging-with-windbg">Prepare for Kernel Debugging with WinDbg</h2>
+<p>Verify that the virtual machine configured in the [Set Up the Virtual Machine] section can be kernel-debugged over a COM port from WinDbg installed on the host machine.</p>
+<p>If you are using Hyper-V, open the settings screen for the target virtual machine, and under the hardware settings for [COM 1], change [Attachment] to [Named pipe] and set the pipe name to [com1].</p>
+<p>As shown in the screen below, it is fine as long as the value shown in [Named pipe path] is <code>\\.\pipe\com1</code>.</p>
+<p><img src="/media/MagicalWinDbgv2/hyper-v-com-port-001.png" alt="Configure the COM port on a Hyper-V virtual machine"></p>
+<p>If you are using VirtualBox, open the settings screen for the virtual machine you created, open the [Serial Ports] settings, and on the [Port 1] tab enable the [Enable Serial Port] checkbox.</p>
+<p>Set [Port Number] to [COM1], [Port Mode] to [Host Pipe], enter <code>\\.\pipe\com1</code> for [Path/Address], and save the settings.</p>
+<p><img src="/media/MagicalWinDbgv2/v-box-com-port-001.png" alt="Configure the COM port on a VirtualBox virtual machine"></p>
+<p>After configuring the COM port on the virtual machine created with Hyper-V or VirtualBox, start WinDbg and attach the kernel debugger.</p>
+<p>When using the newer version of WinDbg, choose [File] &gt; [Start Debugging] &gt; [Attach to Kernel].</p>
+<p>Open the [Attach to Kernel] settings screen, set [Baud Rate] on the [COM] tab to 115200, and set [Port] to <code>\\.\pipe\com1</code>.</p>
+<p><img src="/media/MagicalWinDbgv2/attach-to-kerne-001.png" alt="Attach the kernel debugger with WinDbg"></p>
+<p>If [Break on Connection] is checked, WinDbg automatically breaks when it attaches to the machine as a kernel debugger, and the system on the VM side stops.</p>
+<p>When WinDbg has attached to the system as a kernel debugger, the OS version and other information are displayed as in the screen below, and you can enter commands in WinDbg's command window.</p>
+<p><img src="/media/MagicalWinDbgv2/windbg-kernel-attach-001.png" alt="WinDbg after attaching the kernel debugger"></p>
+<p>When the kernel debugger is debugging the kernel of the virtual machine, the virtual machine itself stops running.</p>
+<p>For that reason, if you are connected to the virtual machine remotely using Hyper-V Enhanced Session or RDP, the screen will black out and remote access will be disconnected.</p>
+<p>When performing kernel debugging on a virtual machine built with Hyper-V, I recommend using console access with Enhanced Session disabled.</p>
+<p>If you want to resume system operation, run the <code>g</code> command.</p>
+<h2 id="perform-kernel-debugging-over-the-network">Perform Kernel Debugging over the Network</h2>
+<p>In the previous section, we set up a kernel debugger connection that uses a COM port, but data transfer over a COM port is extremely slow even when the baud rate is set to its maximum value of 115200.</p>
+<p>You probably will not notice much delay when running ordinary debugger commands such as lm or k, but when using commands that require large amounts of data transfer, such as the <code>.dump</code> command <sup><a href="#user-content-fn-15" id="user-content-fnref-15" data-footnote-ref="" aria-describedby="footnote-label">15</a></sup>, it can take several hours or more to finish if you are using a COM port.</p>
+<p>In such cases, I recommend setting up kernel debugging over the network instead of using a COM port.</p>
+<p>You can set up network-based kernel debugging manually, but using kdnet.exe is more reliable.<sup><a href="#user-content-fn-16" id="user-content-fnref-16" data-footnote-ref="" aria-describedby="footnote-label">16</a></sup></p>
+<p>To use kernel debugging over the network, first prepare an environment where the host machine that performs debugging and the target virtual machine can communicate over IPv4.</p>
+<p>If you are using Hyper-V as the virtualization platform, it is a good idea to create an internal virtual switch from [Virtual Switch Manager], attach it to the virtual machine, and assign fixed static IPv4 addresses.</p>
+<p>In this book, I assign <code>192.168.50.1/25</code> to the host machine and <code>192.168.50.12/25</code> to the virtual machine.</p>
+<p>Once network connectivity between the host machine and the virtual machine has been established, next run Command Prompt as Administrator inside the virtual machine and execute <code>"C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\kdnet.exe"</code>.</p>
+<p>kdnet.exe is located in the folder where Debugging Tools for Windows was installed in the [Install Debugging Tools for Windows] section.</p>
+<p><img src="/media/MagicalWinDbgv2/kd-setup-001.png" alt="Validating the network adapter with kdnet.exe"></p>
+<p>If running kdnet.exe without any options displays <code>Network debugging is supported by this Microsoft Hypervisor Virtual Machine</code>, then continue by running <code>"C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\kdnet.exe" &lt;HostComputerIPAddress&gt; &lt;YourDebugPort&gt;</code>.</p>
+<p>At this point, specify the IP address of the host machine that will perform debugging (<code>192.168.50.1</code>) as HostComputerIPAddress, and specify the port number that you will later configure in WinDbg on the host machine (default: 50000).</p>
+<p><img src="/media/MagicalWinDbgv2/kd-setup-002.png" alt="Setting up kernel debugging with kdnet.exe"></p>
+<p>When you run this command, you will get output containing <code>key=&lt;KEY string&gt;</code> as shown in the image above, so copy the string after <code>key=</code>.</p>
+<p>Next, start WinDbg on the host machine, enter the port number configured with kdnet.exe and the copied string after <code>key=</code> into [Port number] and [Key] on the [Net] tab of [Attach to Kernel], and click [OK].</p>
+<p><img src="/media/MagicalWinDbgv2/kd-setup-003.png" alt="Configure the host-side WinDbg to listen for network kernel debugging"></p>
+<p>When you start network-based kernel debugging in WinDbg, <code>Waiting to reconnect...</code> appears in the debugging console.</p>
+<p><img src="/media/MagicalWinDbgv2/kd-setup-004.png" alt="Start a network-based kernel debugging connection in WinDbg"></p>
+<p>In this state, if you reboot the virtual machine that was configured with kdnet.exe, WinDbg on the host machine will attach to the kernel of the virtual machine over the network, and network-based kernel debugging becomes possible.</p>
+<p><img src="/media/MagicalWinDbgv2/kd-setup-005.png" alt="Start kernel debugging over the network in WinDbg"></p>
+<p>If network-based kernel debugging does not work properly, check the network connectivity between the host machine and the virtual machine, and also confirm whether communication by WinDbg is allowed through Microsoft Defender Firewall on the host machine.</p>
+<h2 id="download-the-target-programs">Download the Target Programs</h2>
+<p>Download the DoP programs analyzed in this book from the release page below.</p>
+<p>In this book, the goal is to analyze these DoP programs and identify two Flags.</p>
+<p>The Flag format is <code>^FLAG\{[\x20-\x7E]+\}$</code>.</p>
+<br>
+<p>DoP -The dream of a pumpkin-:</p>
+<p><a href="https://github.com/kash1064/ctf-and-windows-debug/releases/tag/v1.0/">https://github.com/kash1064/ctf-and-windows-debug/releases/tag/v1.0/</a></p>
+<br>
+<p>From the release page, you can download the following two files.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">DoPClient.exe(SHA256:59D52D6AF3479A75B21784916B8C73396971E75142A1AF0C0900C843E4491710</span>)
+
+<span style="color:var(--astro-code-token-function)">DoPDriver.sys(SHA256:4C2F4F26A8F19083CE699B83F91C4430D03EB62DDECA509A16E66FCD7FE46D3D</span>)
+</code></pre>
+<p>Please copy the two downloaded files into the same folder inside the virtual machine that you created for debugging.</p>
+<p>Note that in most CTF challenges, symbol files used for analyzing the target, such as PDB files, are not provided.</p>
+<p>Even when debugging is done for troubleshooting rather than for a CTF, it is rare to be able to obtain the proper symbol files unless the reader is directly involved in developing that software.</p>
+<p>For that reason, this book also debugs unknown files without symbol files.</p>
+<p>Analyzing an unknown program without symbol files using only WinDbg is extremely difficult, but you can debug efficiently by combining it with analysis tools such as IDA, Ghidra, and Binary Ninja.</p>
+<p>Incidentally, these tools also include debugging features, so it is not strictly necessary to use WinDbg.</p>
+<p>However, powerful features such as automating debugger operations with scripts, as used in this book, are not available in the free editions of IDA or Binary Ninja, where functionality is limited.</p>
+<p>In this book, I therefore use WinDbg, which offers full functionality including these advanced features, to analyze the user-mode program and the kernel driver.</p>
+<p>To run the DoP programs, depending on your environment you may need to install the latest redistributable package beforehand by running <code>vc_redist.x64.exe</code>, which can be downloaded from the URL below.</p>
+<br>
+<p>vc_redist.x64.exe:</p>
+<p><a href="https://aka.ms/vs/17/release/vc_redist.x64.exe">https://aka.ms/vs/17/release/vc_redist.x64.exe</a></p>
+<br>
+<h2 id="links-to-each-chapter">Links to Each Chapter</h2>
+<ul>
+<li><a href="/magical-windbg-vol2-00-en">Preface</a></li>
+<li><a href="/magical-windbg-vol2-01-en">Chapter 1: Environment Setup</a></li>
+<li><a href="/magical-windbg-vol2-02-en">Chapter 2: Surface Analysis of DoPClient and DoPDriver</a></li>
+<li><a href="/magical-windbg-vol2-03-en">Chapter 3: Static Analysis of DoPClient</a></li>
+<li><a href="/magical-windbg-vol2-04-en">Chapter 4: Dynamic Analysis of DoPClient</a></li>
+<li><a href="/magical-windbg-vol2-05-en">Chapter 5: Static Analysis of DoPDriver</a></li>
+<li><a href="/magical-windbg-vol2-06-en">Chapter 6: Dynamic Analysis of DoPDriver</a></li>
+</ul>
+<section data-footnotes="" class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2>
+<ol>
+<li id="user-content-fn-1">
+<p>Enable Loading of Test-Signed Drivers <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/install/the-testsigning-boot-configuration-option">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/install/the-testsigning-boot-configuration-option</a> <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-2">
+<p>Setting Up Kernel-Mode Debugging of a Virtual Machine Manually using a Virtual COM Port <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/attaching-to-a-virtual-machine--kernel-mode-">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/attaching-to-a-virtual-machine--kernel-mode-</a> <a href="#user-content-fnref-2" data-footnote-backref="" aria-label="Back to reference 2" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-3">
+<p>Signing a Driver <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/develop/signing-a-driver">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/develop/signing-a-driver</a> <a href="#user-content-fnref-3" data-footnote-backref="" aria-label="Back to reference 3" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-4">
+<p>Driver Signing Policy <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/install/kernel-mode-code-signing-policy--windows-vista-and-later-">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/install/kernel-mode-code-signing-policy--windows-vista-and-later-</a> <a href="#user-content-fnref-4" data-footnote-backref="" aria-label="Back to reference 4" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-5">
+<p>What is WinDbg? <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/windbg-overview?source=recommendations">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/windbg-overview?source=recommendations</a> <a href="#user-content-fnref-5" data-footnote-backref="" aria-label="Back to reference 5" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-6">
+<p>GFlags <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/gflags">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/gflags</a> <a href="#user-content-fnref-6" data-footnote-backref="" aria-label="Back to reference 6" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-9">
+<p>Sysinternals <a href="https://learn.microsoft.com/ja-jp/sysinternals">https://learn.microsoft.com/ja-jp/sysinternals</a> <a href="#user-content-fnref-9" data-footnote-backref="" aria-label="Back to reference 7" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-7">
+<p>Process Monitor <a href="https://learn.microsoft.com/ja-jp/sysinternals/downloads/procmon">https://learn.microsoft.com/ja-jp/sysinternals/downloads/procmon</a> <a href="#user-content-fnref-7" data-footnote-backref="" aria-label="Back to reference 8" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-8">
+<p>Process Explorer <a href="https://learn.microsoft.com/ja-jp/sysinternals/downloads/process-explorer">https://learn.microsoft.com/ja-jp/sysinternals/downloads/process-explorer</a> <a href="#user-content-fnref-8" data-footnote-backref="" aria-label="Back to reference 9" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-10">
+<p>Windows Sysinternals徹底解説 : 無償ツールで極めるトラブルシューティングテクニック (Mark E. Russinovich・Aaron Margosis 著 / 山内 和朗 訳 / 日経BP社 / 2017 年) <a href="#user-content-fnref-10" data-footnote-backref="" aria-label="Back to reference 10" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-11">
+<p>Symbols and Symbol Files <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/symbols-and-symbol-files">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/symbols-and-symbol-files</a> <a href="#user-content-fnref-11" data-footnote-backref="" aria-label="Back to reference 11" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-12">
+<p>Using a Symbol Server <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/using-a-symbol-server">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/using-a-symbol-server</a> <a href="#user-content-fnref-12" data-footnote-backref="" aria-label="Back to reference 12" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-13">
+<p>Reverse Engineering Tool Ghidra Practical Guide: From Security Contest Basics to Malware Analysis (Shota Nakajima, Yasukazu Kotake, Hiroaki Hara, Kohei Kawabata / Mynavi Publishing / 2020) <a href="#user-content-fnref-13" data-footnote-backref="" aria-label="Back to reference 13" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-14">
+<p>Mastering Ghidra: A Complete Reverse Engineering Manual from the Basics (Chris Eagle, Kara Nance / technical supervision by Tomohisa Ishikawa / translated by Shota Nakajima, Yasukazu Kotake, Hiroaki Hara / O’Reilly Japan / 2022) <a href="#user-content-fnref-14" data-footnote-backref="" aria-label="Back to reference 14" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-15">
+<p>.dump (Create Dump File) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/-dump--create-dump-file-">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/-dump--create-dump-file-</a> <a href="#user-content-fnref-15" data-footnote-backref="" aria-label="Back to reference 15" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-16">
+<p>Automatically Setting Up a KDNET Network Kernel Debugging Connection <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/setting-up-a-network-debugging-connection-automatically">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/setting-up-a-network-debugging-connection-automatically</a> <a href="#user-content-fnref-16" data-footnote-backref="" aria-label="Back to reference 16" class="data-footnote-backref">↩</a></p>
+</li>
+</ol>
+</section>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>Comments</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>Sign in with GitHub to comment.</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="magical-windbg-vol2-01-en" data-strict="1" data-lang="en" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="About the author" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>I used to work in reverse engineering. Now I’m exploring local LLMs. I’m a fan of WinDbg and antivirus software.</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="Search articles" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="Keyword" placeholder="Title, description or tag"><form method="dialog"><button class="icon-button" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

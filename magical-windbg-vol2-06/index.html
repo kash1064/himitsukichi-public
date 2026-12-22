@@ -1,0 +1,359 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Magical WinDbg VOL.2【6 章 DoPDriver を動的解析する】 | かえるのひみつきち</title><meta name="description" content="技術書典 16 で頒布した Magical WinDbg 2 - CTF で学ぶユーザモード &amp; カーネルデバッギング - の WEB 版です。"><link rel="canonical" href="https://kashiwaba-yuki.com/magical-windbg-vol2-06/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/magical-windbg-vol2-06/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Magical WinDbg VOL.2【6 章 DoPDriver を動的解析する】 | かえるのひみつきち"><meta property="og:description" content="技術書典 16 で頒布した Magical WinDbg 2 - CTF で学ぶユーザモード &amp; カーネルデバッギング - の WEB 版です。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/magical-windbg-vol2-06/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/magical-windbg-vol2.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>Magical WinDbg VOL.2【6 章 DoPDriver を動的解析する】</h1><time datetime="2024-05-26T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2024.05.26</time><div class="chips"><a href="/tag/magical-win-dbg/">Magical WinDbg</a><a href="/tag/windows/">Windows</a><a href="/tag/win-dbg/">WinDbg</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#もくじ">もくじ</a><a href="#driverentry-関数の動的解析を行う">DriverEntry 関数の動的解析を行う</a><a href="#pssetcreateprocessnotifyroutine-で登録したコールバック関数の動的解析を行う">PsSetCreateProcessNotifyRoutine で登録したコールバック関数の動的解析を行う</a><a href="#ブレークポイント設定で総当たり攻撃により-flag-を特定する">ブレークポイント設定で総当たり攻撃により Flag を特定する</a><a href="#checkimagefilename-関数の動的解析を行う">checkImageFileName 関数の動的解析を行う</a><a href="#javascript-ベースのデバッガスクリプトでイメージファイル名を特定する">JavaScript ベースのデバッガスクリプトでイメージファイル名を特定する</a><a href="#ページプールの情報を確認する">ページプールの情報を確認する</a><a href="#プールタグからメモリブロックのアドレスを特定する">プールタグからメモリブロックのアドレスを特定する</a><a href="#poolhittag-を使用してメモリの割り当てアドレスを特定する">PoolHitTag を使用してメモリの割り当てアドレスを特定する</a><a href="#6-章のまとめ">6 章のまとめ</a><a href="#あとがき">あとがき</a><a href="#各章へのリンク">各章へのリンク</a><a href="#footnote-label">Footnotes</a></details><div class="prose"><p>この章では、Windows カーネルデバッグを使用して DoPDriver を動的解析することで、2 つ目の Flag を特定します。</p>
+<p>5 章で確認した通り、2 つ目の Flag を特定するためには、checkImageFileName 関数(アドレス 0x140001000 の関数)の検証をパスできるイメージファイル名を持つプロセスを起動する必要があります。</p>
+<p>本章では、カーネルデバッグで DoPDriver の動的解析を行いつつ、総当たり攻撃で正しいイメージファイル名を特定します。</p>
+<p>なお、Windows カーネルドライバを仮想マシンにロードし、カーネルデバッグを行う環境のセットアップ方法については 1 章を参照してください。</p>
+<!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#driverentry-%E9%96%A2%E6%95%B0%E3%81%AE%E5%8B%95%E7%9A%84%E8%A7%A3%E6%9E%90%E3%82%92%E8%A1%8C%E3%81%86">DriverEntry 関数の動的解析を行う</a></li>
+<li><a href="#pssetcreateprocessnotifyroutine-%E3%81%A7%E7%99%BB%E9%8C%B2%E3%81%97%E3%81%9F%E3%82%B3%E3%83%BC%E3%83%AB%E3%83%90%E3%83%83%E3%82%AF%E9%96%A2%E6%95%B0%E3%81%AE%E5%8B%95%E7%9A%84%E8%A7%A3%E6%9E%90%E3%82%92%E8%A1%8C%E3%81%86">PsSetCreateProcessNotifyRoutine で登録したコールバック関数の動的解析を行う</a></li>
+<li><a href="#%E3%83%96%E3%83%AC%E3%83%BC%E3%82%AF%E3%83%9D%E3%82%A4%E3%83%B3%E3%83%88%E8%A8%AD%E5%AE%9A%E3%81%A7%E7%B7%8F%E5%BD%93%E3%81%9F%E3%82%8A%E6%94%BB%E6%92%83%E3%81%AB%E3%82%88%E3%82%8A-flag-%E3%82%92%E7%89%B9%E5%AE%9A%E3%81%99%E3%82%8B">ブレークポイント設定で総当たり攻撃により Flag を特定する</a></li>
+<li><a href="#checkimagefilename-%E9%96%A2%E6%95%B0%E3%81%AE%E5%8B%95%E7%9A%84%E8%A7%A3%E6%9E%90%E3%82%92%E8%A1%8C%E3%81%86">checkImageFileName 関数の動的解析を行う</a></li>
+<li><a href="#javascript-%E3%83%99%E3%83%BC%E3%82%B9%E3%81%AE%E3%83%87%E3%83%90%E3%83%83%E3%82%AC%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%E3%81%A7%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E5%90%8D%E3%82%92%E7%89%B9%E5%AE%9A%E3%81%99%E3%82%8B">JavaScript ベースのデバッガスクリプトでイメージファイル名を特定する</a></li>
+<li><a href="#%E3%83%9A%E3%83%BC%E3%82%B8%E3%83%97%E3%83%BC%E3%83%AB%E3%81%AE%E6%83%85%E5%A0%B1%E3%82%92%E7%A2%BA%E8%AA%8D%E3%81%99%E3%82%8B">ページプールの情報を確認する</a></li>
+<li><a href="#%E3%83%97%E3%83%BC%E3%83%AB%E3%82%BF%E3%82%B0%E3%81%8B%E3%82%89%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%96%E3%83%AD%E3%83%83%E3%82%AF%E3%81%AE%E3%82%A2%E3%83%89%E3%83%AC%E3%82%B9%E3%82%92%E7%89%B9%E5%AE%9A%E3%81%99%E3%82%8B">プールタグからメモリブロックのアドレスを特定する</a></li>
+<li><a href="#poolhittag-%E3%82%92%E4%BD%BF%E7%94%A8%E3%81%97%E3%81%A6%E3%83%A1%E3%83%A2%E3%83%AA%E3%81%AE%E5%89%B2%E3%82%8A%E5%BD%93%E3%81%A6%E3%82%A2%E3%83%89%E3%83%AC%E3%82%B9%E3%82%92%E7%89%B9%E5%AE%9A%E3%81%99%E3%82%8B">PoolHitTag を使用してメモリの割り当てアドレスを特定する</a></li>
+<li><a href="#6-%E7%AB%A0%E3%81%AE%E3%81%BE%E3%81%A8%E3%82%81">6 章のまとめ</a></li>
+<li><a href="#%E3%81%82%E3%81%A8%E3%81%8C%E3%81%8D">あとがき</a></li>
+<li><a href="#%E5%90%84%E7%AB%A0%E3%81%B8%E3%81%AE%E3%83%AA%E3%83%B3%E3%82%AF">各章へのリンク</a></li>
+</ul>
+<h2 id="driverentry-関数の動的解析を行う">DriverEntry 関数の動的解析を行う</h2>
+<p>5 章に記載の通り、DoPDriver のようなカーネルドライバモジュールは起動時に DriverEntry 関数が実行されます。</p>
+<p>しかし、カーネルドライバの場合はユーザモードプログラムとは異なり、プログラムをデバッガから起動することはできません。</p>
+<p>また、DriverEntry 関数にブレークポイントを設定してデバッグを行うためには少し特別なアプローチが必要になります。</p>
+<p>その理由は、ドライバのロードが行われるまで DoPDriver のルーチン名を利用できず、DriverEntry 関数に bp コマンドを使用してブレークポイントを設定できないためです。</p>
+<p>そのため、DriverEntry 関数のデバッグを行うためには bu コマンドを使用して未解決のルーチン名に対して遅延ブレークポイントを設定するか、WinDbg の機能でモジュールのロード時のデバッグを有効化する必要があります。</p>
+<p>bu コマンドで DriverEntry 関数に遅延ブレークポイントを設定する場合には、<code>bu DoPDriver+0x11cc</code> コマンドを使用します。</p>
+<p><code>bu DoPDriver+0x11cc</code> コマンドの実行後に DoPDriver がロードされると、ルーチン名が自動的に解決されて DriverEntry 関数でシステムが一時停止します。</p>
+<p>なお、DriverEntry 関数のデバッグを行うために最も簡単は方法は bu コマンドによる遅延ブレークポイントの設定かと思いますが、本書ではあえてモジュールのロード時のデバッグを有効化する方法を使用することにします。</p>
+<p>モジュールのロード時のデバッグを有効化する場合は、WinDbg をカーネルデバッガとして仮想マシンにアタッチした後に WinDbg の [File]&gt;[Settings] を開き、[Events &amp; Exception] の [Load module on all modules] の設定を [Break] に変更します。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-001.png" alt="Load module on all modules の設定変更"></p>
+<p>[Load module on all modules] の設定を [Break] に変更した後、g コマンドでシステムの実行を再開し、DoPClient により DoPDriver をシステムにロードさせます。</p>
+<p>設定が正しく反映されている場合、このタイミングで仮想マシンのシステムが一時停止し、カーネルデバッガのコマンド操作が可能になります。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-002.png" alt="ドライバロード時にシステムが一時停止する"></p>
+<p>[Load module on all modules] のデバッガ設定によって DoPDriver のロード時にシステムを一時停止することで、DoPDriver のシンボルを使用してブレークポイントを設定することができるようになります。</p>
+<p>そこで、DriverEntry 関数の解析を行うため、5 章で確認した DriverEntry 関数のアドレスである <code>DoPDriver+0x11cc</code> に対してブレークポイントを設定します。</p>
+<p>WinDbg をカーネルデバッガとして使用する場合も、多くのコマンドはユーザモードプログラムのデバッグを行う際と共通しています。</p>
+<p>そのため、<code>bp DoPDriver+0x11cc ; g</code> コマンドを実行することで DriverEntry 関数にブレークポイントを設定した上で、システムの実行を再開します。</p>
+<p>ブレークポイントを設定してシステムの実行を再開すると、すぐに <code>DoPDriver+0x11cc</code> でシステムが一時停止します。</p>
+<p>ここで、<code>uf @rip</code> などのコマンドを発行することで、DriverEntry 関数の逆アセンブル結果を参照できます。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-003.png" alt="DriverEntry の逆アセンブル結果を参照する"></p>
+<p>5 章で確認した通り、DriverEntry 関数ではまずはじめに DeviceName などを引数として IoCreateDevice 関数でデバイスオブジェクトを作成しています。</p>
+<p>ここではまず、IoCreateDevice 関数の引数として受け渡される <code>UNICODE_STRING</code> 構造体のオブジェクトである DeviceName の値と、ドライバオブジェクトにディスパッチルーチンとして設定される関数のアドレスをデバッガで特定します。</p>
+<p>解析を行うため、<code>call  qword [rel IoCreateDevice]</code> のコードを実行する <code>DoPDriver+0x1229</code> まで実行を進めます。</p>
+<p>特定のアドレスまで実行を進める方法はいくつかありますが、今回は <code>pa DoPDriver+0x1229</code> コマンドを使用して <code>DoPDriver+0x1229</code> まで一気にステップ実行を進めました。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-004.png" alt="IoCreateDevice の呼び出しアドレスまでステップ実行する"></p>
+<p>pa コマンド <sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref="" aria-describedby="footnote-label">1</a></sup> はステップ実行コマンドの一種ですが、指定のアドレスまでステップ実行をまとめて行うことができるため、ブレークポイントを設定することなく指定のアドレスまで実行を進める際などに便利です。</p>
+<p>ただし、pa コマンドではプログラムはステップ実行されるため、実行時のオーバーヘッドが大きくなります。</p>
+<p>そのため、指定のアドレスまでのステップ数が多い場合には g コマンドなどを利用する方がよいでしょう。</p>
+<p>pa コマンドによって IoCreateDevice 関数の呼び出し直前のアドレス(<code>DoPDriver+0x1229</code>)まで到達したので、次は <code>r rcx,rdx,r8,r9 ; dps rsp L3</code> コマンドでレジスタとスタックの情報を参照します。</p>
+<pre><code>1: kd&gt; r rcx,rdx,r8,r9 ; dps rsp L3
+rcx=ffff818bb49eaa70 rdx=0000000000000000 r8=ffffbc0b8ff338a0 r9=0000000000000022
+ffffbc0b`8ff33860  00000000`00000000
+ffffbc0b`8ff33868  00000000`00000000
+ffffbc0b`8ff33870  ffff818b`b71e83d0
+</code></pre>
+<p>Windows の x64 呼び出し規約では、引数がすべて整数値の場合、第 1 引数は RCX レジスタに、第 3 引数は R8 レジスタに格納されます。</p>
+<p>つまり、IoCreateDevice 関数の第 1 引数として設定されるドライバオブジェクトへのポインタは RCX に、そして第 3 引数として渡される DeviceName は R8 レジスタが持つアドレスに格納されています。</p>
+<p>実際に、<code>db @R8 L0x10</code> コマンドで R8 レジスタが指すアドレスのデータを出力しても、DeviceName は文字列としては保存されていないことを確認できます。</p>
+<p>しかし、<code>dt nt!_UNICODE_STRING @R8</code> コマンドで R8 レジスタが指すアドレスを <code>UNICODE_STRING</code> 構造として解釈させると、<code>\Device\DoPDriver</code> という DeviceName が定義されていることをデバッガでも確認することができました。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-005.png" alt="IoCreateDevice の呼び出し時の第 3 引数を確認する"></p>
+<p>DeviceName を確認できたので、次はドライバオブジェクトの情報を参照し、ディスパッチルーチンに設定されている値を確認してみます。</p>
+<p>ドライバオブジェクトのポインタは、IoCreateDevice 関数の第 1 引数である RCX レジスタに保持されています。</p>
+<p>このアドレスに対して <code>dt nt!_DRIVER_OBJECT @RCX</code> コマンドを実行すると、DriverName が <code>\Device\DoPDriver</code> に設定されているドライバオブジェクトの情報を参照できます。</p>
+<p>さらに MajorFunction をクリックすると、5 章で確認した通り <code>DriverObject-&gt;MajorFunction[0(IRP_MJ_CREATE)]</code> と <code>DriverObject-&gt;MajorFunction[2(IRP_MJ_CLOSE)]</code> の 2 つのディスパッチルーチンが登録されており、それぞれ登録されている関数のアドレスを確認することができました。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-006.png" alt="ドライバオブジェクトのディスパッチルーチンを確認する"></p>
+<h2 id="pssetcreateprocessnotifyroutine-で登録したコールバック関数の動的解析を行う">PsSetCreateProcessNotifyRoutine で登録したコールバック関数の動的解析を行う</h2>
+<p>次は、PsSetCreateProcessNotifyRoutine で登録したコールバック関数の動作をデバッガで確認してみましょう。</p>
+<p>まずは、<code>bp DoPDriver+0x12E0 ; g</code> コマンドでブレークポイントを設定してシステムの実行を再開します。</p>
+<p>すると、システムで何らかのプロセスの作成もしくは削除が行われるまで、システムは中断されず、デバッガコマンドが利用できない状態になることを確認できます。</p>
+<p>続けて、<code>bc *</code> コマンドですべてのブレークポイント設定をクリアした後に、今度は <code>bp DoPDriver+0x131C "da @RAX ; g"</code> コマンドで新しいコマンド付きブレークポイントを設定し、g コマンドでシステムの実行を再開します。</p>
+<p>アドレス <code>DoPDriver+0x131C</code> は、5 章で確認したプロセスのイメージファイル名を返す PsGetProcessImageFileName 関数を実行した直後のアドレスです。</p>
+<p>PsGetProcessImageFileName 関数は戻り値にプロセスのイメージファイル名を返すので、<code>da @RAX</code> コマンドを実行することで、取得したイメージファイル名をコンソールに出力できます。</p>
+<p>実際にこのブレークポイントを設定することで、システム内で何らかのプロセスが作成される度に <code>da @RAX</code> コマンドが実行され、イメージファイル名がコンソールに出力されることを確認できました。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-007.png" alt="コールバック関数をトリガーしたプロセスのイメージファイル名"></p>
+<h2 id="ブレークポイント設定で総当たり攻撃により-flag-を特定する">ブレークポイント設定で総当たり攻撃により Flag を特定する</h2>
+<p>それでは WinDbg を使用して checkImageFileName 関数(アドレス 0x140001000 の関数)の検証をパスできるイメージファイル名を特定していきます。</p>
+<p>まずは、最もシンプルなブレークポイントを使用する方法で Flag を取得することを試みます。</p>
+<p>例えば、以下の 2 つのブレークポイントを設定すると、何らかのプロセスが起動する度に、そのイメージファイル名をコンソール上に表示した後、checkImageFileName 関数の検証をパスしたか否かを出力できます。</p>
+<pre><code>bp DoPDriver+0x131C "da @RAX ; g"
+bp DoPDriver+0x1333 ".if (@zf == 1) { .printf \"======&gt; Correct\\n \" } .else { .printf \"======&gt; Failed\\n \" ; g }"
+</code></pre>
+<p>2 つ目のブレークポイントでは、checkImageFileName 関数の戻り値を比較した後にゼロフラグが 1 であるか否かによって処理を分岐させています。</p>
+<p>イメージファイル名が checkImageFileName 関数の検証をパスした場合、Correct という文字列を出力してシステムの実行を一時停止します。</p>
+<p>一方で、イメージファイル名が検証をパスしなかった場合は、Failed という文字列を出力した後に g コマンドでプログラムの実行を再開します。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-008.png" alt="ブレークポイント設定を利用した総当たり攻撃"></p>
+<p>上記のブレークポイントを設定した後に Python スクリプトなどで 13 文字のイメージファイル名を持つプロセスを総当たり実行することで、理論上はフラグを特定することが可能です。</p>
+<p>ただし、デバッガによるブレークポイントの評価はオーバーヘッドが大きく、特にデバッグ対象のシステムを中断することになるカーネルデバッグでは、上記のような繰り返しシステムの中断と再開を繰り返す操作には非常に長い時間を要します。</p>
+<p>そのため、今回のように、表示可能な ASCII 文字で 13 文字のイメージファイル名を総当たりするには必要な試行回数が膨大となるため、数十時間以上かけても正しいイメージファイル名を特定することはできません。</p>
+<p>そこで、checkImageFileName 関数の検証プロセスを動的解析することで、より効率的な Flag の特定方法を探っていくことにします。</p>
+<h2 id="checkimagefilename-関数の動的解析を行う">checkImageFileName 関数の動的解析を行う</h2>
+<p>checkImageFileName 関数(アドレス 0x140001000 の関数)の動的解析を行うため、5 章の解析結果を振り返ります。</p>
+<p>5 章で確認した通り、checkImageFileName は引数として受け取ったイメージファイル名の文字列から 1 文字ずつ取り出し、何らかの複雑な演算を行った結果をハードコードされた整数値と比較していました。</p>
+<p>また、初期値が 0 のループカウンタが 13(0xd) 以上となった場合にループを抜けることから、正解となるイメージファイル名の長さは 13 文字であることもわかっています。</p>
+<p>そこで、まずは動的解析で上記の解析結果が正しいかどうかを確認します。</p>
+<p><code>bc *</code> で既存のブレークポイントをクリアした後、最初に <code>bp DoPDriver+0x1050</code> コマンドでブレークポイントを設定します。</p>
+<p>このアドレスでは、<code>movsx   eax,byte ptr [r11]</code> の処理が実行されます。</p>
+<p>5 章で確認した通り、checkImageFileName 関数が引数として受け取ったイメージファイル名は R11 レジスタの保持するポインタアドレスに格納されています。</p>
+<p>そして、<code>DoPDriver+0x1050</code> で実行されるコードは、ループ内でこれを 1 文字ずつ取り出す処理にあたります。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-009.png" alt="イメージファイル名を 1 文字ずつ取り出すループ処理"></p>
+<p>ブレークポイントを設定した後に g コマンドでシステムの実行を再開したら、仮想マシン内で任意のプログラムを実行します。</p>
+<p>本書では、以下のリポジトリからダウンロードできる HelloWorld.exe をテストとして実行しました。</p>
+<br>
+<p>HelloWorld.exe：</p>
+<p><a href="https://github.com/kash1064/ctf-and-windows-debug/blob/main/HelloWorld.exe">https://github.com/kash1064/ctf-and-windows-debug/</a></p>
+<br>
+<p>このプログラムを実行すると、<code>DoPDriver+0x1050</code> のブレークポイントにヒットして処理が一時停止します。</p>
+<p>ここで <code>da @R11</code> コマンドを実行すると、R11 レジスタが保持するポインタアドレスに <code>HelloWorld.exe</code> という文字列が保存されていることを確認できます。</p>
+<p>さらに、ステップ実行により <code>movsx   eax,byte ptr [r11]</code> の処理を行った後、EAX レジスタにイメージファイル名の先頭の文字である 0x48(H) が保存されたことを確認できます。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-010.png" alt="R11 レジスタから 1 文字を EAX レジスタに取り出す"></p>
+<p><code>DoPDriver+0x1050</code> で取り出した文字に対して何らかの演算を行った結果をハードコードされた整数値と比較するコードは <code>DoPDriver+0x114a</code> でした。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-011.png" alt="取り出した文字に何らかの演算を行った結果を整数値と比較する"></p>
+<p>そのため、次はこのアドレスにブレークポイントを設定し、ゼロフラグを改ざんすることで上記の検証をバイパスできるか試します。</p>
+<p><code>bp DoPDriver+0x114a</code> コマンドでブレークポイントを設定した後、g コマンドで実行を再開します。</p>
+<p>整数値の検証を行った直後の状態で <code>r zf</code> コマンドを実行すると、ゼロフラグが 0 であることを確認できるため、文字 H は正しい Flag となるイメージファイル名の 1 文字目ではないことがわかります。</p>
+<p>このままプログラムの実行を再開すると、検証に失敗したことになりループ処理が終了してしまうため、実行を再開する前に <code>r zf=1</code> でゼロフラグを 1 に改ざんしておきます。</p>
+<p>ゼロフラグを改ざんした状態で g コマンドを入力してシステムの実行を再開すると、ループ処理が継続し、もう一度 <code>DoPDriver+0x1050</code> のブレークポイントにヒットします。</p>
+<p>この時、ループは 2 周目であり、R11 レジスタのポインタアドレスもイメージファイル名の 2 文字目を指すようにシフトされていることを確認できます。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-012.png" alt="R11 レジスタのポインタがイメージファイル名の 2 文字目を指している"></p>
+<p>これで、checkImageFileName 関数がイメージファイル名を 1 文字ずつ検証していること、そしてアドレス <code>DoPDriver+0x114a</code> でゼロフラグを改ざんすることで検証結果をバイパスできることを確認できました。</p>
+<p>つまり、DoPClient と同じく、1 回の試行につきイメージファイル名のすべての文字を同時に検証することができ、0x20 から 0x7E までの最大 95 回の総当たりで正しいイメージファイル名を特定できることがわかります。</p>
+<h2 id="javascript-ベースのデバッガスクリプトでイメージファイル名を特定する">JavaScript ベースのデバッガスクリプトでイメージファイル名を特定する</h2>
+<p>4 章では、正しい Flag を特定するために cdb.exe とデバッガコマンドスクリプトを利用しました。</p>
+<p>今回は DoPClient のように総当たりを試行するたびにロードしたデバッガスクリプトが初期化されることはないため、JavaScript ベースの強力なデバッガスクリプトで総当たり攻撃を行うことができます。</p>
+<p>正しいイメージファイル名を特定するため、以下カーネルデバッガにロードする JavaScript ファイルと、仮想マシンで実行し、イメージファイル名の総当たりを行う Python スクリプトファイルを使用します。</p>
+<p>カーネルデバッガにロードする JavaScript は以下の通りです。</p>
+<pre class="astro-code" data-language="javascript" tabindex="0"><code class="language-javascript"><span style="color:var(--astro-code-token-comment)">// .scriptrun C:\CTF\Autorun2.js</span>
+<span style="color:var(--astro-code-token-string-expression)">"use strict"</span>;
+
+<span style="color:var(--astro-code-token-keyword)">let</span> word <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">""</span>;
+<span style="color:var(--astro-code-token-keyword)">let</span> correctImageFileName <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">new</span> <span style="color:var(--astro-code-token-function)">Array</span>(<span style="color:var(--astro-code-token-constant)">13</span>)<span style="color:var(--astro-code-token-function)">.fill</span>(<span style="color:var(--astro-code-token-string-expression)">"*"</span>);
+
+<span style="color:var(--astro-code-token-keyword)">function</span> <span style="color:var(--astro-code-token-function)">RunCommands</span>(cmd) {
+	<span style="color:var(--astro-code-token-keyword)">let</span> ctl <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">host</span>.<span style="color:var(--astro-code-token-constant)">namespace</span>.<span style="color:var(--astro-code-token-constant)">Debugger</span>.<span style="color:var(--astro-code-token-constant)">Utility</span>.Control;
+	<span style="color:var(--astro-code-token-keyword)">let</span> output <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">ctl</span><span style="color:var(--astro-code-token-function)">.ExecuteCommand</span>(cmd);
+
+	<span style="color:var(--astro-code-token-keyword)">for</span> (<span style="color:var(--astro-code-token-keyword)">let</span> line <span style="color:var(--astro-code-token-keyword)">of</span> output) {
+		<span style="color:var(--astro-code-token-constant)">host</span><span style="color:var(--astro-code-token-function)">.</span><span style="color:var(--astro-code-token-constant)">diagnostics</span><span style="color:var(--astro-code-token-function)">.debugLog</span>(<span style="color:var(--astro-code-token-string-expression)">"  "</span><span style="color:var(--astro-code-token-punctuation)">,</span> line<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-string-expression)">"\n"</span>);
+	}
+
+	<span style="color:var(--astro-code-token-keyword)">return</span> output;
+}
+
+<span style="color:var(--astro-code-token-keyword)">function</span> <span style="color:var(--astro-code-token-function)">SetBreakPoints</span>() {
+	<span style="color:var(--astro-code-token-keyword)">let</span> ctl <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">host</span>.<span style="color:var(--astro-code-token-constant)">namespace</span>.<span style="color:var(--astro-code-token-constant)">Debugger</span>.<span style="color:var(--astro-code-token-constant)">Utility</span>.Control;
+	<span style="color:var(--astro-code-token-keyword)">let</span> breakpoint;
+
+	breakpoint <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">ctl</span><span style="color:var(--astro-code-token-function)">.SetBreakpointAtOffset</span>(<span style="color:var(--astro-code-token-string-expression)">"DoPDriver"</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">0x1054</span>);
+	<span style="color:var(--astro-code-token-constant)">breakpoint</span>.Command <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"dx -r1 @$autoRun2.CheckPoint1() ; g"</span>;
+
+	breakpoint <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">ctl</span><span style="color:var(--astro-code-token-function)">.SetBreakpointAtOffset</span>(<span style="color:var(--astro-code-token-string-expression)">"DoPDriver"</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">0x114a</span>);
+	<span style="color:var(--astro-code-token-constant)">breakpoint</span>.Command <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"dx -r1 @$autoRun2.CheckPoint2() ; r zf = 1 ; g"</span>;
+
+	<span style="color:var(--astro-code-token-keyword)">return</span>;
+}
+
+<span style="color:var(--astro-code-token-keyword)">function</span> <span style="color:var(--astro-code-token-function)">Result</span>() {
+	<span style="color:var(--astro-code-token-constant)">host</span><span style="color:var(--astro-code-token-function)">.</span><span style="color:var(--astro-code-token-constant)">diagnostics</span><span style="color:var(--astro-code-token-function)">.debugLog</span>(<span style="color:var(--astro-code-token-string-expression)">"correctImageFileName is: "</span>);
+
+	<span style="color:var(--astro-code-token-keyword)">for</span> (<span style="color:var(--astro-code-token-keyword)">let</span> w <span style="color:var(--astro-code-token-keyword)">of</span> correctImageFileName ) {
+		<span style="color:var(--astro-code-token-constant)">host</span><span style="color:var(--astro-code-token-function)">.</span><span style="color:var(--astro-code-token-constant)">diagnostics</span><span style="color:var(--astro-code-token-function)">.debugLog</span>(w);
+	}
+
+	<span style="color:var(--astro-code-token-constant)">host</span><span style="color:var(--astro-code-token-function)">.</span><span style="color:var(--astro-code-token-constant)">diagnostics</span><span style="color:var(--astro-code-token-function)">.debugLog</span>(<span style="color:var(--astro-code-token-string-expression)">"\n"</span>);
+	<span style="color:var(--astro-code-token-keyword)">return</span>;
+}
+
+<span style="color:var(--astro-code-token-keyword)">function</span> <span style="color:var(--astro-code-token-function)">CheckPoint1</span>() {
+	<span style="color:var(--astro-code-token-comment)">// EAX レジスタからイメージファイル名に含まれる 1 文字を取得</span>
+	<span style="color:var(--astro-code-token-keyword)">let</span> context <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">host</span>.<span style="color:var(--astro-code-token-constant)">namespace</span>.<span style="color:var(--astro-code-token-constant)">Debugger</span>.<span style="color:var(--astro-code-token-constant)">State</span>.<span style="color:var(--astro-code-token-constant)">DebuggerVariables</span>.<span style="color:var(--astro-code-token-constant)">curthread</span>.<span style="color:var(--astro-code-token-constant)">Registers</span>.User;
+	<span style="color:var(--astro-code-token-keyword)">let</span> eaxValue <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">context</span>.eax;
+	word <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">String</span><span style="color:var(--astro-code-token-function)">.fromCodePoint</span>(eaxValue);
+
+	<span style="color:var(--astro-code-token-keyword)">return</span>;
+}
+
+<span style="color:var(--astro-code-token-keyword)">function</span> <span style="color:var(--astro-code-token-function)">CheckPoint2</span>() {
+	<span style="color:var(--astro-code-token-keyword)">let</span> context <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">host</span>.<span style="color:var(--astro-code-token-constant)">namespace</span>.<span style="color:var(--astro-code-token-constant)">Debugger</span>.<span style="color:var(--astro-code-token-constant)">State</span>.<span style="color:var(--astro-code-token-constant)">DebuggerVariables</span>.<span style="color:var(--astro-code-token-constant)">curthread</span>.<span style="color:var(--astro-code-token-constant)">Registers</span>.User;
+	<span style="color:var(--astro-code-token-keyword)">let</span> r9Value <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">context</span>.r9d;
+	<span style="color:var(--astro-code-token-keyword)">let</span> r11Value <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">context</span>.r11;
+	<span style="color:var(--astro-code-token-keyword)">let</span> zeroFlagValue <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">context</span>.zf;
+	
+	<span style="color:var(--astro-code-token-comment)">// ゼロフラグの値から検証に成功したかどうかを判断</span>
+	<span style="color:var(--astro-code-token-keyword)">if</span> (zeroFlagValue <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">1</span>) {
+		correctImageFileName[<span style="color:var(--astro-code-token-function)">parseInt</span>(r9Value<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">16</span>)] <span style="color:var(--astro-code-token-keyword)">=</span> word;
+	}
+	
+	<span style="color:var(--astro-code-token-keyword)">return</span>;
+}
+
+<span style="color:var(--astro-code-token-keyword)">function</span> <span style="color:var(--astro-code-token-function)">initializeScript</span>() {
+	<span style="color:var(--astro-code-token-keyword)">return</span> [
+		<span style="color:var(--astro-code-token-keyword)">new</span> <span style="color:var(--astro-code-token-constant)">host</span><span style="color:var(--astro-code-token-function)">.apiVersionSupport</span>(<span style="color:var(--astro-code-token-constant)">1</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">7</span>)<span style="color:var(--astro-code-token-punctuation)">,</span>
+	];
+}
+
+<span style="color:var(--astro-code-token-keyword)">function</span> <span style="color:var(--astro-code-token-function)">invokeScript</span>() {
+	<span style="color:var(--astro-code-token-function)">RunCommands</span>(<span style="color:var(--astro-code-token-string-expression)">"dx @$autoRun2 = Debugger.State.Scripts.Autorun2.Contents"</span>);
+	<span style="color:var(--astro-code-token-function)">RunCommands</span>(<span style="color:var(--astro-code-token-string-expression)">"dx @$autoRun2.SetBreakPoints()"</span>);
+	<span style="color:var(--astro-code-token-function)">RunCommands</span>(<span style="color:var(--astro-code-token-string-expression)">"g"</span>);
+	<span style="color:var(--astro-code-token-keyword)">return</span>;
+}
+</code></pre>
+<p>また、仮想マシン側で実行する Python スクリプトは以下の通りです。</p>
+<pre class="astro-code" data-language="python" tabindex="0"><code class="language-python"><span style="color:var(--astro-code-token-keyword)">import</span> os
+<span style="color:var(--astro-code-token-keyword)">import</span> subprocess
+
+exe_path <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"C:\\CTF\\HelloWorld.exe"</span>
+<span style="color:var(--astro-code-token-keyword)">for</span> i <span style="color:var(--astro-code-token-keyword)">in</span> <span style="color:var(--astro-code-token-function)">range</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">20</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">7F</span><span style="color:var(--astro-code-token-punctuation)">):</span>
+	<span style="color:var(--astro-code-token-keyword)">if</span> <span style="color:var(--astro-code-token-function)">chr</span><span style="color:var(--astro-code-token-punctuation)">(i)</span> <span style="color:var(--astro-code-token-keyword)">in</span> [<span style="color:var(--astro-code-token-string-expression)">"\\"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">"?"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">"&lt;"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">"&gt;"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">":"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">"*"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">"|"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">"\""</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">"."</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">"/"</span>]<span style="color:var(--astro-code-token-punctuation)">:</span>
+		<span style="color:var(--astro-code-token-keyword)">continue</span>
+
+	new_exe_path <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"C:\\CTF\\</span><span style="color:var(--astro-code-token-constant)">{}</span><span style="color:var(--astro-code-token-string-expression)">.exe"</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">format</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-function)">chr</span><span style="color:var(--astro-code-token-punctuation)">(i)</span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-constant)">9</span><span style="color:var(--astro-code-token-punctuation)">)</span>
+	os<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">rename</span><span style="color:var(--astro-code-token-punctuation)">(exe_path,new_exe_path)</span>
+	exe_path <span style="color:var(--astro-code-token-keyword)">=</span> new_exe_path
+	proc <span style="color:var(--astro-code-token-keyword)">=</span> subprocess<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">Popen</span><span style="color:var(--astro-code-token-punctuation)">([exe_path])</span>
+	proc<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">kill</span><span style="color:var(--astro-code-token-punctuation)">()</span>
+</code></pre>
+<p>このスクリプトは以下のリポジトリから、それぞれ Autorun2.js および Stage2_Solver.py としてダウンロードできます。</p>
+<br>
+<p>Autorun2.js と <code>Stage2_Solver.py</code>：</p>
+<p><a href="https://github.com/kash1064/ctf-and-windows-debug/blob/main/Autorun2.js">https://github.com/kash1064/ctf-and-windows-debug/</a></p>
+<br>
+<p>カーネルデバッガにロードする JavaScript の構成は 4 章で使用した Autorun.js とほとんど同じです。</p>
+<p>このスクリプトでは、R11 レジスタの保持するアドレスからイメージファイル名を 1 文字取り出した直後のアドレスである <code>DoPDriver+0x1054</code> にブレークポイントを設定し、CheckPoint1 関数を使用して評価対象となる文字を変数 word に確保します。</p>
+<p>続けて、評価結果を確認できる <code>DoPDriver+0x114a</code> に設定したブレークポイントで CheckPoint2 関数を実行することで、ゼロフラグの値から word に保存した文字が正しいイメージファイル名のものと一致するかを確認しています。</p>
+<p>このスクリプトにより、<code>AAAAAAAAA.exe</code> や <code>ZZZZZZZZZ.exe</code> などのプロセスを実行することで正しいイメージファイル名の各文字を総当たりすることができます。</p>
+<p>そして、ファイル名の総当たりを行うためのスクリプトは Stage2_Solver.py です。</p>
+<p>このスクリプトでは、文字列 <code>Hello World</code> を出力するだけのプログラムである <code>C:\CTF\HelloWorld.exe</code> をリネームして実行することで、イメージファイル名の総当たりを行っています。</p>
+<p>この 2 つのスクリプトを使用することで、0x20 から 0x7E までの 95 回の試行で正しいイメージファイル名を特定することができます。</p>
+<p>なお、ここで使用するプログラムは任意の EXE ファイルで代用が可能ですが、文字列 "Hello World" をコンソールに出力するだけのプログラムである HelloWorld.exe を以下のリポジトリからダウンロードしてリネームすることで使用することもできます。</p>
+<p>ダウンロードした HelloWorld.exe は、仮想マシンの <code>C:\CTF</code> フォルダ直下に配置しておきます。</p>
+<br>
+<p>HelloWorld.exe：</p>
+<p><a href="https://github.com/kash1064/ctf-and-windows-debug/blob/main/HelloWorld.exe">https://github.com/kash1064/ctf-and-windows-debug/blob/main/HelloWorld.exe</a></p>
+<br>
+<p>すべての準備が完了したら、総当たりを行うためにカーネルデバッガで以下のコマンドを順に実行します。</p>
+<p>これで、既存のブレークポイントをフラッシュした上で Autorun2.js のスクリプトをロードできます。</p>
+<pre><code>bc *
+.scriptrun &lt;Autorun2.js のフルパス&gt;
+</code></pre>
+<p>Autorun2.js をデバッガにロードしたら、仮想マシン側で <code>Stage2_Solver.py</code> を実行します。</p>
+<p>試行回数はたったの 95 回ですが、カーネルデバッガでブレークポイントにヒットした場合、システムそのものの動作が一時停止することもあり、すべての処理が終了するまで 10 分以上の時間がかかる場合があります。</p>
+<p><code>Stage2_Solver.py</code> の実行が完了したら、Autorun2.js の correctImageFileName 配列に正しいイメージファイル名が記録されているはずですので、デバッガで <code>dx -r1 @$autoRun2.Result()</code> コマンドを実行します。</p>
+<p>これで、正しいイメージファイル名が <code>topsecret.exe</code> であることを特定できました。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-013.png" alt="イメージファイル名を総当たりで特定する"></p>
+<h2 id="ページプールの情報を確認する">ページプールの情報を確認する</h2>
+<p>正しいイメージファイル名が topsecret.exe であることを総当たり攻撃で特定できたので、ExAllocatePoolWithTag で確保された領域に本当に Flag が格納されるかを確認してみましょう。</p>
+<p>確認を行う前に、既存のページプールをクリアするために一度仮想マシンを再起動しておきます。</p>
+<p>仮想マシンを再起動したら、DoPClient を起動する前にカーネルデバッガをアタッチし、!poolused コマンド <sup><a href="#user-content-fn-2" id="user-content-fnref-2" data-footnote-ref="" aria-describedby="footnote-label">2</a></sup> を実行します。</p>
+<p>この拡張コマンドをオプション無しで実行すると、ページプールおよび非ページプールのプールタグとメモリ使用量を一覧として出力できます。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-014.png" alt="カーネルデバッガでページプールの情報を参照する"></p>
+<p>DoPDriver が作成するページプールのプールタグは flag でしたので、オプション引数にタグ名を使用し、<code>!poolused 0 flag</code> コマンドを実行します。</p>
+<p>しかし、DoPDriver を使用していないこの時点ではまだ flag というタグを持つページプールは存在していないため、何の情報も表示されません。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-015.png" alt="タグが flag のページプールの情報を参照する"></p>
+<p>現在のところシステムに flag というタグを持つページプールは存在していないことを確認できたので、次は DoPClient を起動し、パスワード <code>FLAG{You_can_use_debug_script_in_WinDbg_Next}</code> を入力して再び DoPDriver をシステムにロードします。</p>
+<p>そして、WinDbg で <code>bp DoPDriver+0x135e</code> コマンドを実行し、<code>DoPDriver+0x135e</code> にブレークポイントを設定します。</p>
+<p>このアドレスは、<code>call  qword [rel ExAllocatePoolWithTag]</code> にて ExAllocatePoolWithTag 関数が呼び出されるアドレスです。</p>
+<p>先ほど特定した topsecret.exe が正しいイメージファイル名に間違いない場合、checkImageFileName 関数の検証をパスしてこのコードが実行されるはずです。</p>
+<p>仮想マシンで topsecret.exe にリネームした任意の実行ファイルを起動すると、<code>DoPDriver+0x135e</code> のアドレスで処理が一時停止します。</p>
+<p>ここで、<code>r ECX,EDX,R8d</code> コマンドにより ExAllocatePoolWithTag 関数の引数を参照します。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-016.png" alt="ExAllocatePoolWithTag 関数の引数を参照する"></p>
+<p>5 章で確認した通り、ExAllocatePoolWithTag 関数は以下の 3 つの引数を取り、割り当てられたメモリへのポインタを戻り値として返します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">PVOID <span style="color:var(--astro-code-token-function)">ExAllocatePoolWithTag</span>(
+  [in] <span style="color:var(--astro-code-token-function)">__drv_strictTypeMatch</span>(__drv_typeExpr)POOL_TYPE PoolType<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in] SIZE_T                                         NumberOfBytes<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in] ULONG                                          Tag
+);
+</code></pre>
+<p>ECX に保存されている値は 1 でしたが、これは PoolType を PagedPool に指定しています。</p>
+<p>また、R8d に保存されている 0x67616c66 は、プールタグ flag を逆順に並べた文字列 galf を 16 進数変換したものです。(ExAllocatePoolWithTag 関数でプールタグを指定する場合、最大 4 文字のタグ名を逆順に並び替えた値を使用します)</p>
+<p>次に、p コマンドでステップ実行を行い、ExAllocatePoolWithTag 関数によるページプールの割り当てを完了させます。</p>
+<p>ExAllocatePoolWithTag 関数によるページプールの割り当てに成功した場合、戻り値が格納される RAX レジスタには割り当てたメモリ領域のポインタアドレスが保存されます。</p>
+<p>また、再度 <code>!poolused 0 flag</code> コマンドを実行してみると、先ほどは存在しなかった flag というタグのページプールが 1 つ割り当てられていることを確認できます。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-017.png" alt="ExAllocatePoolWithTag 関数で割り当てたページプールのアドレスを参照する"></p>
+<p>ExAllocatePoolWithTag 関数は、プールメモリを割り当て、割り当てられたブロックへのポインタを返します。</p>
+<p>この時割り当てられたブロックには、64 bit OS の場合 16 バイトの <code>POOL_HEADER</code> 構造体が付与されています。</p>
+<p>そのため、<code>dt nt!_POOL_HEADER @RAX-0x10</code> コマンドで、ExAllocatePoolWithTag 関数が割り当てたブロックのアドレスより 16 バイト手前のアドレスにアクセスすると、プールタグ flag を含むヘッダ情報が存在していることを確認できます。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-018.png" alt="プールヘッダの情報を参照する"></p>
+<p>また、特定のプールの割り当てに関する情報を参照できる !pool コマンド <sup><a href="#user-content-fn-3" id="user-content-fnref-3" data-footnote-ref="" aria-describedby="footnote-label">3</a></sup> でこのメモリブロックの情報を参照することでも、プールヘッダのアドレスやプールタグを確認することができます。</p>
+<p>このコマンドを実行すると、引数として受け取ったアドレスがプールのブロック内に存在するかを確認し、存在する場合はプールヘッダのアドレスやプールタグ、またはそのプールに保存されているコンテンツなどを表示できます。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-019.png" alt="!pool コマンドで割り当てたブロックの情報を参照する"></p>
+<p>ExAllocatePoolWithTag 関数によるページプールの作成を確認できたので、念のため RAX レジスタに保持されていたメモリブロックのポインタアドレス(今回は 0xffff828292b6b270)を記録した後、g コマンドでシステムの処理を再開します。</p>
+<p>システムの処理が再開されると、DoPDriver は自身が作成したページプールの領域に 2 つめの Flag 文字列を保存するはずです。</p>
+<p>実際に、g コマンドで処理を再開した後に再度システムを一時停止し、先ほど特定したメモリブロックのアドレスを対象に <code>!pool 0xffff828292b6b270 1</code> コマンドを実行したところ、プールタグ flag が割り当てられた領域に書き込まれているデータを表示できます。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-020.png" alt="!pool コマンドで割り当てたブロックのヘッダとコンテンツを参照する"></p>
+<p>しかし、このままでは 2 つ目の Flag 文字列が本当に書き込まれているか判断しづらいので、対象アドレスの Unicode 文字列を表示する du コマンドを使用し、<code>du ffff828292b6b270</code> を実行することで正解の Flag である <code>FLAG{The_important_process_is_topsecret.exe}</code> がメモリブロックに書き込まれていることを確認できました。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-021.png" alt="メモリブロック内の Flag を参照する"></p>
+<p>これで、2 つ目の正しい Flag を特定することができました。</p>
+<h2 id="プールタグからメモリブロックのアドレスを特定する">プールタグからメモリブロックのアドレスを特定する</h2>
+<p>ExAllocatePoolWithTag 関数が割り当てたメモリブロックのアドレスを参照することで 2 つ目の正しい Flag を特定できましたが、必ずしも今回のように静的解析で特定のプールタグと紐づくプールを割り当てるコードを特定できるとは限りません。</p>
+<p>そのため、ここからは静的解析でメモリ割り当てを行う実行コードを特定する以外のアプローチで、特定のプールタグと紐づくメモリブロックのアドレスを特定することを試みます。</p>
+<p>プールタグからページプールのアドレスを特定可能な方法の 1 つとして、!poolfind コマンド <sup><a href="#user-content-fn-4" id="user-content-fnref-4" data-footnote-ref="" aria-describedby="footnote-label">4</a></sup> があります。</p>
+<p>!poolfind コマンドでは、ページプールや非ページプールの領域から、特定のプールタグを持つインスタンスをすべて検索することができます。</p>
+<p>例えば、以下のように <code>!poolfind -tag "Proc"</code> コマンドを実行すると、Proc というタグ名のインスタンスのアドレスをページプールから検索できます。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-022.png" alt="!poolfind によるプールタグの検索"></p>
+<p>しかし、多くの場合 !poolfind によるプールタグの検索には極めて長い時間がかかります。</p>
+<p>また、詳細は不明ながらデバッガのハングアップやプールタグの検出漏れに関する情報も散見されるため、!poolfind によるプールタグの検索はあまり効率的ではありません。</p>
+<p>そこで、プールタグの検索ではなく、PoolHitTag を使用して特定のプールタグを使用するメモリ割り当てを検出することで、ExAllocatePoolWithTag 関数の戻り値からメモリブロックのアドレスを特定します。</p>
+<h2 id="poolhittag-を使用してメモリの割り当てアドレスを特定する">PoolHitTag を使用してメモリの割り当てアドレスを特定する</h2>
+<p>ライブデバッグを行う場合、特定のプールタグ名と紐づくメモリアドレスを特定する方法として、PoolHitTag を利用することができます。<sup><a href="#user-content-fn-5" id="user-content-fnref-5" data-footnote-ref="" aria-describedby="footnote-label">5</a></sup></p>
+<p>PoolHitTag は <code>ed nt!poolhittag</code> コマンドで設定できます。</p>
+<p>例えば、プールタグ名 flag を指定したい場合は、<code>ed nt!poolhittag 'galf'</code> のようにリトルエンディアン形式に合わせて逆順にした 4 文字のタグ名を指定します。</p>
+<p>設定が正しく反映されている場合、<code>db nt!poolhittag L4</code> コマンドで指定したプールタグ名が設定されていることを確認できます。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-023.png" alt="PoolHitTag を設定する"></p>
+<p>ちなみに、PoolHitTag の設定を解除する場合 <code>ed nt!poolhittag 0</code> コマンドを使用します。</p>
+<p>PoolHitTag を設定した後に topsecret.exe を仮想マシンで実行すると、以下のように ExAllocateHeapPool 関数の途中でシステムが一時停止します。</p>
+<p>この時の RAX レジスタには、指定したプールタグ名である flag が格納されていることを確認できます。</p>
+<p>また、PoolHitTag にヒットした箇所でスタックバックトレースを参照すると、DoPDriver がこのプールタグと紐づくメモリ割り当てを要求していることを確認できます。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-024.png" alt="PoolHitTag でプールタグ flag の割り当てを検出する"></p>
+<p>そのため、関数の完了後までシステムを実行する gu コマンドを 2 回発行することで、DoPDriver が ExAllocatePoolWithTag 関数を実行した直後のレジスタを参照できるようになります。</p>
+<p>ここから、前項と同じ手順で戻り値が格納される RAX レジスタよる、プールタグ名 flag と紐づけて割り当てたメモリブロックのアドレスを特定することができました。</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-025.png" alt="割り当てたメモリブロックのアドレスを特定する"></p>
+<p>このような PoolHitTag を利用したメモリの割り当て元の特定は、カーネル空間のメモリリークなどのトラブルシューティングを行う際にも有用です。</p>
+<h2 id="6-章のまとめ">6 章のまとめ</h2>
+<p>本章では、カーネルデバッガを使用した動的解析によって総当たりで正しいイメージファイル名を特定し、2 つ目の Flag を特定することができました。</p>
+<p>カーネルデバッグは、デバッグ対象となるメモリ空間は膨大で、難解な OS のアーキテクチャに対する一定の理解も必要となるため、かなりハードルの高い技術といえるでしょう。</p>
+<p>しかし、本章で紹介したような最低限の知識と基本的なコマンドを使用するだけでも、OS やドライバの動作を理解する助けとなり、プール領域のメモリリークなどのトラブルシューティングにも応用できるようになります。</p>
+<p>もちろん、実際のカーネルデバッグでは、本章では扱っていないプロセスやユーザセッションのコンテキストやオブジェクトマネージャ、I/O マネージャの動作など、様々な点を考慮する必要がありますが、本書の内容がそのようなより高度な技術を習得するための足掛かりの 1 つになれば幸いです。</p>
+<h2 id="あとがき">あとがき</h2>
+<p>本書を最後までお読みいただき誠にありがとうございます。</p>
+<p>本書では、前著である 「Magical WinDbg -雰囲気で楽しむ Windows ダンプ解析とトラブルシューティング-」に引き続き、WinDbg を使用したユーザモードとカーネルドライバのライブデバッグのテクニックについて紹介しました。</p>
+<p>Windows のユーザモードデバッグに関するナレッジは比較的豊富に存在していますが、カーネルデバッグに関する情報や最新の WinDbg で利用できる強力なスクリプティング機能に関する情報はあまり多くはありません。</p>
+<p>そのため、本書では特に JavaScript ベースのデバッガスクリプトによる解析の自動化や、カーネルデバッグの入門に役立つ情報を紹介することを目的に執筆しました。</p>
+<p>本書が、少しでもこれから WinDbg や Windows のカーネルデバッグに関心を持ち、取り組む方の助けになることを願っております。</p>
+<p>改めて、本書をお読みいただきありがとうございました。</p>
+<h2 id="各章へのリンク">各章へのリンク</h2>
+<ul>
+<li><a href="/magical-windbg-vol2-00">まえがき</a></li>
+<li><a href="/magical-windbg-vol2-01">1 章 環境構築</a></li>
+<li><a href="/magical-windbg-vol2-02">2 章 DoPClient と DoPDriver の表層解析</a></li>
+<li><a href="/magical-windbg-vol2-03">3 章 DoPClient の静的解析を行う</a></li>
+<li><a href="/magical-windbg-vol2-04">4 章 DoPClient を動的解析する</a></li>
+<li><a href="/magical-windbg-vol2-05">5 章 DoPDriver の静的解析を行う</a></li>
+<li><a href="/magical-windbg-vol2-06">6 章 DoPDriver を動的解析する</a></li>
+</ul>
+<section data-footnotes="" class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2>
+<ol>
+<li id="user-content-fn-1">
+<p>pa (アドレスまでステップ実行) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/pa--step-to-address-">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/pa--step-to-address-</a> <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-2">
+<p>!poolused <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/-poolused">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/-poolused</a> <a href="#user-content-fnref-2" data-footnote-backref="" aria-label="Back to reference 2" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-3">
+<p>!pool <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/-pool">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/-pool</a> <a href="#user-content-fnref-3" data-footnote-backref="" aria-label="Back to reference 3" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-4">
+<p>!poolfind <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/-poolfind">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/-poolfind</a> <a href="#user-content-fnref-4" data-footnote-backref="" aria-label="Back to reference 4" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-5">
+<p>カーネルデバッガーを使用したカーネルモードメモリリークの検出 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/using-the-kernel-debugger-to-find-a-kernel-mode-memory-leak">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/using-the-kernel-debugger-to-find-a-kernel-mode-memory-leak</a> <a href="#user-content-fnref-5" data-footnote-backref="" aria-label="Back to reference 5" class="data-footnote-backref">↩</a></p>
+</li>
+</ol>
+</section>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="magical-windbg-vol2-06" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

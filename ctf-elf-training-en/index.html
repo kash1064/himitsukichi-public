@@ -1,0 +1,1170 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>[CTF Beginner&#39;s Guide] Introduction to ELF Binary Reverse Engineering | かえるのひみつきち</title><meta name="description" content="リバースエンジニアリングや CTF、日々の技術メモ。"><link rel="canonical" href="https://kashiwaba-yuki.com/ctf-elf-training-en/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/ctf-elf-training-en/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="[CTF Beginner's Guide] Introduction to ELF Binary Reverse Engineering | かえるのひみつきち"><meta property="og:description" content="リバースエンジニアリングや CTF、日々の技術メモ。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/ctf-elf-training-en/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/ctf-elf-training.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="Main"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="Search articles" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Search articles</span><kbd>/</kbd></button><a class="language" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>日本語</a><button class="icon-button theme" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> All articles</a><header><h1>[CTF Beginner&#39;s Guide] Introduction to ELF Binary Reverse Engineering</h1><time datetime="2021-12-12T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2021.12.12</time><div class="chips"><a href="/tag/ctf-en/">CTF (en)</a><a href="/tag/elf-en/">ELF (en)</a><a href="/tag/reversing-en/">Reversing (en)</a><a href="/tag/training-en/">Training (en)</a><a href="/tag/english/">English</a></div></header><details class="toc" open><summary>Contents</summary><a href="#table-of-contents">Table of Contents</a><a href="#purpose-of-this-article">Purpose of This Article</a><a href="#target-audience">Target Audience</a><a href="#prerequisites">Prerequisites</a><a class="nested" href="#downloading-the-challenge-file">Downloading the Challenge File</a><a href="#performing-surface-level-analysis">Performing Surface-Level Analysis</a><a class="nested" href="#file">file</a><a class="nested" href="#strings">strings</a><a class="nested" href="#readelf">readelf</a><a href="#running-the-binary">Running the Binary</a><a class="nested" href="#what-is-an-elf-file">What is an ELF File?</a><a class="nested" href="#granting-execute-permission">Granting Execute Permission</a><a href="#performing-static-analysis">Performing Static Analysis</a><a class="nested" href="#radare2">radare2</a><a href="#analyzing-the-main-function-with-ghidra">Analyzing the main Function with Ghidra</a><a class="nested" href="#finding-the-entry-point">Finding the Entry Point</a><a class="nested" href="#about-rva--va--offset">About RVA / VA / Offset</a><a class="nested" href="#identifying-the-main-function-from-the-entry-point">Identifying the main Function from the Entry Point</a><a class="nested" href="#examining-the-decompiled-main-function">Examining the Decompiled main Function</a><a class="nested" href="#reading-standard-input">Reading Standard Input</a><a class="nested" href="#removing-the-newline-character">Removing the Newline Character</a><a class="nested" href="#xor-encrypting-the-string-in-a-loop">XOR-Encrypting the String in a Loop</a><a class="nested" href="#checking-the-encrypted-byte-sequence">Checking the Encrypted Byte Sequence</a><a class="nested" href="#retrieving-values-from-the-data-section">Retrieving Values from the Data Section</a><a href="#analyzing-the-xor-encryption-function">Analyzing the XOR Encryption Function</a><a class="nested" href="#using-ida-free">Using IDA Free</a><a class="nested" href="#understanding-the-xor-encryption-behavior">Understanding the XOR Encryption Behavior</a><a href="#performing-dynamic-analysis-with-gdb">Performing Dynamic Analysis with gdb</a><a class="nested" href="#finding-the-gdb-load-address">Finding the gdb Load Address</a><a class="nested" href="#setting-breakpoints">Setting Breakpoints</a><a class="nested" href="#changing-the-ghidra-image-base">Changing the Ghidra Image Base</a><a class="nested" href="#commonly-used-gdb-commands-partial-list">Commonly Used gdb Commands (Partial List)</a><a class="nested" href="#planning-the-analysis-approach">Planning the Analysis Approach</a><a class="nested" href="#about-x86_64-architecture-registers">About x86_64 Architecture Registers</a><a class="nested" href="#identifying-the-function-return-value">Identifying the Function Return Value</a><a href="#automating-gdb">Automating gdb</a><a class="nested" href="#using-gdb-python">Using gdb-python</a><a class="nested" href="#obtaining-the-flag">Obtaining the Flag</a><a href="#bonus-useful-gdb-techniques">Bonus: Useful gdb Techniques</a><a class="nested" href="#bypassing-conditional-branches-by-modifying-eflags">Bypassing Conditional Branches by Modifying EFLAGS</a><a class="nested" href="#extracting-information-from-memory">Extracting Information from Memory</a><a href="#summary">Summary</a><a href="#recommended-books--websites">Recommended Books / Websites</a><a class="nested" href="#books">Books</a><a class="nested" href="#websites">Websites</a></details><div class="prose"><blockquote>
+<p>This page has been machine-translated from the <a href="/ctf-elf-training">original page</a>.</p>
+</blockquote>
+<p>This article explains basic ELF binary analysis techniques for CTF beginners.</p>
+<p>This article was written as study material for a workshop I personally host.</p>
+<!-- omit in toc -->
+<h2 id="table-of-contents">Table of Contents</h2>
+<ul>
+<li><a href="#purpose-of-this-article">Purpose of This Article</a></li>
+<li><a href="#target-audience">Target Audience</a></li>
+<li><a href="#prerequisites">Prerequisites</a>
+<ul>
+<li><a href="#downloading-the-challenge-file">Downloading the Challenge File</a></li>
+</ul>
+</li>
+<li><a href="#performing-surface-level-analysis">Performing Surface-Level Analysis</a>
+<ul>
+<li><a href="#file">file</a></li>
+<li><a href="#strings">strings</a></li>
+<li><a href="#readelf">readelf</a></li>
+</ul>
+</li>
+<li><a href="#running-the-binary">Running the Binary</a>
+<ul>
+<li><a href="#what-is-an-elf-file">What is an ELF File?</a></li>
+<li><a href="#granting-execute-permission">Granting Execute Permission</a></li>
+</ul>
+</li>
+<li><a href="#performing-static-analysis">Performing Static Analysis</a>
+<ul>
+<li><a href="#radare2">radare2</a></li>
+</ul>
+</li>
+<li><a href="#analyzing-the-main-function-with-ghidra">Analyzing the main Function with Ghidra</a>
+<ul>
+<li><a href="#finding-the-entry-point">Finding the Entry Point</a></li>
+<li><a href="#about-rva--va--offset">About RVA / VA / Offset</a></li>
+<li><a href="#identifying-the-main-function-from-the-entry-point">Identifying the main Function from the Entry Point</a></li>
+<li><a href="#examining-the-decompiled-main-function">Examining the Decompiled main Function</a></li>
+<li><a href="#reading-standard-input">Reading Standard Input</a></li>
+<li><a href="#removing-the-newline-character">Removing the Newline Character</a></li>
+<li><a href="#xor-encrypting-the-string-in-a-loop">XOR-Encrypting the String in a Loop</a></li>
+<li><a href="#checking-the-encrypted-byte-sequence">Checking the Encrypted Byte Sequence</a></li>
+<li><a href="#retrieving-values-from-the-data-section">Retrieving Values from the Data Section</a></li>
+</ul>
+</li>
+<li><a href="#analyzing-the-xor-encryption-function">Analyzing the XOR Encryption Function</a>
+<ul>
+<li><a href="#using-ida-free">Using IDA Free</a></li>
+<li><a href="#understanding-the-xor-encryption-behavior">Understanding the XOR Encryption Behavior</a></li>
+</ul>
+</li>
+<li><a href="#performing-dynamic-analysis-with-gdb">Performing Dynamic Analysis with gdb</a>
+<ul>
+<li><a href="#finding-the-gdb-load-address">Finding the gdb Load Address</a></li>
+<li><a href="#setting-breakpoints">Setting Breakpoints</a></li>
+<li><a href="#changing-the-ghidra-image-base">Changing the Ghidra Image Base</a></li>
+<li><a href="#commonly-used-gdb-commands-partial-list">Commonly Used gdb Commands (Partial List)</a></li>
+<li><a href="#planning-the-analysis-approach">Planning the Analysis Approach</a></li>
+<li><a href="#about-x86_64-architecture-registers">About x86_64 Architecture Registers</a></li>
+<li><a href="#identifying-the-function-return-value">Identifying the Function Return Value</a></li>
+</ul>
+</li>
+<li><a href="#automating-gdb">Automating gdb</a>
+<ul>
+<li><a href="#using-gdb-python">Using gdb-python</a></li>
+<li><a href="#obtaining-the-flag">Obtaining the Flag</a></li>
+</ul>
+</li>
+<li><a href="#bonus-useful-gdb-techniques">Bonus: Useful gdb Techniques</a>
+<ul>
+<li><a href="#bypassing-conditional-branches-by-modifying-eflags">Bypassing Conditional Branches by Modifying EFLAGS</a></li>
+<li><a href="#extracting-information-from-memory">Extracting Information from Memory</a></li>
+</ul>
+</li>
+<li><a href="#summary">Summary</a></li>
+<li><a href="#recommended-books--websites">Recommended Books / Websites</a>
+<ul>
+<li><a href="#books">Books</a></li>
+<li><a href="#websites">Websites</a></li>
+</ul>
+</li>
+</ul>
+<h2 id="purpose-of-this-article">Purpose of This Article</h2>
+<ul>
+<li>This article introduces ELF binary analysis techniques using GDB and Ghidra, aimed at beginners interested in binary analysis.</li>
+</ul>
+<h2 id="target-audience">Target Audience</h2>
+<ul>
+<li>
+<p>People interested in CTF or binary analysis</p>
+</li>
+<li>
+<p>People with a basic understanding of computer architecture and ELF files</p>
+<p>※ This article focuses on how to use GDB and Ghidra, so detailed explanations of foundational concepts are not provided.</p>
+<p>※ The assumed level is roughly: you can read C and Python at a casual level, you know the terms CPU, registers, memory, etc. and their general purposes, and you can set up a Linux environment on your own.</p>
+</li>
+</ul>
+<h2 id="prerequisites">Prerequisites</h2>
+<p>You need to have the following applications installed on a Linux environment with an x86_64 platform.</p>
+<ul>
+<li><a href="https://ghidra-sre.org/">Ghidra</a></li>
+<li><a href="https://hex-rays.com/ida-free/">IDA Free</a></li>
+<li><a href="https://www.gnu.org/software/gdb/">gdb</a></li>
+<li><a href="https://github.com/longld/peda">gdb-peda</a></li>
+<li><a href="https://github.com/radareorg/radare2/releases">radare2</a></li>
+</ul>
+<p>The steps in this article have been reproduced in the following environment, but minor differences in application versions should not be an issue.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Environment</span>
+<span style="color:var(--astro-code-token-function)">Ubuntu20.04</span> <span style="color:var(--astro-code-token-string)">64bit</span>
+<span style="color:var(--astro-code-token-function)">Ghidra</span> <span style="color:var(--astro-code-token-string)">10.1-BETA</span>
+<span style="color:var(--astro-code-token-function)">IDA</span> <span style="color:var(--astro-code-token-string)">Free</span> <span style="color:var(--astro-code-token-constant)">7.6</span>
+<span style="color:var(--astro-code-token-function)">gdb</span> (Ubuntu <span style="color:var(--astro-code-token-string)">9.2-0ubuntu1~20.04</span>) 9.2
+<span style="color:var(--astro-code-token-function)">radare2</span> <span style="color:var(--astro-code-token-constant)">4.2.1</span>
+</code></pre>
+<p>radare2 and IDA Free are installed for reference, but since they are only briefly introduced, it is fine if you do not install them.</p>
+<h3 id="downloading-the-challenge-file">Downloading the Challenge File</h3>
+<p>The binary used in this article can be downloaded from the link below.</p>
+<p>Challenge binary: <a href="/file/revvy_chevy">revvy_chevy</a></p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Description</span>
+<span style="color:var(--astro-code-token-function)">1</span> <span style="color:var(--astro-code-token-string)">Flag,</span> <span style="color:var(--astro-code-token-constant)">2</span> <span style="color:var(--astro-code-token-string)">Flag,</span> <span style="color:var(--astro-code-token-string)">Red</span> <span style="color:var(--astro-code-token-string)">Flag,</span> <span style="color:var(--astro-code-token-string)">Blue</span> <span style="color:var(--astro-code-token-string)">Flag.</span> <span style="color:var(--astro-code-token-string)">Encrypting</span> <span style="color:var(--astro-code-token-string)">flags</span> <span style="color:var(--astro-code-token-string)">is</span> <span style="color:var(--astro-code-token-string)">as</span> <span style="color:var(--astro-code-token-string)">easy</span> <span style="color:var(--astro-code-token-string)">as</span> <span style="color:var(--astro-code-token-string)">making</span> <span style="color:var(--astro-code-token-string)">a</span> <span style="color:var(--astro-code-token-string)">rhyme</span>
+</code></pre>
+<p>Note: I contacted the MetaCTF organizers and received their permission to redistribute the challenge binary on this blog, on the condition that the MetaCTF URL is included in the article.</p>
+<p>CTF link: <a href="https://metactf.com/">MetaCTF | Cybersecurity Capture the Flag Competition</a></p>
+<p>If you are considering further redistribution, please remember to include the link above.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">wget</span> <span style="color:var(--astro-code-token-string)">https://kashiwaba-yuki.com/file/revvy_chevy</span>
+</code></pre>
+<p>Run the above command in your Linux environment to download the challenge binary.</p>
+<p>Now, let's get started with the analysis.</p>
+<h2 id="performing-surface-level-analysis">Performing Surface-Level Analysis</h2>
+<p>First, let's perform a surface-level analysis of the downloaded binary.</p>
+<p>Surface-level analysis is a technique for analyzing the information held by the file itself.</p>
+<p>We perform surface-level analysis to get an overview of a file before conducting static analysis (such as reverse engineering) or dynamic analysis (actually running the program).</p>
+<p>This time, we'll use the <code>file</code> and <code>strings</code> commands to investigate the file type and readable strings in the binary.</p>
+<h3 id="file">file</h3>
+<p>The <code>file</code> command retrieves the file type by performing the following checks in order, returning the result based on the first match:</p>
+<ul>
+<li>Filesystem tests</li>
+<li>Magic number tests</li>
+<li>Language tests</li>
+</ul>
+<p>The actual output looks like this.</p>
+<p>In this case, the binary was identified as a 64-bit ELF binary.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Use the file command to check the type of the binary</span>
+<span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">file</span> <span style="color:var(--astro-code-token-string)">revvy_chevy</span> 
+<span style="color:var(--astro-code-token-function)">revvy_chevy:</span> <span style="color:var(--astro-code-token-string)">ELF</span> <span style="color:var(--astro-code-token-string)">64-bit</span> <span style="color:var(--astro-code-token-string)">LSB</span> <span style="color:var(--astro-code-token-string)">shared</span> <span style="color:var(--astro-code-token-string)">object,</span> <span style="color:var(--astro-code-token-string)">x86-64,</span> <span style="color:var(--astro-code-token-string)">version</span> <span style="color:var(--astro-code-token-constant)">1</span> (SYSV), dynamically linked, interpreter /lib64/ld-linux-x86-64.so.2, BuildID[sha1]<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string)">271c2040193241b806252d57ce67d110b6c8e78c,</span> <span style="color:var(--astro-code-token-function)">for</span> <span style="color:var(--astro-code-token-string)">GNU/Linux</span> <span style="color:var(--astro-code-token-string)">3.2.0,</span> <span style="color:var(--astro-code-token-string)">stripped</span>
+</code></pre>
+<p>For details on the <code>file</code> command, refer to the following:</p>
+<p>Reference: <a href="https://linuxjm.osdn.jp/html/file/man1/file.1.html">Man page of FILE</a></p>
+<p>In particular, the filesystem test, which has the highest priority among <code>file</code> command tests, is based on the result of the <code>stat</code> system call.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">stat</span> <span style="color:var(--astro-code-token-string)">revvy_chevy</span> 
+<span style="color:var(--astro-code-token-function)">File:</span> <span style="color:var(--astro-code-token-string)">revvy_chevy</span>
+<span style="color:var(--astro-code-token-function)">Size:</span> <span style="color:var(--astro-code-token-constant)">14480</span>     
+<span style="color:var(--astro-code-token-function)">Blocks:</span> <span style="color:var(--astro-code-token-constant)">32</span>         
+<span style="color:var(--astro-code-token-function)">IO</span> <span style="color:var(--astro-code-token-string)">Block:</span> <span style="color:var(--astro-code-token-constant)">4096</span>   
+<span style="color:var(--astro-code-token-function)">regular</span> <span style="color:var(--astro-code-token-string)">file</span>
+<span style="color:var(--astro-code-token-function)">Device:</span> <span style="color:var(--astro-code-token-string)">fd00h/64768dInode:</span> <span style="color:var(--astro-code-token-constant)">918235</span>      <span style="color:var(--astro-code-token-string)">Links:</span> <span style="color:var(--astro-code-token-constant)">1</span>
+<span style="color:var(--astro-code-token-function)">Access:</span> (0664/-rw-rw-r--)  Uid: ( <span style="color:var(--astro-code-token-function)">1000/</span>  <span style="color:var(--astro-code-token-string)">ubuntu</span>)   Gid: ( <span style="color:var(--astro-code-token-function)">1000/</span>  <span style="color:var(--astro-code-token-string)">ubuntu</span>)
+<span style="color:var(--astro-code-token-function)">Access:</span> <span style="color:var(--astro-code-token-string)">2021-12-11</span> <span style="color:var(--astro-code-token-string)">12:58:48.991810253</span> <span style="color:var(--astro-code-token-string)">+0900</span>
+<span style="color:var(--astro-code-token-function)">Modify:</span> <span style="color:var(--astro-code-token-string)">2021-12-06</span> <span style="color:var(--astro-code-token-string)">23:58:52.000000000</span> <span style="color:var(--astro-code-token-string)">+0900</span>
+<span style="color:var(--astro-code-token-function)">Change:</span> <span style="color:var(--astro-code-token-string)">2021-12-11</span> <span style="color:var(--astro-code-token-string)">12:58:45.839677244</span> <span style="color:var(--astro-code-token-string)">+0900</span>
+<span style="color:var(--astro-code-token-function)">Birth:</span> <span style="color:var(--astro-code-token-string)">-</span>
+</code></pre>
+<p>Reference: <a href="https://linuxjm.osdn.jp/html/LDP_man-pages/man2/stat.2.html">Man page of STAT</a></p>
+<h3 id="strings">strings</h3>
+<p>The <code>strings</code> command lets you list all readable strings (printable byte values in the ASCII range) contained in the binary of the target file.</p>
+<p>By default, it outputs readable strings of 4 or more characters.</p>
+<p>In surface-level analysis, the output of the <code>strings</code> command can yield useful information for analysis, such as the names of libraries and functions being used, and any text defined in the binary.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Use the strings command to retrieve readable strings in the binary</span>
+<span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">strings</span> <span style="color:var(--astro-code-token-string)">revvy_chevy</span> 
+{{ omitted }}
+</code></pre>
+<p>For details, refer to the manual page.</p>
+<p>Reference: <a href="https://linuxjm.osdn.jp/html/GNU_binutils/man1/strings.1.html">Man page of strings</a></p>
+<h3 id="readelf">readelf</h3>
+<p>The <code>readelf</code> command is used to retrieve an overview of an ELF file.</p>
+<p>It can display information from the ELF header, section headers, segments, and more in a formatted way.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">readelf</span> <span style="color:var(--astro-code-token-string)">-a</span> <span style="color:var(--astro-code-token-string)">revvy_chevy</span>
+</code></pre>
+<p>Reference: <a href="https://man7.org/linux/man-pages/man1/readelf.1.html">readelf(1) - Linux manual page</a></p>
+<h2 id="running-the-binary">Running the Binary</h2>
+<p>From the surface-level analysis, we now know that the downloaded file is an executable in ELF format.</p>
+<h3 id="what-is-an-elf-file">What is an ELF File?</h3>
+<p>By the way, ELF stands for <code>Executable and Linkable Format</code>, an executable file format commonly used on Linux and UNIX systems.</p>
+<p>ELF binaries have an ELF header that is 52 bytes long (for 32-bit) or 64 bytes long (for 64-bit).</p>
+<p>Knowing the ELF header format can be very useful when analyzing ELF binaries.</p>
+<p>For details on the ELF header, the English Wikipedia article is very comprehensive and easy to understand, so it is highly recommended.</p>
+<p>Reference: <a href="https://en.wikipedia.org/wiki/Executable_and_Linkable_Format">Executable and Linkable Format - Wikipedia</a></p>
+<h3 id="granting-execute-permission">Granting Execute Permission</h3>
+<p>On Linux systems, files have permissions set, and access is restricted from two perspectives: the owner (user and group) and the permitted operations (read/write/execute).</p>
+<p>In a default Linux system configuration, the file we downloaded does not yet have execute permission, so we need to grant it first.</p>
+<p>The file owner and permissions can be confirmed with the <code>ls -l</code> command.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">ls</span> <span style="color:var(--astro-code-token-string)">-l</span>
+<span style="color:var(--astro-code-token-function)">total</span> <span style="color:var(--astro-code-token-constant)">16</span>
+<span style="color:var(--astro-code-token-function)">-rw-rw-r--</span> <span style="color:var(--astro-code-token-constant)">1</span> <span style="color:var(--astro-code-token-string)">ubuntu</span> <span style="color:var(--astro-code-token-string)">ubuntu</span> <span style="color:var(--astro-code-token-constant)">14480</span> <span style="color:var(--astro-code-token-string)">12月</span>  <span style="color:var(--astro-code-token-constant)">6</span> <span style="color:var(--astro-code-token-string)">23:58</span> <span style="color:var(--astro-code-token-string)">revvy_chevy</span>
+</code></pre>
+<p>For details, refer to the following:</p>
+<p>Reference: <a href="https://linuxjm.osdn.jp/html/gnumaniak/man1/ls.1.html">Man page of LS</a></p>
+<p>Reference: <a href="https://linuxize.com/post/understanding-linux-file-permissions/">Understanding Linux File Permissions | Linuxize</a></p>
+<p>To grant execute permission to the file, use the <code>chmod +x</code> command.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">chmod</span> <span style="color:var(--astro-code-token-string)">+x</span> <span style="color:var(--astro-code-token-string)">revvy_chevy</span> 
+<span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">ls</span> <span style="color:var(--astro-code-token-string)">-l</span>
+<span style="color:var(--astro-code-token-function)">total</span> <span style="color:var(--astro-code-token-constant)">16</span>
+<span style="color:var(--astro-code-token-function)">-rwxrwxr-x</span> <span style="color:var(--astro-code-token-constant)">1</span> <span style="color:var(--astro-code-token-string)">ubuntu</span> <span style="color:var(--astro-code-token-string)">ubuntu</span> <span style="color:var(--astro-code-token-constant)">14480</span> <span style="color:var(--astro-code-token-string)">12月</span>  <span style="color:var(--astro-code-token-constant)">6</span> <span style="color:var(--astro-code-token-string)">23:58</span> <span style="color:var(--astro-code-token-string)">revvy_chevy</span>
+</code></pre>
+<p>Reference: <a href="https://linuxjm.osdn.jp/html/GNU_fileutils/man1/chmod.1.html">Man page of CHMOD</a></p>
+<p>As shown above, when you check permissions with <code>ls -l</code> and see <code>x</code>, you know that execute permission has been granted.</p>
+<p>Now let's run it.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">./revvy_chevy</span> 
+<span style="color:var(--astro-code-token-function)">What</span><span style="color:var(--astro-code-token-function)">'s the flag? &lt;input text&gt;</span>
+<span style="color:var(--astro-code-token-function)">That'</span><span style="color:var(--astro-code-token-function)">s</span> <span style="color:var(--astro-code-token-string)">not</span> <span style="color:var(--astro-code-token-string)">it...</span>
+</code></pre>
+<p>Running the challenge binary prompts you for a string input.</p>
+<p>When we enter an arbitrary string, <code>That's not it...</code> is displayed.</p>
+<p>From this result, we can infer that the program is likely comparing the input string against the Flag internally.</p>
+<h2 id="performing-static-analysis">Performing Static Analysis</h2>
+<h3 id="radare2">radare2</h3>
+<p>radare2 is a feature-rich analysis tool that allows you to invoke various operations from the CUI, including disassembly, binary patching, data comparison and search, and decompilation.</p>
+<p>Launch radare2 with <code>radare2 revvy_chevy</code> and start analysis by calling the <code>aaa</code> command.</p>
+<p>After analysis completes, calling the <code>afl</code> command lists the functions in the binary.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">radare2</span> <span style="color:var(--astro-code-token-string)">revvy_chevy</span>
+<span style="color:var(--astro-code-token-comment)"># aaa command</span>
+[0x00001100]<span style="color:var(--astro-code-token-keyword)">&gt;</span> aaa
+[Cannot find function at <span style="color:var(--astro-code-token-constant)">0x00001100</span> sym. and entry0 (aa)
+[x] Analyze all flags starting with sym. and entry0 (aa)
+[x] Analyze function calls (aac)
+[x] Analyze len bytes of instructions for references (aar)
+[x] Check for objc references
+[x] Check for vtables
+[x] Type matching analysis for all functions (aaft)
+[x] Propagate noreturn information
+[x] Use -AA or aaaa to perform additional experimental analysis.
+
+<span style="color:var(--astro-code-token-comment)"># List functions with afl command</span>
+[0x00001100]<span style="color:var(--astro-code-token-keyword)">&gt;</span> afl
+<span style="color:var(--astro-code-token-constant)">0x00001130</span>    <span style="color:var(--astro-code-token-constant)">4</span> <span style="color:var(--astro-code-token-constant)">41</span>   -<span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-constant)">34</span>   fcn.00001130
+</code></pre>
+<p>Note that the radare2 help is quite clear, so calling help with an option like <code>a -h</code> is a good idea.</p>
+<p>The following website is also helpful:</p>
+<p>Reference: <a href="https://book.rada.re/first_steps/commandline_flags.html">Command-line Flags - The Official Radare2 Book</a></p>
+<p>To disassemble and decompile a function with radare2, run the following commands:</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Running a function offset moves to that address</span>
+[0x00001100]<span style="color:var(--astro-code-token-keyword)">&gt;</span> afl
+<span style="color:var(--astro-code-token-function)">0x00001130</span>    <span style="color:var(--astro-code-token-constant)">4</span> <span style="color:var(--astro-code-token-constant)">41</span>   -<span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-constant)">34</span>   <span style="color:var(--astro-code-token-string)">fcn.00001130</span>
+[0x00001100]<span style="color:var(--astro-code-token-keyword)">&gt;</span> 0x00001130
+
+<span style="color:var(--astro-code-token-comment)"># Running pdf at the function start address gives the disassembly result</span>
+[0x00001130]<span style="color:var(--astro-code-token-keyword)">&gt;</span> pdf
+            ; <span style="color:var(--astro-code-token-function)">CALL</span> <span style="color:var(--astro-code-token-string)">XREF</span> <span style="color:var(--astro-code-token-string)">from</span> <span style="color:var(--astro-code-token-string)">entry.fini0</span> <span style="color:var(--astro-code-token-string)">@</span> <span style="color:var(--astro-code-token-string)">+0x27</span>
+ <span style="color:var(--astro-code-token-function)">34:</span> <span style="color:var(--astro-code-token-string)">fcn.00001130</span> ();
+           <span style="color:var(--astro-code-token-function)">0x00001130</span>      <span style="color:var(--astro-code-token-string)">488d3de12e00.</span>  <span style="color:var(--astro-code-token-string)">lea</span> <span style="color:var(--astro-code-token-string)">rdi,</span> <span style="color:var(--astro-code-token-string)">qword</span> [0x00004018]
+           <span style="color:var(--astro-code-token-function)">0x00001137</span>      <span style="color:var(--astro-code-token-string)">488d05da2e00.</span>  <span style="color:var(--astro-code-token-string)">lea</span> <span style="color:var(--astro-code-token-string)">rax,</span> <span style="color:var(--astro-code-token-string)">qword</span> [0x00004018]
+           <span style="color:var(--astro-code-token-function)">0x0000113e</span>      <span style="color:var(--astro-code-token-string)">4839f8</span>         <span style="color:var(--astro-code-token-string)">cmp</span> <span style="color:var(--astro-code-token-string)">rax,</span> <span style="color:var(--astro-code-token-string)">rdi</span>
+       <span style="color:var(--astro-code-token-function)">┌─</span>&lt; <span style="color:var(--astro-code-token-constant)">0x00001141</span>      <span style="color:var(--astro-code-token-constant)">7415</span>           <span style="color:var(--astro-code-token-string)">je</span> <span style="color:var(--astro-code-token-constant)">0x1158</span>
+       <span style="color:var(--astro-code-token-function)">│</span>   <span style="color:var(--astro-code-token-constant)">0x00001143</span>      <span style="color:var(--astro-code-token-string)">488b058e2e00.</span>  <span style="color:var(--astro-code-token-string)">mov</span> <span style="color:var(--astro-code-token-string)">rax,</span> <span style="color:var(--astro-code-token-string)">qword</span> [reloc._ITM_deregisterTMCloneTable] ; [0x3fd8:8]<span style="color:var(--astro-code-token-string)">=0</span>
+       <span style="color:var(--astro-code-token-function)">│</span>   <span style="color:var(--astro-code-token-constant)">0x0000114a</span>      <span style="color:var(--astro-code-token-string)">4885c0</span>         <span style="color:var(--astro-code-token-string)">test</span> <span style="color:var(--astro-code-token-string)">rax,</span> <span style="color:var(--astro-code-token-string)">rax</span>
+      <span style="color:var(--astro-code-token-function)">┌──</span>&lt; <span style="color:var(--astro-code-token-constant)">0x0000114d</span>      <span style="color:var(--astro-code-token-constant)">7409</span>           <span style="color:var(--astro-code-token-string)">je</span> <span style="color:var(--astro-code-token-constant)">0x1158</span>
+      <span style="color:var(--astro-code-token-function)">││</span>   <span style="color:var(--astro-code-token-constant)">0x0000114f</span>      <span style="color:var(--astro-code-token-string)">ffe0</span>           <span style="color:var(--astro-code-token-string)">jmp</span> <span style="color:var(--astro-code-token-string)">rax</span>
+<span style="color:var(--astro-code-token-function)">..</span>
+      <span style="color:var(--astro-code-token-function)">││</span>   ; <span style="color:var(--astro-code-token-function)">CODE</span> <span style="color:var(--astro-code-token-string)">XREFS</span> <span style="color:var(--astro-code-token-string)">from</span> <span style="color:var(--astro-code-token-string)">fcn.00001130</span> <span style="color:var(--astro-code-token-string)">@</span> <span style="color:var(--astro-code-token-string)">0x1141,</span> <span style="color:var(--astro-code-token-constant)">0x114d</span>
+      <span style="color:var(--astro-code-token-function)">└└─</span>&gt; <span style="color:var(--astro-code-token-constant)">0x00001158</span>      <span style="color:var(--astro-code-token-string)">c3</span>             <span style="color:var(--astro-code-token-string)">ret</span>
+
+<span style="color:var(--astro-code-token-comment)"># Running pdc at the function start address gives the decompiled result</span>
+[0x00001130]<span style="color:var(--astro-code-token-keyword)">&gt;</span> pdc
+<span style="color:var(--astro-code-token-keyword)">function</span> <span style="color:var(--astro-code-token-function)">fcn.00001130</span> () {
+    <span style="color:var(--astro-code-token-function)">//</span>  <span style="color:var(--astro-code-token-constant)">4</span> <span style="color:var(--astro-code-token-string)">basic</span> <span style="color:var(--astro-code-token-string)">blocks</span>
+    <span style="color:var(--astro-code-token-function)">loc_0x1130:</span>
+         <span style="color:var(--astro-code-token-function)">//CALL</span> <span style="color:var(--astro-code-token-string)">XREF</span> <span style="color:var(--astro-code-token-string)">from</span> <span style="color:var(--astro-code-token-string)">entry.fini0</span> <span style="color:var(--astro-code-token-string)">@</span> <span style="color:var(--astro-code-token-string)">+0x27</span>
+       <span style="color:var(--astro-code-token-function)">rdi</span> <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-string)">qword</span> [0x00004018]
+       <span style="color:var(--astro-code-token-function)">rax</span> <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-string)">qword</span> [0x00004018]
+       <span style="color:var(--astro-code-token-function)">var</span> <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-string)">rax</span> <span style="color:var(--astro-code-token-string)">-</span> <span style="color:var(--astro-code-token-string)">rdi</span>
+       <span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">var</span>) <span style="color:var(--astro-code-token-function)">goto</span> <span style="color:var(--astro-code-token-constant)">0x1158</span>    <span style="color:var(--astro-code-token-string)">//likely</span>
+       {
+        <span style="color:var(--astro-code-token-function)">loc_0x1158:</span>
+           <span style="color:var(--astro-code-token-function)">//CODE</span> <span style="color:var(--astro-code-token-string)">XREFS</span> <span style="color:var(--astro-code-token-string)">from</span> <span style="color:var(--astro-code-token-string)">fcn.00001130</span> <span style="color:var(--astro-code-token-string)">@</span> <span style="color:var(--astro-code-token-string)">0x1141,</span> <span style="color:var(--astro-code-token-constant)">0x114d</span>
+           <span style="color:var(--astro-code-token-keyword)">return</span>
+        <span style="color:var(--astro-code-token-function)">loc_0x1143:</span>
+           <span style="color:var(--astro-code-token-function)">rax</span> <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-string)">qword</span> [reloc._ITM_deregisterTMCloneTable] //[0x3fd8:8]=0
+           <span style="color:var(--astro-code-token-function)">var</span> <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-string)">rax</span> <span style="color:var(--astro-code-token-punctuation)">&amp;</span> <span style="color:var(--astro-code-token-function)">rax</span>
+           <span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">var</span>) <span style="color:var(--astro-code-token-function)">goto</span> <span style="color:var(--astro-code-token-constant)">0x1158</span>    <span style="color:var(--astro-code-token-string)">//likely</span>
+      }
+      <span style="color:var(--astro-code-token-keyword)">return</span>;
+    <span style="color:var(--astro-code-token-function)">loc_0x114f:</span>
+       <span style="color:var(--astro-code-token-function)">goto</span> <span style="color:var(--astro-code-token-string)">rax</span>
+(<span style="color:var(--astro-code-token-keyword)">break</span>)
+}
+</code></pre>
+<p>Next, let's check the disassembly and decompilation results from a GUI.</p>
+<h2 id="analyzing-the-main-function-with-ghidra">Analyzing the main Function with Ghidra</h2>
+<p>Ghidra is an open-source reverse engineering tool developed by the NSA.</p>
+<p>If you set it up using the official installation method, you can launch it with <code>ghidraRun</code>.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">ghidraRun</span>
+</code></pre>
+<p>Reference: <a href="https://ghidra-sre.org/">Ghidra</a></p>
+<p>Once the Ghidra GUI launches, select [File] &gt; [Import File] from the top left to load the challenge binary.</p>
+<p>Once loading is complete, click the imported filename to start analysis.</p>
+<p>For detailed usage of Ghidra, the help tool accessible via [Help] &gt; [Content] is quite thorough and is highly recommended.</p>
+<p><img src="/media/2021-12-12-ctf-elf-training/image-31.png" alt="2021/12/image-31.png"></p>
+<p>If you want information in Japanese, there is not much systematically organized content on the web, so reading <a href="https://amzn.to/3robIsL">Ghidra実践ガイド</a> is recommended.</p>
+<h3 id="finding-the-entry-point">Finding the Entry Point</h3>
+<p>Once the Ghidra analysis window is open, we first want to find the disassembly and decompilation results for the main function.</p>
+<p>However, when searching the Functions list in the Symbol Tree on the left side of the default screen, we could not find the main function.</p>
+<p><img src="/media/2021-12-12-ctf-elf-training/image-32.png" alt="2021/12/image-32.png"></p>
+<p>Therefore, we will identify the address of the main function from the disassembly of the entry point.</p>
+<p>The entry point is the function that is called first when an ELF binary is executed.</p>
+<p>The file offset of the entry point is defined using 8 bytes starting at byte 25 of the ELF header.</p>
+<p><img src="/media/2021-12-12-ctf-elf-training/image-33.png" alt="2021/12/image-33.png"></p>
+<p>In little-endian format, <code>0x1100</code> is the entry point address.</p>
+<p>Using the <code>-h</code> option with the <code>readelf</code> command mentioned earlier, you can easily view the information in the ELF header.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">readelf</span> <span style="color:var(--astro-code-token-string)">-h</span> <span style="color:var(--astro-code-token-string)">revvy_chevy</span>
+<span style="color:var(--astro-code-token-function)">ELF</span> <span style="color:var(--astro-code-token-string)">Header:</span>
+  <span style="color:var(--astro-code-token-function)">Magic:</span>   <span style="color:var(--astro-code-token-string)">7f</span> <span style="color:var(--astro-code-token-constant)">45</span> <span style="color:var(--astro-code-token-string)">4c</span> <span style="color:var(--astro-code-token-constant)">46</span> <span style="color:var(--astro-code-token-constant)">02</span> <span style="color:var(--astro-code-token-constant)">01</span> <span style="color:var(--astro-code-token-constant)">01</span> <span style="color:var(--astro-code-token-constant)">00</span> <span style="color:var(--astro-code-token-constant)">00</span> <span style="color:var(--astro-code-token-constant)">00</span> <span style="color:var(--astro-code-token-constant)">00</span> <span style="color:var(--astro-code-token-constant)">00</span> <span style="color:var(--astro-code-token-constant)">00</span> <span style="color:var(--astro-code-token-constant)">00</span> <span style="color:var(--astro-code-token-constant)">00</span> <span style="color:var(--astro-code-token-constant)">00</span> 
+  <span style="color:var(--astro-code-token-function)">Class:</span>                             <span style="color:var(--astro-code-token-string)">ELF64</span>
+  <span style="color:var(--astro-code-token-function)">Data:</span>                              <span style="color:var(--astro-code-token-constant)">2</span><span style="color:var(--astro-code-token-string-expression)">'s complement, little endian</span>
+<span style="color:var(--astro-code-token-string-expression)">  Version:                           1 (current)</span>
+<span style="color:var(--astro-code-token-string-expression)">  OS/ABI:                            UNIX - System V</span>
+<span style="color:var(--astro-code-token-string-expression)">  ABI Version:                       0</span>
+<span style="color:var(--astro-code-token-string-expression)">  Type:                              DYN (Shared object file)</span>
+<span style="color:var(--astro-code-token-string-expression)">  Machine:                           Advanced Micro Devices X86-64</span>
+<span style="color:var(--astro-code-token-string-expression)">  Version:                           0x1</span>
+<span style="color:var(--astro-code-token-string-expression)">  Entry point address:               0x1100</span>
+<span style="color:var(--astro-code-token-string-expression)">  Start of program headers:          64 (bytes into file)</span>
+<span style="color:var(--astro-code-token-string-expression)">  Start of section headers:          12624 (bytes into file)</span>
+<span style="color:var(--astro-code-token-string-expression)">  Flags:                             0x0</span>
+<span style="color:var(--astro-code-token-string-expression)">  Size of this header:               64 (bytes)</span>
+<span style="color:var(--astro-code-token-string-expression)">  Size of program headers:           56 (bytes)</span>
+<span style="color:var(--astro-code-token-string-expression)">  Number of program headers:         13</span>
+<span style="color:var(--astro-code-token-string-expression)">  Size of section headers:           64 (bytes)</span>
+<span style="color:var(--astro-code-token-string-expression)">  Number of section headers:         29</span>
+<span style="color:var(--astro-code-token-string-expression)">  Section header string table index: 28</span>
+</code></pre>
+<p>Now that we know the entry point address is <code>0x1100</code>, let's open the <code>entry</code> function address from the Ghidra Symbol Tree.</p>
+<p>The disassembly and decompilation results of the <code>entry</code> function are displayed, but looking at the address, it shows <code>0x101100</code> instead of <code>0x1100</code>.</p>
+<p><img src="/media/2021-12-12-ctf-elf-training/image-35.png" alt="2021/12/image-35.png"></p>
+<p>This is because what Ghidra displays as an address is not the actual binary address, but rather an address called an RVA (Relative Virtual Address).</p>
+<p>An RVA is a virtual address with a base address (also called an image base) added to it.</p>
+<p>When loading an ELF file in Ghidra, if you check the [Image Base] field under [Options], you can see that the default is <code>0x100000</code>.</p>
+<p>Therefore, <code>0x101100</code>, which is the image base added to the actual virtual address <code>0x1100</code>, is what Ghidra displays as the RVA.</p>
+<p><img src="/media/2021-12-12-ctf-elf-training/image-34.png" alt="2021/12/image-34.png"></p>
+<p>By the way, the Ghidra image base setting can be changed arbitrarily.</p>
+<p>For example, setting it to <code>0x555555555000</code> allows you to align the displayed addresses with those shown when using tools like gdb.</p>
+<p><img src="/media/2021-12-12-ctf-elf-training/image-36.png" alt="2021/12/image-36.png"></p>
+<p>The image above shows the disassembly result of the entry point when the image base is set to <code>0x555555555000</code>.</p>
+<h3 id="about-rva--va--offset">About RVA / VA / Offset</h3>
+<p>We have been loosely using terms like RVA, address (virtual address), and offset, so let's take a moment to organize them.</p>
+<p>First, the file offset simply represents the position as a number of bytes from the beginning of the binary.</p>
+<p>The file offset of data located at byte 0x100 when opened in a hex editor is likewise 0x100.</p>
+<p>Next, let's look at the virtual address (VA).</p>
+<p>This article does not go into the details of virtual addresses, but in simple terms, the virtual address is obtained by adding the starting position of each section to the file offset.</p>
+<p>When a program is executed on an OS, it is naturally loaded into memory. However, if it were loaded at the actual memory address (physical address), various issues would arise in systems that need to run multiple applications concurrently, such as memory address conflicts.</p>
+<p>To avoid these problems, when applications running on operating systems such as Linux reference memory addresses, they reference a virtual address (VA) rather than a physical address.</p>
+<p>This virtual address is the offset added to the beginning of each section.</p>
+<p>For example, if the file offset of data in the .data section, whose section boundary is set at 0x1000, is 0x3000, the virtual address would be 0x4000.</p>
+<p>And finally, the RVA, as mentioned earlier, is the virtual address with the image base address further added.</p>
+<p>Reference: <a href="https://tech-zealots.com/malware-analysis/understanding-concepts-of-va-rva-and-offset/">Understanding Concepts Of VA, RVA and Offset | Tech Zealots</a></p>
+<p>The differences and uses of these addresses and offsets may be a bit confusing, but since they are rarely used for solving entry-level CTF problems, feel free to skip this section for now if it is too difficult.</p>
+<p>As you work with binaries more, you will develop a better intuition for these concepts.</p>
+<h3 id="identifying-the-main-function-from-the-entry-point">Identifying the main Function from the Entry Point</h3>
+<p>Let's return to the analysis.</p>
+<p>Looking at the decompiled result of the entry point, we can see that <code>__libc_start_main</code> exists.</p>
+<p>This function is the initialization routine that is always called first when an ELF binary is executed.</p>
+<p>Furthermore, it is established that the first argument of <code>__libc_start_main</code> receives the address of the main function.</p>
+<p>In other words, by examining the first argument of <code>__libc_start_main</code>, we can identify the address of the main function even in a binary without symbol information, like the challenge binary in this case.</p>
+<p>Reference: <a href="https://refspecs.linuxbase.org/LSB_3.1.0/LSB-Core-generic/LSB-Core-generic/baselib---libc-start-main-.html">__libc_start_main</a></p>
+<p>Reference: <a href="https://stackoverflow.com/questions/9885545/how-to-find-the-main-functions-entry-point-of-elf-executable-file-without-any-s">linux - How to find the main function's entry point of elf executable file without any symbolic information? - Stack Overflow</a></p>
+<p>So, we have identified that <code>FUN_00101208</code> is the main function.</p>
+<p>Since this name is hard to read, let's right-click <code>FUN_00101208</code> and use [Rename Function] to rename it to <code>main</code>.</p>
+<p><img src="/media/2021-12-12-ctf-elf-training/image-37.png" alt="2021/12/image-37.png"></p>
+<p>When analyzing with Ghidra, you can rename function names and variable names at will, so renaming them to something meaningful each time will help you analyze more efficiently.</p>
+<h3 id="examining-the-decompiled-main-function">Examining the Decompiled main Function</h3>
+<p>Let's first look at the decompiled result of the main function. (The local variable definitions are cut for brevity.)</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-function)">main</span>(<span style="color:var(--astro-code-token-keyword)">void</span>)
+{
+<span style="color:var(--astro-code-token-comment)">  /* omitted */</span> 
+  local_20 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">*</span>(<span style="color:var(--astro-code-token-keyword)">long</span> <span style="color:var(--astro-code-token-keyword)">*</span>)(in_FS_OFFSET <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">28</span>);
+    
+<span style="color:var(--astro-code-token-comment)">  /* Receive standard input (stdin) from the user and store it in local_68 */</span> 
+  <span style="color:var(--astro-code-token-function)">__printf_chk(</span><span style="color:var(--astro-code-token-constant)">1</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">"What\'s the flag? "</span><span style="color:var(--astro-code-token-function)">)</span>;
+<span style="color:var(--astro-code-token-comment)">  /* omitted */</span> 
+  pcVar3 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">fgets((</span><span style="color:var(--astro-code-token-keyword)">char</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-function)">)</span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">local_68</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">40</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">stdin)</span>;
+  <span style="color:var(--astro-code-token-keyword)">if</span> (pcVar3 <span style="color:var(--astro-code-token-keyword)">==</span> (<span style="color:var(--astro-code-token-keyword)">char</span> <span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">0</span>) {    
+    <span style="color:var(--astro-code-token-function)">puts(</span><span style="color:var(--astro-code-token-string-expression)">"no!!"</span><span style="color:var(--astro-code-token-function)">)</span>;
+    iVar2 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">1</span>;
+  }
+    
+<span style="color:var(--astro-code-token-comment)">  /* Find the newline character and replace it with a null character */</span> 
+  <span style="color:var(--astro-code-token-keyword)">else</span> {
+    sVar4 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">strcspn((</span><span style="color:var(--astro-code-token-keyword)">char</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-function)">)</span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">local_68</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">"\n"</span><span style="color:var(--astro-code-token-function)">)</span>; 
+    <span style="color:var(--astro-code-token-keyword)">*</span>(undefined <span style="color:var(--astro-code-token-keyword)">*</span>)((<span style="color:var(--astro-code-token-keyword)">long</span>)<span style="color:var(--astro-code-token-keyword)">&amp;</span>local_68 <span style="color:var(--astro-code-token-keyword)">+</span> sVar4) <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+    lVar5 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+  
+<span style="color:var(--astro-code-token-comment)">  /* Mysterious loop processing */</span> 
+    <span style="color:var(--astro-code-token-keyword)">do</span> {
+      cVar1 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">FUN_001011e9()</span>;
+      <span style="color:var(--astro-code-token-keyword)">*</span>(byte <span style="color:var(--astro-code-token-keyword)">*</span>)((<span style="color:var(--astro-code-token-keyword)">long</span>)<span style="color:var(--astro-code-token-keyword)">&amp;</span>local_68 <span style="color:var(--astro-code-token-keyword)">+</span> lVar5) <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">*</span>(byte <span style="color:var(--astro-code-token-keyword)">*</span>)((<span style="color:var(--astro-code-token-keyword)">long</span>)<span style="color:var(--astro-code-token-keyword)">&amp;</span>local_68 <span style="color:var(--astro-code-token-keyword)">+</span> lVar5) <span style="color:var(--astro-code-token-keyword)">^</span> cVar1 <span style="color:var(--astro-code-token-keyword)">+</span> (<span style="color:var(--astro-code-token-keyword)">char</span>)lVar5;
+      lVar5 <span style="color:var(--astro-code-token-keyword)">=</span> lVar5 <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">1</span>;
+    } <span style="color:var(--astro-code-token-keyword)">while</span> (lVar5 <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">40</span>);
+  
+<span style="color:var(--astro-code-token-comment)">  /* Compare local_68 value with PTR_DAT_00104010 for 0x40 bytes */</span>
+    iVar2 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">memcmp(</span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">local_68</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">PTR_DAT_00104010</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">40</span><span style="color:var(--astro-code-token-function)">)</span>;
+    <span style="color:var(--astro-code-token-keyword)">if</span> (iVar2 <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0</span>) {
+      <span style="color:var(--astro-code-token-function)">puts(</span><span style="color:var(--astro-code-token-string-expression)">"You got it!"</span><span style="color:var(--astro-code-token-function)">)</span>;
+    }
+    <span style="color:var(--astro-code-token-keyword)">else</span> {
+      <span style="color:var(--astro-code-token-function)">puts(</span><span style="color:var(--astro-code-token-string-expression)">"That\'s not it..."</span><span style="color:var(--astro-code-token-function)">)</span>;
+      iVar2 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">1</span>;
+    }
+  }
+<span style="color:var(--astro-code-token-comment)">  /* omitted */</span> 
+}
+</code></pre>
+<p>From the above, we can see that this main function is broadly divided into the following four processes:</p>
+<ul>
+<li>Receive standard input (stdin) from the user and store it in <code>local_68</code></li>
+<li>Find the newline character and replace it with a null character (when a byte sequence is evaluated as a string, 0 is treated as equivalent to <code>\0</code>)
+Reference: <a href="https://stackoverflow.com/questions/1296843/what-is-the-difference-between-null-0-and-0">c - What is the difference between NULL, '\0' and 0? - Stack Overflow</a></li>
+<li>Mysterious loop processing</li>
+<li>Compare the value of <code>local_68</code> with <code>PTR_DAT_00104010</code> for 0x40 bytes</li>
+</ul>
+<p>First, let's rename the <code>local_68</code> variable to something like <code>input_text</code>, then proceed to analyze each step in order.</p>
+<h3 id="reading-standard-input">Reading Standard Input</h3>
+<p>The first part we'll look at is the following code.</p>
+<p>The <code>fgets</code> function reads up to 0x40 characters of input from standard input and stores it in the variable <code>input_text</code>.</p>
+<p>If the read fails, it outputs the string <code>no!!</code> and exits.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">pcVar3 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">fgets</span>((<span style="color:var(--astro-code-token-keyword)">char</span> <span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-keyword)">&amp;</span>input_text<span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">40</span><span style="color:var(--astro-code-token-punctuation)">,</span>stdin);
+<span style="color:var(--astro-code-token-keyword)">if</span> (pcVar3 <span style="color:var(--astro-code-token-keyword)">==</span> (<span style="color:var(--astro-code-token-keyword)">char</span> <span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">0</span>) {    
+<span style="color:var(--astro-code-token-function)">puts(</span><span style="color:var(--astro-code-token-string-expression)">"no!!"</span><span style="color:var(--astro-code-token-function)">)</span>;
+iVar2 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">1</span>;
+}
+</code></pre>
+<p>The <code>fgets</code> function is a function that can read a specified number of bytes from a stream (FILE object).</p>
+<p>Reference: <a href="https://www.tutorialspoint.com/c_standard_library/c_function_fgets.htm">C library function - fgets()</a></p>
+<p>The reason this function can receive user input is that on Linux and UNIX-based systems, most devices are abstracted and treated as files.</p>
+<p>On Linux systems, as described in the following manual, the FILE object <code>stdin</code> is defined as the input stream for receiving standard input.</p>
+<p>Reference: <a href="https://man7.org/linux/man-pages/man3/stdout.3.html">stdin(3) - Linux manual page</a></p>
+<p>That is why <code>fgets</code> can receive input values.</p>
+<p>For those who want to learn more, the following book is easy to understand and a good reference.</p>
+<p>Reference: <a href="https://amzn.to/3oMmsPY">動かしながらゼロから学ぶ Linuxカーネルの教科書</a></p>
+<h3 id="removing-the-newline-character">Removing the Newline Character</h3>
+<p>The next part to focus on is this:</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">sVar4 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">strcspn</span>((<span style="color:var(--astro-code-token-keyword)">char</span> <span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-keyword)">&amp;</span>input_text<span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">"\n"</span>); 
+<span style="color:var(--astro-code-token-keyword)">*</span>(undefined <span style="color:var(--astro-code-token-keyword)">*</span>)((<span style="color:var(--astro-code-token-keyword)">long</span>)<span style="color:var(--astro-code-token-keyword)">&amp;</span>input_text <span style="color:var(--astro-code-token-keyword)">+</span> sVar4) <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+</code></pre>
+<p>The <code>strcspn</code> function returns the length of the initial segment of the first argument string that consists only of characters not in the second argument (reject) string.</p>
+<p>In other words, using <code>strcspn</code>, you can find the position where a given character first appears.</p>
+<p>Here, we are finding the position of the newline character <code>\n</code> in the string received from standard input, and changing the byte at that position to 0.</p>
+<p>The reason for doing this is that the string received from standard input contains a newline character.</p>
+<p>If you actually look at the memory contents, you can see that the newline character <code>0x0a</code> follows the input characters, as shown below.</p>
+<p><img src="/media/2021-12-12-ctf-elf-training/image-38.png" alt="2021/12/image-38.png"></p>
+<p><code>0x0a</code> represents a control character defined in ASCII called LF (Line Feed).</p>
+<p>Reference: <a href="https://www.tohoho-web.com/wwwxx011.htm">改行コードについて - とほほのWWW入門</a></p>
+<p>Next, if we advance execution to the line where the substitution is performed, we can see that the newline character has been erased from memory.</p>
+<p><img src="/media/2021-12-12-ctf-elf-training/image-39.png" alt="2021/12/image-39.png"></p>
+<p>How to use GDB is described later.</p>
+<h3 id="xor-encrypting-the-string-in-a-loop">XOR-Encrypting the String in a Loop</h3>
+<p>Looking at the next process, we can see that it XOR-encrypts the string received from standard input using a value obtained by adding the loop counter <code>lVar5</code> to the return value of the mysterious function <code>FUN_001011e9</code>.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">do</span> {
+    cVar1 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">FUN_001011e9()</span>;
+    <span style="color:var(--astro-code-token-keyword)">*</span>(byte <span style="color:var(--astro-code-token-keyword)">*</span>)((<span style="color:var(--astro-code-token-keyword)">long</span>)<span style="color:var(--astro-code-token-keyword)">&amp;</span>input_text <span style="color:var(--astro-code-token-keyword)">+</span> lVar5) <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">*</span>(byte <span style="color:var(--astro-code-token-keyword)">*</span>)((<span style="color:var(--astro-code-token-keyword)">long</span>)<span style="color:var(--astro-code-token-keyword)">&amp;</span>input_text <span style="color:var(--astro-code-token-keyword)">+</span> lVar5) <span style="color:var(--astro-code-token-keyword)">^</span> cVar1 <span style="color:var(--astro-code-token-keyword)">+</span> (<span style="color:var(--astro-code-token-keyword)">char</span>)lVar5;
+    lVar5 <span style="color:var(--astro-code-token-keyword)">=</span> lVar5 <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">1</span>;
+} <span style="color:var(--astro-code-token-keyword)">while</span> (lVar5 <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">40</span>);
+</code></pre>
+<p>Details about XOR cipher are omitted here.</p>
+<p>Reference: <a href="https://gist.github.com/matsubara0507/fada4760f42cd6a52c95">たのしいXOR暗号入門</a></p>
+<h3 id="checking-the-encrypted-byte-sequence">Checking the Encrypted Byte Sequence</h3>
+<p>Here, the XOR-encrypted <code>input_text</code> is compared byte-by-byte against the byte sequence defined in <code>PTR_DAT_00104010</code> for 0x40 bytes to check whether they match.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">iVar2 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">memcmp</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>input_text<span style="color:var(--astro-code-token-punctuation)">,</span>PTR_DAT_00104010<span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">40</span>);
+<span style="color:var(--astro-code-token-keyword)">if</span> (iVar2 <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0</span>) {
+<span style="color:var(--astro-code-token-function)">puts(</span><span style="color:var(--astro-code-token-string-expression)">"You got it!"</span><span style="color:var(--astro-code-token-function)">)</span>;
+}
+<span style="color:var(--astro-code-token-keyword)">else</span> {
+<span style="color:var(--astro-code-token-function)">puts(</span><span style="color:var(--astro-code-token-string-expression)">"That\'s not it..."</span><span style="color:var(--astro-code-token-function)">)</span>;
+    iVar2 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">1</span>;
+}
+</code></pre>
+<p>It is presumed that if the string given as initial input is the correct flag, the XOR-encrypted result will match the byte values defined in <code>PTR_DAT_00104010</code>.</p>
+<h3 id="retrieving-values-from-the-data-section">Retrieving Values from the Data Section</h3>
+<p>Next, let's examine the value defined in <code>PTR_DAT_00104010</code>.</p>
+<p>In an ELF binary, predefined data such as strings is stored in the <code>.data</code> section.</p>
+<p>Reference: <a href="https://en.wikipedia.org/wiki/Data_segment">Data segment - Wikipedia</a></p>
+<p>The <code>.data</code> section is a read-write area, so writable variables and similar data are stored there.</p>
+<p>It is possible to jump to the section where this data is defined by clicking <code>PTR_DAT_00104010</code> in Ghidra's decompilation result, but let's first identify the offset of the <code>.data</code> section.</p>
+<p>First, let's perform surface-level analysis using <code>readelf -S</code>.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">readelf</span> <span style="color:var(--astro-code-token-string)">-S</span> <span style="color:var(--astro-code-token-string)">revvy_chevy</span> 
+<span style="color:var(--astro-code-token-function)">There</span> <span style="color:var(--astro-code-token-string)">are</span> <span style="color:var(--astro-code-token-constant)">29</span> <span style="color:var(--astro-code-token-string)">section</span> <span style="color:var(--astro-code-token-string)">headers,</span> <span style="color:var(--astro-code-token-string)">starting</span> <span style="color:var(--astro-code-token-string)">at</span> <span style="color:var(--astro-code-token-string)">offset</span> <span style="color:var(--astro-code-token-string)">0x3150:</span>
+
+<span style="color:var(--astro-code-token-function)">Section</span> <span style="color:var(--astro-code-token-string)">Headers:</span>
+  [Nr] <span style="color:var(--astro-code-token-function)">Name</span>              <span style="color:var(--astro-code-token-string)">Type</span>             <span style="color:var(--astro-code-token-string)">Address</span>           <span style="color:var(--astro-code-token-string)">Offset</span>       <span style="color:var(--astro-code-token-string)">Size</span>              <span style="color:var(--astro-code-token-string)">EntSize</span>          <span style="color:var(--astro-code-token-string)">Flags</span>  <span style="color:var(--astro-code-token-string)">Link</span>  <span style="color:var(--astro-code-token-string)">Info</span>  <span style="color:var(--astro-code-token-string)">Align</span>
+  [25] <span style="color:var(--astro-code-token-function)">.data</span>             <span style="color:var(--astro-code-token-string)">PROGBITS</span>         <span style="color:var(--astro-code-token-constant)">0000000000004000</span>  <span style="color:var(--astro-code-token-constant)">00003000</span>       <span style="color:var(--astro-code-token-constant)">0000000000000018</span>  <span style="color:var(--astro-code-token-constant)">0000000000000000</span>  <span style="color:var(--astro-code-token-string)">WA</span>       <span style="color:var(--astro-code-token-constant)">0</span>     <span style="color:var(--astro-code-token-constant)">0</span>     <span style="color:var(--astro-code-token-constant)">8</span>
+</code></pre>
+<p>From this output, we can see that the <code>.data</code> section occupies 0x18 bytes starting from virtual address <code>0x4000</code>.</p>
+<p>Next, let's use the <code>iS</code> command in radare2 analysis to retrieve the section table.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash">[0x00001100]<span style="color:var(--astro-code-token-keyword)">&gt;</span> iS
+[Sections]
+
+<span style="color:var(--astro-code-token-function)">nth</span> <span style="color:var(--astro-code-token-string)">paddr</span>        <span style="color:var(--astro-code-token-string)">size</span> <span style="color:var(--astro-code-token-string)">vaddr</span>       <span style="color:var(--astro-code-token-string)">vsize</span> <span style="color:var(--astro-code-token-string)">perm</span> <span style="color:var(--astro-code-token-string)">name</span>
+
+<span style="color:var(--astro-code-token-function)">0</span>   <span style="color:var(--astro-code-token-constant)">0x00000000</span>    <span style="color:var(--astro-code-token-constant)">0x0</span> <span style="color:var(--astro-code-token-constant)">0x00000000</span>    <span style="color:var(--astro-code-token-constant)">0x0</span> <span style="color:var(--astro-code-token-string)">----</span> 
+<span style="color:var(--astro-code-token-function)">1</span>   <span style="color:var(--astro-code-token-constant)">0x00000318</span>   <span style="color:var(--astro-code-token-constant)">0x1c</span> <span style="color:var(--astro-code-token-constant)">0x00000318</span>   <span style="color:var(--astro-code-token-constant)">0x1c</span> <span style="color:var(--astro-code-token-string)">-r--</span> <span style="color:var(--astro-code-token-string)">.interp</span>
+<span style="color:var(--astro-code-token-function)">2</span>   <span style="color:var(--astro-code-token-constant)">0x00000338</span>   <span style="color:var(--astro-code-token-constant)">0x20</span> <span style="color:var(--astro-code-token-constant)">0x00000338</span>   <span style="color:var(--astro-code-token-constant)">0x20</span> <span style="color:var(--astro-code-token-string)">-r--</span> <span style="color:var(--astro-code-token-string)">.note.gnu.property</span>
+<span style="color:var(--astro-code-token-function)">3</span>   <span style="color:var(--astro-code-token-constant)">0x00000358</span>   <span style="color:var(--astro-code-token-constant)">0x24</span> <span style="color:var(--astro-code-token-constant)">0x00000358</span>   <span style="color:var(--astro-code-token-constant)">0x24</span> <span style="color:var(--astro-code-token-string)">-r--</span> <span style="color:var(--astro-code-token-string)">.note.gnu.build_id</span>
+<span style="color:var(--astro-code-token-function)">4</span>   <span style="color:var(--astro-code-token-constant)">0x0000037c</span>   <span style="color:var(--astro-code-token-constant)">0x20</span> <span style="color:var(--astro-code-token-constant)">0x0000037c</span>   <span style="color:var(--astro-code-token-constant)">0x20</span> <span style="color:var(--astro-code-token-string)">-r--</span> <span style="color:var(--astro-code-token-string)">.note.ABI_tag</span>
+<span style="color:var(--astro-code-token-function)">5</span>   <span style="color:var(--astro-code-token-constant)">0x000003a0</span>   <span style="color:var(--astro-code-token-constant)">0x28</span> <span style="color:var(--astro-code-token-constant)">0x000003a0</span>   <span style="color:var(--astro-code-token-constant)">0x28</span> <span style="color:var(--astro-code-token-string)">-r--</span> <span style="color:var(--astro-code-token-string)">.gnu.hash</span>
+<span style="color:var(--astro-code-token-function)">6</span>   <span style="color:var(--astro-code-token-constant)">0x000003c8</span>  <span style="color:var(--astro-code-token-constant)">0x138</span> <span style="color:var(--astro-code-token-constant)">0x000003c8</span>  <span style="color:var(--astro-code-token-constant)">0x138</span> <span style="color:var(--astro-code-token-string)">-r--</span> <span style="color:var(--astro-code-token-string)">.dynsym</span>
+<span style="color:var(--astro-code-token-function)">7</span>   <span style="color:var(--astro-code-token-constant)">0x00000500</span>   <span style="color:var(--astro-code-token-constant)">0xd1</span> <span style="color:var(--astro-code-token-constant)">0x00000500</span>   <span style="color:var(--astro-code-token-constant)">0xd1</span> <span style="color:var(--astro-code-token-string)">-r--</span> <span style="color:var(--astro-code-token-string)">.dynstr</span>
+<span style="color:var(--astro-code-token-function)">8</span>   <span style="color:var(--astro-code-token-constant)">0x000005d2</span>   <span style="color:var(--astro-code-token-constant)">0x1a</span> <span style="color:var(--astro-code-token-constant)">0x000005d2</span>   <span style="color:var(--astro-code-token-constant)">0x1a</span> <span style="color:var(--astro-code-token-string)">-r--</span> <span style="color:var(--astro-code-token-string)">.gnu.version</span>
+<span style="color:var(--astro-code-token-function)">9</span>   <span style="color:var(--astro-code-token-constant)">0x000005f0</span>   <span style="color:var(--astro-code-token-constant)">0x40</span> <span style="color:var(--astro-code-token-constant)">0x000005f0</span>   <span style="color:var(--astro-code-token-constant)">0x40</span> <span style="color:var(--astro-code-token-string)">-r--</span> <span style="color:var(--astro-code-token-string)">.gnu.version_r</span>
+<span style="color:var(--astro-code-token-function)">10</span>  <span style="color:var(--astro-code-token-constant)">0x00000630</span>   <span style="color:var(--astro-code-token-constant)">0xf0</span> <span style="color:var(--astro-code-token-constant)">0x00000630</span>   <span style="color:var(--astro-code-token-constant)">0xf0</span> <span style="color:var(--astro-code-token-string)">-r--</span> <span style="color:var(--astro-code-token-string)">.rela.dyn</span>
+<span style="color:var(--astro-code-token-function)">11</span>  <span style="color:var(--astro-code-token-constant)">0x00000720</span>   <span style="color:var(--astro-code-token-constant)">0x90</span> <span style="color:var(--astro-code-token-constant)">0x00000720</span>   <span style="color:var(--astro-code-token-constant)">0x90</span> <span style="color:var(--astro-code-token-string)">-r--</span> <span style="color:var(--astro-code-token-string)">.rela.plt</span>
+<span style="color:var(--astro-code-token-function)">12</span>  <span style="color:var(--astro-code-token-constant)">0x00001000</span>   <span style="color:var(--astro-code-token-constant)">0x1b</span> <span style="color:var(--astro-code-token-constant)">0x00001000</span>   <span style="color:var(--astro-code-token-constant)">0x1b</span> <span style="color:var(--astro-code-token-string)">-r-x</span> <span style="color:var(--astro-code-token-string)">.init</span>
+<span style="color:var(--astro-code-token-function)">13</span>  <span style="color:var(--astro-code-token-constant)">0x00001020</span>   <span style="color:var(--astro-code-token-constant)">0x70</span> <span style="color:var(--astro-code-token-constant)">0x00001020</span>   <span style="color:var(--astro-code-token-constant)">0x70</span> <span style="color:var(--astro-code-token-string)">-r-x</span> <span style="color:var(--astro-code-token-string)">.plt</span>
+<span style="color:var(--astro-code-token-function)">14</span>  <span style="color:var(--astro-code-token-constant)">0x00001090</span>   <span style="color:var(--astro-code-token-constant)">0x10</span> <span style="color:var(--astro-code-token-constant)">0x00001090</span>   <span style="color:var(--astro-code-token-constant)">0x10</span> <span style="color:var(--astro-code-token-string)">-r-x</span> <span style="color:var(--astro-code-token-string)">.plt.got</span>
+<span style="color:var(--astro-code-token-function)">15</span>  <span style="color:var(--astro-code-token-constant)">0x000010a0</span>   <span style="color:var(--astro-code-token-constant)">0x60</span> <span style="color:var(--astro-code-token-constant)">0x000010a0</span>   <span style="color:var(--astro-code-token-constant)">0x60</span> <span style="color:var(--astro-code-token-string)">-r-x</span> <span style="color:var(--astro-code-token-string)">.plt.sec</span>
+<span style="color:var(--astro-code-token-function)">16</span>  <span style="color:var(--astro-code-token-constant)">0x00001100</span>  <span style="color:var(--astro-code-token-constant)">0x2b5</span> <span style="color:var(--astro-code-token-constant)">0x00001100</span>  <span style="color:var(--astro-code-token-constant)">0x2b5</span> <span style="color:var(--astro-code-token-string)">-r-x</span> <span style="color:var(--astro-code-token-string)">.text</span>
+<span style="color:var(--astro-code-token-function)">17</span>  <span style="color:var(--astro-code-token-constant)">0x000013b8</span>    <span style="color:var(--astro-code-token-constant)">0xd</span> <span style="color:var(--astro-code-token-constant)">0x000013b8</span>    <span style="color:var(--astro-code-token-constant)">0xd</span> <span style="color:var(--astro-code-token-string)">-r-x</span> <span style="color:var(--astro-code-token-string)">.fini</span>
+<span style="color:var(--astro-code-token-function)">18</span>  <span style="color:var(--astro-code-token-constant)">0x00002000</span>   <span style="color:var(--astro-code-token-constant)">0x81</span> <span style="color:var(--astro-code-token-constant)">0x00002000</span>   <span style="color:var(--astro-code-token-constant)">0x81</span> <span style="color:var(--astro-code-token-string)">-r--</span> <span style="color:var(--astro-code-token-string)">.rodata</span>
+<span style="color:var(--astro-code-token-function)">19</span>  <span style="color:var(--astro-code-token-constant)">0x00002084</span>   <span style="color:var(--astro-code-token-constant)">0x4c</span> <span style="color:var(--astro-code-token-constant)">0x00002084</span>   <span style="color:var(--astro-code-token-constant)">0x4c</span> <span style="color:var(--astro-code-token-string)">-r--</span> <span style="color:var(--astro-code-token-string)">.eh_frame_hdr</span>
+<span style="color:var(--astro-code-token-function)">20</span>  <span style="color:var(--astro-code-token-constant)">0x000020d0</span>  <span style="color:var(--astro-code-token-constant)">0x128</span> <span style="color:var(--astro-code-token-constant)">0x000020d0</span>  <span style="color:var(--astro-code-token-constant)">0x128</span> <span style="color:var(--astro-code-token-string)">-r--</span> <span style="color:var(--astro-code-token-string)">.eh_frame</span>
+<span style="color:var(--astro-code-token-function)">21</span>  <span style="color:var(--astro-code-token-constant)">0x00002d90</span>    <span style="color:var(--astro-code-token-constant)">0x8</span> <span style="color:var(--astro-code-token-constant)">0x00003d90</span>    <span style="color:var(--astro-code-token-constant)">0x8</span> <span style="color:var(--astro-code-token-string)">-rw-</span> <span style="color:var(--astro-code-token-string)">.init_array</span>
+<span style="color:var(--astro-code-token-function)">22</span>  <span style="color:var(--astro-code-token-constant)">0x00002d98</span>    <span style="color:var(--astro-code-token-constant)">0x8</span> <span style="color:var(--astro-code-token-constant)">0x00003d98</span>    <span style="color:var(--astro-code-token-constant)">0x8</span> <span style="color:var(--astro-code-token-string)">-rw-</span> <span style="color:var(--astro-code-token-string)">.fini_array</span>
+<span style="color:var(--astro-code-token-function)">23</span>  <span style="color:var(--astro-code-token-constant)">0x00002da0</span>  <span style="color:var(--astro-code-token-constant)">0x1f0</span> <span style="color:var(--astro-code-token-constant)">0x00003da0</span>  <span style="color:var(--astro-code-token-constant)">0x1f0</span> <span style="color:var(--astro-code-token-string)">-rw-</span> <span style="color:var(--astro-code-token-string)">.dynamic</span>
+<span style="color:var(--astro-code-token-function)">24</span>  <span style="color:var(--astro-code-token-constant)">0x00002f90</span>   <span style="color:var(--astro-code-token-constant)">0x70</span> <span style="color:var(--astro-code-token-constant)">0x00003f90</span>   <span style="color:var(--astro-code-token-constant)">0x70</span> <span style="color:var(--astro-code-token-string)">-rw-</span> <span style="color:var(--astro-code-token-string)">.got</span>
+<span style="color:var(--astro-code-token-function)">25</span>  <span style="color:var(--astro-code-token-constant)">0x00003000</span>   <span style="color:var(--astro-code-token-constant)">0x18</span> <span style="color:var(--astro-code-token-constant)">0x00004000</span>   <span style="color:var(--astro-code-token-constant)">0x18</span> <span style="color:var(--astro-code-token-string)">-rw-</span> <span style="color:var(--astro-code-token-string)">.data</span>
+<span style="color:var(--astro-code-token-function)">26</span>  <span style="color:var(--astro-code-token-constant)">0x00003018</span>    <span style="color:var(--astro-code-token-constant)">0x0</span> <span style="color:var(--astro-code-token-constant)">0x00004020</span>   <span style="color:var(--astro-code-token-constant)">0x10</span> <span style="color:var(--astro-code-token-string)">-rw-</span> <span style="color:var(--astro-code-token-string)">.bss</span>
+<span style="color:var(--astro-code-token-function)">27</span>  <span style="color:var(--astro-code-token-constant)">0x00003018</span>   <span style="color:var(--astro-code-token-constant)">0x2a</span> <span style="color:var(--astro-code-token-constant)">0x00000000</span>   <span style="color:var(--astro-code-token-constant)">0x2a</span> <span style="color:var(--astro-code-token-string)">----</span> <span style="color:var(--astro-code-token-string)">.comment</span>
+<span style="color:var(--astro-code-token-function)">28</span>  <span style="color:var(--astro-code-token-constant)">0x00003042</span>  <span style="color:var(--astro-code-token-constant)">0x10a</span> <span style="color:var(--astro-code-token-constant)">0x00000000</span>  <span style="color:var(--astro-code-token-constant)">0x10a</span> <span style="color:var(--astro-code-token-string)">----</span> <span style="color:var(--astro-code-token-string)">.shstrtab</span>
+</code></pre>
+<p>This result also shows that the <code>.data</code> section occupies 0x18 bytes starting from virtual address <code>0x4000</code>.</p>
+<p>So, let's actually look at the disassembly result at RVA <code>0x104000</code> in Ghidra.</p>
+<p><img src="/media/2021-12-12-ctf-elf-training/image-40.png" alt="2021/12/image-40.png"></p>
+<p>Data is stored within the range of 0x18 bytes.</p>
+<p>Our target is the value at <code>PTR_DAT_00104010</code>, which appears to be stored as a pointer in the .data section.</p>
+<p>Therefore, let's jump further to <code>DAT_00102040</code>, which this pointer points to.</p>
+<p>The byte sequence is stored there.</p>
+<p><img src="/media/2021-12-12-ctf-elf-training/image-41.png" alt="2021/12/image-41.png"></p>
+<p>Ultimately, the line <code>iVar2 = memcmp(&amp;input_text,PTR_DAT_00104010,0x40);</code> references 0x40 bytes of data starting from the address <code>0x104010</code>.</p>
+<p>Since this is hard to read as-is, let's use Ghidra's features to format and retrieve this data.</p>
+<p>This time, since we want to use it in a Python script later, we decided to retrieve it in Python array format.</p>
+<p>First, select the range of 0x40 bytes starting from <code>0x104000</code> and right-click.</p>
+<p>Then press [Copy Special] and select [Python List].</p>
+<p><img src="/media/2021-12-12-ctf-elf-training/image-42.png" alt="2021/12/image-42.png"></p>
+<p>This gave us the binary data in a format usable as a Python array, as shown below.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash">[ 0x74, 0x1a, 0x95, 0x4e, 0xba, 0xdb, 0x47, 0x64, 0x09, 0x2d, 0xd1, 0xbf, 0x8a, 0x9d, 0xde, 0x5a, 0xd7, 0x5c, 0x93, 0x16, 0x09, 0x3b, 0x30, 0x6f, 0x97, 0x40, 0xd0, 0x7c, 0x57, 0xdb, 0xde, 0x0c, 0x09, 0xa0, 0x84, 0x9b, 0x8a, 0x76, 0x2f, 0xb1, 0x57, 0xa2, 0xe1, 0x4f, 0xb9, 0x6f, 0x81, 0xbf, 0xb9, 0xbf, 0xe1, 0xef, 0x79, 0xcf, 0x01, 0xdf, 0xf9, 0x9f, 0xe1, 0x8f, 0x39, 0x2f, 0x81, 0xff, <span style="color:var(--astro-code-token-constant)">0x00</span> ]
+</code></pre>
+<p>There are various other ways to convert to different data types and copy, so using them as appropriate will allow you to proceed with analysis more smoothly.</p>
+<h2 id="analyzing-the-xor-encryption-function">Analyzing the XOR Encryption Function</h2>
+<p>Let's continue with the static analysis a bit more.</p>
+<p>In the XOR encryption process we analyzed earlier, there was a line that calls the function <code>FUN_001011e9</code>.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">do</span> {
+    cVar1 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">FUN_001011e9()</span>;
+    <span style="color:var(--astro-code-token-keyword)">*</span>(byte <span style="color:var(--astro-code-token-keyword)">*</span>)((<span style="color:var(--astro-code-token-keyword)">long</span>)<span style="color:var(--astro-code-token-keyword)">&amp;</span>input_text <span style="color:var(--astro-code-token-keyword)">+</span> lVar5) <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">*</span>(byte <span style="color:var(--astro-code-token-keyword)">*</span>)((<span style="color:var(--astro-code-token-keyword)">long</span>)<span style="color:var(--astro-code-token-keyword)">&amp;</span>input_text <span style="color:var(--astro-code-token-keyword)">+</span> lVar5) <span style="color:var(--astro-code-token-keyword)">^</span> cVar1 <span style="color:var(--astro-code-token-keyword)">+</span> (<span style="color:var(--astro-code-token-keyword)">char</span>)lVar5;
+    lVar5 <span style="color:var(--astro-code-token-keyword)">=</span> lVar5 <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">1</span>;
+} <span style="color:var(--astro-code-token-keyword)">while</span> (lVar5 <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">40</span>);
+</code></pre>
+<p>From here, we'll trace what this function does.</p>
+<p>Looking at the Ghidra decompilation result, it was a simple function with just a single line.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">FUN_001011e9</span>(<span style="color:var(--astro-code-token-keyword)">void</span>)
+{
+  DAT_0010402c <span style="color:var(--astro-code-token-keyword)">=</span> DAT_0010402c <span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">41c64e6d</span> <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">3039</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">7fffffff</span>;
+  <span style="color:var(--astro-code-token-keyword)">return</span>;
+}
+</code></pre>
+<p><code>DAT_0010402c</code> was an undefined variable, so let's replace it with an appropriate name like <code>variable</code>.</p>
+<p>Now, one question has arisen.</p>
+<p>Looking at the decompiled result of the caller, <code>cVar1 = FUN_001011e9();</code>, it appears as though the return value of this function is stored in <code>cVar1</code>.</p>
+<p>However, looking at the actual decompiled result of this function, it appears to be a <code>void</code> function with no return value.</p>
+<p>Which one is correct?</p>
+<p>We could determine this by reading the assembly or through dynamic analysis, but this time let's also look at the decompilation result from IDA Free.</p>
+<h3 id="using-ida-free">Using IDA Free</h3>
+<p>Since we asked you to install it in advance, let's look at the IDA Free analysis result as well.</p>
+<p>We'll omit a detailed explanation of IDA, so please launch it with the following command and import the challenge binary.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">ida64</span>
+</code></pre>
+<p>Unlike when we analyzed with Ghidra, it has identified the symbol for the main function from the start.</p>
+<p><img src="/media/2021-12-12-ctf-elf-training/image-43.png" alt="2021/12/image-43.png"></p>
+<p>In IDA, pressing the [F5] key on the disassembly output screen performs decompilation.</p>
+<p>When we identify the function called during XOR encryption from the same line as in Ghidra and check the decompiled result, we can see that it returns an int64 type value, as shown below.</p>
+<p><img src="/media/2021-12-12-ctf-elf-training/image-44.png" alt="2021/12/image-44.png"></p>
+<p>As shown here, decompilation results can differ between decompilers, and sometimes the results are outright incorrect.</p>
+<p>Therefore, rather than blindly trusting a decompiler, when in doubt it is recommended to carefully read the assembly or compare the results with other tools.</p>
+<h3 id="understanding-the-xor-encryption-behavior">Understanding the XOR Encryption Behavior</h3>
+<p>Now we know that the return value <code>cVar1</code> plus the loop counter <code>lVar5</code> is used to XOR-encrypt <code>input_text</code> one character at a time from the beginning.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">*</span>(byte <span style="color:var(--astro-code-token-keyword)">*</span>)((<span style="color:var(--astro-code-token-keyword)">long</span>)<span style="color:var(--astro-code-token-keyword)">&amp;</span>input_text <span style="color:var(--astro-code-token-keyword)">+</span> lVar5) <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">*</span>(byte <span style="color:var(--astro-code-token-keyword)">*</span>)((<span style="color:var(--astro-code-token-keyword)">long</span>)<span style="color:var(--astro-code-token-keyword)">&amp;</span>input_text <span style="color:var(--astro-code-token-keyword)">+</span> lVar5) <span style="color:var(--astro-code-token-keyword)">^</span> cVar1 <span style="color:var(--astro-code-token-keyword)">+</span> (<span style="color:var(--astro-code-token-keyword)">char</span>)lVar5;
+</code></pre>
+<p>If we can find the input that makes this encryption result equal to the following byte sequence, we should be able to obtain the Flag.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash">[ 0x74, 0x1a, 0x95, 0x4e, 0xba, 0xdb, 0x47, 0x64, 0x09, 0x2d, 0xd1, 0xbf, 0x8a, 0x9d, 0xde, 0x5a, 0xd7, 0x5c, 0x93, 0x16, 0x09, 0x3b, 0x30, 0x6f, 0x97, 0x40, 0xd0, 0x7c, 0x57, 0xdb, 0xde, 0x0c, 0x09, 0xa0, 0x84, 0x9b, 0x8a, 0x76, 0x2f, 0xb1, 0x57, 0xa2, 0xe1, 0x4f, 0xb9, 0x6f, 0x81, 0xbf, 0xb9, 0xbf, 0xe1, 0xef, 0x79, 0xcf, 0x01, 0xdf, 0xf9, 0x9f, 0xe1, 0x8f, 0x39, 0x2f, 0x81, 0xff, <span style="color:var(--astro-code-token-constant)">0x00</span> ]
+</code></pre>
+<p>It is also possible to identify the Flag through static analysis alone, but that's quite tedious, so from here we'll perform dynamic analysis.</p>
+<p>Dynamic analysis is a method of analysis performed while actually running the executable.</p>
+<p>This time, we'll use a debugger called gdb to perform dynamic analysis and identify the Flag.</p>
+<h2 id="performing-dynamic-analysis-with-gdb">Performing Dynamic Analysis with gdb</h2>
+<p>First, let's open the challenge binary with gdb.</p>
+<p>If you have already installed gdb-peda, a color-highlighted console will open.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">gdb</span> <span style="color:var(--astro-code-token-string)">./revvy_chevy</span>
+</code></pre>
+<p>We'll skip detailed explanation of gdb-peda, but think of it as an extension that nicely visualizes register and memory information in gdb.</p>
+<p>Reference: <a href="https://github.com/longld/peda">longld/peda: PEDA - Python Exploit Development Assistance for GDB</a></p>
+<p>The basic operations when solving CTF problems with gdb are as follows:</p>
+<ul>
+<li><strong>Set breakpoints at suspicious locations or places where you want to understand the behavior</strong></li>
+<li><strong>Stop processing at a breakpoint and reference memory and register information</strong></li>
+<li><strong>To obtain the Flag, tamper with the memory or register data of the running program to invoke processing that would not normally be executed</strong></li>
+</ul>
+<h3 id="finding-the-gdb-load-address">Finding the gdb Load Address</h3>
+<p>First, let's try setting a breakpoint at the main function.</p>
+<p>In gdb, breakpoints can be set with either of the following commands:</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">b</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">breakpoint</span> <span style="color:var(--astro-code-token-string)">targe</span>t<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+<span style="color:var(--astro-code-token-keyword)">break</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">breakpoint</span> <span style="color:var(--astro-code-token-string)">targe</span>t<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+</code></pre>
+<p>For the breakpoint target, you can specify a function name, a line number in the current file, an offset from the current point, a memory address, etc.</p>
+<p>In CTF cases like this one where symbol information is often not provided, setting breakpoints by memory address will generally be the main approach.</p>
+<p>Earlier, when we identified the main function in Ghidra, the main function address was <code>0x1208</code>.</p>
+<p>However, specifying this address in gdb will not set a breakpoint at the main function.</p>
+<p>When setting a breakpoint in gdb, you need to specify the RVA that gdb loads when it runs the program.</p>
+<p>The main function address <code>0x1208</code> is a virtual address (VA), so to determine the RVA, we'll identify the base address to which gdb maps memory when executed.</p>
+<p>To identify the base address, let's run the challenge binary from gdb for now.</p>
+<p>Running with the <code>run</code> command prompts for standard input as before.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">run</span>
+<span style="color:var(--astro-code-token-function)">Starting</span> <span style="color:var(--astro-code-token-string)">program:</span> <span style="color:var(--astro-code-token-string)">/home/parrot/Downloads/revvy_chevy</span> 
+<span style="color:var(--astro-code-token-function)">What</span><span style="color:var(--astro-code-token-function)">'s the flag? </span>
+</code></pre>
+<p>Press [Ctrl+C] here to interrupt the program.</p>
+<p>Pressing [Ctrl+C] generates a keyboard interrupt SIGINT, which interrupts program execution and lets you interact with gdb.</p>
+<p>In this state, run the <code>info proc mappings</code> command.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">info</span> <span style="color:var(--astro-code-token-string)">proc</span> <span style="color:var(--astro-code-token-string)">mappings</span> 
+<span style="color:var(--astro-code-token-function)">process</span> <span style="color:var(--astro-code-token-constant)">1971</span>
+<span style="color:var(--astro-code-token-function)">Mapped</span> <span style="color:var(--astro-code-token-string)">address</span> <span style="color:var(--astro-code-token-string)">spaces:</span>
+          <span style="color:var(--astro-code-token-function)">Start</span> <span style="color:var(--astro-code-token-string)">Addr</span>           <span style="color:var(--astro-code-token-string)">End</span> <span style="color:var(--astro-code-token-string)">Addr</span>       <span style="color:var(--astro-code-token-string)">Size</span>     <span style="color:var(--astro-code-token-string)">Offset</span> <span style="color:var(--astro-code-token-string)">objfile</span>
+      <span style="color:var(--astro-code-token-function)">0x555555554000</span>     <span style="color:var(--astro-code-token-constant)">0x555555555000</span>     <span style="color:var(--astro-code-token-constant)">0x1000</span>        <span style="color:var(--astro-code-token-constant)">0x0</span> <span style="color:var(--astro-code-token-string)">/home/parrot/Downloads/revvy_chevy</span>
+      <span style="color:var(--astro-code-token-function)">0x555555555000</span>     <span style="color:var(--astro-code-token-constant)">0x555555556000</span>     <span style="color:var(--astro-code-token-constant)">0x1000</span>     <span style="color:var(--astro-code-token-constant)">0x1000</span> <span style="color:var(--astro-code-token-string)">/home/parrot/Downloads/revvy_chevy</span>
+      <span style="color:var(--astro-code-token-function)">0x555555556000</span>     <span style="color:var(--astro-code-token-constant)">0x555555557000</span>     <span style="color:var(--astro-code-token-constant)">0x1000</span>     <span style="color:var(--astro-code-token-constant)">0x2000</span> <span style="color:var(--astro-code-token-string)">/home/parrot/Downloads/revvy_chevy</span>
+      <span style="color:var(--astro-code-token-function)">0x555555557000</span>     <span style="color:var(--astro-code-token-constant)">0x555555558000</span>     <span style="color:var(--astro-code-token-constant)">0x1000</span>     <span style="color:var(--astro-code-token-constant)">0x2000</span> <span style="color:var(--astro-code-token-string)">/home/parrot/Downloads/revvy_chevy</span>
+      <span style="color:var(--astro-code-token-function)">0x555555558000</span>     <span style="color:var(--astro-code-token-constant)">0x555555559000</span>     <span style="color:var(--astro-code-token-constant)">0x1000</span>     <span style="color:var(--astro-code-token-constant)">0x3000</span> <span style="color:var(--astro-code-token-string)">/home/parrot/Downloads/revvy_chevy</span>
+    <span style="color:var(--astro-code-token-function)">/*</span> <span style="color:var(--astro-code-token-string)">omitted</span> <span style="color:var(--astro-code-token-string)">*/</span>
+</code></pre>
+<p>This gives you the mapping information between the challenge binary offsets and the memory addresses loaded by gdb.</p>
+<p>It appears that file offset <code>0x1000</code> is mapped to <code>0x555555555000</code>.</p>
+<p>From the surface-level analysis results with readelf and radare2, we know the <code>.text</code> section address is <code>0x1100</code>, so <code>0x1100</code> corresponds to <code>0x555555555100</code> at gdb runtime.</p>
+<p>It may be a bit confusing, but the fact that address <code>0x1100</code> is loaded to <code>0x555555555100</code> at gdb runtime means that the main function address <code>0x1208</code> is loaded to <code>0x555555555208</code> in gdb.</p>
+<h3 id="setting-breakpoints">Setting Breakpoints</h3>
+<p>Now that we've identified the RVA of the main function, let's set a breakpoint and run it.</p>
+<p>Set the breakpoint with the following command.</p>
+<p>When specifying an address for a breakpoint, you need to prefix it with <code>*</code>.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">b</span> <span style="color:var(--astro-code-token-string)">*0x555555555208</span>
+<span style="color:var(--astro-code-token-function)">Breakpoint</span> <span style="color:var(--astro-code-token-constant)">1</span> <span style="color:var(--astro-code-token-string)">at</span> <span style="color:var(--astro-code-token-constant)">0x555555555208</span>
+</code></pre>
+<p>Breakpoints can be confirmed with <code>i breakpoint</code>.</p>
+<p>We won't use it this time, but the <code>Num</code> value is the breakpoint ID, which can be used to delete a breakpoint with <code>delete &lt;Num&gt;</code> or <code>d &lt;Num&gt;</code>.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">i</span> <span style="color:var(--astro-code-token-string)">breakpoints</span> 
+<span style="color:var(--astro-code-token-function)">Num</span>     <span style="color:var(--astro-code-token-string)">Type</span>           <span style="color:var(--astro-code-token-string)">Disp</span>     <span style="color:var(--astro-code-token-string)">Enb</span> <span style="color:var(--astro-code-token-string)">Address</span>            <span style="color:var(--astro-code-token-string)">What</span>
+<span style="color:var(--astro-code-token-function)">1</span>       <span style="color:var(--astro-code-token-string)">breakpoint</span>     <span style="color:var(--astro-code-token-string)">keep</span> <span style="color:var(--astro-code-token-string)">y</span>   <span style="color:var(--astro-code-token-constant)">0x0000555555555208</span>
+</code></pre>
+<p>Now that the breakpoint has been confirmed, call the <code>run</code> command.</p>
+<p><img src="/media/2021-12-12-ctf-elf-training/image-46-1024x914.png" alt="2021/12/image-46-1024x914.png"></p>
+<p>Processing stopped at the main function call timing, and gdb-peda displayed register and stack information.</p>
+<p>By the way, the <code>run</code> command launches a process from gdb; to pass command-line arguments at runtime, call it as <code>run &lt;command-line arguments&gt;</code>.</p>
+<h3 id="changing-the-ghidra-image-base">Changing the Ghidra Image Base</h3>
+<p>From here, we'll proceed with analysis by correlating Ghidra's decompilation results with gdb, so let's change Ghidra's base address to <code>0x555555554000</code> to match gdb.</p>
+<p>Changing the Ghidra base address can be done from [Options] at file import time, or by opening [Window] &gt; [Memory Map] and clicking the [Set Image Base] button on the right.</p>
+<p><img src="/media/2021-12-12-ctf-elf-training/image-47.png" alt="2021/12/image-47.png"></p>
+<p>Now the main function address has also been changed to <code>0x555555555208</code>, which matches the address loaded in gdb, making the correspondence clearer.</p>
+<p><img src="/media/2021-12-12-ctf-elf-training/image-48.png" alt="2021/12/image-48.png"></p>
+<h3 id="commonly-used-gdb-commands-partial-list">Commonly Used gdb Commands (Partial List)</h3>
+<p>From here we'll proceed with dynamic analysis in earnest, but first let's organize the commonly used gdb commands.</p>
+<p>Only a very limited set of commands are introduced here, but books such as <a href="https://amzn.to/3lkunSs">Debug Hacks</a> are helpful for more detail.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center">Command</th>
+<th style="text-align: center">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center">break &lt;breakpoint&gt;<br>b &lt;breakpoint&gt;</td>
+<td style="text-align: center">Set a breakpoint<br>Prefix with <code>*</code> when specifying an address</td>
+</tr>
+<tr>
+<td style="text-align: center">info &lt;argument&gt;<br>i &lt;argument&gt;</td>
+<td style="text-align: center">Display information about the running process<br>Running without arguments displays help</td>
+</tr>
+<tr>
+<td style="text-align: center">run &lt;command-line arguments&gt;</td>
+<td style="text-align: center">Run the process</td>
+</tr>
+<tr>
+<td style="text-align: center">p/&lt;format&gt; $eax<br>p/&lt;format&gt; variable</td>
+<td style="text-align: center">Display the value of a variable or register<br>Commonly used formats: x / d / c / s / i</td>
+</tr>
+<tr>
+<td style="text-align: center">x/&lt;format&gt; &lt;memory address&gt;</td>
+<td style="text-align: center">Display the contents of memory<br>Can also reference the address pointed to by registers such as $ecx</td>
+</tr>
+<tr>
+<td style="text-align: center">next<br>n</td>
+<td style="text-align: center">Execute one line at a time<br>Does not jump into function calls</td>
+</tr>
+<tr>
+<td style="text-align: center">step<br>s</td>
+<td style="text-align: center">Execute one step at a time<br>Jumps into function calls</td>
+</tr>
+<tr>
+<td style="text-align: center">continue<br>c</td>
+<td style="text-align: center">Resume process execution</td>
+</tr>
+<tr>
+<td style="text-align: center">finish</td>
+<td style="text-align: center">Execute until the current function returns</td>
+</tr>
+<tr>
+<td style="text-align: center">until<br>u</td>
+<td style="text-align: center">Execute until the specified line</td>
+</tr>
+</tbody>
+</table>
+<p>The following cheat sheet is also useful in practice:</p>
+<p>Reference: <a href="https://darkdust.net/files/GDB%20Cheat%20Sheet.pdf">GDB Cheat Sheet</a></p>
+<h3 id="planning-the-analysis-approach">Planning the Analysis Approach</h3>
+<p>We can now set breakpoints with gdb, but setting breakpoints blindly makes it very difficult to identify the Flag.</p>
+<p>Therefore, let's first plan an analysis strategy based on the static analysis results.</p>
+<p>What we know so far is as follows:</p>
+<ul>
+<li>The string input by the user is XOR-encrypted and compared against the byte sequence at PTR_DAT_00104010 (named when image base was <code>0x100000</code>)</li>
+<li>XOR encryption is performed one character at a time, and the key used is the return value of function FUN_001011e9 (named when image base was <code>0x100000</code>) plus the loop counter <code>lVar5</code></li>
+</ul>
+<p>XOR cipher uses the same key for both encryption and decryption.</p>
+<p>That is, if encryption is performed as <code>A ^ K = B</code>, the original data can be decrypted with <code>B ^ K = A</code>.</p>
+<p>For this reason, if we can identify the key used by the challenge binary for encryption, we can perform XOR operations on the byte sequence stored in PTR_DAT_00104010 (named when image base was <code>0x100000</code>) to recover the original Flag string.</p>
+<p>Here, the base value used to generate the XOR key per character was being produced by the following code:</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">DAT_0010402c</span> <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-string)">DAT_0010402c</span> <span style="color:var(--astro-code-token-string)">*</span> <span style="color:var(--astro-code-token-constant)">0x41c64e6d</span> <span style="color:var(--astro-code-token-string)">+</span> <span style="color:var(--astro-code-token-constant)">0x3039</span> <span style="color:var(--astro-code-token-punctuation)">&amp;</span> <span style="color:var(--astro-code-token-function)">0x7fffffff</span>;
+</code></pre>
+<p>Of course, it is possible to identify the key through static analysis as well, but since that is somewhat tedious, we'll use dynamic analysis to identify the key.</p>
+<p>In other words, we'll use dynamic analysis to identify the return value of function FUN_001011e9 (named when image base was <code>0x100000</code>).</p>
+<h3 id="about-x86_64-architecture-registers">About x86_64 Architecture Registers</h3>
+<p>Before identifying the function return value with gdb, let's briefly touch on registers.</p>
+<p>The x86_64 architecture is Intel's x86 architecture extended to 64 bits.</p>
+<p>An x86_64 architecture CPU has 16 64-bit general-purpose registers, one 64-bit RPI register and one RFLAGS register, and 16 128-bit XMM registers.</p>
+<p>The main uses of the key registers are summarized below.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center">Register</th>
+<th style="text-align: center">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center">RAX<br>(Accumulator)</td>
+<td style="text-align: center">A general-purpose register mainly storing arithmetic results and function return values<br>The lower 32 bits are used as the EAX register</td>
+</tr>
+<tr>
+<td style="text-align: center">RBX<br>(Base Register)</td>
+<td style="text-align: center">A general-purpose register mainly storing pointers to data<br>The lower 32 bits are used as the EBX register</td>
+</tr>
+<tr>
+<td style="text-align: center">RCX<br>(Counter Register)</td>
+<td style="text-align: center">A general-purpose register mainly storing string and loop counters<br>The lower 32 bits are used as the ECX register</td>
+</tr>
+<tr>
+<td style="text-align: center">RDX<br>(Data Register)</td>
+<td style="text-align: center">Mainly used as a variable in I/O pointer calculations<br>The lower 32 bits are used as the EDX register</td>
+</tr>
+<tr>
+<td style="text-align: center">RSI<br>(Source Index)</td>
+<td style="text-align: center">Mainly used for string copy destinations and similar<br>The lower 32 bits are used as the ESI register</td>
+</tr>
+<tr>
+<td style="text-align: center">RDI<br>(Destination Index)</td>
+<td style="text-align: center">Mainly used to specify the destination in string operations<br>The lower 32 bits are used as the EDI register</td>
+</tr>
+<tr>
+<td style="text-align: center">RSP<br>(Stack Pointer Register)</td>
+<td style="text-align: center">Used as a stack pointer<br>The lower 32 bits are used as the ESP register</td>
+</tr>
+<tr>
+<td style="text-align: center">RBP<br>(Base Pointer Register)</td>
+<td style="text-align: center">Used as a pointer to data on the stack<br>The lower 32 bits are used as the EBP register</td>
+</tr>
+<tr>
+<td style="text-align: center">RIP<br>(Instruction Pointer Register)</td>
+<td style="text-align: center">Stores the instruction set</td>
+</tr>
+<tr>
+<td style="text-align: center">RFLAGS<br>(Flag Register)</td>
+<td style="text-align: center">The lower 32 bits are used as the EFLAGS flag register</td>
+</tr>
+</tbody>
+</table>
+<p>Reference: <a href="https://amzn.to/3lkunSs">Debug Hacks -デバッグを極めるテクニック&amp;ツール</a></p>
+<p>Reference: <a href="https://amzn.to/3o7g5Gj">詳解セキュリティコンテスト</a></p>
+<p>Details of each register and architecture are omitted here, but since function return values after execution are stored in the RAX register, the basic approach to obtaining a function's result is to reference the RAX register immediately after the CALL instruction.</p>
+<h3 id="identifying-the-function-return-value">Identifying the Function Return Value</h3>
+<p>From the Ghidra result, we can see that the address calling the key-generating function is <code>0x5555555552b3</code>.</p>
+<p>That means the value stored in the RAX register at the next instruction, <code>0x5555555552b8</code>, is the return value of this function.</p>
+<p><img src="/media/2021-12-12-ctf-elf-training/image-49-1024x657.png" alt="2021/12/image-49-1024x657.png"></p>
+<p>At <code>0x5555555552b8</code>, the return value of the key-generating function is further stored with the value in EBX.</p>
+<p>This is ultimately the key used for XOR encryption.</p>
+<p>The result of the ADD instruction, like a function return value, is stored in the accumulator (RAX).</p>
+<p>So, let's set a breakpoint at <code>0x5555555552ba</code> in gdb and run it.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">b</span> <span style="color:var(--astro-code-token-string)">*0x5555555552ba</span>
+<span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">run</span>
+</code></pre>
+<p>We can see that the value of the RAX register is <code>0x3039</code>.</p>
+<p><img src="/media/2021-12-12-ctf-elf-training/image-51.png" alt="2021/12/image-51.png"></p>
+<p>By the way, register values can also be obtained using the <code>p</code> command.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">p</span> $rax
+$2 = 0x3039
+</code></pre>
+<p>In particular, since the byte sequence after XOR encryption is of char type in this case, only the lower 8 bits of the RAX register value are used as the XOR encryption key.</p>
+<p>To extract only the lower 8 bits of a specific register, output the <code>$al</code> register value with the <code>p</code> command.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">p</span> $al
+$3 = 0x39
+</code></pre>
+<p>This means the key for encrypting the first character is <code>0x39</code>.</p>
+<p>Since this key is generated each time a character is encrypted, using the <code>c</code> command to resume execution will bring us to the next breakpoint at the time of encrypting the second character.</p>
+<p>Using this method, we identified the keys for the first four characters.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">1st</span> <span style="color:var(--astro-code-token-string)">character:</span> <span style="color:var(--astro-code-token-constant)">0x39</span>
+<span style="color:var(--astro-code-token-function)">2nd</span> <span style="color:var(--astro-code-token-string)">character:</span> <span style="color:var(--astro-code-token-constant)">0x7f</span>
+<span style="color:var(--astro-code-token-function)">3rd</span> <span style="color:var(--astro-code-token-string)">character:</span> <span style="color:var(--astro-code-token-constant)">0xe1</span>
+<span style="color:var(--astro-code-token-function)">4th</span> <span style="color:var(--astro-code-token-string)">character:</span> <span style="color:var(--astro-code-token-constant)">0x2f</span>
+</code></pre>
+<p>Let's try decrypting the first four characters of the Flag using this key and the byte sequence identified from Ghidra earlier.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash">[ 0x74, 0x1a, 0x95, 0x4e, 0xba, 0xdb, 0x47, 0x64, 0x09, 0x2d, 0xd1, 0xbf, 0x8a, 0x9d, 0xde, 0x5a, 0xd7, 0x5c, 0x93, 0x16, 0x09, 0x3b, 0x30, 0x6f, 0x97, 0x40, 0xd0, 0x7c, 0x57, 0xdb, 0xde, 0x0c, 0x09, 0xa0, 0x84, 0x9b, 0x8a, 0x76, 0x2f, 0xb1, 0x57, 0xa2, 0xe1, 0x4f, 0xb9, 0x6f, 0x81, 0xbf, 0xb9, 0xbf, 0xe1, 0xef, 0x79, 0xcf, 0x01, 0xdf, 0xf9, 0x9f, 0xe1, 0x8f, 0x39, 0x2f, 0x81, 0xff, <span style="color:var(--astro-code-token-constant)">0x00</span> ]
+</code></pre>
+<p>When we actually decrypted the first four characters, the output was <code>Meta</code>, which matches the MetaCTF flag format.</p>
+<pre class="astro-code" data-language="python" tabindex="0"><code class="language-python">enc <span style="color:var(--astro-code-token-keyword)">=</span> [ <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">74</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">1a</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">95</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">4e</span> ]
+key <span style="color:var(--astro-code-token-keyword)">=</span> [ <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">39</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">7f</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">e1</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">2f</span> ]
+<span style="color:var(--astro-code-token-keyword)">for</span> i <span style="color:var(--astro-code-token-keyword)">in</span> <span style="color:var(--astro-code-token-function)">range</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-constant)">4</span><span style="color:var(--astro-code-token-punctuation)">):</span>
+<span style="color:var(--astro-code-token-function)">print</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-function)">chr</span><span style="color:var(--astro-code-token-punctuation)">(enc[i] </span><span style="color:var(--astro-code-token-keyword)">^</span><span style="color:var(--astro-code-token-punctuation)"> key[i]) ,end</span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)">""</span><span style="color:var(--astro-code-token-punctuation)">)</span>
+<span style="color:var(--astro-code-token-keyword)">&gt;&gt;&gt;</span> Meta
+</code></pre>
+<p>Now we just need to identify all 0x40 characters' worth of keys to get the Flag.</p>
+<p>However, repeating this process 56 more times is quite tedious.</p>
+<p>So from here, we'll automate the gdb processing to obtain the Flag all at once.</p>
+<h2 id="automating-gdb">Automating gdb</h2>
+<p>gdb can be automated using <code>.gdbinit</code> or <code>gdb-python</code>.</p>
+<p>Reference: <a href="https://stackoverflow.com/questions/10748501/what-are-the-best-ways-to-automate-a-gdb-debugging-session">scripting - What are the best ways to automate a GDB debugging session? - Stack Overflow</a></p>
+<p>Reference: <a href="https://sourceware.org/gdb/onlinedocs/gdb/Python.html#Python">Python (Debugging with GDB)</a></p>
+<p><code>.gdbinit</code> is simpler for automating gdb command operations, but since we want to perform calculations based on the retrieved values this time, we'll use <code>gdb-python</code>, which makes it easier to define more flexible processing.</p>
+<h3 id="using-gdb-python">Using gdb-python</h3>
+<p>When debugging using <code>gdb-python</code>, the following Python script is the basic template.</p>
+<pre class="astro-code" data-language="python" tabindex="0"><code class="language-python"><span style="color:var(--astro-code-token-keyword)">import</span> gdb
+
+BINDIR <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"~/Downloads"</span>
+BIN <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"revvy_chevy"</span>
+INPUT <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"./in.txt"</span>
+BREAK <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"0x5555555552ba"</span>
+
+<span style="color:var(--astro-code-token-keyword)">with</span> <span style="color:var(--astro-code-token-function)">open</span><span style="color:var(--astro-code-token-punctuation)">(INPUT, </span><span style="color:var(--astro-code-token-string-expression)">"w"</span><span style="color:var(--astro-code-token-punctuation)">)</span> <span style="color:var(--astro-code-token-keyword)">as</span> f<span style="color:var(--astro-code-token-punctuation)">:</span>
+    f<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">write</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">"A"</span><span style="color:var(--astro-code-token-keyword)">*0x</span><span style="color:var(--astro-code-token-constant)">40</span><span style="color:var(--astro-code-token-punctuation)">)</span>
+
+gdb<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">execute</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">'file </span><span style="color:var(--astro-code-token-constant)">{}</span><span style="color:var(--astro-code-token-string-expression)">/</span><span style="color:var(--astro-code-token-constant)">{}</span><span style="color:var(--astro-code-token-string-expression)">'</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">format</span><span style="color:var(--astro-code-token-punctuation)">(BINDIR, BIN))</span>
+gdb<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">execute</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">'b *</span><span style="color:var(--astro-code-token-constant)">{}</span><span style="color:var(--astro-code-token-string-expression)">'</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">format</span><span style="color:var(--astro-code-token-punctuation)">(BREAK))</span>
+gdb<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">execute</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">'run &lt; </span><span style="color:var(--astro-code-token-constant)">{}</span><span style="color:var(--astro-code-token-string-expression)">'</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">format</span><span style="color:var(--astro-code-token-punctuation)">(INPUT))</span>
+
+gdb<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">execute</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">'quit'</span><span style="color:var(--astro-code-token-punctuation)">)</span>
+</code></pre>
+<p><code>gdb.execute()</code> is the function that executes gdb commands from a Python script.</p>
+<p>The basic usage is the same as operating gdb by command, but one slightly tricky point is that input values during execution must be predefined in a file.</p>
+<p>Since this program requires input from standard input, we create a file called <code>./in.txt</code> before execution and pre-write 0x40 bytes worth of string to it.</p>
+<p>Running this automates the process of executing the program in gdb, entering 0x40 bytes of string, stopping at the breakpoint <code>0x5555555552ba</code>, and then ending the debug session.</p>
+<p>The call is made not from Python but using the <code>gdb -x</code> command, as follows:</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">gdb</span> <span style="color:var(--astro-code-token-string)">-x</span> <span style="color:var(--astro-code-token-string)">solver.py</span>
+</code></pre>
+<p>Finally, let's add the key retrieval process and obtain the Flag.</p>
+<h3 id="obtaining-the-flag">Obtaining the Flag</h3>
+<p>From here it's simple.</p>
+<p>We automated the work of using the continue command to retrieve keys one character at a time, which we previously did manually.</p>
+<p>This is the solver script.</p>
+<pre class="astro-code" data-language="python" tabindex="0"><code class="language-python"><span style="color:var(--astro-code-token-comment)"># gdb -x solver.py</span>
+<span style="color:var(--astro-code-token-keyword)">import</span> gdb
+
+BINDIR <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"~/Downloads"</span>
+BIN <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"revvy_chevy"</span>
+INPUT <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"./in.txt"</span>
+BREAK <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"0x5555555552ba"</span>
+
+<span style="color:var(--astro-code-token-comment)"># Byte sequence retrieved from Ghidra</span>
+data <span style="color:var(--astro-code-token-keyword)">=</span> [ <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">74</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">1a</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">95</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">4e</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">ba</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">db</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">47</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">64</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">09</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">2d</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">d1</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">bf</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">8a</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">9d</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">de</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">5a</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">d7</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">5c</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">93</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">16</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">09</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">3b</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">30</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">6f</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">97</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">40</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">d0</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">7c</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">57</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">db</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">de</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">0c</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">09</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">a0</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">84</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">9b</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">8a</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">76</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">2f</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">b1</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">57</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">a2</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">e1</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">4f</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">b9</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">6f</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">81</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">bf</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">b9</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">bf</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">e1</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">ef</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">79</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">cf</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">01</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">df</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">f9</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">9f</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">e1</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">8f</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">39</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">2f</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">81</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">ff</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">00</span> ]
+key <span style="color:var(--astro-code-token-keyword)">=</span> []
+
+<span style="color:var(--astro-code-token-keyword)">with</span> <span style="color:var(--astro-code-token-function)">open</span><span style="color:var(--astro-code-token-punctuation)">(INPUT, </span><span style="color:var(--astro-code-token-string-expression)">"w"</span><span style="color:var(--astro-code-token-punctuation)">)</span> <span style="color:var(--astro-code-token-keyword)">as</span> f<span style="color:var(--astro-code-token-punctuation)">:</span>
+    f<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">write</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">"A"</span><span style="color:var(--astro-code-token-keyword)">*0x</span><span style="color:var(--astro-code-token-constant)">40</span><span style="color:var(--astro-code-token-punctuation)">)</span>
+
+gdb<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">execute</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">'file </span><span style="color:var(--astro-code-token-constant)">{}</span><span style="color:var(--astro-code-token-string-expression)">/</span><span style="color:var(--astro-code-token-constant)">{}</span><span style="color:var(--astro-code-token-string-expression)">'</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">format</span><span style="color:var(--astro-code-token-punctuation)">(BINDIR, BIN))</span>
+gdb<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">execute</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">'b *</span><span style="color:var(--astro-code-token-constant)">{}</span><span style="color:var(--astro-code-token-string-expression)">'</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">format</span><span style="color:var(--astro-code-token-punctuation)">(BREAK))</span>
+gdb<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">execute</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">'run &lt; </span><span style="color:var(--astro-code-token-constant)">{}</span><span style="color:var(--astro-code-token-string-expression)">'</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">format</span><span style="color:var(--astro-code-token-punctuation)">(INPUT))</span>
+
+<span style="color:var(--astro-code-token-comment)"># Retrieve 0x40 characters' worth of keys and store in key</span>
+<span style="color:var(--astro-code-token-keyword)">for</span> i <span style="color:var(--astro-code-token-keyword)">in</span> <span style="color:var(--astro-code-token-function)">range</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">40</span><span style="color:var(--astro-code-token-punctuation)">):</span>
+    <span style="color:var(--astro-code-token-comment)"># gdb.execute('p $al')</span>
+    r <span style="color:var(--astro-code-token-keyword)">=</span> gdb<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">parse_and_eval</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">"$al"</span><span style="color:var(--astro-code-token-punctuation)">)</span>
+    key<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">append</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-constant)">int</span><span style="color:var(--astro-code-token-punctuation)">(r.</span><span style="color:var(--astro-code-token-function)">format_string</span><span style="color:var(--astro-code-token-punctuation)">(), </span><span style="color:var(--astro-code-token-constant)">16</span><span style="color:var(--astro-code-token-punctuation)">))</span>
+    gdb<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">execute</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">'continue'</span><span style="color:var(--astro-code-token-punctuation)">)</span>
+
+<span style="color:var(--astro-code-token-comment)"># Decrypt the Flag using the retrieved keys</span>
+flag <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">""</span>
+<span style="color:var(--astro-code-token-keyword)">for</span> i <span style="color:var(--astro-code-token-keyword)">in</span> <span style="color:var(--astro-code-token-function)">range</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">40</span><span style="color:var(--astro-code-token-punctuation)">):</span>
+    flag <span style="color:var(--astro-code-token-keyword)">+=</span> <span style="color:var(--astro-code-token-function)">chr</span><span style="color:var(--astro-code-token-punctuation)">(data[i] </span><span style="color:var(--astro-code-token-keyword)">^</span><span style="color:var(--astro-code-token-punctuation)"> key[i])</span>
+<span style="color:var(--astro-code-token-keyword)">if</span> <span style="color:var(--astro-code-token-function)">chr</span><span style="color:var(--astro-code-token-punctuation)">(data[i] </span><span style="color:var(--astro-code-token-keyword)">^</span><span style="color:var(--astro-code-token-punctuation)"> key[i])</span> <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-string-expression)">"}"</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+        <span style="color:var(--astro-code-token-keyword)">break</span>
+
+<span style="color:var(--astro-code-token-function)">print</span><span style="color:var(--astro-code-token-punctuation)">(flag)</span>
+gdb<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">execute</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">'quit'</span><span style="color:var(--astro-code-token-punctuation)">)</span>
+</code></pre>
+<p>Running this will ultimately retrieve the Flag string.</p>
+<h2 id="bonus-useful-gdb-techniques">Bonus: Useful gdb Techniques</h2>
+<p>Finally, let's supplement some techniques that were not used in this particular problem.</p>
+<p>For the analysis, we'll use a program compiled from the following source code.</p>
+<p>This is a program where the key-creation loop is only executed when <code>is_vulun</code> is 1.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">#include</span> <span style="color:var(--astro-code-token-string-expression)">&lt;stdio.h&gt;</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">TEXT</span> <span style="color:var(--astro-code-token-string-expression)">"Enjoy debug!\n"</span>
+
+<span style="color:var(--astro-code-token-keyword)">char</span> key[<span style="color:var(--astro-code-token-constant)">10</span>] <span style="color:var(--astro-code-token-keyword)">=</span> {};
+
+<span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-function)">main</span>() {
+<span style="color:var(--astro-code-token-function)">printf(TEXT)</span>;
+    <span style="color:var(--astro-code-token-keyword)">int</span> is_vulun <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+    <span style="color:var(--astro-code-token-keyword)">if</span> (is_vulun <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">1</span>)
+    {
+    <span style="color:var(--astro-code-token-keyword)">for</span> (<span style="color:var(--astro-code-token-keyword)">int</span> i <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>; i <span style="color:var(--astro-code-token-keyword)">&lt;</span> <span style="color:var(--astro-code-token-constant)">10</span>; i<span style="color:var(--astro-code-token-keyword)">++</span>)
+    {
+        key[i] <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">char</span>)(<span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">41</span><span style="color:var(--astro-code-token-keyword)">+</span>i);
+    }
+        <span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-string-expression)">"Key </span><span style="color:var(--astro-code-token-constant)">%s</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> key)</span>;
+    }
+    <span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-string-expression)">"Finish!!\n"</span><span style="color:var(--astro-code-token-function)">)</span>;
+<span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+}
+</code></pre>
+<p>First, save this source code as <code>easy.c</code> and create the executable with <code>gcc easy.c -o easy</code>.</p>
+<p>However, when we ran the compiled program, the key generation loop did not execute because <code>is_vulun = 0</code>.</p>
+<h3 id="bypassing-conditional-branches-by-modifying-eflags">Bypassing Conditional Branches by Modifying EFLAGS</h3>
+<p>First, let's look at the line that performs conditional branching based on the value of <code>is_vuln</code>.</p>
+<p><img src="/media/2021-12-12-ctf-elf-training/image-52.png" alt="2021/12/image-52.png"></p>
+<p>Here, <code>var_8h</code> is the local variable where <code>is_vulun</code> is stored.</p>
+<p>The <code>cmp</code> instruction compares it with 1 as a 32-bit unsigned integer (<code>dword</code>).</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">0x00001160</span>      <span style="color:var(--astro-code-token-string)">837df801</span>       <span style="color:var(--astro-code-token-string)">cmp</span> <span style="color:var(--astro-code-token-string)">dword</span> [var_8h], 1
+<span style="color:var(--astro-code-token-function)">0x00001164</span>      <span style="color:var(--astro-code-token-constant)">7542</span>           <span style="color:var(--astro-code-token-string)">jne</span> <span style="color:var(--astro-code-token-constant)">0x11a8</span>
+</code></pre>
+<p>The <code>cmp</code> instruction commonly appears when comparing two values in a conditional branch, but its essence is simply subtraction.</p>
+<p>However, unlike the <code>sub</code> instruction which performs subtraction, the result is not stored in a register.</p>
+<p>Reference: <a href="https://stackoverflow.com/questions/45898438/understanding-cmp-instruction">assembly - Understanding cmp instruction - Stack Overflow</a></p>
+<p>The reason a simple subtraction <code>cmp</code> instruction is used for conditional branching is that the arithmetic operation updates the flag register.</p>
+<p>The flag register is a register used by the CPU to indicate results and state when performing arithmetic operations.</p>
+<p>In the x86_64 architecture, the lower 32 bits of the RFLAGS register are used.</p>
+<p>Reference: <a href="https://ja.wikibooks.org/wiki/X86%E3%82%A2%E3%82%BB%E3%83%B3%E3%83%96%E3%83%A9/x86%E3%82%A2%E3%83%BC%E3%82%AD%E3%83%86%E3%82%AF%E3%83%81%E3%83%A3">X86アセンブラ/x86アーキテクチャ - Wikibooks</a></p>
+<p>Each bit of the 32-bit flag register has a specific meaning, and values are updated based on the arithmetic result.</p>
+<p><img src="/media/2021-12-12-ctf-elf-training/image-53.png" alt="2021/12/image-53.png"></p>
+<p>Image from <a href="https://www.intel.com/content/dam/www/public/us/en/documents/manuals/64-ia-32-architectures-software-developer-vol-3a-part-1-manual.pdf">Intel Developer Manual</a></p>
+<p>The flags most frequently used for conditional branching are as follows:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center">FLAG</th>
+<th style="text-align: center">Purpose</th>
+<th style="text-align: center">Bit number</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center">CF (Carry Flag)</td>
+<td style="text-align: center">Set when a carry occurs during addition that exceeds the register size</td>
+<td style="text-align: center">0</td>
+</tr>
+<tr>
+<td style="text-align: center">ZF (Zero Flag)</td>
+<td style="text-align: center">Set when the result of an operation is zero (0)</td>
+<td style="text-align: center">6</td>
+</tr>
+<tr>
+<td style="text-align: center">SF (Sign Flag)</td>
+<td style="text-align: center">Set when the result of an operation is negative</td>
+<td style="text-align: center">7</td>
+</tr>
+<tr>
+<td style="text-align: center">OF (Overflow Flag)</td>
+<td style="text-align: center">Set when the result of a signed arithmetic operation is too large to fit in a register</td>
+<td style="text-align: center">11</td>
+</tr>
+</tbody>
+</table>
+<p>When branching with a <code>cmp</code> instruction, the branch is decided based on whether the subtraction result is 0, or positive, or negative.</p>
+<p>The actual branching decision based on flag register values is made by several jump instructions.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center">Instruction</th>
+<th style="text-align: center">Jump Condition</th>
+<th style="text-align: center">Opcode</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center">JE</td>
+<td style="text-align: center">Equal (ZF = 1)</td>
+<td style="text-align: center">74</td>
+</tr>
+<tr>
+<td style="text-align: center">JNE</td>
+<td style="text-align: center">Not equal (ZF = 0)</td>
+<td style="text-align: center">75</td>
+</tr>
+<tr>
+<td style="text-align: center">JG</td>
+<td style="text-align: center">Greater than (ZF = 0 &amp; SF = OF)</td>
+<td style="text-align: center">7F</td>
+</tr>
+<tr>
+<td style="text-align: center">JGE</td>
+<td style="text-align: center">Greater than or equal (SF = OF)</td>
+<td style="text-align: center">７D</td>
+</tr>
+<tr>
+<td style="text-align: center">JNG</td>
+<td style="text-align: center">Not greater than (ZF = 1 | SF ! OF)</td>
+<td style="text-align: center">７E</td>
+</tr>
+<tr>
+<td style="text-align: center">JL</td>
+<td style="text-align: center">Less than (SF ! OF)</td>
+<td style="text-align: center">７C</td>
+</tr>
+</tbody>
+</table>
+<p>Reference: <a href="https://codezine.jp/article/detail/485">インラインアセンブラで学ぶアセンブリ言語 第3回 (1/3)：CodeZine（コードジン）</a></p>
+<p>Keeping the opcodes (right column) at hand is convenient when patching to forcibly alter conditional branches.</p>
+<p>Opcodes can change depending on the operand, but in general searching the IDM below is a good approach.</p>
+<p><img src="/media/2021-12-12-ctf-elf-training/image-54.png" alt="2021/12/image-54.png"></p>
+<p>Reference: <a href="http://sparksandflames.com/files/x86InstructionChart.html">Intel x86 Assembler Instruction Set Opcode Table</a></p>
+<p>Refer to the <code>Jcc—Jump if Condition Is Met</code> table.</p>
+<p>Now that we've organized the flag register and jump instructions, let's return to the main topic.</p>
+<p>Let's bypass the following conditional branch that checks whether the value of <code>is_vulun</code> is 1.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">0x00001160</span>      <span style="color:var(--astro-code-token-string)">837df801</span>       <span style="color:var(--astro-code-token-string)">cmp</span> <span style="color:var(--astro-code-token-string)">dword</span> [var_8h], 1
+<span style="color:var(--astro-code-token-function)">0x00001164</span>      <span style="color:var(--astro-code-token-constant)">7542</span>           <span style="color:var(--astro-code-token-string)">jne</span> <span style="color:var(--astro-code-token-constant)">0x11a8</span>
+</code></pre>
+<p>Since <code>var_8h</code> always holds 0, after the <code>cmp</code> instruction at <code>0x00001160</code> is executed, the flag register will have the <code>[ CF PF AF SF IF ]</code> flags set.</p>
+<p>Don't worry about each flag in detail for now; just focus on the fact that <code>ZF</code>, which needs to be set to prevent <code>jne</code> from skipping the processing, is not set.</p>
+<p>The result of running in gdb is as follows:</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">b</span> <span style="color:var(--astro-code-token-string)">*0x555555555164</span>
+<span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">p</span> $eflags
+$5 = [ CF PF AF SF IF ]
+</code></pre>
+<p><img src="/media/2021-12-12-ctf-elf-training/image-55.png" alt="2021/12/image-55.png"></p>
+<p>We've confirmed that ZF is indeed not set.</p>
+<p>To bypass the conditional branch here, we need to set ZF.</p>
+<p>In gdb, memory data can be tampered with using the <code>set</code> command.</p>
+<p>As we confirmed earlier, ZF corresponds to bit 6 of the flag register.</p>
+<p>In other words, we can set ZF by forcibly writing 1 to bit 6 of the flag register.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Set bit 6 of $eflags to 1 using OR operation</span>
+<span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">set</span> $eflags <span style="color:var(--astro-code-token-keyword)">|</span><span style="color:var(--astro-code-token-string)">=</span> (1 <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> 6)
+<span style="color:var(--astro-code-token-string)">$ p $eflags</span>
+<span style="color:var(--astro-code-token-string)">$7 = [ CF PF AF ZF SF IF ]</span>
+</code></pre>
+<p>As shown above, executing <code>set $eflags |= (1 &lt;&lt; 6)</code> set the ZF flag.</p>
+<p>With this state, advancing with the <code>n</code> command allowed us to proceed to <code>0x555555555166</code>, which would not normally be executed.</p>
+<p><img src="/media/2021-12-12-ctf-elf-training/image-56.png" alt="2021/12/image-56.png"></p>
+<p>Next, let's try bypassing the conditional branch by reading a variable's value from memory and then tampering with it, rather than by modifying the flag register.</p>
+<h3 id="extracting-information-from-memory">Extracting Information from Memory</h3>
+<p>Let's look at the same process as before.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">0x00001160</span>      <span style="color:var(--astro-code-token-string)">837df801</span>       <span style="color:var(--astro-code-token-string)">cmp</span> <span style="color:var(--astro-code-token-string)">dword</span> [var_8h], 1
+<span style="color:var(--astro-code-token-function)">0x00001164</span>      <span style="color:var(--astro-code-token-constant)">7542</span>           <span style="color:var(--astro-code-token-string)">jne</span> <span style="color:var(--astro-code-token-constant)">0x11a8</span>
+</code></pre>
+<p>This time, let's set a breakpoint at <code>0x00001160</code>.</p>
+<p>Running the <code>run</code> command stops execution at the <code>cmp</code> instruction call point.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">b</span> <span style="color:var(--astro-code-token-string)">*0x555555555160</span>
+<span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">run</span>
+   <span style="color:var(--astro-code-token-function)">0x555555555159</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">main+2</span><span style="color:var(--astro-code-token-keyword)">0&gt;</span><span style="color:var(--astro-code-token-string)">:</span>    <span style="color:var(--astro-code-token-string)">mov</span>    <span style="color:var(--astro-code-token-string)">DWORD</span> <span style="color:var(--astro-code-token-string)">PTR</span> [rbp-0x8],0x0
+<span style="color:var(--astro-code-token-string)">=</span>&gt; <span style="color:var(--astro-code-token-constant)">0x555555555160</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">main+2</span><span style="color:var(--astro-code-token-keyword)">7&gt;</span><span style="color:var(--astro-code-token-string)">:</span>    <span style="color:var(--astro-code-token-string)">cmp</span>    <span style="color:var(--astro-code-token-string)">DWORD</span> <span style="color:var(--astro-code-token-string)">PTR</span> [rbp-0x8],0x1
+   <span style="color:var(--astro-code-token-function)">0x555555555164</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">main+3</span><span style="color:var(--astro-code-token-keyword)">1&gt;</span><span style="color:var(--astro-code-token-string)">:</span>    <span style="color:var(--astro-code-token-string)">jne</span>    <span style="color:var(--astro-code-token-constant)">0x5555555551a8</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">main+9</span><span style="color:var(--astro-code-token-keyword)">9&gt;</span>
+   <span style="color:var(--astro-code-token-function)">0x555555555166</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">main+3</span><span style="color:var(--astro-code-token-keyword)">3&gt;</span><span style="color:var(--astro-code-token-string)">:</span>    <span style="color:var(--astro-code-token-string)">mov</span>    <span style="color:var(--astro-code-token-string)">DWORD</span> <span style="color:var(--astro-code-token-string)">PTR</span> [rbp-0x4],0x0
+
+</code></pre>
+<p>Here, <code>DWORD PTR [rbp-0x8]</code> references the value of the local variable <code>is_vulun</code>.</p>
+<p>The syntax <code>DWORD PTR [memory address]</code> is an instruction to retrieve the memory address defined inside <code>[]</code> as a DWORD (32-bit unsigned integer).</p>
+<p><code>$rbp-0x8</code> is the address of the stack where the local variable is stored, but when we check it, it appears to indirectly reference a memory address that holds the actual variable value.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">p</span> $rbp<span style="color:var(--astro-code-token-string)">-0x8</span>
+$16 = (<span style="color:var(--astro-code-token-function)">void</span> <span style="color:var(--astro-code-token-string)">*</span>) 0x7fffffffdce8
+</code></pre>
+<p>This means the actual value of <code>is_vulun</code> is stored inside <code>0x7fffffffdce8</code>.</p>
+<p>In gdb, you can view the contents of memory using the <code>x/[format] &lt;address&gt;</code> command.</p>
+<p>Reference: <a href="https://visualgdb.com/gdbreference/commands/x">GDB Command Reference - x command</a></p>
+<p>Looking at the above documentation, you can see that specifying the format as <code>x/w &lt;address&gt;</code> retrieves the memory contents as a 32-bit unsigned integer.</p>
+<p>Therefore, running the following command shows that the value at memory address <code>0x7fffffffdce8</code> (variable <code>is_vulun</code>) is 0.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">x/w</span> <span style="color:var(--astro-code-token-constant)">0x7fffffffdce8</span>
+<span style="color:var(--astro-code-token-function)">0x7fffffffdce8:</span> <span style="color:var(--astro-code-token-constant)">0</span>
+</code></pre>
+<p>Let's return to the conditional branch processing.</p>
+<p>Here we can see that the value of <code>dword [var_8h]</code> is 0, and the <code>cmp</code> instruction is checking whether it equals 1.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">0x00001160</span>      <span style="color:var(--astro-code-token-string)">837df801</span>       <span style="color:var(--astro-code-token-string)">cmp</span> <span style="color:var(--astro-code-token-string)">dword</span> [var_8h], 1
+<span style="color:var(--astro-code-token-function)">0x00001164</span>      <span style="color:var(--astro-code-token-constant)">7542</span>           <span style="color:var(--astro-code-token-string)">jne</span> <span style="color:var(--astro-code-token-constant)">0x11a8</span>
+</code></pre>
+<p>Therefore, it appears we can bypass the conditional branch by tampering with the value of <code>dword [var_8h]</code> to 1.</p>
+<p>Here, the <code>set</code> command can also be used to tamper with a value at a specific memory location.</p>
+<p>When changing the value at a specific address, append <code>{data type}</code> as shown in the link below.</p>
+<p>Reference: <a href="https://sourceware.org/gdb/current/onlinedocs/gdb/Assignment.html#Assignment">Assignment (Debugging with GDB)</a></p>
+<p>We were able to tamper with the memory data as follows:</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">x/w</span> <span style="color:var(--astro-code-token-constant)">0x7fffffffdce8</span>
+<span style="color:var(--astro-code-token-function)">0x7fffffffdce8:</span> <span style="color:var(--astro-code-token-constant)">0x00000000</span>
+
+<span style="color:var(--astro-code-token-comment)"># Tamper the value</span>
+<span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">set</span> <span style="color:var(--astro-code-token-string)">{int}0x7fffffffdce8</span> <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-constant)">1</span>
+
+<span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">x/w</span> <span style="color:var(--astro-code-token-constant)">0x7fffffffdce8</span>
+<span style="color:var(--astro-code-token-function)">0x7fffffffdce8:</span> <span style="color:var(--astro-code-token-constant)">0x00000001</span>
+</code></pre>
+<p>Advancing execution in this state means the <code>cmp</code> instruction comparison results in <code>is_vuln == 1</code>, and the conditional branch bypass succeeds.</p>
+<p><img src="/media/2021-12-12-ctf-elf-training/image-57.png" alt="2021/12/image-57.png"></p>
+<p>We have now been able to reference and tamper with memory information using gdb.</p>
+<h2 id="summary">Summary</h2>
+<p>In this article, I summarized basic ELF binary analysis techniques for CTF beginners.</p>
+<p>This article was created for a workshop I personally host, so if you wish to reuse it in a workshop or similar setting, no special permission is required.</p>
+<p>Just include the URL as a reference, and feel free to use it as you like.</p>
+<p>If you have any questions or points to raise about this article or other content, please DM me on <a href="https://twitter.com/yuki_kashiwaba">Twitter: yuki_kashiwaba</a>.</p>
+<p>Comments on this article are also welcome, but Twitter DMs get a faster response.</p>
+<p>I hope this article is helpful for those who are starting out with CTF.</p>
+<h2 id="recommended-books--websites">Recommended Books / Websites</h2>
+<p>Since this article only covers introductory ELF analysis topics, I'll list the following books and websites for those who want to learn in more depth.</p>
+<h3 id="books">Books</h3>
+<ul>
+<li><a href="https://amzn.to/3lkunSs">Debug Hacks -デバッグを極めるテクニック&amp;ツール</a>
+While it is a debugging book for developers, the first ~100 pages cover the basics of gdb usage very well and are highly informative.</li>
+<li><a href="https://amzn.to/3o7g5Gj">詳解セキュリティコンテスト</a>
+If you're getting started with CTF, this is a book worth reading first.
+It's a quite readable summary of analysis techniques and how to read assembly.
+Note that the Reversing section has a number of typos, so be sure to check the errata.</li>
+<li><a href="https://amzn.to/3robIsL">リバースエンジニアリングツールGhidra実践ガイド <del>セキュリティコンテスト入門からマルウェア解析まで</del> </a>
+Probably the only Ghidra book written in Japanese.
+It is heavy on PE binary analysis content, but is very educational not only on how to use Ghidra but also on analysis techniques.
+Note that it was written for Ghidra prior to 10.0, so there is no coverage of the debugger.</li>
+<li><a href="https://amzn.to/3robIsL">リバースエンジニアリング ―Pythonによるバイナリ解析技法</a>
+This book is entirely about PE binary analysis, but the analysis techniques have much in common with ELF.</li>
+<li><a href="https://booth.pm/ja/items/1058583">冴えないIDAの育てかた</a>
+Covers an overview and usage of IDA.
+For some reason, despite being an IDA book, about a third of the pages are devoted to explaining radare2.
+I've never encountered a book with this much radare2 information in Japanese, so it is very helpful.
+os.environ['PYGAME_HIDE_SUPPORT_PROMPT'] = 'Hide      Linuxカーネルの教科書](<a href="https://amzn.to/3oMmsPY">https://amzn.to/3oMmsPY</a>)'
+Analyzing ELF binaries requires some understanding of how Linux works.
+Personally, I think this is the most beginner-friendly book on the topic.</li>
+<li><a href="https://amzn.to/3yhiyBA">ptrace入門: ptraceの使い方</a>
+We didn't use it in this article, but it is an explanatory book on ptrace and ltrace.
+It appears to be a book of lecture materials used by a University of Tsukuba professor, and is sold for just 100 yen — there is no reason not to buy it.</li>
+</ul>
+<h3 id="websites">Websites</h3>
+<ul>
+<li>
+<p><a href="https://cs.lmu.edu/~ray/notes/nasmtutorial/">NASM Tutorial</a>
+In English, but there is a lot of useful information as a first step toward being able to read Intel-syntax assembly.</p>
+</li>
+<li>
+<p><a href="http://asmdebugger.com/">Assembly Debugger Online</a>
+You can easily verify the behavior of Intel-syntax assembly from the web without running gdb locally.</p>
+<p>It is useful for checking whether your understanding of a certain behavior is correct.</p>
+</li>
+<li>
+<p><a href="https://linuxjm.osdn.jp/index.html">JM Project (Japanese)</a>
+When doing ELF analysis you'll often need to check man pages for library functions; this is a site with man pages and similar documentation translated into Japanese.</p>
+</li>
+<li>
+<p><a href="https://book.rada.re/first_steps/intro.html">The Official Radare2 Book</a>
+radare2 is feature-rich, isn't it.
+I can't fully master it yet...</p>
+</li>
+</ul>
+<p>Reference information will be added someday when I feel like it. There is too much to write it all.</p>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>Comments</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>Sign in with GitHub to comment.</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="ctf-elf-training-en" data-strict="1" data-lang="en" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="About the author" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>I used to work in reverse engineering. Now I’m exploring local LLMs. I’m a fan of WinDbg and antivirus software.</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="Search articles" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="Keyword" placeholder="Title, description or tag"><form method="dialog"><button class="icon-button" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

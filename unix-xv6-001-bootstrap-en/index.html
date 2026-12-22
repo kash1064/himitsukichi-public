@@ -1,0 +1,998 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Reading xv6 OS Seriously to Fully Understand the Kernel - Bootstrap | かえるのひみつきち</title><meta name="description" content="Reading the xv6 OS source code to learn about the kernel. This article walks through the bootstrap process of xv6 OS."><link rel="canonical" href="https://kashiwaba-yuki.com/unix-xv6-001-bootstrap-en/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/unix-xv6-001-bootstrap-en/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Reading xv6 OS Seriously to Fully Understand the Kernel - Bootstrap | かえるのひみつきち"><meta property="og:description" content="Reading the xv6 OS source code to learn about the kernel. This article walks through the bootstrap process of xv6 OS."><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/unix-xv6-001-bootstrap-en/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/unix-xv6-001-bootstrap.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="Main"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="Search articles" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Search articles</span><kbd>/</kbd></button><a class="language" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>日本語</a><button class="icon-button theme" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> All articles</a><header><h1>Reading xv6 OS Seriously to Fully Understand the Kernel - Bootstrap</h1><time datetime="2022-01-10T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2022.01.10</time><div class="chips"><a href="/tag/unix-en/">Unix (en)</a><a href="/tag/xv6-en/">xv6 (en)</a><a href="/tag/kernel-en/">Kernel (en)</a><a href="/tag/os-en/">OS (en)</a><a href="/tag/english/">English</a></div></header><details class="toc" open><summary>Contents</summary><a href="#table-of-contents">Table of Contents</a><a href="#image-file-structure">Image File Structure</a><a class="nested" href="#xv6img">xv6.img</a><a class="nested" href="#fsimg">fs.img</a><a href="#reading-bootblock">Reading bootblock</a><a class="nested" href="#compiler">Compiler</a><a class="nested" href="#note-position-independent-code-pic">Note: Position-Independent Code (PIC)</a><a class="nested" href="#overview-of-bootmainc">Overview of bootmain.c</a><a class="nested" href="#overview-of-bootblocko">Overview of bootblock.o</a><a class="nested" href="#linking-the-boot-program">Linking the Boot Program</a><a class="nested" href="#real-mode-and-protected-mode">Real Mode and Protected Mode</a><a class="nested" href="#booting-in-real-mode">Booting in Real Mode</a><a class="nested" href="#disabling-cpu-interrupts-with-cli-and-sti">Disabling CPU Interrupts with cli and sti</a><a class="nested" href="#initializing-segment-registers">Initializing Segment Registers</a><a class="nested" href="#enabling-the-a20-line">Enabling the A20 Line</a><a class="nested" href="#switching-to-protected-mode">Switching to Protected Mode</a><a class="nested" href="#memory-address-references-in-protected-mode">Memory Address References in Protected Mode</a><a class="nested" href="#lgdt-gdtdesc">lgdt gdtdesc</a><a class="nested" href="#starting-32-bit-mode">Starting 32-bit Mode</a><a class="nested" href="#why-use-the-ljmp-instruction">Why Use the ljmp Instruction?</a><a class="nested" href="#post-protected-mode-setup">Post-Protected-Mode Setup</a><a class="nested" href="#initializing-segment-registers-1">Initializing Segment Registers</a><a class="nested" href="#calling-bootmainc">Calling bootmain.c</a><a class="nested" href="#loading-the-kernel">Loading the Kernel</a><a class="nested" href="#loading-the-elf-kernel-image-from-disk">Loading the ELF Kernel Image from Disk</a><a class="nested" href="#reading-sectors-from-disk">Reading Sectors from Disk</a><a class="nested" href="#verifying-the-loaded-kernel">Verifying the Loaded Kernel</a><a class="nested" href="#loading-program-headers">Loading Program Headers</a><a href="#summary">Summary</a><a href="#reference-books">Reference Books</a></details><div class="prose"><blockquote>
+<p>This page has been machine-translated from the <a href="/unix-xv6-001-bootstrap">original page</a>.</p>
+</blockquote>
+<p>Inspired by <a href="https://amzn.to/3q8TU3K">Reading OS Code for the First Time <del>Learning Kernel Mechanisms with UNIX V6</del></a>, I have been reading <a href="https://github.com/mit-pdos/xv6-public">xv6 OS</a>.</p>
+<p>I want to strengthen my reverse engineering skills and deepen my understanding of kernels and operating systems.</p>
+<p><a href="https://amzn.to/3I6fkVt">Understanding the Linux Kernel</a> was quite heavy, so I was looking for something lighter to start with. I came across UNIX V6, which has a total codebase of around 10,000 lines — just barely within the range a human can understand — and became interested.</p>
+<p>However, since UNIX V6 itself does not run on x86 CPUs, I decided to read the source code of <a href="https://github.com/kash1064/xv6-public">kash1064/xv6-public: xv6 OS</a>, which is my fork of <a href="https://github.com/mit-pdos/xv6-public">xv6 OS</a> — a port of UNIX V6 that runs on the x86 architecture.</p>
+<p>xv6 was originally developed as an educational OS for MIT's OS course.</p>
+<p>Reference: <a href="https://pdos.csail.mit.edu/6.828/2012/xv6.html">Xv6, a simple Unix-like teaching operating system</a></p>
+<p>The textbook used in this course is also distributed online.</p>
+<p>Reference: <a href="https://pdos.csail.mit.edu/6.828/2012/xv6/book-rev7.pdf">xv6 a simple, Unix-like teaching operating system</a></p>
+<p>The upstream repository is no longer maintained; active maintenance has moved to a RISC-V version of xv6.</p>
+<!-- omit in toc -->
+<h2 id="table-of-contents">Table of Contents</h2>
+<ul>
+<li><a href="#image-file-structure">Image File Structure</a>
+<ul>
+<li><a href="#xv6img">xv6.img</a></li>
+<li><a href="#fsimg">fs.img</a></li>
+</ul>
+</li>
+<li><a href="#reading-bootblock">Reading bootblock</a>
+<ul>
+<li><a href="#compiler">Compiler</a></li>
+<li><a href="#note-position-independent-code-pic">Note: Position-Independent Code (PIC)</a></li>
+<li><a href="#overview-of-bootmainc">Overview of bootmain.c</a></li>
+<li><a href="#overview-of-bootblocko">Overview of bootblock.o</a></li>
+<li><a href="#linking-the-boot-program">Linking the Boot Program</a></li>
+<li><a href="#real-mode-and-protected-mode">Real Mode and Protected Mode</a></li>
+<li><a href="#booting-in-real-mode">Booting in Real Mode</a></li>
+<li><a href="#disabling-cpu-interrupts-with-cli-and-sti">Disabling CPU Interrupts with cli and sti</a></li>
+<li><a href="#initializing-segment-registers">Initializing Segment Registers</a></li>
+<li><a href="#enabling-the-a20-line">Enabling the A20 Line</a></li>
+<li><a href="#switching-to-protected-mode">Switching to Protected Mode</a></li>
+<li><a href="#memory-address-references-in-protected-mode">Memory Address References in Protected Mode</a></li>
+<li><a href="#lgdt-gdtdesc">lgdt gdtdesc</a></li>
+<li><a href="#starting-32-bit-mode">Starting 32-bit Mode</a></li>
+<li><a href="#why-use-the-ljmp-instruction">Why Use the ljmp Instruction?</a></li>
+<li><a href="#post-protected-mode-setup">Post-Protected-Mode Setup</a></li>
+<li><a href="#initializing-segment-registers-1">Initializing Segment Registers</a></li>
+<li><a href="#calling-bootmainc">Calling bootmain.c</a></li>
+<li><a href="#loading-the-kernel">Loading the Kernel</a></li>
+<li><a href="#loading-the-elf-kernel-image-from-disk">Loading the ELF Kernel Image from Disk</a></li>
+<li><a href="#reading-sectors-from-disk">Reading Sectors from Disk</a></li>
+<li><a href="#verifying-the-loaded-kernel">Verifying the Loaded Kernel</a></li>
+<li><a href="#loading-program-headers">Loading Program Headers</a></li>
+</ul>
+</li>
+<li><a href="#summary">Summary</a></li>
+<li><a href="#reference-books">Reference Books</a></li>
+</ul>
+<h2 id="image-file-structure">Image File Structure</h2>
+<p>xv6 boots using two image files: <code>xv6.img</code> and <code>fs.img</code>.</p>
+<h3 id="xv6img">xv6.img</h3>
+<p><code>xv6.img</code> has the following structure:</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Makefile</span>
+<span style="color:var(--astro-code-token-function)">xv6.img:</span> <span style="color:var(--astro-code-token-string)">bootblock</span> <span style="color:var(--astro-code-token-string)">kernel</span>
+	<span style="color:var(--astro-code-token-function)">dd</span> <span style="color:var(--astro-code-token-string)">if=/dev/zero</span> <span style="color:var(--astro-code-token-string)">of=xv6.img</span> <span style="color:var(--astro-code-token-string)">count=</span><span style="color:var(--astro-code-token-constant)">10000</span>
+	<span style="color:var(--astro-code-token-function)">dd</span> <span style="color:var(--astro-code-token-string)">if=bootblock</span> <span style="color:var(--astro-code-token-string)">of=xv6.img</span> <span style="color:var(--astro-code-token-string)">conv=notrunc</span>
+	<span style="color:var(--astro-code-token-function)">dd</span> <span style="color:var(--astro-code-token-string)">if=kernel</span> <span style="color:var(--astro-code-token-string)">of=xv6.img</span> <span style="color:var(--astro-code-token-string)">seek=</span><span style="color:var(--astro-code-token-constant)">1</span> <span style="color:var(--astro-code-token-string)">conv=notrunc</span>
+</code></pre>
+<p><code>dd if=/dev/zero of=xv6.img count=10000</code> reads <code>512×10^4</code> bytes (51.2 MB) from <code>/dev/zero</code> and saves it as <code>xv6.img</code>.</p>
+<p>Since the default block size (<code>bs</code>) of the <code>dd</code> command is 512, this results in the behavior described above.</p>
+<p><code>conv=notrunc</code> is an option that writes the specified binary while preserving the original file size.</p>
+<p>This ensures that when the 512-byte bootblock is written to the beginning of <code>xv6.img</code>, the original size of <code>xv6.img</code> is maintained.</p>
+<p><code>seek=1</code> is an option that skips the write start position by one block.</p>
+<p>Since the default block size is 512, <code>dd if=kernel of=xv6.img seek=1 conv=notrunc</code> means the kernel is placed starting at byte 512.</p>
+<p>As these commands show, first an empty image file of <code>512×10^4</code> bytes (51.2 MB) is created, then the bootblock is placed in the first 512 bytes, followed by the kernel.</p>
+<p><img src="/media/2022-01-10-unix-xv6-001-bootstrap/image-8.png" alt="img"></p>
+<p>The remaining empty space is used by the system.</p>
+<h3 id="fsimg">fs.img</h3>
+<p><code>fs.img</code> has the following structure:</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Makefile</span>
+UPROGS<span style="color:var(--astro-code-token-keyword)">=</span>\
+	<span style="color:var(--astro-code-token-function)">_cat\</span>
+	<span style="color:var(--astro-code-token-string)">_echo</span>\
+	<span style="color:var(--astro-code-token-string)">_forktest</span>\
+	<span style="color:var(--astro-code-token-string)">_grep</span>\
+	<span style="color:var(--astro-code-token-string)">_init</span>\
+	<span style="color:var(--astro-code-token-string)">_kill</span>\
+	<span style="color:var(--astro-code-token-string)">_ln</span>\
+	<span style="color:var(--astro-code-token-string)">_ls</span>\
+	<span style="color:var(--astro-code-token-string)">_mkdir</span>\
+	<span style="color:var(--astro-code-token-string)">_rm</span>\
+	<span style="color:var(--astro-code-token-string)">_sh</span>\
+	<span style="color:var(--astro-code-token-string)">_stressfs</span>\
+	<span style="color:var(--astro-code-token-string)">_usertests</span>\
+	<span style="color:var(--astro-code-token-string)">_wc</span>\
+	<span style="color:var(--astro-code-token-string)">_zombie</span>\
+
+mkfs: <span style="color:var(--astro-code-token-string)">mkfs.c</span> <span style="color:var(--astro-code-token-string)">fs.h</span>
+	<span style="color:var(--astro-code-token-function)">gcc</span> <span style="color:var(--astro-code-token-string)">-Werror</span> <span style="color:var(--astro-code-token-string)">-Wall</span> <span style="color:var(--astro-code-token-string)">-o</span> <span style="color:var(--astro-code-token-string)">mkfs</span> <span style="color:var(--astro-code-token-string)">mkfs.c</span>
+
+<span style="color:var(--astro-code-token-function)">fs.img:</span> <span style="color:var(--astro-code-token-string)">mkfs</span> <span style="color:var(--astro-code-token-string)">README</span> $(<span style="color:var(--astro-code-token-function)">UPROGS</span>)
+	<span style="color:var(--astro-code-token-function)">./mkfs</span> <span style="color:var(--astro-code-token-string)">fs.img</span> <span style="color:var(--astro-code-token-string)">README</span> $(<span style="color:var(--astro-code-token-function)">UPROGS</span>)
+</code></pre>
+<p>It contains the user command program binaries and the README.</p>
+<p>This is the disk that users interact with.</p>
+<h2 id="reading-bootblock">Reading bootblock</h2>
+<p>Let us start with bootblock.</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">bootblock:</span> <span style="color:var(--astro-code-token-string)">bootasm.S</span> <span style="color:var(--astro-code-token-string)">bootmain.c</span>
+	<span style="color:var(--astro-code-token-function)">$(CC</span>) $(<span style="color:var(--astro-code-token-function)">CFLAGS</span>) -fno-pic -O -nostdinc -I. -c bootmain.c
+	<span style="color:var(--astro-code-token-function)">$(CC</span>) $(<span style="color:var(--astro-code-token-function)">CFLAGS</span>) -fno-pic -nostdinc -I. -c bootasm.S
+	<span style="color:var(--astro-code-token-function)">$(LD</span>) $(<span style="color:var(--astro-code-token-function)">LDFLAGS</span>) -N -e start -Ttext 0x7C00 -o bootblock.o bootasm.o bootmain.o
+	<span style="color:var(--astro-code-token-function)">$(OBJDUMP</span>) -S bootblock.o <span style="color:var(--astro-code-token-keyword)">&gt;</span> bootblock.asm
+	<span style="color:var(--astro-code-token-function)">$(OBJCOPY</span>) -S -O binary -j .text bootblock.o bootblock
+	<span style="color:var(--astro-code-token-function)">./sign.pl</span> <span style="color:var(--astro-code-token-string)">bootblock</span>
+</code></pre>
+<p>Let us start by examining the build options.</p>
+<h3 id="compiler">Compiler</h3>
+<p>The following is the section of the Makefile related to <code>$(CC)</code>:</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Cross-compiling (e.g., on Mac OS X)</span>
+<span style="color:var(--astro-code-token-comment)"># TOOLPREFIX = i386-jos-elf</span>
+
+<span style="color:var(--astro-code-token-comment)"># Using native tools (e.g., on X86 Linux)</span>
+<span style="color:var(--astro-code-token-comment)">#TOOLPREFIX = </span>
+
+<span style="color:var(--astro-code-token-comment)"># Try to infer the correct TOOLPREFIX if not set</span>
+<span style="color:var(--astro-code-token-function)">ifndef</span> <span style="color:var(--astro-code-token-string)">TOOLPREFIX</span>
+<span style="color:var(--astro-code-token-function)">TOOLPREFIX</span> <span style="color:var(--astro-code-token-string)">:=</span> $(<span style="color:var(--astro-code-token-function)">shell</span> <span style="color:var(--astro-code-token-string)">if</span> <span style="color:var(--astro-code-token-string)">i386-jos-elf-objdump</span> <span style="color:var(--astro-code-token-string)">-i</span> <span style="color:var(--astro-code-token-keyword)">2&gt;&amp;1</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">grep</span> <span style="color:var(--astro-code-token-string-expression)">'^elf32-i386$$'</span> <span style="color:var(--astro-code-token-keyword)">&gt;</span><span style="color:var(--astro-code-token-string)">/dev/null</span> <span style="color:var(--astro-code-token-keyword)">2&gt;&amp;1</span>; \
+	<span style="color:var(--astro-code-token-keyword)">then</span> <span style="color:var(--astro-code-token-function)">echo</span> <span style="color:var(--astro-code-token-string-expression)">'i386-jos-elf-'</span>; \
+	<span style="color:var(--astro-code-token-keyword)">elif</span> <span style="color:var(--astro-code-token-function)">objdump</span> <span style="color:var(--astro-code-token-string)">-i</span> <span style="color:var(--astro-code-token-keyword)">2&gt;&amp;1</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">grep</span> <span style="color:var(--astro-code-token-string-expression)">'elf32-i386'</span> <span style="color:var(--astro-code-token-keyword)">&gt;</span><span style="color:var(--astro-code-token-string)">/dev/null</span> <span style="color:var(--astro-code-token-keyword)">2&gt;&amp;1</span>; \
+	<span style="color:var(--astro-code-token-keyword)">then</span> <span style="color:var(--astro-code-token-function)">echo</span> <span style="color:var(--astro-code-token-string-expression)">''</span>; \
+	<span style="color:var(--astro-code-token-keyword)">else</span> <span style="color:var(--astro-code-token-function)">echo</span> <span style="color:var(--astro-code-token-string-expression)">"***"</span> <span style="color:var(--astro-code-token-keyword)">1&gt;&amp;2</span>; \
+	<span style="color:var(--astro-code-token-function)">echo</span> <span style="color:var(--astro-code-token-string-expression)">"*** Error: Couldn't find an i386-*-elf version of GCC/binutils."</span> <span style="color:var(--astro-code-token-keyword)">1&gt;&amp;2</span>; \
+	<span style="color:var(--astro-code-token-function)">echo</span> <span style="color:var(--astro-code-token-string-expression)">"*** Is the directory with i386-jos-elf-gcc in your PATH?"</span> <span style="color:var(--astro-code-token-keyword)">1&gt;&amp;2</span>; \
+	<span style="color:var(--astro-code-token-function)">echo</span> <span style="color:var(--astro-code-token-string-expression)">"*** If your i386-*-elf toolchain is installed with a command"</span> <span style="color:var(--astro-code-token-keyword)">1&gt;&amp;2</span>; \
+	<span style="color:var(--astro-code-token-function)">echo</span> <span style="color:var(--astro-code-token-string-expression)">"*** prefix other than 'i386-jos-elf-', set your TOOLPREFIX"</span> <span style="color:var(--astro-code-token-keyword)">1&gt;&amp;2</span>; \
+	<span style="color:var(--astro-code-token-function)">echo</span> <span style="color:var(--astro-code-token-string-expression)">"*** environment variable to that prefix and run 'make' again."</span> <span style="color:var(--astro-code-token-keyword)">1&gt;&amp;2</span>; \
+	<span style="color:var(--astro-code-token-function)">echo</span> <span style="color:var(--astro-code-token-string-expression)">"*** To turn off this error, run 'gmake TOOLPREFIX= ...'."</span> <span style="color:var(--astro-code-token-keyword)">1&gt;&amp;2</span>; \
+	<span style="color:var(--astro-code-token-function)">echo</span> <span style="color:var(--astro-code-token-string-expression)">"***"</span> <span style="color:var(--astro-code-token-keyword)">1&gt;&amp;2</span>; <span style="color:var(--astro-code-token-function)">exit</span> <span style="color:var(--astro-code-token-constant)">1</span>; fi)
+<span style="color:var(--astro-code-token-function)">endif</span>
+
+<span style="color:var(--astro-code-token-function)">CC</span> <span style="color:var(--astro-code-token-string)">=</span> $(<span style="color:var(--astro-code-token-function)">TOOLPREFIX</span>)<span style="color:var(--astro-code-token-string)">gcc</span>
+</code></pre>
+<p>By default, it compiles using <code>gcc</code>.</p>
+<p>If you are building on macOS or another non-Linux environment, you will need to change the <code>TOOLPREFIX</code> setting to cross-compile.</p>
+<p>Reference: <a href="https://qiita.com/maru-n@github/items/9cf83944403b3fbb8422">Building and running xv6 on OS X Yosemite - Qiita</a></p>
+<p>Next, here is the <code>CFLAGS</code> section:</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">CFLAGS</span> <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-string)">-fno-pic</span> <span style="color:var(--astro-code-token-string)">-static</span> <span style="color:var(--astro-code-token-string)">-fno-builtin</span> <span style="color:var(--astro-code-token-string)">-fno-strict-aliasing</span> <span style="color:var(--astro-code-token-string)">-O2</span> <span style="color:var(--astro-code-token-string)">-Wall</span> <span style="color:var(--astro-code-token-string)">-MD</span> <span style="color:var(--astro-code-token-string)">-ggdb</span> <span style="color:var(--astro-code-token-string)">-m32</span> <span style="color:var(--astro-code-token-string)">-Werror</span> <span style="color:var(--astro-code-token-string)">-fno-omit-frame-pointer</span>
+<span style="color:var(--astro-code-token-function)">CFLAGS</span> <span style="color:var(--astro-code-token-string)">+=</span> $(<span style="color:var(--astro-code-token-function)">shell</span> $(<span style="color:var(--astro-code-token-function)">CC</span>) <span style="color:var(--astro-code-token-string)">-fno-stack-protector</span> <span style="color:var(--astro-code-token-string)">-E</span> <span style="color:var(--astro-code-token-string)">-x</span> <span style="color:var(--astro-code-token-string)">c</span> <span style="color:var(--astro-code-token-string)">/dev/null</span> <span style="color:var(--astro-code-token-keyword)">&gt;</span><span style="color:var(--astro-code-token-string)">/dev/null</span> <span style="color:var(--astro-code-token-keyword)">2&gt;&amp;1</span> <span style="color:var(--astro-code-token-punctuation)">&amp;&amp;</span> <span style="color:var(--astro-code-token-function)">echo</span> <span style="color:var(--astro-code-token-string)">-fno-stack-protector</span>)
+</code></pre>
+<p>I will skip a detailed explanation of every option and focus on the defaults.</p>
+<p>Reference: <a href="https://linuxjm.osdn.jp/html/GNU_gcc/man1/gcc.1.html">Man page of GCC</a></p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center">Option</th>
+<th style="text-align: center">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center">-fno-pic</td>
+<td style="text-align: center">Do not generate position-independent code (PIC)</td>
+</tr>
+<tr>
+<td style="text-align: center">-static</td>
+<td style="text-align: center">Compile the program with static linking</td>
+</tr>
+<tr>
+<td style="text-align: center">-fno-builtin</td>
+<td style="text-align: center">Do not use compiler built-in functions</td>
+</tr>
+<tr>
+<td style="text-align: center">-fno-strict-aliasing</td>
+<td style="text-align: center">Disable strict aliasing</td>
+</tr>
+<tr>
+<td style="text-align: center">-O2</td>
+<td style="text-align: center">Enable all supported optimization options</td>
+</tr>
+<tr>
+<td style="text-align: center">-Wall</td>
+<td style="text-align: center">Enable all compiler warning messages</td>
+</tr>
+<tr>
+<td style="text-align: center">-MD</td>
+<td style="text-align: center">List both system and user header files</td>
+</tr>
+<tr>
+<td style="text-align: center">-ggdb</td>
+<td style="text-align: center">Generate debug information targeting gdb</td>
+</tr>
+<tr>
+<td style="text-align: center">-m32</td>
+<td style="text-align: center">Compile as 32-bit object</td>
+</tr>
+<tr>
+<td style="text-align: center">-Werror</td>
+<td style="text-align: center">Treat unused function arguments as compile errors</td>
+</tr>
+<tr>
+<td style="text-align: center">-fno-omit-frame-pointer</td>
+<td style="text-align: center">Retain the frame pointer even in functions that do not need it</td>
+</tr>
+</tbody>
+</table>
+<h3 id="note-position-independent-code-pic">Note: Position-Independent Code (PIC)</h3>
+<p>Position-independent code (PIC), or position-independent executable (PIE), refers to machine code that can be executed correctly regardless of where it is placed in memory.</p>
+<p>PIC is primarily used for shared libraries.</p>
+<p>Reference: <a href="https://eli.thegreenplace.net/2011/11/03/position-independent-code-pic-in-shared-libraries/">Position Independent Code (PIC) in shared libraries - Eli Bendersky's website</a></p>
+<p>Reference: <a href="http://0xcc.net/blog/archives/000107.html">Why compile with PIC when making a shared library on Linux - bkブログ</a></p>
+<h3 id="overview-of-bootmainc">Overview of bootmain.c</h3>
+<p>When building xv6, the first step generates <code>bootmain.o</code> from the following <code>bootmain.c</code>:</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// Boot loader.</span>
+<span style="color:var(--astro-code-token-comment)">//</span>
+<span style="color:var(--astro-code-token-comment)">// Part of the boot block, along with bootasm.S, which calls bootmain().</span>
+<span style="color:var(--astro-code-token-comment)">// bootasm.S has put the processor into protected 32-bit mode.</span>
+<span style="color:var(--astro-code-token-comment)">// bootmain() loads an ELF kernel image from the disk starting at</span>
+<span style="color:var(--astro-code-token-comment)">// sector 1 and then jumps to the kernel entry routine.</span>
+
+<span style="color:var(--astro-code-token-keyword)">#include</span> <span style="color:var(--astro-code-token-string-expression)">"types.h"</span>
+<span style="color:var(--astro-code-token-keyword)">#include</span> <span style="color:var(--astro-code-token-string-expression)">"elf.h"</span>
+<span style="color:var(--astro-code-token-keyword)">#include</span> <span style="color:var(--astro-code-token-string-expression)">"x86.h"</span>
+<span style="color:var(--astro-code-token-keyword)">#include</span> <span style="color:var(--astro-code-token-string-expression)">"memlayout.h"</span>
+
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">SECTSIZE</span>  <span style="color:var(--astro-code-token-constant)">512</span>
+
+<span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">readseg</span>(uchar<span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">uint</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">uint</span>);
+
+<span style="color:var(--astro-code-token-keyword)">void</span>
+<span style="color:var(--astro-code-token-function)">bootmain</span>(<span style="color:var(--astro-code-token-keyword)">void</span>)
+{
+  <span style="color:var(--astro-code-token-keyword)">struct</span> elfhdr <span style="color:var(--astro-code-token-keyword)">*</span>elf;
+  <span style="color:var(--astro-code-token-keyword)">struct</span> proghdr <span style="color:var(--astro-code-token-keyword)">*</span>ph<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">*</span>eph;
+  <span style="color:var(--astro-code-token-keyword)">void</span><span style="color:var(--astro-code-token-function)"> (</span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-function)">entry)</span>(<span style="color:var(--astro-code-token-keyword)">void</span>);
+  uchar<span style="color:var(--astro-code-token-keyword)">*</span> pa;
+
+  elf <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">struct</span> elfhdr<span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">10000</span>;<span style="color:var(--astro-code-token-comment)">  // scratch space</span>
+
+  <span style="color:var(--astro-code-token-comment)">// Read 1st page off disk</span>
+  <span style="color:var(--astro-code-token-function)">readseg((uchar</span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-function)">)elf</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">4096</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-function)">)</span>;
+
+  <span style="color:var(--astro-code-token-comment)">// Is this an ELF executable?</span>
+  <span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-constant)">elf</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>magic <span style="color:var(--astro-code-token-keyword)">!=</span> ELF_MAGIC)
+    <span style="color:var(--astro-code-token-keyword)">return</span>;<span style="color:var(--astro-code-token-comment)">  // let bootasm.S handle error</span>
+
+  <span style="color:var(--astro-code-token-comment)">// Load each program segment (ignores ph flags).</span>
+  ph <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">struct</span> proghdr<span style="color:var(--astro-code-token-keyword)">*</span>)((uchar<span style="color:var(--astro-code-token-keyword)">*</span>)elf <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">elf</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>phoff);
+  eph <span style="color:var(--astro-code-token-keyword)">=</span> ph <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">elf</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>phnum;
+  <span style="color:var(--astro-code-token-keyword)">for</span>(; ph <span style="color:var(--astro-code-token-keyword)">&lt;</span> eph; ph<span style="color:var(--astro-code-token-keyword)">++</span>){
+    pa <span style="color:var(--astro-code-token-keyword)">=</span> (uchar<span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-constant)">ph</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>paddr;
+    <span style="color:var(--astro-code-token-function)">readseg(pa</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">ph</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">filesz</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">ph</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">off)</span>;
+    <span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-constant)">ph</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>memsz <span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-constant)">ph</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>filesz)
+      <span style="color:var(--astro-code-token-function)">stosb(pa </span><span style="color:var(--astro-code-token-keyword)">+</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">ph</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">filesz</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">ph</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">memsz </span><span style="color:var(--astro-code-token-keyword)">-</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">ph</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">filesz)</span>;
+  }
+
+  <span style="color:var(--astro-code-token-comment)">// Call the entry point from the ELF header.</span>
+  <span style="color:var(--astro-code-token-comment)">// Does not return!</span>
+  entry <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">void</span><span style="color:var(--astro-code-token-function)">(</span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-function)">)</span>(<span style="color:var(--astro-code-token-keyword)">void</span>))(<span style="color:var(--astro-code-token-constant)">elf</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>entry);
+  <span style="color:var(--astro-code-token-function)">entry()</span>;
+}
+
+<span style="color:var(--astro-code-token-keyword)">void</span>
+<span style="color:var(--astro-code-token-function)">waitdisk</span>(<span style="color:var(--astro-code-token-keyword)">void</span>)
+{
+  <span style="color:var(--astro-code-token-comment)">// Wait for disk ready.</span>
+  <span style="color:var(--astro-code-token-keyword)">while</span>((<span style="color:var(--astro-code-token-function)">inb(</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">1F7</span><span style="color:var(--astro-code-token-function)">)</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">C0</span>) <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">40</span>)
+    ;
+}
+
+<span style="color:var(--astro-code-token-comment)">// Read a single sector at offset into dst.</span>
+<span style="color:var(--astro-code-token-keyword)">void</span>
+<span style="color:var(--astro-code-token-function)">readsect</span>(<span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-keyword)">*</span>dst<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">uint</span> offset)
+{
+  <span style="color:var(--astro-code-token-comment)">// Issue command.</span>
+  <span style="color:var(--astro-code-token-function)">waitdisk()</span>;
+  <span style="color:var(--astro-code-token-function)">outb(</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">1F2</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">1</span><span style="color:var(--astro-code-token-function)">)</span>;<span style="color:var(--astro-code-token-comment)">   // count = 1</span>
+  <span style="color:var(--astro-code-token-function)">outb(</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">1F3</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> offset)</span>;
+  <span style="color:var(--astro-code-token-function)">outb(</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">1F4</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> offset </span><span style="color:var(--astro-code-token-keyword)">&gt;&gt;</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">8</span><span style="color:var(--astro-code-token-function)">)</span>;
+  <span style="color:var(--astro-code-token-function)">outb(</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">1F5</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> offset </span><span style="color:var(--astro-code-token-keyword)">&gt;&gt;</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">16</span><span style="color:var(--astro-code-token-function)">)</span>;
+  <span style="color:var(--astro-code-token-function)">outb(</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">1F6</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> (offset </span><span style="color:var(--astro-code-token-keyword)">&gt;&gt;</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">24</span><span style="color:var(--astro-code-token-function)">) </span><span style="color:var(--astro-code-token-keyword)">|</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">E0</span><span style="color:var(--astro-code-token-function)">)</span>;
+  <span style="color:var(--astro-code-token-function)">outb(</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">1F7</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">20</span><span style="color:var(--astro-code-token-function)">)</span>;<span style="color:var(--astro-code-token-comment)">  // cmd 0x20 - read sectors</span>
+
+  <span style="color:var(--astro-code-token-comment)">// Read data.</span>
+  <span style="color:var(--astro-code-token-function)">waitdisk()</span>;
+  <span style="color:var(--astro-code-token-function)">insl(</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">1F0</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> dst</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> SECTSIZE</span><span style="color:var(--astro-code-token-keyword)">/</span><span style="color:var(--astro-code-token-constant)">4</span><span style="color:var(--astro-code-token-function)">)</span>;
+}
+
+<span style="color:var(--astro-code-token-comment)">// Read 'count' bytes at 'offset' from kernel into physical address 'pa'.</span>
+<span style="color:var(--astro-code-token-comment)">// Might copy more than asked.</span>
+<span style="color:var(--astro-code-token-keyword)">void</span>
+<span style="color:var(--astro-code-token-function)">readseg</span>(uchar<span style="color:var(--astro-code-token-keyword)">*</span> pa<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">uint</span> count<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">uint</span> offset)
+{
+  uchar<span style="color:var(--astro-code-token-keyword)">*</span> epa;
+
+  epa <span style="color:var(--astro-code-token-keyword)">=</span> pa <span style="color:var(--astro-code-token-keyword)">+</span> count;
+
+  <span style="color:var(--astro-code-token-comment)">// Round down to sector boundary.</span>
+  pa <span style="color:var(--astro-code-token-keyword)">-=</span> offset <span style="color:var(--astro-code-token-keyword)">%</span> SECTSIZE;
+
+  <span style="color:var(--astro-code-token-comment)">// Translate from bytes to sectors; kernel starts at sector 1.</span>
+  offset <span style="color:var(--astro-code-token-keyword)">=</span> (offset <span style="color:var(--astro-code-token-keyword)">/</span> SECTSIZE) <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">1</span>;
+
+  <span style="color:var(--astro-code-token-comment)">// If this is too slow, we could read lots of sectors at a time.</span>
+  <span style="color:var(--astro-code-token-comment)">// We'd write more to memory than asked, but it doesn't matter --</span>
+  <span style="color:var(--astro-code-token-comment)">// we load in increasing order.</span>
+  <span style="color:var(--astro-code-token-keyword)">for</span>(; pa <span style="color:var(--astro-code-token-keyword)">&lt;</span> epa; pa <span style="color:var(--astro-code-token-keyword)">+=</span> SECTSIZE<span style="color:var(--astro-code-token-punctuation)">,</span> offset<span style="color:var(--astro-code-token-keyword)">++</span>)
+    <span style="color:var(--astro-code-token-function)">readsect(pa</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> offset)</span>;
+}
+</code></pre>
+<p>The four functions defined are:</p>
+<ul>
+<li>void bootmain(void)</li>
+<li>void waitdisk(void)</li>
+<li>void readsect(void *dst, uint offset)</li>
+<li>void readsect(void *dst, uint offset)</li>
+</ul>
+<p>The behavior of each function will be examined later.</p>
+<h3 id="overview-of-bootblocko">Overview of bootblock.o</h3>
+<p>Next, <code>bootasm.o</code> is generated from <code>bootasm.S</code>, and linked together with the previously generated <code>bootmain.o</code> to produce <code>bootblock.o</code>.</p>
+<p>Here is <code>bootasm.S</code>:</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-asm">#<span style="color:var(--astro-code-token-keyword)">include</span> <span style="color:var(--astro-code-token-string-expression)">"asm.h"</span>
+#<span style="color:var(--astro-code-token-keyword)">include</span> <span style="color:var(--astro-code-token-string-expression)">"memlayout.h"</span>
+#<span style="color:var(--astro-code-token-keyword)">include</span> <span style="color:var(--astro-code-token-string-expression)">"mmu.h"</span>
+
+<span style="color:var(--astro-code-token-comment)"># Start the first CPU: switch to 32-bit protected mode, jump into C.</span>
+<span style="color:var(--astro-code-token-comment)"># The BIOS loads this code from the first sector of the hard disk into</span>
+<span style="color:var(--astro-code-token-comment)"># memory at physical address 0x7c00 and starts executing in real mode</span>
+<span style="color:var(--astro-code-token-comment)"># with %cs=0 %ip=7c00.</span>
+
+.code16                      <span style="color:var(--astro-code-token-comment)"> # Assemble for 16-bit mode</span>
+.globl start
+<span style="color:var(--astro-code-token-function)">start</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+  <span style="color:var(--astro-code-token-keyword)">cli</span>                        <span style="color:var(--astro-code-token-comment)"> # BIOS enabled interrupts; disable</span>
+
+ <span style="color:var(--astro-code-token-comment)"> # Zero data segment registers DS, ES, and SS.</span>
+  xorw    %<span style="color:var(--astro-code-token-constant)">ax</span>,%<span style="color:var(--astro-code-token-constant)">ax</span>            <span style="color:var(--astro-code-token-comment)"> # Set %ax to zero</span>
+  movw    %<span style="color:var(--astro-code-token-constant)">ax</span>,%<span style="color:var(--astro-code-token-constant)">ds</span>            <span style="color:var(--astro-code-token-comment)"> # -&gt; Data Segment</span>
+  movw    %<span style="color:var(--astro-code-token-constant)">ax</span>,%<span style="color:var(--astro-code-token-constant)">es</span>            <span style="color:var(--astro-code-token-comment)"> # -&gt; Extra Segment</span>
+  movw    %<span style="color:var(--astro-code-token-constant)">ax</span>,%<span style="color:var(--astro-code-token-constant)">ss</span>            <span style="color:var(--astro-code-token-comment)"> # -&gt; Stack Segment</span>
+
+ <span style="color:var(--astro-code-token-comment)"> # Physical address line A20 is tied to zero so that the first PCs </span>
+ <span style="color:var(--astro-code-token-comment)"> # with 2 MB would run software that assumed 1 MB.  Undo that.</span>
+<span style="color:var(--astro-code-token-function)">seta20.1</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+  inb     $0x64,%<span style="color:var(--astro-code-token-constant)">al</span>              <span style="color:var(--astro-code-token-comment)"> # Wait for not busy</span>
+  testb   $0x2,%<span style="color:var(--astro-code-token-constant)">al</span>
+  <span style="color:var(--astro-code-token-keyword)">jnz</span>     seta20<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">1</span>
+
+  movb    $0xd1,%<span style="color:var(--astro-code-token-constant)">al</span>              <span style="color:var(--astro-code-token-comment)"> # 0xd1 -&gt; port 0x64</span>
+  outb    %<span style="color:var(--astro-code-token-constant)">al</span>,$0x64
+
+<span style="color:var(--astro-code-token-function)">seta20.2</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+  inb     $0x64,%<span style="color:var(--astro-code-token-constant)">al</span>              <span style="color:var(--astro-code-token-comment)"> # Wait for not busy</span>
+  testb   $0x2,%<span style="color:var(--astro-code-token-constant)">al</span>
+  <span style="color:var(--astro-code-token-keyword)">jnz</span>     seta20<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">2</span>
+
+  movb    $0xdf,%<span style="color:var(--astro-code-token-constant)">al</span>              <span style="color:var(--astro-code-token-comment)"> # 0xdf -&gt; port 0x60</span>
+  outb    %<span style="color:var(--astro-code-token-constant)">al</span>,$0x60
+
+ <span style="color:var(--astro-code-token-comment)"> # Switch from real to protected mode.  Use a bootstrap GDT that makes</span>
+ <span style="color:var(--astro-code-token-comment)"> # virtual addresses map directly to physical addresses so that the</span>
+ <span style="color:var(--astro-code-token-comment)"> # effective memory map doesn't change during the transition.</span>
+  <span style="color:var(--astro-code-token-keyword)">lgdt</span>    gdtdesc
+  movl    %<span style="color:var(--astro-code-token-constant)">cr0</span>, %<span style="color:var(--astro-code-token-constant)">eax</span>
+  orl     $CR0_PE, %<span style="color:var(--astro-code-token-constant)">eax</span>
+  movl    %<span style="color:var(--astro-code-token-constant)">eax</span>, %<span style="color:var(--astro-code-token-constant)">cr0</span>
+
+//PAGEBREAK!
+ <span style="color:var(--astro-code-token-comment)"> # Complete the transition to 32-bit protected mode by using a long jmp</span>
+ <span style="color:var(--astro-code-token-comment)"> # to reload %cs and %eip.  The segment descriptors are set up with no</span>
+ <span style="color:var(--astro-code-token-comment)"> # translation, so that the mapping is still the identity mapping.</span>
+  ljmp    $(SEG_KCODE&lt;&lt;<span style="color:var(--astro-code-token-constant)">3</span>), $start32
+
+.code32 <span style="color:var(--astro-code-token-comment)"> # Tell assembler to generate 32-bit code now.</span>
+<span style="color:var(--astro-code-token-function)">start32</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+ <span style="color:var(--astro-code-token-comment)"> # Set up the protected-mode data segment registers</span>
+  movw    $(SEG_KDATA&lt;&lt;<span style="color:var(--astro-code-token-constant)">3</span>), %<span style="color:var(--astro-code-token-constant)">ax</span>   <span style="color:var(--astro-code-token-comment)"> # Our data segment selector</span>
+  movw    %<span style="color:var(--astro-code-token-constant)">ax</span>, %<span style="color:var(--astro-code-token-constant)">ds</span>               <span style="color:var(--astro-code-token-comment)"> # -&gt; DS: Data Segment</span>
+  movw    %<span style="color:var(--astro-code-token-constant)">ax</span>, %<span style="color:var(--astro-code-token-constant)">es</span>               <span style="color:var(--astro-code-token-comment)"> # -&gt; ES: Extra Segment</span>
+  movw    %<span style="color:var(--astro-code-token-constant)">ax</span>, %<span style="color:var(--astro-code-token-constant)">ss</span>               <span style="color:var(--astro-code-token-comment)"> # -&gt; SS: Stack Segment</span>
+  movw    <span style="color:var(--astro-code-token-constant)">$0</span>, %<span style="color:var(--astro-code-token-constant)">ax</span>                <span style="color:var(--astro-code-token-comment)"> # Zero segments not ready for use</span>
+  movw    %<span style="color:var(--astro-code-token-constant)">ax</span>, %<span style="color:var(--astro-code-token-constant)">fs</span>               <span style="color:var(--astro-code-token-comment)"> # -&gt; FS</span>
+  movw    %<span style="color:var(--astro-code-token-constant)">ax</span>, %<span style="color:var(--astro-code-token-constant)">gs</span>               <span style="color:var(--astro-code-token-comment)"> # -&gt; GS</span>
+
+ <span style="color:var(--astro-code-token-comment)"> # Set up the stack pointer and call into C.</span>
+  movl    $start, %<span style="color:var(--astro-code-token-constant)">esp</span>
+  <span style="color:var(--astro-code-token-keyword)">call</span>    bootmain
+
+ <span style="color:var(--astro-code-token-comment)"> # If bootmain returns (it shouldn't), trigger a Bochs</span>
+ <span style="color:var(--astro-code-token-comment)"> # breakpoint if running under Bochs, then loop.</span>
+  movw    $0x8a00, %<span style="color:var(--astro-code-token-constant)">ax</span>           <span style="color:var(--astro-code-token-comment)"> # 0x8a00 -&gt; port 0x8a00</span>
+  movw    %<span style="color:var(--astro-code-token-constant)">ax</span>, %<span style="color:var(--astro-code-token-constant)">dx</span>
+  outw    %<span style="color:var(--astro-code-token-constant)">ax</span>, %<span style="color:var(--astro-code-token-constant)">dx</span>
+  movw    $0x8ae0, %<span style="color:var(--astro-code-token-constant)">ax</span>           <span style="color:var(--astro-code-token-comment)"> # 0x8ae0 -&gt; port 0x8a00</span>
+  outw    %<span style="color:var(--astro-code-token-constant)">ax</span>, %<span style="color:var(--astro-code-token-constant)">dx</span>
+<span style="color:var(--astro-code-token-function)">spin</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+  <span style="color:var(--astro-code-token-keyword)">jmp</span>     spin
+
+<span style="color:var(--astro-code-token-comment)"># Bootstrap GDT</span>
+.p2align <span style="color:var(--astro-code-token-constant)">2</span>                               <span style="color:var(--astro-code-token-comment)"> # force 4 byte alignment</span>
+<span style="color:var(--astro-code-token-constant)">gdt</span>:
+  SEG_NULLASM                            <span style="color:var(--astro-code-token-comment)"> # null seg</span>
+  SEG_ASM(STA_X|STA_R, <span style="color:var(--astro-code-token-constant)">0x0</span>, <span style="color:var(--astro-code-token-constant)">0xffffffff</span>)  <span style="color:var(--astro-code-token-comment)"> # code seg</span>
+  SEG_ASM(STA_W, <span style="color:var(--astro-code-token-constant)">0x0</span>, <span style="color:var(--astro-code-token-constant)">0xffffffff</span>)        <span style="color:var(--astro-code-token-comment)"> # data seg</span>
+
+<span style="color:var(--astro-code-token-function)">gdtdesc</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+  .<span style="color:var(--astro-code-token-keyword)">word</span>   (gdtdesc - <span style="color:var(--astro-code-token-constant)">gdt</span> - <span style="color:var(--astro-code-token-constant)">1</span>)            <span style="color:var(--astro-code-token-comment)"> # sizeof(gdt) - 1</span>
+  .long   <span style="color:var(--astro-code-token-constant)">gdt</span>                            <span style="color:var(--astro-code-token-comment)"> # address gdt</span>
+</code></pre>
+<p>Before diving into the content, let us look at how the boot program is linked.</p>
+<h3 id="linking-the-boot-program">Linking the Boot Program</h3>
+<p>Linking is performed with the following command:</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">ld</span> <span style="color:var(--astro-code-token-string)">-m</span> <span style="color:var(--astro-code-token-string)">elf_i386</span> <span style="color:var(--astro-code-token-string)">-N</span> <span style="color:var(--astro-code-token-string)">-e</span> <span style="color:var(--astro-code-token-string)">start</span> <span style="color:var(--astro-code-token-string)">-Ttext</span> <span style="color:var(--astro-code-token-constant)">0x7C00</span> <span style="color:var(--astro-code-token-string)">-o</span> <span style="color:var(--astro-code-token-string)">bootblock.o</span> <span style="color:var(--astro-code-token-string)">bootasm.o</span> <span style="color:var(--astro-code-token-string)">bootmain.o</span>
+</code></pre>
+<p>The <code>ld</code> command combines multiple binaries and compiles a new executable program.</p>
+<p>Reference: <a href="https://kazmax.zpp.jp/cmd/l/ld.1.html">ld command description - Linux command reference</a></p>
+<p>In the command above, it is linked as an <code>elf_i386</code> binary.</p>
+<p>Reference: <a href="https://unix.stackexchange.com/questions/471056/gnu-linker-differences-between-the-different-32bit-emulation-modes?rq=1">x86 - GNU Linker differences between the different 32bit emulation modes? - Unix &amp; Linux Stack Exchange</a></p>
+<p>The <code>-N</code> option makes both the text section and data section readable/writable, and the <code>start</code> symbol is treated as the entry point.</p>
+<p>The starting address of the entry point is defined at <code>0x7C00</code>.</p>
+<p>For x86 CPUs, after the BIOS POST (Power On Self Test) runs at startup, the boot program is read from the MBR, loaded at <code>0x7C00</code>, and treated as the boot sector.</p>
+<p>The reason this specific address is used is explained in great detail in the following excellent article:</p>
+<p>Reference: <a href="https://www.glamenv-septzen.net/view/614">Assembler/Why is the MBR loaded at "0x7C00" in x86? (Complete edition) - Glamenv-Septzen.net</a></p>
+<p>To summarize briefly: there was a need to reserve the minimum 32 KB of memory required by the ROM BIOS, and the range from 0x0 to 0x3FF is reserved for interrupt vectors. As a result, it was decided to place the boot sector at the end of the 32 KB region.</p>
+<p>Consequently, reserving 512 bytes for the boot sector area and 512 bytes for the MBR bootstrap data/stack region, the starting address of the boot sector became <code>0x7C00 (32KB - 1024B)</code>.</p>
+<p>This background was not covered in much detail in the DIY OS books I had read before (or so I recall), so it was very informative.</p>
+<p>Now that the boot program is assembled, let us examine its contents.</p>
+<h3 id="real-mode-and-protected-mode">Real Mode and Protected Mode</h3>
+<p>x86 CPUs start in "real mode," which is software-compatible with the <code>Intel 8086</code>.</p>
+<p>The <code>Intel 8086</code> is a 16-bit processor.</p>
+<p>Therefore, real mode operates as a 16-bit mode.</p>
+<p>Reference: <a href="https://en.wikipedia.org/wiki/Intel_8086">Intel 8086 - Wikipedia</a></p>
+<p>From here, we will trace the steps for transitioning to 32-bit mode.</p>
+<p>The code that runs in real mode is the following:</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-assembly">#<span style="color:var(--astro-code-token-keyword)">include</span> <span style="color:var(--astro-code-token-string-expression)">"asm.h"</span>
+#<span style="color:var(--astro-code-token-keyword)">include</span> <span style="color:var(--astro-code-token-string-expression)">"memlayout.h"</span>
+#<span style="color:var(--astro-code-token-keyword)">include</span> <span style="color:var(--astro-code-token-string-expression)">"mmu.h"</span>
+
+<span style="color:var(--astro-code-token-comment)"># Start the first CPU: switch to 32-bit protected mode, jump into C.</span>
+<span style="color:var(--astro-code-token-comment)"># The BIOS loads this code from the first sector of the hard disk into</span>
+<span style="color:var(--astro-code-token-comment)"># memory at physical address 0x7c00 and starts executing in real mode</span>
+<span style="color:var(--astro-code-token-comment)"># with %cs=0 %ip=7c00.</span>
+
+.code16                      <span style="color:var(--astro-code-token-comment)"> # Assemble for 16-bit mode</span>
+.globl start
+<span style="color:var(--astro-code-token-function)">start</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+  <span style="color:var(--astro-code-token-keyword)">cli</span>                        <span style="color:var(--astro-code-token-comment)"> # BIOS enabled interrupts; disable</span>
+
+ <span style="color:var(--astro-code-token-comment)"> # Zero data segment registers DS, ES, and SS.</span>
+  xorw    %<span style="color:var(--astro-code-token-constant)">ax</span>,%<span style="color:var(--astro-code-token-constant)">ax</span>            <span style="color:var(--astro-code-token-comment)"> # Set %ax to zero</span>
+  movw    %<span style="color:var(--astro-code-token-constant)">ax</span>,%<span style="color:var(--astro-code-token-constant)">ds</span>            <span style="color:var(--astro-code-token-comment)"> # -&gt; Data Segment</span>
+  movw    %<span style="color:var(--astro-code-token-constant)">ax</span>,%<span style="color:var(--astro-code-token-constant)">es</span>            <span style="color:var(--astro-code-token-comment)"> # -&gt; Extra Segment</span>
+  movw    %<span style="color:var(--astro-code-token-constant)">ax</span>,%<span style="color:var(--astro-code-token-constant)">ss</span>            <span style="color:var(--astro-code-token-comment)"> # -&gt; Stack Segment</span>
+
+ <span style="color:var(--astro-code-token-comment)"> # Physical address line A20 is tied to zero so that the first PCs </span>
+ <span style="color:var(--astro-code-token-comment)"> # with 2 MB would run software that assumed 1 MB.  Undo that.</span>
+<span style="color:var(--astro-code-token-function)">seta20.1</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+  inb     $0x64,%<span style="color:var(--astro-code-token-constant)">al</span>              <span style="color:var(--astro-code-token-comment)"> # Wait for not busy</span>
+  testb   $0x2,%<span style="color:var(--astro-code-token-constant)">al</span>
+  <span style="color:var(--astro-code-token-keyword)">jnz</span>     seta20<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">1</span>
+
+  movb    $0xd1,%<span style="color:var(--astro-code-token-constant)">al</span>              <span style="color:var(--astro-code-token-comment)"> # 0xd1 -&gt; port 0x64</span>
+  outb    %<span style="color:var(--astro-code-token-constant)">al</span>,$0x64
+
+<span style="color:var(--astro-code-token-function)">seta20.2</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+  inb     $0x64,%<span style="color:var(--astro-code-token-constant)">al</span>              <span style="color:var(--astro-code-token-comment)"> # Wait for not busy</span>
+  testb   $0x2,%<span style="color:var(--astro-code-token-constant)">al</span>
+  <span style="color:var(--astro-code-token-keyword)">jnz</span>     seta20<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">2</span>
+
+  movb    $0xdf,%<span style="color:var(--astro-code-token-constant)">al</span>              <span style="color:var(--astro-code-token-comment)"> # 0xdf -&gt; port 0x60</span>
+  outb    %<span style="color:var(--astro-code-token-constant)">al</span>,$0x60
+
+ <span style="color:var(--astro-code-token-comment)"> # Switch from real to protected mode.  Use a bootstrap GDT that makes</span>
+ <span style="color:var(--astro-code-token-comment)"> # virtual addresses map directly to physical addresses so that the</span>
+ <span style="color:var(--astro-code-token-comment)"> # effective memory map doesn't change during the transition.</span>
+  <span style="color:var(--astro-code-token-keyword)">lgdt</span>    gdtdesc
+  movl    %<span style="color:var(--astro-code-token-constant)">cr0</span>, %<span style="color:var(--astro-code-token-constant)">eax</span>
+  orl     $CR0_PE, %<span style="color:var(--astro-code-token-constant)">eax</span>
+  movl    %<span style="color:var(--astro-code-token-constant)">eax</span>, %<span style="color:var(--astro-code-token-constant)">cr0</span>
+
+//PAGEBREAK!
+ <span style="color:var(--astro-code-token-comment)"> # Complete the transition to 32-bit protected mode by using a long jmp</span>
+ <span style="color:var(--astro-code-token-comment)"> # to reload %cs and %eip.  The segment descriptors are set up with no</span>
+ <span style="color:var(--astro-code-token-comment)"> # translation, so that the mapping is still the identity mapping.</span>
+  ljmp    $(SEG_KCODE&lt;&lt;<span style="color:var(--astro-code-token-constant)">3</span>), $start32
+
+.code32 <span style="color:var(--astro-code-token-comment)"> # Tell assembler to generate 32-bit code now.</span>
+<span style="color:var(--astro-code-token-function)">start32</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+{{ 省略 }}
+</code></pre>
+<h3 id="booting-in-real-mode">Booting in Real Mode</h3>
+<p>The <code>.code16</code> directive at the top tells the assembler that the code is expected to execute in 16-bit mode.</p>
+<p>The <code>start</code> section is the symbol that was linked as the entry point earlier.</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-assembly">.code16                      <span style="color:var(--astro-code-token-comment)"> # Assemble for 16-bit mode</span>
+.globl start
+<span style="color:var(--astro-code-token-function)">start</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+  <span style="color:var(--astro-code-token-keyword)">cli</span>                        <span style="color:var(--astro-code-token-comment)"> # BIOS enabled interrupts; disable</span>
+
+ <span style="color:var(--astro-code-token-comment)"> # Zero data segment registers DS, ES, and SS.</span>
+  xorw    %<span style="color:var(--astro-code-token-constant)">ax</span>,%<span style="color:var(--astro-code-token-constant)">ax</span>            <span style="color:var(--astro-code-token-comment)"> # Set %ax to zero</span>
+  movw    %<span style="color:var(--astro-code-token-constant)">ax</span>,%<span style="color:var(--astro-code-token-constant)">ds</span>            <span style="color:var(--astro-code-token-comment)"> # -&gt; Data Segment</span>
+  movw    %<span style="color:var(--astro-code-token-constant)">ax</span>,%<span style="color:var(--astro-code-token-constant)">es</span>            <span style="color:var(--astro-code-token-comment)"> # -&gt; Extra Segment</span>
+  movw    %<span style="color:var(--astro-code-token-constant)">ax</span>,%<span style="color:var(--astro-code-token-constant)">ss</span>            <span style="color:var(--astro-code-token-comment)"> # -&gt; Stack Segment</span>
+</code></pre>
+<p>Reference: <a href="https://stackoverflow.com/questions/32395542/objdump-of-code16-and-code32-x86-assembly">Objdump of .code16 and .code32 x86 assembly - Stack Overflow</a></p>
+<h3 id="disabling-cpu-interrupts-with-cli-and-sti">Disabling CPU Interrupts with cli and sti</h3>
+<p><code>cli</code> is an instruction that disables CPU interrupts.</p>
+<p>From the point <code>cli</code> is called until the <code>sti</code> instruction is called, CPU interrupts are disabled. (More precisely, interrupt requests from the CPU are still generated but are ignored.)</p>
+<p>Reference: <a href="https://c9x.me/x86/html/file_module_x86_id_31.html">CLI : Clear Interrupt Flag (x86 Instruction Set Reference)</a></p>
+<p>This is because if the interrupts set by the BIOS remain enabled, the boot program's processing will not work correctly.</p>
+<p>Therefore, while the boot program is setting up the stack pointer and interrupt configuration, interrupts must be disabled.</p>
+<h3 id="initializing-segment-registers">Initializing Segment Registers</h3>
+<p>The following four lines initialize the AX, DS, ES, and SS registers to <code>0x0000</code>.</p>
+<p>The AX register is the accumulator; the other three are segment registers.</p>
+<p>Reference: <a href="https://en.wikipedia.org/wiki/Intel_8086">Intel 8086 - Wikipedia</a></p>
+<p>Reference: <a href="https://qiita.com/timwata/items/e7b7a18cc80b31fd940a">Intel 8086 CPU Basics - Qiita</a></p>
+<p>Here, the segment register values set by the BIOS are being initialized.</p>
+<p>For reference, here is a brief summary of each segment register's purpose:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: center">Register</th>
+<th style="text-align: center">Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: center">DS register</td>
+<td style="text-align: center">Default segment register for data</td>
+</tr>
+<tr>
+<td style="text-align: center">ES register</td>
+<td style="text-align: center">Segment register for data; normally DS register is used</td>
+</tr>
+<tr>
+<td style="text-align: center">SS register</td>
+<td style="text-align: center">Segment register for the stack; used with SP/BP memory references</td>
+</tr>
+<tr>
+<td style="text-align: center">CS register</td>
+<td style="text-align: center">Segment register for code; the instruction pointer (IP) uses the CS register</td>
+</tr>
+</tbody>
+</table>
+<p>Reference: <a href="http://www.tamasoft.co.jp/lasm/help/lasm1to2.htm">8086 Registers</a></p>
+<h3 id="enabling-the-a20-line">Enabling the A20 Line</h3>
+<p>In the <code>Intel 8086</code>, the A20 Line (bit 21 of memory access) is disabled by default for backward compatibility.</p>
+<p>Therefore, to access up to 2 MB of memory, the A20 Line must be enabled.</p>
+<p>The A20 Line is initially connected to the KBC (Keyboard Controller).</p>
+<p>The KBC is a mechanism for transmitting keyboard input to the CPU.</p>
+<p>The KBC receives information from the keyboard via serial communication, buffers it, and then checks whether it is a KBC control command or input data to be forwarded to the CPU.</p>
+<p>Data to be forwarded to the CPU goes through port <code>0x60</code>; control commands go through port <code>0x64</code>.</p>
+<p>In the following code, each step first confirms that the KBC buffer has no pending input, then sends control commands to ports <code>0x60</code> and <code>0x64</code> to enable A20.</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-assembly"> <span style="color:var(--astro-code-token-comment)"> # Physical address line A20 is tied to zero so that the first PCs </span>
+ <span style="color:var(--astro-code-token-comment)"> # with 2 MB would run software that assumed 1 MB.  Undo that.</span>
+<span style="color:var(--astro-code-token-function)">seta20.1</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+  inb     $0x64,%<span style="color:var(--astro-code-token-constant)">al</span>              <span style="color:var(--astro-code-token-comment)"> # Wait for not busy</span>
+  testb   $0x2,%<span style="color:var(--astro-code-token-constant)">al</span>
+  <span style="color:var(--astro-code-token-keyword)">jnz</span>     seta20<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">1</span>
+
+  movb    $0xd1,%<span style="color:var(--astro-code-token-constant)">al</span>              <span style="color:var(--astro-code-token-comment)"> # 0xd1 -&gt; port 0x64</span>
+  outb    %<span style="color:var(--astro-code-token-constant)">al</span>,$0x64
+
+<span style="color:var(--astro-code-token-function)">seta20.2</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+  inb     $0x64,%<span style="color:var(--astro-code-token-constant)">al</span>              <span style="color:var(--astro-code-token-comment)"> # Wait for not busy</span>
+  testb   $0x2,%<span style="color:var(--astro-code-token-constant)">al</span>
+  <span style="color:var(--astro-code-token-keyword)">jnz</span>     seta20<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">2</span>
+
+  movb    $0xdf,%<span style="color:var(--astro-code-token-constant)">al</span>              <span style="color:var(--astro-code-token-comment)"> # 0xdf -&gt; port 0x60</span>
+  outb    %<span style="color:var(--astro-code-token-constant)">al</span>,$0x60
+</code></pre>
+<p>In the example above, control command <code>0xd1</code> is sent to port <code>0x64</code>, followed by <code>0xdf</code> being sent to port <code>0x60</code>, which enables A20.</p>
+<p>Reference: <a href="https://wiki.osdev.org/A20_Line">A20 Line - OSDev Wiki</a></p>
+<p>Reference: <a href="https://cstmize.hatenablog.jp/entry/2019/06/11/A20_gate%E3%81%A8keyboard_controller%E3%81%A8%E3%81%AE%E3%82%84%E3%82%8A%E3%81%A8%E3%82%8A%28xv6%E3%82%92%E4%BE%8B%E3%81%AB%E3%81%97%E3%81%A6%29">A20 gate and keyboard controller (using xv6 as example) - 私のひらめき日記</a></p>
+<p>Reference: <a href="https://stackoverflow.com/questions/15768683/the-a20-line-with-jos">assembly - The A20 Line with JOS - Stack Overflow</a></p>
+<h3 id="switching-to-protected-mode">Switching to Protected Mode</h3>
+<p>From here, the program switches to protected mode.</p>
+<p>Unlike real mode, protected mode provides memory protection — programs can only access memory regions they are permitted to access.</p>
+<p>Therefore, when transitioning from real mode to protected mode, the memory regions accessible to the kernel being loaded must be defined in advance.</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-assembly"> <span style="color:var(--astro-code-token-comment)"> # Switch from real to protected mode.  Use a bootstrap GDT that makes</span>
+ <span style="color:var(--astro-code-token-comment)"> # virtual addresses map directly to physical addresses so that the</span>
+ <span style="color:var(--astro-code-token-comment)"> # effective memory map doesn't change during the transition.</span>
+  <span style="color:var(--astro-code-token-keyword)">lgdt</span>    gdtdesc
+  movl    %<span style="color:var(--astro-code-token-constant)">cr0</span>, %<span style="color:var(--astro-code-token-constant)">eax</span>
+  orl     $CR0_PE, %<span style="color:var(--astro-code-token-constant)">eax</span>
+  movl    %<span style="color:var(--astro-code-token-constant)">eax</span>, %<span style="color:var(--astro-code-token-constant)">cr0</span>
+
+//PAGEBREAK!
+ <span style="color:var(--astro-code-token-comment)"> # Complete the transition to 32-bit protected mode by using a long jmp</span>
+ <span style="color:var(--astro-code-token-comment)"> # to reload %cs and %eip.  The segment descriptors are set up with no</span>
+ <span style="color:var(--astro-code-token-comment)"> # translation, so that the mapping is still the identity mapping.</span>
+  ljmp    $(SEG_KCODE&lt;&lt;<span style="color:var(--astro-code-token-constant)">3</span>), $start32
+
+.code32 <span style="color:var(--astro-code-token-comment)"> # Tell assembler to generate 32-bit code now.</span>
+<span style="color:var(--astro-code-token-function)">start32</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+</code></pre>
+<p>The actual switch to protected mode happens in these lines:</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-assembly">movl    %<span style="color:var(--astro-code-token-constant)">cr0</span>, %<span style="color:var(--astro-code-token-constant)">eax</span>
+orl     $CR0_PE, %<span style="color:var(--astro-code-token-constant)">eax</span>
+movl    %<span style="color:var(--astro-code-token-constant)">eax</span>, %<span style="color:var(--astro-code-token-constant)">cr0</span>
+</code></pre>
+<p>On x86 CPUs, enabling protected mode requires setting the PE flag in the control register to 1.</p>
+<p>The assembly code above uses an <code>or</code> operation to set the PE flag of the control register to 1.</p>
+<p>This completes the transition to protected mode.</p>
+<p>The GDT must be initialized before this step.</p>
+<p>Reference: <a href="https://en.wikipedia.org/wiki/Control_register">Control register - Wikipedia</a></p>
+<h3 id="memory-address-references-in-protected-mode">Memory Address References in Protected Mode</h3>
+<p>In protected mode, the GDT (Global Descriptor Table) is used for memory address references.</p>
+<p>The GDT mechanism is a larger topic, so I have summarized it as a separate article.</p>
+<p>Reference: <a href="/linux-got-plt">Notes on x86 CPU Memory Protection (GDT and LDT)</a></p>
+<h3 id="lgdt-gdtdesc">lgdt gdtdesc</h3>
+<p>The <code>lgdt</code> instruction registers a GDT data structure into the GDTR.</p>
+<p>The <code>gdtdesc</code> stored here is the following label defined in <code>bootasm.S</code>:</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-assembly"><span style="color:var(--astro-code-token-comment)"># Bootstrap GDT</span>
+.p2align <span style="color:var(--astro-code-token-constant)">2</span>                               <span style="color:var(--astro-code-token-comment)"> # force 4 byte alignment</span>
+<span style="color:var(--astro-code-token-constant)">gdt</span>:
+  SEG_NULLASM                            <span style="color:var(--astro-code-token-comment)"> # null seg</span>
+  SEG_ASM(STA_X|STA_R, <span style="color:var(--astro-code-token-constant)">0x0</span>, <span style="color:var(--astro-code-token-constant)">0xffffffff</span>)  <span style="color:var(--astro-code-token-comment)"> # code seg</span>
+  SEG_ASM(STA_W, <span style="color:var(--astro-code-token-constant)">0x0</span>, <span style="color:var(--astro-code-token-constant)">0xffffffff</span>)        <span style="color:var(--astro-code-token-comment)"> # data seg</span>
+
+<span style="color:var(--astro-code-token-function)">gdtdesc</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+  .<span style="color:var(--astro-code-token-keyword)">word</span>   (gdtdesc - <span style="color:var(--astro-code-token-constant)">gdt</span> - <span style="color:var(--astro-code-token-constant)">1</span>)            <span style="color:var(--astro-code-token-comment)"> # sizeof(gdt) - 1</span>
+  .long   <span style="color:var(--astro-code-token-constant)">gdt</span>                            <span style="color:var(--astro-code-token-comment)"> # address gdt</span>
+</code></pre>
+<p><code>.p2align 2</code> forces the immediately following instruction or data to be placed on a 4-byte boundary.</p>
+<p>This means data is placed starting at an address that is a multiple of 4.</p>
+<p>Reference: <a href="https://stackoverflow.com/questions/2846914/what-is-meant-by-memory-is-8-bytes-aligned">c - What is meant by "memory is 8 bytes aligned"? - Stack Overflow</a></p>
+<p>The next line attaches the <code>gdt</code> label to the line where the <code>SEG_NULLASM</code> macro and others are placed.</p>
+<p>These macros are defined in <code>asm.h</code> as follows:</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-assembly">//
+// assembler macros to create x86 segments
+//
+
+#<span style="color:var(--astro-code-token-keyword)">define</span> SEG_NULLASM                                             <span style="color:var(--astro-code-token-punctuation)">\</span>
+        .<span style="color:var(--astro-code-token-keyword)">word</span> <span style="color:var(--astro-code-token-constant)">0</span>, <span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-comment)">;                                             \</span>
+        .<span style="color:var(--astro-code-token-keyword)">byte</span> <span style="color:var(--astro-code-token-constant)">0</span>, <span style="color:var(--astro-code-token-constant)">0</span>, <span style="color:var(--astro-code-token-constant)">0</span>, <span style="color:var(--astro-code-token-constant)">0</span>
+
+// The <span style="color:var(--astro-code-token-constant)">0xC0</span> means the limit is <span style="color:var(--astro-code-token-keyword)">in</span> <span style="color:var(--astro-code-token-constant)">4096</span>-<span style="color:var(--astro-code-token-keyword)">byte</span> units
+// <span style="color:var(--astro-code-token-keyword)">and</span> (for executable segments) <span style="color:var(--astro-code-token-constant)">32</span>-bit mode.
+#<span style="color:var(--astro-code-token-keyword)">define</span> SEG_ASM(type,base,lim)                                  <span style="color:var(--astro-code-token-punctuation)">\</span>
+        .<span style="color:var(--astro-code-token-keyword)">word</span> (((lim) &gt;&gt; <span style="color:var(--astro-code-token-constant)">12</span>) &amp; <span style="color:var(--astro-code-token-constant)">0xffff</span>), ((base) &amp; <span style="color:var(--astro-code-token-constant)">0xffff</span>)<span style="color:var(--astro-code-token-comment)">;      \</span>
+        .<span style="color:var(--astro-code-token-keyword)">byte</span> (((base) &gt;&gt; <span style="color:var(--astro-code-token-constant)">16</span>) &amp; <span style="color:var(--astro-code-token-constant)">0xff</span>), (<span style="color:var(--astro-code-token-constant)">0x90</span> | (type)),         \
+                (<span style="color:var(--astro-code-token-constant)">0xC0</span> | (((lim) &gt;&gt; <span style="color:var(--astro-code-token-constant)">28</span>) &amp; <span style="color:var(--astro-code-token-constant)">0xf</span>)), (((base) &gt;&gt; <span style="color:var(--astro-code-token-constant)">24</span>) &amp; <span style="color:var(--astro-code-token-constant)">0xff</span>)
+
+#<span style="color:var(--astro-code-token-keyword)">define</span> STA_X     0x8       // Executable segment
+#<span style="color:var(--astro-code-token-keyword)">define</span> STA_W     0x2       // Writeable (non-executable segments)
+#<span style="color:var(--astro-code-token-keyword)">define</span> STA_R     0x2       // Readable (executable segments)
+</code></pre>
+<p>The GDT in an x86 CPU is basically a structure consisting of multiple 8-byte descriptors placed consecutively.</p>
+<p>Reference: <a href="https://en.wikipedia.org/wiki/Global_Descriptor_Table">Global Descriptor Table - Wikipedia</a></p>
+<p>Reference: <a href="https://amzn.to/3qXYsZX">Writing an OS from Scratch (ゼロからのOS自作入門)</a></p>
+<p>The following is the descriptor structure introduced in <a href="https://amzn.to/3qZSCY7">30-Day OS Development (30日でできる! OS自作入門)</a>.</p>
+<p>It is easier to understand than the xv6 code, so I am including it here:</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">struct</span> SEGMENT_DESCRIPTOR{
+    <span style="color:var(--astro-code-token-keyword)">short</span> limit_low<span style="color:var(--astro-code-token-punctuation)">,</span> base_low;
+    <span style="color:var(--astro-code-token-keyword)">char</span> base_mid<span style="color:var(--astro-code-token-punctuation)">,</span> access_right;
+    <span style="color:var(--astro-code-token-keyword)">char</span> limit_high<span style="color:var(--astro-code-token-punctuation)">,</span> base_high;
+};
+</code></pre>
+<p>Reference: <a href="https://amzn.to/3qZSCY7">30-Day OS Development (30日でできる! OS自作入門)</a></p>
+<p>At the beginning of the GDT (the first descriptor), a null descriptor with all values set to 0 is placed.</p>
+<p>This is never referenced by the system.</p>
+<p>The null descriptor is used to invalidate segment registers.</p>
+<p>Reference: <a href="https://stackoverflow.com/questions/37861691/why-x86-processor-need-a-null-descriptor-in-gdt">Why x86 processor need a NULL descriptor in GDT? - Stack Overflow</a></p>
+<p>The second descriptor defines the code segment descriptor, and the third defines the data segment descriptor.</p>
+<p>The code segment is granted read and execute permissions; the data segment is granted write permission.</p>
+<p>Finally, using the address of the GDT created by these macros, the <code>lgdt gdtdesc</code> instruction initializes the GDTR.</p>
+<p>The GDTR holds a 48-bit value.</p>
+<p>The upper 32 bits hold the starting address of the GDT (the <code>gdt</code> label).</p>
+<p>The lower 16 bits hold the limit value (the number of GDT entries).</p>
+<p>Reference: <a href="https://yz2cm.hatenadiary.org/entry/20140502/1399006500">GDTR (Global Descriptor Table Register) - ゆずさん研究所</a></p>
+<p>When a program uses a descriptor such as LDT, it is referenced as an offset from the starting address set in the GDTR.</p>
+<p>This completes the GDTR initialization.</p>
+<p>Reference: <a href="https://stackoverflow.com/questions/67901342/why-in-xv6-theres-sizeofgdt-1-in-gdtdesc">assembly - Why in xv6 there's sizeof(gdt)-1 in gdtdesc - Stack Overflow</a></p>
+<p>Reference: <a href="https://jupiteroak.hatenablog.com/entry/2021/12/10/073000">OS boot series ⑮-2 entryother.S (Reading Unix xv6 ~ OS Code Reading ~) - 野良プログラマーのCS日記</a></p>
+<h3 id="starting-32-bit-mode">Starting 32-bit Mode</h3>
+<p>With GDTR initialization and the transition to protected mode complete, the system now operates in 32-bit mode.</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-assembly">//PAGEBREAK!
+ <span style="color:var(--astro-code-token-comment)"> # Complete the transition to 32-bit protected mode by using a long jmp</span>
+ <span style="color:var(--astro-code-token-comment)"> # to reload %cs and %eip.  The segment descriptors are set up with no</span>
+ <span style="color:var(--astro-code-token-comment)"> # translation, so that the mapping is still the identity mapping.</span>
+  ljmp    $(SEG_KCODE&lt;&lt;<span style="color:var(--astro-code-token-constant)">3</span>), $start32
+
+.code32 <span style="color:var(--astro-code-token-comment)"> # Tell assembler to generate 32-bit code now.</span>
+<span style="color:var(--astro-code-token-function)">start32</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+</code></pre>
+<p>The <code>ljmp</code> instruction takes a segment selector as its first operand and an offset address (the <code>start32</code> label) as its second operand, then jumps to the address corresponding to the segment base + offset for the given selector.</p>
+<p><code>SEG_KCODE</code> is defined in <code>mmu.h</code> as follows:</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// various segment selectors.</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">SEG_KCODE</span> <span style="color:var(--astro-code-token-constant)">1</span><span style="color:var(--astro-code-token-comment)">  // kernel code</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">SEG_KDATA</span> <span style="color:var(--astro-code-token-constant)">2</span><span style="color:var(--astro-code-token-comment)">  // kernel data+stack</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">SEG_UCODE</span> <span style="color:var(--astro-code-token-constant)">3</span><span style="color:var(--astro-code-token-comment)">  // user code</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">SEG_UDATA</span> <span style="color:var(--astro-code-token-constant)">4</span><span style="color:var(--astro-code-token-comment)">  // user data+stack</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">SEG_TSS</span>   <span style="color:var(--astro-code-token-constant)">5</span><span style="color:var(--astro-code-token-comment)">  // this process's task state</span>
+</code></pre>
+<p>From the above, the segment selector defined by <code>$(SEG_KCODE&lt;&lt;3)</code> is <code>0b1000</code>.</p>
+<p>This points to the second segment in the GDT, which is the code segment.</p>
+<p>A segment selector is 16 bits, as described on the following page: the upper 13 bits hold the descriptor index (index from the beginning of the GDT), and the lower 3 bits hold the Table Indicator (TI) and Requestor Privilege Level (RPL).</p>
+<p>Reference: <a href="https://yz2cm.hatenadiary.org/entry/20140502/1399012324">Segment Selector - ゆずさん研究所</a></p>
+<p>When TI is 0, the GDT is referenced. (When TI is 1, the LDT is referenced.)</p>
+<p>When RPL is 0, it indicates privileged access.</p>
+<p>Here, the segment selector <code>0b1000</code> defined by <code>$(SEG_KCODE&lt;&lt;3)</code> represents a segment register with index 1, TI 0, and RPL 0.</p>
+<h3 id="why-use-the-ljmp-instruction">Why Use the ljmp Instruction?</h3>
+<p>This code raised a question for me.</p>
+<p>Once the <code>%cr0</code> setting is complete and the transition to protected mode has been performed, it should be possible to call the <code>start32</code> processing without explicitly using the <code>ljmp</code> instruction.</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-assembly">  <span style="color:var(--astro-code-token-keyword)">lgdt</span>    gdtdesc
+  movl    %<span style="color:var(--astro-code-token-constant)">cr0</span>, %<span style="color:var(--astro-code-token-constant)">eax</span>
+  orl     $CR0_PE, %<span style="color:var(--astro-code-token-constant)">eax</span>
+  movl    %<span style="color:var(--astro-code-token-constant)">eax</span>, %<span style="color:var(--astro-code-token-constant)">cr0</span>
+  ljmp    $(SEG_KCODE&lt;&lt;<span style="color:var(--astro-code-token-constant)">3</span>), $start32
+
+.code32 <span style="color:var(--astro-code-token-comment)"> # Tell assembler to generate 32-bit code now.</span>
+<span style="color:var(--astro-code-token-function)">start32</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+{{ 省略 }}
+</code></pre>
+<p>The reason <code>ljmp</code> is explicitly used here is to discard the instructions that the CPU pre-fetched from memory while still operating in real mode.</p>
+<p>CPUs have a mechanism called a pipeline to execute instructions at high speed, which pre-fetches the next instruction.</p>
+<p>However, when transitioning to protected mode, the interpretation of machine code changes from real mode, so this pipeline must be reset.</p>
+<p>By calling the <code>ljmp</code> instruction, the values of the <code>cs</code> register and the <code>eip</code> register are reloaded.</p>
+<h3 id="post-protected-mode-setup">Post-Protected-Mode Setup</h3>
+<p>We are almost done tracing all of <code>bootasm.S</code>.</p>
+<p>The last behavior to examine is the following:</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-assembly">.code32 <span style="color:var(--astro-code-token-comment)"> # Tell assembler to generate 32-bit code now.</span>
+<span style="color:var(--astro-code-token-function)">start32</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+ <span style="color:var(--astro-code-token-comment)"> # Set up the protected-mode data segment registers</span>
+  movw    $(SEG_KDATA&lt;&lt;<span style="color:var(--astro-code-token-constant)">3</span>), %<span style="color:var(--astro-code-token-constant)">ax</span>   <span style="color:var(--astro-code-token-comment)"> # Our data segment selector</span>
+  movw    %<span style="color:var(--astro-code-token-constant)">ax</span>, %<span style="color:var(--astro-code-token-constant)">ds</span>               <span style="color:var(--astro-code-token-comment)"> # -&gt; DS: Data Segment</span>
+  movw    %<span style="color:var(--astro-code-token-constant)">ax</span>, %<span style="color:var(--astro-code-token-constant)">es</span>               <span style="color:var(--astro-code-token-comment)"> # -&gt; ES: Extra Segment</span>
+  movw    %<span style="color:var(--astro-code-token-constant)">ax</span>, %<span style="color:var(--astro-code-token-constant)">ss</span>               <span style="color:var(--astro-code-token-comment)"> # -&gt; SS: Stack Segment</span>
+  movw    <span style="color:var(--astro-code-token-constant)">$0</span>, %<span style="color:var(--astro-code-token-constant)">ax</span>                <span style="color:var(--astro-code-token-comment)"> # Zero segments not ready for use</span>
+  movw    %<span style="color:var(--astro-code-token-constant)">ax</span>, %<span style="color:var(--astro-code-token-constant)">fs</span>               <span style="color:var(--astro-code-token-comment)"> # -&gt; FS</span>
+  movw    %<span style="color:var(--astro-code-token-constant)">ax</span>, %<span style="color:var(--astro-code-token-constant)">gs</span>               <span style="color:var(--astro-code-token-comment)"> # -&gt; GS</span>
+
+ <span style="color:var(--astro-code-token-comment)"> # Set up the stack pointer and call into C.</span>
+  movl    $start, %<span style="color:var(--astro-code-token-constant)">esp</span>
+  <span style="color:var(--astro-code-token-keyword)">call</span>    bootmain
+
+ <span style="color:var(--astro-code-token-comment)"> # If bootmain returns (it shouldn't), trigger a Bochs</span>
+ <span style="color:var(--astro-code-token-comment)"> # breakpoint if running under Bochs, then loop.</span>
+  movw    $0x8a00, %<span style="color:var(--astro-code-token-constant)">ax</span>           <span style="color:var(--astro-code-token-comment)"> # 0x8a00 -&gt; port 0x8a00</span>
+  movw    %<span style="color:var(--astro-code-token-constant)">ax</span>, %<span style="color:var(--astro-code-token-constant)">dx</span>
+  outw    %<span style="color:var(--astro-code-token-constant)">ax</span>, %<span style="color:var(--astro-code-token-constant)">dx</span>
+  movw    $0x8ae0, %<span style="color:var(--astro-code-token-constant)">ax</span>           <span style="color:var(--astro-code-token-comment)"> # 0x8ae0 -&gt; port 0x8a00</span>
+  outw    %<span style="color:var(--astro-code-token-constant)">ax</span>, %<span style="color:var(--astro-code-token-constant)">dx</span>
+<span style="color:var(--astro-code-token-function)">spin</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+  <span style="color:var(--astro-code-token-keyword)">jmp</span>     spin
+</code></pre>
+<h3 id="initializing-segment-registers-1">Initializing Segment Registers</h3>
+<p>Here, segment registers other than CS are initialized.</p>
+<p>Having transitioned from real mode to protected mode, the usage of segment selectors has changed.</p>
+<p>Specifically, in real mode, memory address references used a scheme of multiplying the segment portion by 16 and adding it to the offset; in protected mode, this changes to referencing segment descriptors.</p>
+<p>Reference: <a href="https://atmarkit.itmedia.co.jp/icd/root/02/5785802.html">Insider's Computer Dictionary: What is 8086? - @IT</a></p>
+<p>Therefore, in protected mode, segment selectors must be stored in segment registers.</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-assembly"><span style="color:var(--astro-code-token-function)">start32</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+ <span style="color:var(--astro-code-token-comment)"> # Set up the protected-mode data segment registers</span>
+  movw    $(SEG_KDATA&lt;&lt;<span style="color:var(--astro-code-token-constant)">3</span>), %<span style="color:var(--astro-code-token-constant)">ax</span>   <span style="color:var(--astro-code-token-comment)"> # Our data segment selector</span>
+  movw    %<span style="color:var(--astro-code-token-constant)">ax</span>, %<span style="color:var(--astro-code-token-constant)">ds</span>               <span style="color:var(--astro-code-token-comment)"> # -&gt; DS: Data Segment</span>
+  movw    %<span style="color:var(--astro-code-token-constant)">ax</span>, %<span style="color:var(--astro-code-token-constant)">es</span>               <span style="color:var(--astro-code-token-comment)"> # -&gt; ES: Extra Segment</span>
+  movw    %<span style="color:var(--astro-code-token-constant)">ax</span>, %<span style="color:var(--astro-code-token-constant)">ss</span>               <span style="color:var(--astro-code-token-comment)"> # -&gt; SS: Stack Segment</span>
+  
+  movw    <span style="color:var(--astro-code-token-constant)">$0</span>, %<span style="color:var(--astro-code-token-constant)">ax</span>                <span style="color:var(--astro-code-token-comment)"> # Zero segments not ready for use</span>
+  movw    %<span style="color:var(--astro-code-token-constant)">ax</span>, %<span style="color:var(--astro-code-token-constant)">fs</span>               <span style="color:var(--astro-code-token-comment)"> # -&gt; FS</span>
+  movw    %<span style="color:var(--astro-code-token-constant)">ax</span>, %<span style="color:var(--astro-code-token-constant)">gs</span>               <span style="color:var(--astro-code-token-comment)"> # -&gt; GS</span>
+</code></pre>
+<p>The segment selector is set by <code>$(SEG_KDATA&lt;&lt;3)</code>.</p>
+<p><code>SEG_KDATA</code> was defined as 2 in <code>mmu.h</code>.</p>
+<p>Therefore, <code>$(SEG_KDATA&lt;&lt;3)</code> becomes <code>0b10000</code>.</p>
+<p>This is the selector that specifies the third segment descriptor defined in the GDT, <code>SEG_ASM(STA_W, 0x0, 0xffffffff)</code>.</p>
+<p>Using these values, the DS, ES, and SS segment registers are initialized.</p>
+<p>FS and GS are set to 0.</p>
+<p>When a segment selector is 0, the segment register is invalidated.</p>
+<h3 id="calling-bootmainc">Calling bootmain.c</h3>
+<p>From here, processing moves to <code>bootmain.c</code>.</p>
+<p>As seen earlier, <code>$start</code> is placed at <code>0x7C00</code>.</p>
+<p>That is, the stack pointer (the base address for the stack) is <code>0x7C00</code>.</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-assembly"><span style="color:var(--astro-code-token-comment)"># Set up the stack pointer and call into C.</span>
+movl    $start, %<span style="color:var(--astro-code-token-constant)">esp</span>
+<span style="color:var(--astro-code-token-keyword)">call</span>    bootmain
+</code></pre>
+<p>Based on the understanding so far, this diagram shows the layout (please correct me if I am wrong):</p>
+<p><img src="https://yukituna.com/wp-content/uploads/2022/01/image-15.png" alt="https://yukituna.com/wp-content/uploads/2022/01/image-15.png"></p>
+<p>Note: the following code handles what happens if <code>bootmain.c</code> returns (which it should not), so it is omitted here.</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-assembly"> <span style="color:var(--astro-code-token-comment)"> # If bootmain returns (it shouldn't), trigger a Bochs</span>
+ <span style="color:var(--astro-code-token-comment)"> # breakpoint if running under Bochs, then loop.</span>
+  movw    $0x8a00, %<span style="color:var(--astro-code-token-constant)">ax</span>           <span style="color:var(--astro-code-token-comment)"> # 0x8a00 -&gt; port 0x8a00</span>
+  movw    %<span style="color:var(--astro-code-token-constant)">ax</span>, %<span style="color:var(--astro-code-token-constant)">dx</span>
+  outw    %<span style="color:var(--astro-code-token-constant)">ax</span>, %<span style="color:var(--astro-code-token-constant)">dx</span>
+  movw    $0x8ae0, %<span style="color:var(--astro-code-token-constant)">ax</span>           <span style="color:var(--astro-code-token-comment)"> # 0x8ae0 -&gt; port 0x8a00</span>
+  outw    %<span style="color:var(--astro-code-token-constant)">ax</span>, %<span style="color:var(--astro-code-token-constant)">dx</span>
+<span style="color:var(--astro-code-token-function)">spin</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+  <span style="color:var(--astro-code-token-keyword)">jmp</span>     spin
+</code></pre>
+<h3 id="loading-the-kernel">Loading the Kernel</h3>
+<p>The transition to protected mode is now complete, and processing has switched to <code>bootmain.c</code>.</p>
+<p><code>bootmain.c</code> defines the following four functions:</p>
+<ul>
+<li>void bootmain(void)</li>
+<li>void waitdisk(void)</li>
+<li>void readsect(void *dst, uint offset)</li>
+<li>void readsect(void *dst, uint offset)</li>
+</ul>
+<p>From here, we will trace the behavior of <code>bootmain.c</code>.</p>
+<h3 id="loading-the-elf-kernel-image-from-disk">Loading the ELF Kernel Image from Disk</h3>
+<p><code>bootmain()</code> is the function responsible for loading the ELF kernel image from disk.</p>
+<p>Let us walk through it from the beginning.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">bootmain</span>(<span style="color:var(--astro-code-token-keyword)">void</span>)
+{
+  <span style="color:var(--astro-code-token-keyword)">struct</span> elfhdr <span style="color:var(--astro-code-token-keyword)">*</span>elf;
+  <span style="color:var(--astro-code-token-keyword)">struct</span> proghdr <span style="color:var(--astro-code-token-keyword)">*</span>ph<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">*</span>eph;
+  <span style="color:var(--astro-code-token-keyword)">void</span><span style="color:var(--astro-code-token-function)"> (</span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-function)">entry)</span>(<span style="color:var(--astro-code-token-keyword)">void</span>);
+  uchar<span style="color:var(--astro-code-token-keyword)">*</span> pa;
+
+  elf <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">struct</span> elfhdr<span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">10000</span>;<span style="color:var(--astro-code-token-comment)">  // scratch space</span>
+
+  <span style="color:var(--astro-code-token-comment)">// Read 1st page off disk</span>
+  <span style="color:var(--astro-code-token-function)">readseg((uchar</span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-function)">)elf</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">4096</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-function)">)</span>;
+
+  <span style="color:var(--astro-code-token-comment)">// Is this an ELF executable?</span>
+  <span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-constant)">elf</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>magic <span style="color:var(--astro-code-token-keyword)">!=</span> ELF_MAGIC)
+    <span style="color:var(--astro-code-token-keyword)">return</span>;<span style="color:var(--astro-code-token-comment)">  // let bootasm.S handle error</span>
+
+  <span style="color:var(--astro-code-token-comment)">// Load each program segment (ignores ph flags).</span>
+  ph <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">struct</span> proghdr<span style="color:var(--astro-code-token-keyword)">*</span>)((uchar<span style="color:var(--astro-code-token-keyword)">*</span>)elf <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">elf</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>phoff);
+  eph <span style="color:var(--astro-code-token-keyword)">=</span> ph <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">elf</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>phnum;
+  <span style="color:var(--astro-code-token-keyword)">for</span>(; ph <span style="color:var(--astro-code-token-keyword)">&lt;</span> eph; ph<span style="color:var(--astro-code-token-keyword)">++</span>){
+    pa <span style="color:var(--astro-code-token-keyword)">=</span> (uchar<span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-constant)">ph</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>paddr;
+    <span style="color:var(--astro-code-token-function)">readseg(pa</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">ph</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">filesz</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">ph</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">off)</span>;
+    <span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-constant)">ph</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>memsz <span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-constant)">ph</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>filesz)
+      <span style="color:var(--astro-code-token-function)">stosb(pa </span><span style="color:var(--astro-code-token-keyword)">+</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">ph</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">filesz</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">ph</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">memsz </span><span style="color:var(--astro-code-token-keyword)">-</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">ph</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">filesz)</span>;
+  }
+
+  <span style="color:var(--astro-code-token-comment)">// Call the entry point from the ELF header.</span>
+  <span style="color:var(--astro-code-token-comment)">// Does not return!</span>
+  entry <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">void</span><span style="color:var(--astro-code-token-function)">(</span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-function)">)</span>(<span style="color:var(--astro-code-token-keyword)">void</span>))(<span style="color:var(--astro-code-token-constant)">elf</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>entry);
+  <span style="color:var(--astro-code-token-function)">entry()</span>;
+}
+</code></pre>
+<p>The structs <code>elfhdr</code> and <code>proghdr</code> declared at the top are both defined in <code>elf.h</code>:</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// Format of an ELF executable file</span>
+
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">ELF_MAGIC</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">464C457F</span><span style="color:var(--astro-code-token-keyword)">U</span><span style="color:var(--astro-code-token-comment)">  // "\x7FELF" in little endian</span>
+
+<span style="color:var(--astro-code-token-comment)">// File header</span>
+<span style="color:var(--astro-code-token-keyword)">struct</span> elfhdr {
+  <span style="color:var(--astro-code-token-keyword)">uint</span> magic;<span style="color:var(--astro-code-token-comment)">  // must equal ELF_MAGIC</span>
+  uchar elf[<span style="color:var(--astro-code-token-constant)">12</span>];
+  <span style="color:var(--astro-code-token-keyword)">ushort</span> type;
+  <span style="color:var(--astro-code-token-keyword)">ushort</span> machine;
+  <span style="color:var(--astro-code-token-keyword)">uint</span> version;
+  <span style="color:var(--astro-code-token-keyword)">uint</span> entry;
+  <span style="color:var(--astro-code-token-keyword)">uint</span> phoff;
+  <span style="color:var(--astro-code-token-keyword)">uint</span> shoff;
+  <span style="color:var(--astro-code-token-keyword)">uint</span> flags;
+  <span style="color:var(--astro-code-token-keyword)">ushort</span> ehsize;
+  <span style="color:var(--astro-code-token-keyword)">ushort</span> phentsize;
+  <span style="color:var(--astro-code-token-keyword)">ushort</span> phnum;
+  <span style="color:var(--astro-code-token-keyword)">ushort</span> shentsize;
+  <span style="color:var(--astro-code-token-keyword)">ushort</span> shnum;
+  <span style="color:var(--astro-code-token-keyword)">ushort</span> shstrndx;
+};
+
+<span style="color:var(--astro-code-token-comment)">// Program section header</span>
+<span style="color:var(--astro-code-token-keyword)">struct</span> proghdr {
+  <span style="color:var(--astro-code-token-keyword)">uint</span> type;
+  <span style="color:var(--astro-code-token-keyword)">uint</span> off;
+  <span style="color:var(--astro-code-token-keyword)">uint</span> vaddr;
+  <span style="color:var(--astro-code-token-keyword)">uint</span> paddr;
+  <span style="color:var(--astro-code-token-keyword)">uint</span> filesz;
+  <span style="color:var(--astro-code-token-keyword)">uint</span> memsz;
+  <span style="color:var(--astro-code-token-keyword)">uint</span> flags;
+  <span style="color:var(--astro-code-token-keyword)">uint</span> align;
+};
+
+<span style="color:var(--astro-code-token-comment)">// Values for Proghdr type</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">ELF_PROG_LOAD</span>           <span style="color:var(--astro-code-token-constant)">1</span>
+
+<span style="color:var(--astro-code-token-comment)">// Flag bits for Proghdr flags</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">ELF_PROG_FLAG_EXEC</span>      <span style="color:var(--astro-code-token-constant)">1</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">ELF_PROG_FLAG_WRITE</span>     <span style="color:var(--astro-code-token-constant)">2</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">ELF_PROG_FLAG_READ</span>      <span style="color:var(--astro-code-token-constant)">4</span>
+</code></pre>
+<p>The details of this struct are covered by the following page, so I will skip them here.</p>
+<p>Reference: <a href="https://en.wikipedia.org/wiki/Executable_and_Linkable_Format">Executable and Linkable Format - Wikipedia</a></p>
+<p>The line <code>void (*entry)(void);</code> declares a function pointer.</p>
+<p>Ultimately, it retrieves the entry point from the loaded ELF header and calls it.</p>
+<h3 id="reading-sectors-from-disk">Reading Sectors from Disk</h3>
+<p>Next, let us look at the following section:</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">elf <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">struct</span> elfhdr<span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">10000</span>;<span style="color:var(--astro-code-token-comment)">  // scratch space</span>
+
+<span style="color:var(--astro-code-token-comment)">// Read 1st page off disk</span>
+<span style="color:var(--astro-code-token-function)">readseg</span>((uchar<span style="color:var(--astro-code-token-keyword)">*</span>)elf<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">4096</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">0</span>);
+</code></pre>
+<p>I was initially unclear about what <code>elf = (struct elfhdr*)0x10000;</code> was doing. It casts the region starting at address <code>0x10000</code> as an <code>elfhdr</code> struct, allowing access to that region through the pointer variable <code>elf</code>.</p>
+<p>This pointer variable <code>elf</code> is then cast to an <code>unsigned char</code> pointer on the next line and passed as the first argument to the <code>readseg</code> function.</p>
+<p>Reference: <a href="https://vmm.dev/ja/lowlevel/xv6/xv6-1.md">Reading the xv6 Boot Loader</a></p>
+<p>The line <code>readseg((uchar*)elf, 4096, 0);</code> loads 4096 bytes of data into the address <code>(uchar*)elf</code>.</p>
+<p>The reason 4096 bytes are read even though an ELF header is only 52 bytes is explained in the following reference:</p>
+<p>Reference: <a href="https://stackoverflow.com/questions/64795450/xv6-bootmain-loading-kernel-elf-header">x86 - XV6: bootmain - loading kernel ELF header - Stack Overflow</a></p>
+<p>The background is that since the combined size of the ELF header and program headers is unknown at call time, one full page of data is read with the expectation that the ELF header and program headers will fit within 4 KB.</p>
+<p>The page size for x86 CPUs is 4096 bytes (4 KB) (note: the original source contains a typo of 4069).</p>
+<p>Reference: <a href="https://stackoverflow.com/questions/11543748/why-is-the-page-size-of-linux-x86-4-kb-how-is-that-calculated">Why is the page size of Linux (x86) 4 KB, how is that calculated? - Stack Overflow</a></p>
+<p>The <code>readseg</code> function looks like this.</p>
+<p>Internally, the <code>readsect</code> function reads 4096 bytes of data from the second sector (sector 1) one sector at a time from disk and writes it to the <code>uchar* pa</code> region.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// Read 'count' bytes at 'offset' from kernel into physical address 'pa'.</span>
+<span style="color:var(--astro-code-token-comment)">// Might copy more than asked.</span>
+<span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">readseg</span>(uchar<span style="color:var(--astro-code-token-keyword)">*</span> pa<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">uint</span> count<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">uint</span> offset)
+{
+  uchar<span style="color:var(--astro-code-token-keyword)">*</span> epa;
+  epa <span style="color:var(--astro-code-token-keyword)">=</span> pa <span style="color:var(--astro-code-token-keyword)">+</span> count;
+
+  <span style="color:var(--astro-code-token-comment)">// Round down to sector boundary.</span>
+  pa <span style="color:var(--astro-code-token-keyword)">-=</span> offset <span style="color:var(--astro-code-token-keyword)">%</span> SECTSIZE;
+  
+  <span style="color:var(--astro-code-token-comment)">// Translate from bytes to sectors; kernel starts at sector 1.</span>
+  offset <span style="color:var(--astro-code-token-keyword)">=</span> (offset <span style="color:var(--astro-code-token-keyword)">/</span> SECTSIZE) <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">1</span>;
+
+  <span style="color:var(--astro-code-token-comment)">// If this is too slow, we could read lots of sectors at a time.</span>
+  <span style="color:var(--astro-code-token-comment)">// We'd write more to memory than asked, but it doesn't matter --</span>
+  <span style="color:var(--astro-code-token-comment)">// we load in increasing order.</span>
+  <span style="color:var(--astro-code-token-keyword)">for</span>(; pa <span style="color:var(--astro-code-token-keyword)">&lt;</span> epa; pa <span style="color:var(--astro-code-token-keyword)">+=</span> SECTSIZE<span style="color:var(--astro-code-token-punctuation)">,</span> offset<span style="color:var(--astro-code-token-keyword)">++</span>)
+    <span style="color:var(--astro-code-token-function)">readsect(pa</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> offset)</span>;
+}
+</code></pre>
+<p>Here is the <code>readsect</code> function:</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// Read a single sector at offset into dst.</span>
+<span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">readsect</span>(<span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-keyword)">*</span>dst<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">uint</span> offset)
+{
+  <span style="color:var(--astro-code-token-comment)">// Issue command.</span>
+  <span style="color:var(--astro-code-token-function)">waitdisk()</span>;
+  <span style="color:var(--astro-code-token-function)">outb(</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">1F2</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">1</span><span style="color:var(--astro-code-token-function)">)</span>;<span style="color:var(--astro-code-token-comment)">   // count = 1</span>
+  <span style="color:var(--astro-code-token-function)">outb(</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">1F3</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> offset)</span>;
+  <span style="color:var(--astro-code-token-function)">outb(</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">1F4</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> offset </span><span style="color:var(--astro-code-token-keyword)">&gt;&gt;</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">8</span><span style="color:var(--astro-code-token-function)">)</span>;
+  <span style="color:var(--astro-code-token-function)">outb(</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">1F5</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> offset </span><span style="color:var(--astro-code-token-keyword)">&gt;&gt;</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">16</span><span style="color:var(--astro-code-token-function)">)</span>;
+  <span style="color:var(--astro-code-token-function)">outb(</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">1F6</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> (offset </span><span style="color:var(--astro-code-token-keyword)">&gt;&gt;</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">24</span><span style="color:var(--astro-code-token-function)">) </span><span style="color:var(--astro-code-token-keyword)">|</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">E0</span><span style="color:var(--astro-code-token-function)">)</span>;
+  <span style="color:var(--astro-code-token-function)">outb(</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">1F7</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">20</span><span style="color:var(--astro-code-token-function)">)</span>;<span style="color:var(--astro-code-token-comment)">  // cmd 0x20 - read sectors</span>
+
+  <span style="color:var(--astro-code-token-comment)">// Read data.</span>
+  <span style="color:var(--astro-code-token-function)">waitdisk()</span>;
+  <span style="color:var(--astro-code-token-function)">insl(</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">1F0</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> dst</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> SECTSIZE</span><span style="color:var(--astro-code-token-keyword)">/</span><span style="color:var(--astro-code-token-constant)">4</span><span style="color:var(--astro-code-token-function)">)</span>;
+}
+</code></pre>
+<p>This type of disk access uses a method called <code>Cylinder-head-sector (CHS)</code>.</p>
+<p>Modern operating systems (probably) do not implement disk reads this way, so I will skip the details of CHS.</p>
+<p>Reference: <a href="https://en.wikipedia.org/wiki/Cylinder-head-sector">Cylinder-head-sector - Wikipedia</a></p>
+<p>Reference: <a href="https://stackoverflow.com/questions/61028931/xv6-boot-loader-reading-sectors-off-disk-using-chs">c - xv6 boot loader: Reading sectors off disk using CHS - Stack Overflow</a></p>
+<p>The reason the line <code>offset = (offset / SECTSIZE) + 1;</code> reads from the second sector (sector 1) is that, as confirmed in the Makefile section, the kernel program is placed at offset 512 bytes into the image.</p>
+<p><img src="/media/2022-01-10-unix-xv6-001-bootstrap/image-8-16455921223972.png" alt="img"></p>
+<p>In xv6 OS, as noted by <code>#define SECTSIZE  512</code>, one sector is defined as 512 bytes.</p>
+<p>Therefore, the first byte of the kernel is expected to be at the beginning of sector 2.</p>
+<h3 id="verifying-the-loaded-kernel">Verifying the Loaded Kernel</h3>
+<p>The next step checks whether the kernel was loaded correctly by inspecting the magic number.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// Is this an ELF executable?</span>
+<span style="color:var(--astro-code-token-keyword)">if</span>(elf<span style="color:var(--astro-code-token-keyword)">-&gt;</span>magic <span style="color:var(--astro-code-token-keyword)">!=</span> ELF_MAGIC)
+	<span style="color:var(--astro-code-token-keyword)">return</span>;<span style="color:var(--astro-code-token-comment)">  // let bootasm.S handle error</span>
+</code></pre>
+<h3 id="loading-program-headers">Loading Program Headers</h3>
+<p>Next, the program headers are loaded.</p>
+<p>The behavior is essentially the same as when the kernel was loaded.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// Load each program segment (ignores ph flags).</span>
+ph <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">struct</span> proghdr<span style="color:var(--astro-code-token-keyword)">*</span>)((uchar<span style="color:var(--astro-code-token-keyword)">*</span>)elf <span style="color:var(--astro-code-token-keyword)">+</span> elf<span style="color:var(--astro-code-token-keyword)">-&gt;</span>phoff);
+eph <span style="color:var(--astro-code-token-keyword)">=</span> ph <span style="color:var(--astro-code-token-keyword)">+</span> elf<span style="color:var(--astro-code-token-keyword)">-&gt;</span>phnum;
+<span style="color:var(--astro-code-token-keyword)">for</span>(; ph <span style="color:var(--astro-code-token-keyword)">&lt;</span> eph; ph<span style="color:var(--astro-code-token-keyword)">++</span>){
+  pa <span style="color:var(--astro-code-token-keyword)">=</span> (uchar<span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-constant)">ph</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>paddr;
+  <span style="color:var(--astro-code-token-function)">readseg(pa</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">ph</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">filesz</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">ph</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">off)</span>;
+  <span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-constant)">ph</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>memsz <span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-constant)">ph</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>filesz)
+    <span style="color:var(--astro-code-token-function)">stosb(pa </span><span style="color:var(--astro-code-token-keyword)">+</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">ph</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">filesz</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">ph</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">memsz </span><span style="color:var(--astro-code-token-keyword)">-</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">ph</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">filesz)</span>;
+}
+</code></pre>
+<p>First, the address <code>(uchar*)elf + elf-&gt;phoff</code> is cast as a <code>proghdr</code> struct.</p>
+<p><code>(uchar*)elf + elf-&gt;phoff</code> is the starting offset of the program headers.</p>
+<p>Since 4096 bytes of data were read earlier, both the ELF header and all program headers are expected to have been loaded, so the program header information is already present at the position <code>(uchar*)elf + elf-&gt;phoff</code>.</p>
+<p>From here, the data for each program segment is loaded.</p>
+<p>This is the step that loads the actual programs to be executed.</p>
+<p>Note that <code>stosb</code> is defined in <code>x86.h</code> and is used to zero-fill when <code>ph-&gt;memsz</code> is greater than <code>ph-&gt;filesz</code>.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">static</span> <span style="color:var(--astro-code-token-keyword)">inline</span> <span style="color:var(--astro-code-token-keyword)">void</span>
+<span style="color:var(--astro-code-token-function)">stosb</span>(<span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-keyword)">*</span>addr<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">int</span> data<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">int</span> cnt)
+{
+  <span style="color:var(--astro-code-token-keyword)">asm</span> <span style="color:var(--astro-code-token-keyword)">volatile</span>(<span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-string-expression)">cld; rep stosb</span><span style="color:var(--astro-code-token-string-expression)">"</span> <span style="color:var(--astro-code-token-punctuation)">:</span>
+               <span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-string-expression)">=D</span><span style="color:var(--astro-code-token-string-expression)">"</span> (addr), <span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-string-expression)">=c</span><span style="color:var(--astro-code-token-string-expression)">"</span> (cnt) <span style="color:var(--astro-code-token-punctuation)">:</span>
+               <span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-string-expression)">0</span><span style="color:var(--astro-code-token-string-expression)">"</span> (addr), <span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-string-expression)">1</span><span style="color:var(--astro-code-token-string-expression)">"</span> (cnt), <span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-string-expression)">a</span><span style="color:var(--astro-code-token-string-expression)">"</span> (data) <span style="color:var(--astro-code-token-punctuation)">:</span>
+               <span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-string-expression)">memory</span><span style="color:var(--astro-code-token-string-expression)">"</span>, <span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-string-expression)">cc</span><span style="color:var(--astro-code-token-string-expression)">"</span>);
+}
+</code></pre>
+<p>Reference: <a href="https://stackoverflow.com/questions/27958743/difference-between-p-filesz-and-p-memsz-of-elf32-phdr/31011428#31011428">elf - Difference between p_filesz and p_memsz of Elf32_Phdr - Stack Overflow</a></p>
+<p>Now that the kernel program has been loaded from disk, all subsequent processing is handed off to the kernel.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// Call the entry point from the ELF header.</span>
+<span style="color:var(--astro-code-token-comment)">// Does not return!</span>
+entry <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">void</span>(<span style="color:var(--astro-code-token-keyword)">*</span>)(<span style="color:var(--astro-code-token-keyword)">void</span>))(elf<span style="color:var(--astro-code-token-keyword)">-&gt;</span>entry);
+<span style="color:var(--astro-code-token-function)">entry</span>();
+</code></pre>
+<h2 id="summary">Summary</h2>
+<p>It took quite a bit of time, but I have now thoroughly read through and analyzed the xv6 UNIX bootstrap process.</p>
+<p>Starting from the next article, I can finally get into the main topic — reading the kernel source code.</p>
+<h2 id="reference-books">Reference Books</h2>
+<ul>
+<li><a href="https://amzn.to/3qZSCY7">30-Day OS Development (30日でできる! OS自作入門)</a></li>
+<li><a href="https://amzn.to/3qXYsZX">Writing an OS from Scratch (ゼロからのOS自作入門)</a></li>
+<li><a href="https://amzn.to/3q8TU3K">Reading OS Code for the First Time <del>Learning Kernel Mechanisms with UNIX V6</del></a></li>
+<li><a href="https://amzn.to/3I6fkVt">Understanding the Linux Kernel (詳解 Linuxカーネル)</a></li>
+<li><a href="https://amzn.to/3JRUdI2">Building and Understanding an OS: Theory and Implementation for x86 Computers (作って理解するOS x86系コンピュータを動かす理論と実装)</a></li>
+</ul>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>Comments</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>Sign in with GitHub to comment.</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="unix-xv6-001-bootstrap-en" data-strict="1" data-lang="en" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="About the author" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>I used to work in reverse engineering. Now I’m exploring local LLMs. I’m a fan of WinDbg and antivirus software.</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="Search articles" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="Keyword" placeholder="Title, description or tag"><form method="dialog"><button class="icon-button" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

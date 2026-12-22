@@ -1,0 +1,625 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A PART OF ANTI-VIRUS【2 章 ファイルシステムミニフィルタドライバー入門】 | かえるのひみつきち</title><meta name="description" content="技術書典 17 で頒布した A PART OF ANTI-VIRUS の WEB 版です。"><link rel="canonical" href="https://kashiwaba-yuki.com/a-part-of-anti-virus-02/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/a-part-of-anti-virus-02/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="A PART OF ANTI-VIRUS【2 章 ファイルシステムミニフィルタドライバー入門】 | かえるのひみつきち"><meta property="og:description" content="技術書典 17 で頒布した A PART OF ANTI-VIRUS の WEB 版です。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/a-part-of-anti-virus-02/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/a-part-of-anti-virus.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>A PART OF ANTI-VIRUS【2 章 ファイルシステムミニフィルタドライバー入門】</h1><time datetime="2024-12-07T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2024.12.07</time><div class="chips"><a href="/tag/a-part-of-anti-virus/">A PART OF ANTI-VIRUS</a><a href="/tag/windows/">Windows</a><a href="/tag/win-dbg/">WinDbg</a><a href="/tag/anti-virus/">AntiVirus</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#もくじ">もくじ</a><a href="#ファイルシステムミニフィルタドライバーとは">ファイルシステムミニフィルタドライバーとは</a><a href="#ファイルシステムフィルタマネージャーへのミニフィルタドライバーの登録">ファイルシステムフィルタマネージャーへのミニフィルタドライバーの登録</a><a href="#ミニフィルタドライバーの階層altitude">ミニフィルタドライバーの階層(Altitude)</a><a href="#小さなミニフィルタドライバーをつくる">小さなミニフィルタドライバーをつくる</a><a class="nested" href="#fltregisterfilter-関数でミニフィルタドライバーを登録する">FltRegisterFilter 関数でミニフィルタドライバーを登録する</a><a class="nested" href="#fltstartfiltering-関数でミニフィルタドライバーの処理を開始する">FltStartFiltering 関数でミニフィルタドライバーの処理を開始する</a><a class="nested" href="#nullfilter-のビルドとインストール">nullFilter のビルドとインストール</a><a href="#dbgprint-を使用する">DbgPrint を使用する</a><a href="#irp-のルーチンと対応するコールバック関数を登録する">IRP のルーチンと対応するコールバック関数を登録する</a><a href="#ファイルにコンテキストを付与する">ファイルにコンテキストを付与する</a><a href="#ミニフィルタドライバーの情報をデバッガから参照する">ミニフィルタドライバーの情報をデバッガから参照する</a><a href="#本章のまとめ">本章のまとめ</a><a href="#本書のもくじ">本書のもくじ</a><a href="#footnote-label">Footnotes</a></details><div class="prose"><p>本書では、公式の Windows Driver Samples リポジトリ<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref="" aria-describedby="footnote-label">1</a></sup> で公開されている Scanner File System Minifilter Driver のサンプルコードをベースに、
+Windows 用 AntiVirus ソフトウェアのリアルタイムファイルスキャンのしくみを解説します。</p>
+<p>しかし、多くの方にとって Windows の「ファイルシステムミニフィルタドライバー」という名称は聞き慣れないものだと思います。</p>
+<p>そこで、本章では Scanner のサンプルコードを読み進める前の準備として、
+Windows のファイルシステムミニフィルタドライバーの概要を整理し、解説することにします。</p>
+<p>なお、ファイルシステムミニフィルタドライバーに関する情報を本格的にまとめようとすると、それだけで 100 ページ以上のボリュームになります。</p>
+<p>そのため、本書ではあくまで Scanner のソースコードを読む際の前提となる概要情報のみを扱うこととし、
+ファイルシステムミニフィルタドライバーやフィルタマネージャーなどに関する入門的な情報を網羅した解説は行いません。</p>
+<p>ファイルシステムフィルタドライバーに関する詳しい情報については、Microsoft により公開されているドキュメントの情報を参照してください。</p>
+<br>
+<p>URL：ファイルシステムフィルタドライバーについて</p>
+<p><a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ifs/about-file-system-filter-drivers">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ifs/about-file-system-filter-drivers</a></p>
+<br>
+<!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0%E3%83%9F%E3%83%8B%E3%83%95%E3%82%A3%E3%83%AB%E3%82%BF%E3%83%89%E3%83%A9%E3%82%A4%E3%83%90%E3%83%BC%E3%81%A8%E3%81%AF">ファイルシステムミニフィルタドライバーとは</a></li>
+<li><a href="#%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0%E3%83%95%E3%82%A3%E3%83%AB%E3%82%BF%E3%83%9E%E3%83%8D%E3%83%BC%E3%82%B8%E3%83%A3%E3%83%BC%E3%81%B8%E3%81%AE%E3%83%9F%E3%83%8B%E3%83%95%E3%82%A3%E3%83%AB%E3%82%BF%E3%83%89%E3%83%A9%E3%82%A4%E3%83%90%E3%83%BC%E3%81%AE%E7%99%BB%E9%8C%B2">ファイルシステムフィルタマネージャーへのミニフィルタドライバーの登録</a></li>
+<li><a href="#%E3%83%9F%E3%83%8B%E3%83%95%E3%82%A3%E3%83%AB%E3%82%BF%E3%83%89%E3%83%A9%E3%82%A4%E3%83%90%E3%83%BC%E3%81%AE%E9%9A%8E%E5%B1%A4altitude">ミニフィルタドライバーの階層(Altitude)</a></li>
+<li><a href="#%E5%B0%8F%E3%81%95%E3%81%AA%E3%83%9F%E3%83%8B%E3%83%95%E3%82%A3%E3%83%AB%E3%82%BF%E3%83%89%E3%83%A9%E3%82%A4%E3%83%90%E3%83%BC%E3%82%92%E3%81%A4%E3%81%8F%E3%82%8B">小さなミニフィルタドライバーをつくる</a>
+<ul>
+<li><a href="#fltregisterfilter-%E9%96%A2%E6%95%B0%E3%81%A7%E3%83%9F%E3%83%8B%E3%83%95%E3%82%A3%E3%83%AB%E3%82%BF%E3%83%89%E3%83%A9%E3%82%A4%E3%83%90%E3%83%BC%E3%82%92%E7%99%BB%E9%8C%B2%E3%81%99%E3%82%8B">FltRegisterFilter 関数でミニフィルタドライバーを登録する</a></li>
+<li><a href="#fltstartfiltering-%E9%96%A2%E6%95%B0%E3%81%A7%E3%83%9F%E3%83%8B%E3%83%95%E3%82%A3%E3%83%AB%E3%82%BF%E3%83%89%E3%83%A9%E3%82%A4%E3%83%90%E3%83%BC%E3%81%AE%E5%87%A6%E7%90%86%E3%82%92%E9%96%8B%E5%A7%8B%E3%81%99%E3%82%8B">FltStartFiltering 関数でミニフィルタドライバーの処理を開始する</a></li>
+<li><a href="#nullfilter-%E3%81%AE%E3%83%93%E3%83%AB%E3%83%89%E3%81%A8%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB">nullFilter のビルドとインストール</a></li>
+</ul>
+</li>
+<li><a href="#dbgprint-%E3%82%92%E4%BD%BF%E7%94%A8%E3%81%99%E3%82%8B">DbgPrint を使用する</a></li>
+<li><a href="#irp-%E3%81%AE%E3%83%AB%E3%83%BC%E3%83%81%E3%83%B3%E3%81%A8%E5%AF%BE%E5%BF%9C%E3%81%99%E3%82%8B%E3%82%B3%E3%83%BC%E3%83%AB%E3%83%90%E3%83%83%E3%82%AF%E9%96%A2%E6%95%B0%E3%82%92%E7%99%BB%E9%8C%B2%E3%81%99%E3%82%8B">IRP のルーチンと対応するコールバック関数を登録する</a></li>
+<li><a href="#%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%81%AB%E3%82%B3%E3%83%B3%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88%E3%82%92%E4%BB%98%E4%B8%8E%E3%81%99%E3%82%8B">ファイルにコンテキストを付与する</a></li>
+<li><a href="#%E3%83%9F%E3%83%8B%E3%83%95%E3%82%A3%E3%83%AB%E3%82%BF%E3%83%89%E3%83%A9%E3%82%A4%E3%83%90%E3%83%BC%E3%81%AE%E6%83%85%E5%A0%B1%E3%82%92%E3%83%87%E3%83%90%E3%83%83%E3%82%AC%E3%81%8B%E3%82%89%E5%8F%82%E7%85%A7%E3%81%99%E3%82%8B">ミニフィルタドライバーの情報をデバッガから参照する</a></li>
+<li><a href="#%E6%9C%AC%E7%AB%A0%E3%81%AE%E3%81%BE%E3%81%A8%E3%82%81">本章のまとめ</a></li>
+</ul>
+<h2 id="ファイルシステムミニフィルタドライバーとは">ファイルシステムミニフィルタドライバーとは</h2>
+<p>Windows ではカーネルモードで動作するファイルシステムフィルタドライバーを使用することで、
+ファイル I/O の操作の監視や変更、フィルタリングなどを行うことができます。<sup><a href="#user-content-fn-2" id="user-content-fnref-2" data-footnote-ref="" aria-describedby="footnote-label">2</a></sup></p>
+<p>Windows の I/O モデルでは「レガシーファイルシステムフィルタドライバー」と
+「ミニフィルタドライバー」の 2 つのファイルシステムフィルタドライバーを利用できます。<sup><a href="#user-content-fn-3" id="user-content-fnref-3" data-footnote-ref="" aria-describedby="footnote-label">3</a></sup></p>
+<p>これらの 2 つのうち、レガシーファイルシステムフィルタドライバーは
+実装時に考慮する必要がある点が非常に複雑なため開発が難しいことで知られています。</p>
+<p>また、レガシーファイルシステムフィルタドライバーは、
+ミニフィルタドライバーと比較してシステムの稼働中にアンロードできない点などの複数のデメリットがあり、使用が推奨されていません。<sup><a href="#user-content-fn-4" id="user-content-fnref-4" data-footnote-ref="" aria-describedby="footnote-label">4</a></sup></p>
+<p>一方で、本書で扱うミニフィルタドライバーもファイルシステムフィルタドライバーの 1 つですが、
+こちらはレガシーファイルシステムフィルタドライバーとしてシステムにロードされている「ファイルシステムフィルタマネージャー(FltMgr.sys)」 のクライアントとして動作します。</p>
+<p>ここで登場するファイルシステムフィルタマネージャーは、ファイルシステムフィルタドライバーが必要とする機能を実装するためにシステムが提供しているカーネルドライバです。<sup><a href="#user-content-fn-5" id="user-content-fnref-5" data-footnote-ref="" aria-describedby="footnote-label">5</a></sup></p>
+<p>ミニフィルタドライバーは、ファイルシステムフィルタマネージャーを通して間接的に I/O 操作をフィルタリングすることができるため、
+レガシーファイルシステムフィルタドライバーと比較して、より効率的かつ安全にファイルシステムフィルタドライバーを実装できます。</p>
+<h2 id="ファイルシステムフィルタマネージャーへのミニフィルタドライバーの登録">ファイルシステムフィルタマネージャーへのミニフィルタドライバーの登録</h2>
+<p>ミニフィルタドライバーは、ファイルシステムフィルタマネージャーがインターフェースとして提供している機能のサポートを受けることで、
+I/O 要求に対する処理をより簡単かつ効率的に実装することが可能です。</p>
+<p>ミニフィルタドライバーは、このインターフェースを使用して IRP(I/O Request Packets) ベースの I/O 操作をフィルタリングできます。</p>
+<p>ミニフィルタドライバーはレガシーファイルシステムフィルタドライバーとは異なり、
+標準の IRP ディスパッチ関数すべての要求に対する処理を実装する必要はなく、
+フィルタリングを行いたい I/O 要求に対してのみコールバックルーチンを定義できます。</p>
+<p>またその際、ミニフィルタドライバーは、対象の I/O 要求に対して
+「Preoperation Callback Routine」と「Postoperation Callback Routine」をそれぞれ登録することができます。</p>
+<p>これによって、ミニフィルタドライバーは I/O 操作の要求を受け取るタイミングと、
+I/O 操作の完了通知を受け取るタイミングのそれぞれにコールバック関数を設定できます。</p>
+<p>以下は、公開されているドキュメントから引用したファイルシステムフィルタマネージャーとミニフィルタドライバーを使用する場合の I/O スタックモデルの図です。<sup><a href="#user-content-fn-7" id="user-content-fnref-7" data-footnote-ref="" aria-describedby="footnote-label">6</a></sup></p>
+<p><img src="/media/A-Part-of-AntiVirus/02-fltmgr-01.png" alt="I/O スタックモデル(公式ドキュメントより引用)"></p>
+<h2 id="ミニフィルタドライバーの階層altitude">ミニフィルタドライバーの階層(Altitude)</h2>
+<p>上記の図からわかる通り、ファイルシステムフィルタマネージャーは、Windows の I/O マネージャーとファイルシステムドライバー(ファイルシステム形式を管理し、ファイルに対する抽象化された I/O 要求をディスクストレージなどに対する明確な要求として発行するドライバー)の間を繋ぐようにロードされています。</p>
+<p>この時フィルタマネージャーに登録されているミニフィルタドライバーにはそれぞれ Altitude という値がセットされています。</p>
+<p>この値は、I/O スタック内でミニフィルタドライバーが IRP(I/O Request Packets) を受け取り、返却する順序を明確に定義するために使用されます。</p>
+<p>フィルタマネージャーが I/O 操作要求を受け取った場合、「Altitude がより大きな値を持つミニフィルタドライバーから順(降順)」に「Preoperation Callback Routine」が処理されます。</p>
+<p>逆に、フィルタマネージャーが I/O 操作の完了通知を受け取った場合、要求時とは逆順、
+つまり「Altitude がより小さい値を持つミニフィルタドライバーから順(昇順)」に「Postoperation Callback Routine」が処理されます。<sup><a href="#user-content-fn-8" id="user-content-fnref-8" data-footnote-ref="" aria-describedby="footnote-label">7</a></sup></p>
+<p>ミニフィルタドライバーに割り当てられる Altitude は、そのフィルタの種類ごとに一定の範囲内で決定されます。</p>
+<p>このような Altitude の範囲を決定するためのフィルタの種類のことを「Load Order Group(ロード順序グループ)」と呼びます。</p>
+<p>Load Order Group で定義されているフィルタの種類と Altitude の範囲の対応については以下のドキュメントで公開されています。</p>
+<br>
+<p>URL：ミニフィルタドライバー用のロード順序グループと高度</p>
+<p><a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ifs/load-order-groups-and-altitudes-for-minifilter-drivers">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ifs/load-order-groups-and-altitudes-for-minifilter-drivers</a></p>
+<br>
+<p>例えば、Microsoft Defender ウイルス対策のような AntiVirus ソフトウェアが使用するミニフィルタドライバーは、
+「FSFilter AntiVirus」の Load Order Group に該当しており、割り当てられる Altitude は 320000 から 329999 までの範囲から決定されます。</p>
+<p>実際に Microsoft Defender ウイルス対策をアンインストールしていない端末で fltmc コマンドを実行すると、
+WdFilter の Altitude(階層) として、328010 が登録されていることを確認できます。</p>
+<p>これは、「FSFilter AntiVirus」の Load Order Group で定義された範囲内の Altitude です。</p>
+<p><img src="/media/A-Part-of-AntiVirus/02-fltmgr-02.png" alt="WdFilter の Altitude"></p>
+<p>なお、Windows に正式にインストールする必要があるミニフィルタドライバーの場合、
+そのミニフィルタドライバーが使用する Load Order Group の割り当てを Microsoft に申請する必要があります。<sup><a href="#user-content-fn-9" id="user-content-fnref-9" data-footnote-ref="" aria-describedby="footnote-label">8</a></sup></p>
+<p>Microsoft に Altitude を割り当てられたフィルタの一覧については以下の URL で公開されており、年に 1 ~ 2 回程度更新されます。</p>
+<br>
+<p>URL：割り当てられたフィルター高度</p>
+<p><a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ifs/allocated-altitudes">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ifs/allocated-altitudes</a></p>
+<br>
+<p>ミニフィルタドライバーの Altitude の登録にこのような制限がある理由の 1 つは、
+そのミニフィルタドライバーが本来行うべき操作が意図せずに保証されない状況の発生を回避するためです。<sup><a href="#user-content-fn-10" id="user-content-fnref-10" data-footnote-ref="" aria-describedby="footnote-label">9</a></sup></p>
+<p>例えば、データのスキャンと暗号化機能を持つミニフィルタドライバーがそれぞれ存在している場合、
+データの書き込み要求が発生した際に暗号化機能を持つミニフィルタドライバーがスキャナーよりも先に呼び出された結果、
+スキャンの前にデータが暗号化されてしまうことでミニフィルタドライバーのスキャンに問題が発生する可能性があります。</p>
+<p>上記のような問題の発生を回避して各ミニフィルタドライバーの機能を適切に利用することが、
+Load Order Group によってミニフィルタドライバーの用途別に使用可能な Altitude の範囲が制限されている重要な目的の 1 つといえます。</p>
+<h2 id="小さなミニフィルタドライバーをつくる">小さなミニフィルタドライバーをつくる</h2>
+<p>本章では、3 章以降で Scanner のソースコードを読む準備として、シンプルなミニフィルタドライバーを実装してみることにします。</p>
+<p>まずは 1 章でダウンロードしたサンプルコードリポジトリ内のファイルを展開し、
+[filesys]&gt;[miniFilter]&gt;[nullFilter] のフォルダ内にある nullFilter.sln を Visual Studio で開きます。</p>
+<br>
+<p>URL：Windows-driver-samples</p>
+<p><a href="https://github.com/Microsoft/Windows-driver-samples">https://github.com/Microsoft/Windows-driver-samples</a></p>
+<br>
+<p>ここで使用する nullFilter は、自身をフィルタマネージャーに登録する機能だけを持つシンプルなミニフィルタドライバーです。</p>
+<p>nullFilter にはコールバック関数が登録されていないため、その名前の通り何のフィルタリングも行いません。</p>
+<p>まずは、ドライバーのロード時に最初に呼び出される DriverEntry 関数のコードを見てみましょう。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">FltRegisterFilter</span>(
+    DriverObject<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">&amp;</span>FilterRegistration<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">&amp;</span>NullFilterData.FilterHandle 
+);
+
+<span style="color:var(--astro-code-token-function)">FLT_ASSERT</span>( 
+    <span style="color:var(--astro-code-token-function)">NT_SUCCESS</span>( status ) 
+);
+
+<span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-function)">NT_SUCCESS</span>( status )) {
+
+    status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">FltStartFiltering( </span>
+<span style="color:var(--astro-code-token-function)">        </span><span style="color:var(--astro-code-token-constant)">NullFilterData</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">FilterHandle </span>
+<span style="color:var(--astro-code-token-function)">    )</span>;
+
+    <span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">NT_SUCCESS( status )</span>) {
+        <span style="color:var(--astro-code-token-function)">FltUnregisterFilter( </span>
+<span style="color:var(--astro-code-token-function)">            </span><span style="color:var(--astro-code-token-constant)">NullFilterData</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">FilterHandle </span>
+<span style="color:var(--astro-code-token-function)">        )</span>;
+    }
+}
+</code></pre>
+<p>本章では、この DriverEntry 関数の中で実行している以下の 3 つの関数に着目します。</p>
+<ul>
+<li>FltRegisterFilter</li>
+<li>FltStartFiltering</li>
+<li>FltUnregisterFilter</li>
+</ul>
+<h3 id="fltregisterfilter-関数でミニフィルタドライバーを登録する">FltRegisterFilter 関数でミニフィルタドライバーを登録する</h3>
+<p>最初に呼び出される FltRegisterFilter 関数<sup><a href="#user-content-fn-11" id="user-content-fnref-11" data-footnote-ref="" aria-describedby="footnote-label">10</a></sup> は <code>FLT_REGISTRATION</code> 構造体<sup><a href="#user-content-fn-12" id="user-content-fnref-12" data-footnote-ref="" aria-describedby="footnote-label">11</a></sup> へのポインタを引数としてミニフィルタドライバーの登録を行う関数です。</p>
+<p>この関数は、以下の通り 3 つの引数を受けとります。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">NTSTATUS FLTAPI <span style="color:var(--astro-code-token-function)">FltRegisterFilter</span>(
+  [in]  PDRIVER_OBJECT         Driver<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in]  <span style="color:var(--astro-code-token-keyword)">const</span> FLT_REGISTRATION <span style="color:var(--astro-code-token-keyword)">*</span>Registration<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [out] PFLT_FILTER            <span style="color:var(--astro-code-token-keyword)">*</span>RetFilter
+);
+</code></pre>
+<p>1 つ目のメンバである Driver には、ミニフィルタドライバーのドライバオブジェクトへのポインタとして、
+DriverEntry 関数の引数として受け渡されたポインタがそのまま使用されます。</p>
+<p>そして、2 つ目の引数で <code>FLT_REGISTRATION</code> 構造体へのポインタを受け取り、
+RetFilter で受け取ったポインタが指すアドレスに登録したミニフィルタドライバーのポインタを格納します。</p>
+<p>この時引数として渡される <code>FLT_REGISTRATION</code> 構造体は、ミニフィルタドライバーの登録に必要な情報を持つ構造体です。</p>
+<p>nullFilter が FltRegisterFilter 関数を実行する際に引数として与えられる <code>FLT_REGISTRATION</code> 構造体は以下の通り定義されます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">CONST FLT_REGISTRATION FilterRegistration <span style="color:var(--astro-code-token-keyword)">=</span> {
+
+ <span style="color:var(--astro-code-token-keyword)">sizeof</span>( 
+    FLT_REGISTRATION 
+ )<span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-comment)">                       //  Size</span>
+ FLT_REGISTRATION_VERSION<span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-comment)">//  Version</span>
+ <span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-comment)">                       //  Flags</span>
+
+ <span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-comment)">                    //  Context</span>
+ <span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-comment)">                    //  Operation callbacks</span>
+
+ NullUnload<span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-comment)">              //  FilterUnload</span>
+
+ <span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-comment)">                    //  InstanceSetup</span>
+ NullQueryTeardown<span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-comment)">       //  InstanceQueryTeardown</span>
+ <span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-comment)">                    //  InstanceTeardownStart</span>
+ <span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-comment)">                    //  InstanceTeardownComplete</span>
+
+ <span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-comment)">                    //  GenerateFileName</span>
+ <span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-comment)">                    //  GenerateDestinationFileName</span>
+ <span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-comment)">                     //  NormalizeNameComponent</span>
+
+};
+</code></pre>
+<p><code>FLT_REGISTRATION</code> 構造体ではまず、<code>FLT_REGISTRATION</code> 構造体自身のサイズと、
+ミニフィルタドライバーのターゲットとなる Windows のバージョン情報(リビジョンレベル)を指定します。</p>
+<p>多くの場合、ミニフィルタドライバーの登録時にフィルタマネージャーに連携するバージョン情報は、
+fltKernel.h 内で定義されている <code>FLT_REGISTRATION_VERSION</code> を使用します。</p>
+<p><code>FLT_REGISTRATION</code> 構造体にはさらに、ミニフィルタドライバーが使用するコンテキストの配列である ContextRegistration や、
+IRP のルーチンと対応するコールバック関数を登録する OperationRegistration などが含まれます。</p>
+<p>しかし、本章で使用する nullFilter ではこれらの項目は登録しないため、コンテキストやコールバック関数の登録については後述することにします。</p>
+<p>続く FilterUnload には、ミニフィルタドライバーの FilterUnloadCallback ルーチンとして登録するコードへのポインタが登録されます。</p>
+<p>FilterUnloadCallback ルーチンはミニフィルタドライバーをアンロードする際に呼び出されるもので、
+この FilterUnloadCallback が NULL の場合にはミニフィルタドライバーをアンロードすることができなくなります。</p>
+<p>nullFilter の場合は NullUnload 関数という、ミニフィルタドライバーの登録を解除する FltUnregisterFilter 関数を呼び出すコードが定義されています。</p>
+<p>実際に nullFilter の <code>FLT_REGISTRATION</code> 構造体定義を変更して FilterUnloadCallback の値を NULL にしたコードからミニフィルタドライバーをビルドすると、
+<code>fltmc unload</code> コマンドでアンロードを試みた際にエラーが発生して失敗するようになることを確認できます。</p>
+<p><img src="/media/A-Part-of-AntiVirus/02-nullfilter-01.png" alt="FilterUnloadCallback を NULL にした場合"></p>
+<p>続けて、<code>FLT_REGISTRATION</code> 構造体では InstanceSetupCallback ルーチンや InstanceQueryTeardownCallback ルーチンなど、
+ミニフィルタドライバーのインスタンスに関するコールバック関数を登録します。</p>
+<p>インスタンスについては本章では詳しくは扱いませんが、
+特定の Altitude で特定のボリューム(固定ディスクなどのストレージデバイスで、ディレクトリやファイルを保存するためにフォーマットされたもの)に
+アタッチされたミニフィルタドライバーを、ミニフィルタドライバーのインスタンスと呼びます。<sup><a href="#user-content-fn-13" id="user-content-fnref-13" data-footnote-ref="" aria-describedby="footnote-label">12</a></sup></p>
+<p>nullFilter で定義される <code>FLT_REGISTRATION</code> 構造体では、
+InstanceQueryTeardownCallback ルーチンのみが登録されており、
+他の設定値は NULL が指定されています。</p>
+<p>InstanceQueryTeardownCallback は、
+ミニフィルタドライバーのインスタンスをデタッチする際に呼び出されるルーチンです。</p>
+<p>ミニフィルタドライバーのインスタンスは、FltDetachVolume 関数<sup><a href="#user-content-fn-14" id="user-content-fnref-14" data-footnote-ref="" aria-describedby="footnote-label">13</a></sup> や FilterDetach 関数<sup><a href="#user-content-fn-15" id="user-content-fnref-15" data-footnote-ref="" aria-describedby="footnote-label">14</a></sup> によってボリュームからデタッチすることができますが、
+InstanceQueryTeardownCallback を利用するとインスタンスのデタッチ操作を検証することなどができるようになります。</p>
+<h3 id="fltstartfiltering-関数でミニフィルタドライバーの処理を開始する">FltStartFiltering 関数でミニフィルタドライバーの処理を開始する</h3>
+<p>FltRegisterFilter 関数によるミニフィルタドライバーの登録が完了したら、
+FltStartFiltering 関数<sup><a href="#user-content-fn-16" id="user-content-fnref-16" data-footnote-ref="" aria-describedby="footnote-label">15</a></sup> を使用してミニフィルタドライバーのフィルタ処理を開始します。</p>
+<p>この関数は、引数として FltRegisterFilter 関数で登録したミニフィルタドライバーへのポインタを受け取ります。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">NTSTATUS FLTAPI <span style="color:var(--astro-code-token-function)">FltStartFiltering</span>(
+  [in] PFLT_FILTER Filter
+);
+</code></pre>
+<p>FltRegisterFilter 関数は、登録したミニフィルタドライバーがボリュームにアタッチし、
+I/O 要求をフィルタする準備が整っていることをフィルタマネージャーに通知します。</p>
+<p>この要求が完了すると、フィルタマネージャーは登録されたミニフィルタドライバーをアクティブなフィルタとして扱い、I/O 要求のフィルタリングを開始できます。</p>
+<p>なお、nullFilter の DriverEntry 内では、FltRegisterFilter 関数の処理に失敗した場合、
+FltUnregisterFilter 関数<sup><a href="#user-content-fn-17" id="user-content-fnref-17" data-footnote-ref="" aria-describedby="footnote-label">16</a></sup> によりミニフィルタドライバーのアンロードを行います。</p>
+<p>FltUnregisterFilter 関数が実行された場合、登録したミニフィルタドライバーのコールバック関数はすべて解除され、設定したコンテキストも削除されます。</p>
+<p>また、ミニフィルタドライバーのインスタンスごとに InstanceTeardownStartCallback ルーチンと
+InstanceTeardownCompleteCallback ルーチンをそれぞれ実行します。</p>
+<h3 id="nullfilter-のビルドとインストール">nullFilter のビルドとインストール</h3>
+<p>本章ではここまで nullFilter サンプルドライバーがフィルタマネージャーにミニフィルタドライバーを登録する処理について確認しました。</p>
+<p>次は、実際に nullFilter サンプルドライバーを Visual Studio でビルドし、ミニフィルタドライバーを仮想マシンにロードしてみます。</p>
+<p>まずは、1 章でダウンロードした以下のサンプルコードリポジトリを展開し、
+[filesys]&gt;[miniFilter]&gt;[nullFilter] のフォルダ内にある nullFilter.sln を Visual Studio で開きます。</p>
+<br>
+<p>URL：Windows-driver-samples</p>
+<p><a href="https://github.com/Microsoft/Windows-driver-samples">https://github.com/Microsoft/Windows-driver-samples</a></p>
+<br>
+<p>nullFilter のソリューションファイルを Visual Studio のソリューションエクスプローラで開いたら、
+表示されるプロジェクトを右クリックしてプロパティを開きます。</p>
+<p><img src="/media/A-Part-of-AntiVirus/02-nullfilter-02.png" alt="プロパティファイルの参照"></p>
+<p>プロジェクトのプロパティを開いたら、[Windows SDK バージョン] のプルダウンから、Visual Studio のセットアップ時に SDK と WDK をインストールしたバージョンを指定します。</p>
+<p><img src="/media/A-Part-of-AntiVirus/02-nullfilter-03.png" alt="SDK バージョンを指定する"></p>
+<p>次に、[Inf2Cat]&gt;[General] の設定を開き、[Use Local Time] の設定を有効化します。</p>
+<p>これは、システム時刻を日本のタイムゾーンに設定している環境でソリューションをビルドする際に <code>22.9.7: DriverVer set to a date in the future (postdated DriverVer not allowed)</code> というエラーでドライバーのテスト署名に失敗する問題を回避するための設定です。</p>
+<p><img src="/media/A-Part-of-AntiVirus/02-nullfilter-04.png" alt="Inf2Cat の User Local Time 設定"></p>
+<p>最低限のプロパティの設定変更が完了したら、Visual Studio 上部のメニュー内の [ビルド] から [ソリューションのビルド] をクリックすることで nullFilter のビルドに成功するはずです。</p>
+<p>nullFilter のビルドに成功した場合、ビルドされたファイルは既定で nullFilter.sln ファイルと同じフォルダからの相対パスが <code>./x64/Debug/nullFilter</code> となるフォルダに配置されます。
+(アクティブな構成が Debug 以外の場合や ARM プラットフォーム向けにビルドを行った場合には作成されるフォルダ名は異なります)</p>
+<p>ソリューションのビルド後、上記のフォルダに以下の 3 つのファイルが生成されていることを確認します。</p>
+<ul>
+<li>nullFilter.sys</li>
+<li>nullFilter.inf</li>
+<li>nullFilter.cat</li>
+</ul>
+<p>これらのファイルは、いずれもドライバーパッケージのコンポーネント<sup><a href="#user-content-fn-18" id="user-content-fnref-18" data-footnote-ref="" aria-describedby="footnote-label">17</a></sup> として必要なファイルです。</p>
+<p>まず、nullFilter.sys はミニフィルタドライバー本体となる PE ファイルです。</p>
+<p>そして、nullFilter.inf はドライバーのインストールに必要な構成情報が記述されているファイルです。</p>
+<p>INF ファイルの中には、ドライバーがサポートしている OS のバージョン情報、セットアップやインストールに関する構成情報、使用するカタログファイル(<code>.cat</code> ファイル)の名前などが含まれます。</p>
+<p>最後の nullFilter.cat は、ドライバーパッケージ内のファイルの暗号化ハッシュを記述したファイルです。</p>
+<p>Windows はこのカタログファイル内の暗号化ハッシュ情報を使用し、ドライバーファイルが改ざんされていないことを確認します。</p>
+<p>なお、カタログファイル自身が改ざんされていないことを保証するため、
+ドライバーファイルと同じくカタログファイルもデジタル署名されている必要があります。</p>
+<p>これらのファイルが生成されていることを確認したら、そのファイルをセットアップした仮想マシンにコピーします。</p>
+<p>続けて、コピーしたファイルのうち nullFilter.inf を右クリックして [インストール] を実行します。</p>
+<p><img src="/media/A-Part-of-AntiVirus/02-nullfilter-05.png" alt="INF ファイルを使用してインストールを行う"></p>
+<p>[インストール] を実行しても画面上の変化は特に発生しませんが、正常にインストールが完了している場合、INF ファイル内で定義している通り <code>C:\Windows\System32\drivers</code> 直下に NullFilter.sys ファイルがコピーされ、
+サービスレジストリに nullFilter ミニフィルタドライバーに関する情報が登録されたことを確認できます。</p>
+<p><img src="/media/A-Part-of-AntiVirus/02-nullfilter-06.png" alt="インストール後のサービスレジストリ"></p>
+<p>このサービスレジストリキーには、INF ファイルの定義に従ってドライバーの種類や名前、
+実行イメージのパスや起動設定など、いくつかの情報が表示されます。</p>
+<p>例えば、[Instance] キー内にはミニフィルタドライバーをボリュームにアタッチしたインスタンスに関する設定が書き込まれており、
+ここから登録されている Altitude の設定を確認することができます。</p>
+<p><img src="/media/A-Part-of-AntiVirus/02-nullfilter-07.png" alt="インスタンスキーの情報"></p>
+<p>nullFilter のインストールが完了したら、fltmc<sup><a href="#user-content-fn-19" id="user-content-fnref-19" data-footnote-ref="" aria-describedby="footnote-label">18</a></sup> コマンドを使用してミニフィルタドライバーのロードを行います。</p>
+<p>まずは管理者権限でコマンドプロンプトを起動し、fltmc コマンドを実行してみましょう。</p>
+<p>すでにインストールは完了しているものの、この時点ではまたフィルタマネージャーには登録していないため、
+nullFilter はロードされておらず、一覧に表示されないことを確認できます。</p>
+<p><img src="/media/A-Part-of-AntiVirus/02-nullfilter-08.png" alt="fltmc コマンドによるロードされているフィルタの確認"></p>
+<p>そこで、続けて <code>fltmc load nullFilter</code> コマンドを実行します。</p>
+<p>これで、インストールした nullFilter がフィルタマネージャーに登録され、ミニフィルタドライバーとしてロードされたことを確認できます。</p>
+<p>この時、Altitude にはインストール時に登録されたレジストリで設定した通り 370020 が割り当てられてました。</p>
+<p><img src="/media/A-Part-of-AntiVirus/02-nullfilter-09.png" alt="nullFilter をロードする"></p>
+<p>続けて、<code>fltmc attach</code> コマンドを使用して、ロードした nullFilter ミニフィルタドライバーのインスタンスをボリュームにアタッチしてみます。</p>
+<p>ボリューム名については、<code>fltmc volumes</code> コマンドで確認することができます。</p>
+<p><img src="/media/A-Part-of-AntiVirus/02-nullfilter-10.png" alt="nullFilter をインスタンスにアタッチする"></p>
+<p>これで nullFilter をフィルタマネージャーに登録してインスタンスにアタッチすることができました。</p>
+<p>最後に <code>fltmc unload nullFilter</code> コマンドを実行してミニフィルタドライバーをアンロードします。</p>
+<p>これでもう一度 fltmc コマンドを実行すると、nullFilter が一覧から削除されることを確認できます。</p>
+<h2 id="dbgprint-を使用する">DbgPrint を使用する</h2>
+<p>本章ではここまで nullFilter ミニフィルタドライバーのサンプルコードの実装を確認しました。</p>
+<p>しかし、nullFilter は名前の通り本当に何のフィルタリングも行いません。</p>
+<p>そこで、ミニフィルタドライバーについて理解を深めるため、
+本章では nullFilter ミニフィルタドライバーのソースコードを少しずつ書き換えつつ、仮想マシンでその動作を確認していくことにします。</p>
+<p>まずは、nullFilter で定義されている NullUnload 関数と NullQueryTeardown 関数の 2 つのコールバック関数に DbgPrintEx<sup><a href="#user-content-fn-20" id="user-content-fnref-20" data-footnote-ref="" aria-describedby="footnote-label">19</a></sup> 関数を追記し、
+ミニフィルタドライバーのインスタンスのデタッチとアンロードの際にコールバック関数が実行されることを確かめてみましょう。</p>
+<p>使用するコードは以下のリポジトリの <code>01-add-debug-comment</code> ブランチにて公開しています。</p>
+<br>
+<p>URL：MFLab 01-add-debug-comment</p>
+<p><a href="https://github.com/kash1064/MFLab/tree/01-add-debug-comment">https://github.com/kash1064/MFLab/tree/01-add-debug-comment</a></p>
+<br>
+<p>このコードからもう一度ミニフィルタドライバーをビルドし、仮想マシンに再インストールします。</p>
+<p>この時、ビルド構成は Release ではなく Debug を使用する必要があります。</p>
+<p>ミニフィルタドライバーの再インストールが完了したら、続いて仮想マシン内で Sysinternals Suite に同梱されている Dbgview.exe を起動し、
+[Capture] から [Capture Kernel] と [Enable Verbose Kernel Output] のチェックを有効化します。</p>
+<p><img src="/media/A-Part-of-AntiVirus/02-custom-filter-002.png" alt="Dbgview のキャプチャ設定を変更する"></p>
+<p>これで、fltmc コマンドでミニフィルタドライバーのインスタンスのデタッチやアンロードを行うことで、
+確かに NullUnload 関数や NullQueryTeardown 関数に追記した DbgPrintEx 関数によるデバッグ出力が行われることを確認することができます。</p>
+<p><img src="/media/A-Part-of-AntiVirus/02-custom-filter-001.png" alt="DbgPrintEx によりコールバック関数の動作を確認する"></p>
+<h2 id="irp-のルーチンと対応するコールバック関数を登録する">IRP のルーチンと対応するコールバック関数を登録する</h2>
+<p>DbgPrintEx 関数によるデバッグ出力によって nullFilter が登録していたコールバック関数が実行されていることを確認できました。</p>
+<p>次は、nullFilter に IRP のルーチンと対応するコールバック関数を登録することで、実際に I/O 要求をフィルタリングするコードを追加してみます。</p>
+<p>IRP のルーチンと対応するコールバック関数を登録するには、フィルタマネージャーに登録する <code>FLT_REGISTRATION</code> 構造体の OperationRegistration に
+<code>FLT_OPERATION_REGISTRATION</code> 構造体の配列へのポインタを追加する必要があります。</p>
+<p>今回は、以下のように <code>IRP_MJ_CREATE</code> 要求と対応するコールバック関数を登録するための <code>FLT_OPERATION_REGISTRATION</code> 構造体を配列 Callbacks に登録することとします。</p>
+<p>以下の構造体配列の中では、<code>IRP_MJ_CREATE</code> 要求と対応するコールバック関数として、FuncPreCreate 関数と FuncPostCreate 関数を指定しています。</p>
+<p>前述した通り、この FuncPreCreate 関数は <code>IRP_MJ_CREATE</code> 要求をミニフィルタドライバーが受け取ったタイミングで実行され、
+逆に FuncPostCreate 関数はその I/O 要求の完了通知をミニフィルタドライバーが受け取ったタイミングで実行されます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">const</span> FLT_OPERATION_REGISTRATION Callbacks<span style="color:var(--astro-code-token-keyword)">[]</span> <span style="color:var(--astro-code-token-keyword)">=</span> {
+
+    { IRP_MJ_CREATE<span style="color:var(--astro-code-token-punctuation)">,</span>
+      <span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+      FuncPreCreate<span style="color:var(--astro-code-token-punctuation)">,</span>
+      FuncPostCreate}<span style="color:var(--astro-code-token-punctuation)">,</span>
+
+    { IRP_MJ_OPERATION_END }
+};
+</code></pre>
+<p>ちなみに <code>{ IRP_MJ_OPERATION_END }</code> は <code>FLT_REGISTRATION</code> 構造体の OperationRegistration に渡す構造体配列を定義する際の配列の末尾に必ずセットする必要がある要素です。<sup><a href="#user-content-fn-21" id="user-content-fnref-21" data-footnote-ref="" aria-describedby="footnote-label">20</a></sup></p>
+<p>以下は、<code>IRP_MJ_CREATE</code> 要求と対応するコールバック関数として登録した FuncPreCreate 関数と FuncPostCreate 関数のコードです。</p>
+<p>今回は単純なテストのため、どちらの関数も受け取った I/O 要求の操作対象のファイル名をデバッグ出力する処理のみを実装しています。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">FLT_PREOP_CALLBACK_STATUS
+<span style="color:var(--astro-code-token-function)">FuncPreCreate</span>(
+    _Inout_ PFLT_CALLBACK_DATA Data<span style="color:var(--astro-code-token-punctuation)">,</span>
+    _In_ PCFLT_RELATED_OBJECTS FltObjects<span style="color:var(--astro-code-token-punctuation)">,</span>
+    _Flt_CompletionContext_Outptr_ PVOID<span style="color:var(--astro-code-token-keyword)">*</span> CompletionContext
+)
+{
+    <span style="color:var(--astro-code-token-function)">UNREFERENCED_PARAMETER(FltObjects)</span>;
+    <span style="color:var(--astro-code-token-function)">UNREFERENCED_PARAMETER(CompletionContext)</span>;
+
+    <span style="color:var(--astro-code-token-function)">PAGED_CODE()</span>;
+
+    NTSTATUS status;
+    PFLT_FILE_NAME_INFORMATION nameInfo;
+
+    status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">FltGetFileNameInformation(</span>
+<span style="color:var(--astro-code-token-function)">        Data</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">        FLT_FILE_NAME_NORMALIZED </span><span style="color:var(--astro-code-token-keyword)">|</span>
+<span style="color:var(--astro-code-token-function)">        FLT_FILE_NAME_QUERY_DEFAULT</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">        </span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">nameInfo</span>
+<span style="color:var(--astro-code-token-function)">    )</span>;
+
+    <span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">NT_SUCCESS(status)</span>) {
+
+        <span style="color:var(--astro-code-token-keyword)">return</span> FLT_POSTOP_FINISHED_PROCESSING;
+    }
+
+    <span style="color:var(--astro-code-token-function)">FltParseFileNameInformation(nameInfo)</span>;
+
+    <span style="color:var(--astro-code-token-function)">DbgPrintEx(</span>
+<span style="color:var(--astro-code-token-function)">        DPFLTR_IHVDRIVER_ID</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> DPFLTR_INFO_LEVEL</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">        </span><span style="color:var(--astro-code-token-string-expression)">"FuncPreCreate %wZ.\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">        </span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-constant)">nameInfo</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">FinalComponent</span>
+<span style="color:var(--astro-code-token-function)">    )</span>;
+
+    <span style="color:var(--astro-code-token-function)">FltReleaseFileNameInformation(nameInfo)</span>;
+
+    <span style="color:var(--astro-code-token-keyword)">return</span> FLT_PREOP_SUCCESS_WITH_CALLBACK;
+}
+
+FLT_POSTOP_CALLBACK_STATUS
+<span style="color:var(--astro-code-token-function)">FuncPostCreate</span>(
+    _Inout_ PFLT_CALLBACK_DATA Data<span style="color:var(--astro-code-token-punctuation)">,</span>
+    _In_ PCFLT_RELATED_OBJECTS FltObjects<span style="color:var(--astro-code-token-punctuation)">,</span>
+    _In_opt_ PVOID CompletionContext<span style="color:var(--astro-code-token-punctuation)">,</span>
+    _In_ FLT_POST_OPERATION_FLAGS Flags
+)
+{
+    <span style="color:var(--astro-code-token-function)">UNREFERENCED_PARAMETER(CompletionContext)</span>;
+    <span style="color:var(--astro-code-token-function)">UNREFERENCED_PARAMETER(FltObjects)</span>;
+    <span style="color:var(--astro-code-token-function)">UNREFERENCED_PARAMETER(Flags)</span>;
+
+    NTSTATUS status;
+    PFLT_FILE_NAME_INFORMATION nameInfo;
+
+    status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">FltGetFileNameInformation(Data</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">        FLT_FILE_NAME_NORMALIZED </span><span style="color:var(--astro-code-token-keyword)">|</span>
+<span style="color:var(--astro-code-token-function)">        FLT_FILE_NAME_QUERY_DEFAULT</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">        </span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">nameInfo</span>
+<span style="color:var(--astro-code-token-function)">    )</span>;
+
+    <span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">NT_SUCCESS(status)</span>) {
+
+        <span style="color:var(--astro-code-token-keyword)">return</span> FLT_POSTOP_FINISHED_PROCESSING;
+    }
+
+    <span style="color:var(--astro-code-token-function)">FltParseFileNameInformation(nameInfo)</span>;
+
+    <span style="color:var(--astro-code-token-function)">DbgPrintEx(</span>
+<span style="color:var(--astro-code-token-function)">        DPFLTR_IHVDRIVER_ID</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span>
+<span style="color:var(--astro-code-token-function)">        DPFLTR_INFO_LEVEL</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span>
+<span style="color:var(--astro-code-token-function)">        </span><span style="color:var(--astro-code-token-string-expression)">"FuncPostCreate %wZ.\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span>
+<span style="color:var(--astro-code-token-function)">        </span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-constant)">nameInfo</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">FinalComponent</span>
+<span style="color:var(--astro-code-token-function)">    )</span>;
+
+    <span style="color:var(--astro-code-token-function)">FltReleaseFileNameInformation(nameInfo)</span>;
+
+    <span style="color:var(--astro-code-token-keyword)">return</span> FLT_POSTOP_FINISHED_PROCESSING;
+}
+</code></pre>
+<p>なお、上記の関数内の実装の通り、ミニフィルタドライバーは FltGetFileNameInformation 関数<sup><a href="#user-content-fn-22" id="user-content-fnref-22" data-footnote-ref="" aria-describedby="footnote-label">21</a></sup> と
+FltParseFileNameInformation 関数<sup><a href="#user-content-fn-23" id="user-content-fnref-23" data-footnote-ref="" aria-describedby="footnote-label">22</a></sup> を使用して要求と対応するファイルの情報をクエリ・解析することで、
+<code>FLT_FILE_NAME_INFORMATION</code> 構造体<sup><a href="#user-content-fn-24" id="user-content-fnref-24" data-footnote-ref="" aria-describedby="footnote-label">23</a></sup> を使用してファイル名を含む情報にアクセスできるようになります。<sup><a href="#user-content-fn-25" id="user-content-fnref-25" data-footnote-ref="" aria-describedby="footnote-label">24</a></sup></p>
+<p>この変更を含むソースコードは以下のリポジトリの <code>02-add-irp-callback-routine</code> ブランチにて公開しています。</p>
+<br>
+<p>URL：MFLab 02-add-irp-callback-routine</p>
+<p><a href="https://github.com/kash1064/MFLab/tree/02-add-irp-callback-routine">https://github.com/kash1064/MFLab/tree/02-add-irp-callback-routine</a></p>
+<br>
+<p>このコードをビルドし、前項と同じ手順でインストールしたミニフィルタドライバーをボリュームにアタッチします。</p>
+<p>コールバック関数を実装してしまったのですでに nullFilter とは呼べない状況ですが、ドライバー名やファイル名は変更していません。</p>
+<p>そのため、インストールやボリュームへのアタッチは前項までと同じコマンドを使用できます。</p>
+<p>更新したミニフィルタドライバーボリュームにアタッチすると、以下のように FuncPreCreate 関数と FuncPostCreate 関数のそれぞれが呼び出され、
+<code>IRP_MJ_CREATE</code> 要求と対応するファイル名をデバッグ出力できるようになったことを確認できます。</p>
+<p><img src="/media/A-Part-of-AntiVirus/02-custom-filter-003.png" alt="FuncPreCreate 関数と FuncPostCreate 関数によるデバッグ出力"></p>
+<h2 id="ファイルにコンテキストを付与する">ファイルにコンテキストを付与する</h2>
+<p>最後に、nullFilter ミニフィルタドライバーにコンテキストを付与する機能を追加してみます。</p>
+<p>コンテキストとは、ミニフィルタドライバーがフィルタマネージャーオブジェクトにアタッチすることができる構造体です。<sup><a href="#user-content-fn-26" id="user-content-fnref-26" data-footnote-ref="" aria-describedby="footnote-label">25</a></sup></p>
+<p>この構造体情報にはそのオブジェクトの生存期間中は一貫してアクセスが可能なため、I/O 操作全体で利用することができます。</p>
+<p>AntiVirus ソフトウェアのミニフィルタドライバーがファイルやストリームなどにコンテキストを割り当てる理由の 1 つは「パフォーマンスの向上」です。</p>
+<p>前述の通りコンテキストはアタッチした対象が存在する限り一貫してアクセスが可能ですので、
+例えば Preoperation Callback Routine で計算した何らかの情報をコンテキストに保存し、
+I/O 要求の完了後に呼び出される Postoperation Callback Routine で参照して計算を効率化するといった実装が可能です。</p>
+<p>ミニフィルタドライバーがオブジェクトにコンテキストをアタッチするためにはまず、
+<code>FLT_REGISTRATION</code> 構造体の ContextRegistration に <code>FLT_CONTEXT_REGISTRATION</code> 構造体<sup><a href="#user-content-fn-27" id="user-content-fnref-27" data-footnote-ref="" aria-describedby="footnote-label">26</a></sup> の配列へのポインタを設定する必要があります。</p>
+<p>この構造体は以下の通り定義されており、コンテキストをアタッチする対象(ファイルやボリュームなど)の指定やコンテキストのサイズ、
+またコンテキストの割り当てやクリーンアップ時のコールバック関数を設定します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">typedef</span> <span style="color:var(--astro-code-token-keyword)">struct</span> _FLT_CONTEXT_REGISTRATION {
+  FLT_CONTEXT_TYPE               ContextType;
+  FLT_CONTEXT_REGISTRATION_FLAGS Flags;
+  PFLT_CONTEXT_CLEANUP_CALLBACK  ContextCleanupCallback;
+  SIZE_T                         <span style="color:var(--astro-code-token-constant)">Size</span>;
+  ULONG                          PoolTag;
+  PFLT_CONTEXT_ALLOCATE_CALLBACK ContextAllocateCallback;
+  PFLT_CONTEXT_FREE_CALLBACK     ContextFreeCallback;
+  PVOID                          Reserved1;
+} FLT_CONTEXT_REGISTRATION<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">*</span>PFLT_CONTEXT_REGISTRATION;
+</code></pre>
+<p>今回はテストのために以下の構造体を追加することにしました。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">typedef</span> <span style="color:var(--astro-code-token-keyword)">struct</span> _DATA_CONTEXT {
+
+    UNICODE_STRING message;
+
+} DATA_CONTEXT<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">*</span> PDATA_CONTEXT;
+
+<span style="color:var(--astro-code-token-keyword)">const</span> FLT_CONTEXT_REGISTRATION ContextRegistration<span style="color:var(--astro-code-token-keyword)">[]</span> <span style="color:var(--astro-code-token-keyword)">=</span> {
+
+    { FLT_FILE_CONTEXT<span style="color:var(--astro-code-token-punctuation)">,</span>
+      <span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+      <span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+      <span style="color:var(--astro-code-token-keyword)">sizeof</span>(DATA_CONTEXT)<span style="color:var(--astro-code-token-punctuation)">,</span>
+      <span style="color:var(--astro-code-token-string-expression)">'galF'</span> }<span style="color:var(--astro-code-token-punctuation)">,</span>
+
+    { FLT_CONTEXT_END }
+};
+</code></pre>
+<p>上記では、まず、コンテキスト用に message というメンバを持つ <code>DATA_CONTEXT</code> 構造体を独自に定義しています。</p>
+<p>続けて定義している ContextRegistration は、<code>FLT_CONTEXT_REGISTRATION</code> 構造体の配列です。</p>
+<p>この配列には、ContextType を <code>FLT_FILE_CONTEXT</code> とする構造体と <code>{ FLT_CONTEXT_END }</code> の 2 つの要素を追加しています。
+(<code>{ FLT_CONTEXT_END }</code> は、<code>FLT_CONTEXT_REGISTRATION</code> 構造体の配列を定義する際に末尾の要素に追加する必要があります。)</p>
+<p>ContextType を <code>FLT_FILE_CONTEXT</code> とする構造体では、コンテキストの種類に加えて、
+ミニフィルタドライバーが作成するコンテキストのサイズと、コンテキストに使用するプールタグを定義しています。</p>
+<p>ここで定義した構造体配列は、前項と同じく FilterRegistration を通してフィルタマネージャーに登録されます。</p>
+<p>実際に特定のファイルにコンテキストを割り当てる処理は、I/O 要求の完了後に呼び出される FuncPostCreate で実装することにします。</p>
+<p>今回作成した FuncPostCreate 関数の中では、FltGetFileContext 関数<sup><a href="#user-content-fn-28" id="user-content-fnref-28" data-footnote-ref="" aria-describedby="footnote-label">27</a></sup> を使用して対象のファイルに設定されたコンテキストの取得を試みます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">FltGetFileContext</span>(
+    Data<span style="color:var(--astro-code-token-keyword)">-&gt;</span>Iopb<span style="color:var(--astro-code-token-keyword)">-&gt;</span>TargetInstance<span style="color:var(--astro-code-token-punctuation)">,</span>
+    Data<span style="color:var(--astro-code-token-keyword)">-&gt;</span>Iopb<span style="color:var(--astro-code-token-keyword)">-&gt;</span>TargetFileObject<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">&amp;</span>dataContext
+);
+</code></pre>
+<p>FltGetFileContext 関数は、対象のファイルにコンテキストが割り当てられていない場合、<code>STATUS_NOT_FOUND</code> などのエラーコードを返します。</p>
+<p>FuncPostCreate 関数ではこの関数の戻り値を検証し、エラーを返した場合には対象のファイルに新規にコンテキストを割り当てる処理に進みます。</p>
+<p>逆に、FltGetFileContext 関数でファイルに割り当てられているコンテキストの取得に成功した場合には、新規にコンテキストを割り当てる処理をすべてスキップします。</p>
+<p>コンテキストが割り当てられていないファイルにコンテキストを割り当てる場合は、FltAllocateContext 関数<sup><a href="#user-content-fn-29" id="user-content-fnref-29" data-footnote-ref="" aria-describedby="footnote-label">28</a></sup> と FltSetFileContext 関数<sup><a href="#user-content-fn-30" id="user-content-fnref-30" data-footnote-ref="" aria-describedby="footnote-label">29</a></sup> を使用します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">FltAllocateContext</span>(
+    NullFilterData.FilterHandle<span style="color:var(--astro-code-token-punctuation)">,</span>
+    FLT_FILE_CONTEXT<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">sizeof</span>(DATA_CONTEXT)<span style="color:var(--astro-code-token-punctuation)">,</span>
+    PagedPool<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">&amp;</span>dataContext
+);
+
+<span style="color:var(--astro-code-token-comment)">// 事前に dataContext を変更しておく</span>
+status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">FltSetFileContext</span>(
+    Data<span style="color:var(--astro-code-token-keyword)">-&gt;</span>Iopb<span style="color:var(--astro-code-token-keyword)">-&gt;</span>TargetInstance<span style="color:var(--astro-code-token-punctuation)">,</span>
+    Data<span style="color:var(--astro-code-token-keyword)">-&gt;</span>Iopb<span style="color:var(--astro-code-token-keyword)">-&gt;</span>TargetFileObject<span style="color:var(--astro-code-token-punctuation)">,</span>
+    FLT_SET_CONTEXT_KEEP_IF_EXISTS<span style="color:var(--astro-code-token-punctuation)">,</span>
+    dataContext<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-constant)">NULL</span>
+);
+</code></pre>
+<p>FltAllocateContext 関数は、指定した対象(今回は <code>FLT_FILE_CONTEXT</code> を使用)にコンテキストを割り当てることができる関数です。</p>
+<p>この時割り当てられるコンテキストは、<code>FLT_CONTEXT_REGISTRATION</code> 構造体で指定したプールタグを使用して
+指定のプール(PagedPool など)から確保された領域に保存されます。</p>
+<p>そして、FltSetFileContext 関数は、FltAllocateContext 関数で割り当てたコンテキストへのポインタを引数として、対象のファイルにコンテキストを設定する関数です。</p>
+<p>今回のプログラムでは、これらの関数を利用して <code>IRP_MJ_CREATE</code> 要求と対応するファイル名が <code>test.txt</code> の場合のみコンテキストに <code>File is test.txt!!</code> というテキストを書き込み、それ以外の場合には <code>Not valid file.</code> というテキストを書き込む操作を行います。</p>
+<p>作成したコードは以下のリポジトリの <code>03-add-file-context</code> ブランチにて公開しています。</p>
+<br>
+<p>URL：MFLab 03-add-file-context</p>
+<p><a href="https://github.com/kash1064/MFLab/tree/03-add-file-context">https://github.com/kash1064/MFLab/tree/03-add-file-context</a></p>
+<br>
+<p>このリポジトリからダウンロードしたコードをビルドし、仮想マシンに再インストールを行った後に <code>test.txt</code> というファイルを作成すると、
+ファイルコンテキストが割り当てられ、その後同ファイルに対して <code>IRP_MJ_CREATE</code> 要求が発生する度にコンテキストに登録したテキストを参照できるようになりました。</p>
+<p><img src="/media/A-Part-of-AntiVirus/02-custom-filter-004.png" alt="test.txt にコンテキストをアタッチする"></p>
+<h2 id="ミニフィルタドライバーの情報をデバッガから参照する">ミニフィルタドライバーの情報をデバッガから参照する</h2>
+<p>本章ではここまでに、nullFilter ミニフィルタドライバーをベースにコールバック関数とファイルへのコンテキストのアタッチを実装しました。</p>
+<p>最後に、仮想マシンにカーネルデバッガをアタッチしてミニフィルタドライバーの情報を参照することに挑戦します。</p>
+<p>ミニフィルタドライバーをインストールした仮想マシンにカーネルデバッガをアタッチしたら、まずは <code>!fltkd.filters</code> を実行します。</p>
+<p><code>!fltkd</code> 拡張機能<sup><a href="#user-content-fn-31" id="user-content-fnref-31" data-footnote-ref="" aria-describedby="footnote-label">30</a></sup> はミニフィルタドライバーのデバッグに使用可能なデバッガ拡張機能です。</p>
+<p><code>!fltkd.filters</code> コマンドを実行すると、システムにロードされているミニフィルタドライバーとその Altitude、そしてボリュームにアタッチされているインスタンスの情報を参照することができます。</p>
+<p><img src="/media/A-Part-of-AntiVirus/02-custom-filter-005.png" alt="!fltkd.filters の実行結果"></p>
+<p>さらに、<code>!fltkd.filters</code> コマンドで特定した nullFilter のアドレスを使用して <code>!fltkd.filter &lt;ミニフィルタドライバーのアドレス&gt;</code> を実行することで、対象のミニフィルタドライバーの構成情報をダンプすることができます。</p>
+<p><img src="/media/A-Part-of-AntiVirus/02-custom-filter-006.png" alt="!fltkd.filter の実行結果"></p>
+<p>また、同じく <code>!fltkd.filters</code> コマンドで特定したインスタンスのアドレスを使用して <code>!fltkd.instance &lt;インスタンスのアドレス&gt;</code> を実行することで、インスタンスをアタッチしているボリュームなどの情報をダンプすることができます。</p>
+<p><img src="/media/A-Part-of-AntiVirus/02-custom-filter-007.png" alt="!fltkd.instance の実行結果"></p>
+<p>インスタンスがアタッチしているボリュームの情報は <code>!fltkd.volumes</code> や <code>!fltkd.volume &lt;ボリュームのアドレス&gt;</code> コマンドでも確認できます。</p>
+<p><img src="/media/A-Part-of-AntiVirus/02-custom-filter-008.png" alt="!fltkd.volumes の実行結果"></p>
+<h2 id="本章のまとめ">本章のまとめ</h2>
+<p>本章では、nullFilter ミニフィルタドライバーのサンプルコードを通して、
+Windows のファイルシステムミニフィルタドライバーの登録や実装に関する入門的な情報を解説しました。</p>
+<p>次章では、Scanner のサンプルコードを通して Windows 用 AntiVirus ソフトウェアの実装について解説していきます。</p>
+<!-- omit in toc -->
+<h2 id="本書のもくじ">本書のもくじ</h2>
+<ul>
+<li><a href="/a-part-of-anti-virus-00">まえがき</a></li>
+<li><a href="/a-part-of-anti-virus-01">1 章 本書で使用する環境のセットアップ</a></li>
+<li><a href="/a-part-of-anti-virus-02">2 章 ファイルシステムミニフィルタドライバー入門</a></li>
+<li><a href="/a-part-of-anti-virus-03">3 章 Scanner のサンプルコードを読む</a></li>
+<li><a href="/a-part-of-anti-virus-04">4 章 WinDbg で Scanner をカーネルデバッグする</a></li>
+</ul>
+<section data-footnotes="" class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2>
+<ol>
+<li id="user-content-fn-1">
+<p>Windows Driver Samples - scanner： <a href="https://github.com/microsoft/Windows-driver-samples/tree/main/filesys/miniFilter/scanner">https://github.com/microsoft/Windows-driver-samples/tree/main/filesys/miniFilter/scanner</a> <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-2">
+<p>ファイルシステムフィルタドライバーについて <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ifs/about-file-system-filter-drivers">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ifs/about-file-system-filter-drivers</a> <a href="#user-content-fnref-2" data-footnote-backref="" aria-label="Back to reference 2" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-3">
+<p>インサイド Windows 第 7 版 下 P.653,654 (Andrea Allievi, Alex Ionescu 著 / 山内 和朗 訳 / 日系 BP 社 / 2022 年) <a href="#user-content-fnref-3" data-footnote-backref="" aria-label="Back to reference 3" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-4">
+<p>フィルタマネージャーモデルの利点 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ifs/advantages-of-the-filter-manager-model">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ifs/advantages-of-the-filter-manager-model</a> <a href="#user-content-fnref-4" data-footnote-backref="" aria-label="Back to reference 4" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-5">
+<p>インサイド Windows 第 7 版 下 P.654 (Andrea Allievi, Alex Ionescu 著 / 山内 和朗 訳 / 日系 BP 社 / 2022 年) <a href="#user-content-fnref-5" data-footnote-backref="" aria-label="Back to reference 5" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-7">
+<p>フィルタマネージャーの概念 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ifs/filter-manager-concepts">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ifs/filter-manager-concepts</a> <a href="#user-content-fnref-7" data-footnote-backref="" aria-label="Back to reference 6" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-8">
+<p>フィルタマネージャーの概念 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ifs/filter-manager-concepts">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ifs/filter-manager-concepts</a> <a href="#user-content-fnref-8" data-footnote-backref="" aria-label="Back to reference 7" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-9">
+<p>フィルター高度識別子を要求する <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ifs/minifilter-altitude-request">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ifs/minifilter-altitude-request</a> <a href="#user-content-fnref-9" data-footnote-backref="" aria-label="Back to reference 8" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-10">
+<p>Windows Kernel Programming, Second Edition P.388 (Pavel Yosifovich 著 / Independently published / 2023 年) <a href="#user-content-fnref-10" data-footnote-backref="" aria-label="Back to reference 9" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-11">
+<p>FltRegisterFilter 関数 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/nf-fltkernel-fltregisterfilter">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/nf-fltkernel-fltregisterfilter</a> <a href="#user-content-fnref-11" data-footnote-backref="" aria-label="Back to reference 10" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-12">
+<p><code>FLT_REGISTRATION</code> 構造体 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/ns-fltkernel-_flt_registration">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/ns-fltkernel-_flt_registration</a> <a href="#user-content-fnref-12" data-footnote-backref="" aria-label="Back to reference 11" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-13">
+<p>フィルタマネージャーの概念 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ifs/filter-manager-concepts">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ifs/filter-manager-concepts</a> <a href="#user-content-fnref-13" data-footnote-backref="" aria-label="Back to reference 12" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-14">
+<p>FltDetachVolume 関数 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/nf-fltkernel-fltdetachvolume">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/nf-fltkernel-fltdetachvolume</a> <a href="#user-content-fnref-14" data-footnote-backref="" aria-label="Back to reference 13" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-15">
+<p>FilterDetach 関数 <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/fltuser/nf-fltuser-filterdetach">https://learn.microsoft.com/ja-jp/windows/win32/api/fltuser/nf-fltuser-filterdetach</a> <a href="#user-content-fnref-15" data-footnote-backref="" aria-label="Back to reference 14" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-16">
+<p>FltStartFiltering 関数 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/nf-fltkernel-fltstartfiltering">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/nf-fltkernel-fltstartfiltering</a> <a href="#user-content-fnref-16" data-footnote-backref="" aria-label="Back to reference 15" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-17">
+<p>FltUnregisterFilter 関数 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/nf-fltkernel-fltunregisterfilter">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/nf-fltkernel-fltunregisterfilter</a> <a href="#user-content-fnref-17" data-footnote-backref="" aria-label="Back to reference 16" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-18">
+<p>ドライバーパッケージのコンポーネント <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/install/components-of-a-driver-package">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/install/components-of-a-driver-package</a> <a href="#user-content-fnref-18" data-footnote-backref="" aria-label="Back to reference 17" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-19">
+<p>Fltmc.exe コマンド <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ifs/development-and-testing-tools">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ifs/development-and-testing-tools</a> <a href="#user-content-fnref-19" data-footnote-backref="" aria-label="Back to reference 18" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-20">
+<p>DbgPrintEx 関数 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/wdm/nf-wdm-dbgprintex">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/wdm/nf-wdm-dbgprintex</a> <a href="#user-content-fnref-20" data-footnote-backref="" aria-label="Back to reference 19" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-21">
+<p><code>FLT_OPERATION_REGISTRATION</code> 構造体 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/ns-fltkernel-_flt_operation_registration">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/ns-fltkernel-_flt_operation_registration</a> <a href="#user-content-fnref-21" data-footnote-backref="" aria-label="Back to reference 20" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-22">
+<p>FltGetFileNameInformation 関数 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/nf-fltkernel-fltgetfilenameinformation">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/nf-fltkernel-fltgetfilenameinformation</a> <a href="#user-content-fnref-22" data-footnote-backref="" aria-label="Back to reference 21" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-23">
+<p>FltParseFileNameInformation 関数 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/nf-fltkernel-fltparsefilenameinformation">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/nf-fltkernel-fltparsefilenameinformation</a> <a href="#user-content-fnref-23" data-footnote-backref="" aria-label="Back to reference 22" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-24">
+<p><code>FLT_FILE_NAME_INFORMATION</code> 構造体 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/ns-fltkernel-_flt_file_name_information">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/ns-fltkernel-_flt_file_name_information</a> <a href="#user-content-fnref-24" data-footnote-backref="" aria-label="Back to reference 23" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-25">
+<p>Windows Kernel Programming, Second Edition P.398 (Pavel Yosifovich 著 / Independently published / 2023 年) <a href="#user-content-fnref-25" data-footnote-backref="" aria-label="Back to reference 24" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-26">
+<p>ミニフィルタコンテキストについて <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ifs/managing-contexts-in-a-minifilter-driver">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ifs/managing-contexts-in-a-minifilter-driver</a> <a href="#user-content-fnref-26" data-footnote-backref="" aria-label="Back to reference 25" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-27">
+<p><code>FLT_CONTEXT_REGISTRATION</code> 構造体 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/ns-fltkernel-_flt_context_registration">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/ns-fltkernel-_flt_context_registration</a> <a href="#user-content-fnref-27" data-footnote-backref="" aria-label="Back to reference 26" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-28">
+<p>FltGetFileContext 関数 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/nf-fltkernel-fltgetfilecontext">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/nf-fltkernel-fltgetfilecontext</a> <a href="#user-content-fnref-28" data-footnote-backref="" aria-label="Back to reference 27" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-29">
+<p>FltAllocateContext 関数 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/nf-fltkernel-fltallocatecontext">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/nf-fltkernel-fltallocatecontext</a> <a href="#user-content-fnref-29" data-footnote-backref="" aria-label="Back to reference 28" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-30">
+<p>FltSetFileContext 関数 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/nf-fltkernel-fltsetfilecontext">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/nf-fltkernel-fltsetfilecontext</a> <a href="#user-content-fnref-30" data-footnote-backref="" aria-label="Back to reference 29" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-31">
+<p>!fltkd 拡張機能 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ifs/development-and-testing-tools">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ifs/development-and-testing-tools</a> <a href="#user-content-fnref-31" data-footnote-backref="" aria-label="Back to reference 30" class="data-footnote-backref">↩</a></p>
+</li>
+</ol>
+</section>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="a-part-of-anti-virus-02" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

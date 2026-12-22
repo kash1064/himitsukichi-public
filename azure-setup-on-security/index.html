@@ -1,0 +1,171 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Azure Active Directory の ID セキュリティスコアを確認してみる | かえるのひみつきち</title><meta name="description" content="リバースエンジニアリングや CTF、日々の技術メモ。"><link rel="canonical" href="https://kashiwaba-yuki.com/azure-setup-on-security/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/azure-setup-on-security/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Azure Active Directory の ID セキュリティスコアを確認してみる | かえるのひみつきち"><meta property="og:description" content="リバースエンジニアリングや CTF、日々の技術メモ。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/azure-setup-on-security/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/azure-setup-on-security.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>Azure Active Directory の ID セキュリティスコアを確認してみる</h1><time datetime="2022-02-08T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2022.02.08</time><div class="chips"><a href="/tag/security/">Security</a><a href="/tag/azure/">Azure</a><a href="/tag/備忘録/">備忘録</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#もくじ">もくじ</a><a href="#管理ロールに対して-mfa-を要求する">管理ロールに対して MFA を要求する</a><a class="nested" href="#セキュリティの既定値群の設定">セキュリティの既定値群の設定</a><a href="#セキュリティで保護されたアクセスのためにすべてのユーザーが多要素認証を完了できることを確認する">セキュリティで保護されたアクセスのためにすべてのユーザーが多要素認証を完了できることを確認する</a><a href="#パスワードを無期限にする">パスワードを無期限にする</a><a class="nested" href="#windows-powershell-用-microsoft-azure-ad-モジュールでパスワードの有効期限を設定する">Windows PowerShell 用 Microsoft Azure AD モジュールでパスワードの有効期限を設定する</a><a href="#従来の認証を禁止するポリシーを有効にする">従来の認証を禁止するポリシーを有効にする</a><a href="#サインインのリスク-ポリシーを有効にする">サインインのリスク ポリシーを有効にする</a><a href="#ユーザーのリスク-ポリシーを有効にする">ユーザーのリスク ポリシーを有効にする</a><a href="#管理対象外のアプリケーションに対するユーザーの承認を許可しない">管理対象外のアプリケーションに対するユーザーの承認を許可しない</a><a href="#全体管理者を複数指定する">全体管理者を複数指定する</a><a href="#制限付き管理ロールを使用する">制限付き管理ロールを使用する</a><a href="#セルフサービスによるパスワードのリセットを有効にする">セルフサービスによるパスワードのリセットを有効にする</a><a href="#まとめ">まとめ</a></details><div class="prose"><p>ちょっと最近突然Azureで遊びたくなったのですが、マシンを建てたりする前にセキュリティ関連の推奨事項を確認しておくことにしました。</p>
+<p>そこで参照したのがIDセキュリティスコアというサービスですが、なんとログイン直後ではまさかの14%の達成率と、かなりセキュリティレベルが低い状況でした。</p>
+<p><img src="/media/2022-02-08-azure-setup-on-security/image-10.png" alt="image-10.png"></p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/azure/active-directory/fundamentals/identity-secure-score">ID セキュリティ スコアとは - Azure Active Directory | Microsoft Docs</a></p>
+<p>というわけで今回はIDセキュリティスコアで推奨されているベストプラクティスを確認して、アカウント関連のセキュリティレベルを上げていきたいと思います。</p>
+<!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#%E3%82%82%E3%81%8F%E3%81%98">もくじ</a></li>
+<li><a href="#%E7%AE%A1%E7%90%86%E3%83%AD%E3%83%BC%E3%83%AB%E3%81%AB%E5%AF%BE%E3%81%97%E3%81%A6-mfa-%E3%82%92%E8%A6%81%E6%B1%82%E3%81%99%E3%82%8B">管理ロールに対して MFA を要求する</a>
+<ul>
+<li><a href="#%E3%82%BB%E3%82%AD%E3%83%A5%E3%83%AA%E3%83%86%E3%82%A3%E3%81%AE%E6%97%A2%E5%AE%9A%E5%80%A4%E7%BE%A4%E3%81%AE%E8%A8%AD%E5%AE%9A">セキュリティの既定値群の設定</a></li>
+</ul>
+</li>
+<li><a href="#%E3%82%BB%E3%82%AD%E3%83%A5%E3%83%AA%E3%83%86%E3%82%A3%E3%81%A7%E4%BF%9D%E8%AD%B7%E3%81%95%E3%82%8C%E3%81%9F%E3%82%A2%E3%82%AF%E3%82%BB%E3%82%B9%E3%81%AE%E3%81%9F%E3%82%81%E3%81%AB%E3%81%99%E3%81%B9%E3%81%A6%E3%81%AE%E3%83%A6%E3%83%BC%E3%82%B6%E3%83%BC%E3%81%8C%E5%A4%9A%E8%A6%81%E7%B4%A0%E8%AA%8D%E8%A8%BC%E3%82%92%E5%AE%8C%E4%BA%86%E3%81%A7%E3%81%8D%E3%82%8B%E3%81%93%E3%81%A8%E3%82%92%E7%A2%BA%E8%AA%8D%E3%81%99%E3%82%8B">セキュリティで保護されたアクセスのためにすべてのユーザーが多要素認証を完了できることを確認する</a></li>
+<li><a href="#%E3%83%91%E3%82%B9%E3%83%AF%E3%83%BC%E3%83%89%E3%82%92%E7%84%A1%E6%9C%9F%E9%99%90%E3%81%AB%E3%81%99%E3%82%8B">パスワードを無期限にする</a>
+<ul>
+<li><a href="#windows-powershell-%E7%94%A8-microsoft-azure-ad-%E3%83%A2%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB%E3%81%A7%E3%83%91%E3%82%B9%E3%83%AF%E3%83%BC%E3%83%89%E3%81%AE%E6%9C%89%E5%8A%B9%E6%9C%9F%E9%99%90%E3%82%92%E8%A8%AD%E5%AE%9A%E3%81%99%E3%82%8B">Windows PowerShell 用 Microsoft Azure AD モジュールでパスワードの有効期限を設定する</a></li>
+</ul>
+</li>
+<li><a href="#%E5%BE%93%E6%9D%A5%E3%81%AE%E8%AA%8D%E8%A8%BC%E3%82%92%E7%A6%81%E6%AD%A2%E3%81%99%E3%82%8B%E3%83%9D%E3%83%AA%E3%82%B7%E3%83%BC%E3%82%92%E6%9C%89%E5%8A%B9%E3%81%AB%E3%81%99%E3%82%8B">従来の認証を禁止するポリシーを有効にする</a></li>
+<li><a href="#%E3%82%B5%E3%82%A4%E3%83%B3%E3%82%A4%E3%83%B3%E3%81%AE%E3%83%AA%E3%82%B9%E3%82%AF-%E3%83%9D%E3%83%AA%E3%82%B7%E3%83%BC%E3%82%92%E6%9C%89%E5%8A%B9%E3%81%AB%E3%81%99%E3%82%8B">サインインのリスク ポリシーを有効にする</a></li>
+<li><a href="#%E3%83%A6%E3%83%BC%E3%82%B6%E3%83%BC%E3%81%AE%E3%83%AA%E3%82%B9%E3%82%AF-%E3%83%9D%E3%83%AA%E3%82%B7%E3%83%BC%E3%82%92%E6%9C%89%E5%8A%B9%E3%81%AB%E3%81%99%E3%82%8B">ユーザーのリスク ポリシーを有効にする</a></li>
+<li><a href="#%E7%AE%A1%E7%90%86%E5%AF%BE%E8%B1%A1%E5%A4%96%E3%81%AE%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E3%81%AB%E5%AF%BE%E3%81%99%E3%82%8B%E3%83%A6%E3%83%BC%E3%82%B6%E3%83%BC%E3%81%AE%E6%89%BF%E8%AA%8D%E3%82%92%E8%A8%B1%E5%8F%AF%E3%81%97%E3%81%AA%E3%81%84">管理対象外のアプリケーションに対するユーザーの承認を許可しない</a></li>
+<li><a href="#%E5%85%A8%E4%BD%93%E7%AE%A1%E7%90%86%E8%80%85%E3%82%92%E8%A4%87%E6%95%B0%E6%8C%87%E5%AE%9A%E3%81%99%E3%82%8B">全体管理者を複数指定する</a></li>
+<li><a href="#%E5%88%B6%E9%99%90%E4%BB%98%E3%81%8D%E7%AE%A1%E7%90%86%E3%83%AD%E3%83%BC%E3%83%AB%E3%82%92%E4%BD%BF%E7%94%A8%E3%81%99%E3%82%8B">制限付き管理ロールを使用する</a></li>
+<li><a href="#%E3%82%BB%E3%83%AB%E3%83%95%E3%82%B5%E3%83%BC%E3%83%93%E3%82%B9%E3%81%AB%E3%82%88%E3%82%8B%E3%83%91%E3%82%B9%E3%83%AF%E3%83%BC%E3%83%89%E3%81%AE%E3%83%AA%E3%82%BB%E3%83%83%E3%83%88%E3%82%92%E6%9C%89%E5%8A%B9%E3%81%AB%E3%81%99%E3%82%8B">セルフサービスによるパスワードのリセットを有効にする</a></li>
+<li><a href="#%E3%81%BE%E3%81%A8%E3%82%81">まとめ</a></li>
+</ul>
+<h2 id="管理ロールに対して-mfa-を要求する">管理ロールに対して MFA を要求する</h2>
+<p>まずは一番インパクトの大きいところから実践していきます。</p>
+<p>管理ロールにMFAを設定することが推奨されています。</p>
+<blockquote>
+<p>すべての管理ロールに対して多要素認証 (MFA)  を要求すると、攻撃者がアカウントにアクセスすることが困難になります。</p>
+<p>管理ロールには通常のユーザーよりも高度なアクセス許可が適用されています。これらのアカウントのいずれかがセキュリティ侵害を受けた場合、重要なデバイスとデータが攻撃を受けやすくなります。</p>
+</blockquote>
+<p>以下のドキュメントを見ると、MFAを導入することでアカウントが侵害されるリスクは 99.9% 以上低下するらしいです。</p>
+<p>MFAの設定方法として推奨されているのは、「条件付きアクセス ポリシー」によるサインイン保護のようですが、残念ながら僕のアカウントでは設定ができませんでした。</p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/azure/active-directory/authentication/tutorial-enable-azure-mfa">Azure AD の Multi-Factor Authentication を有効にする | Microsoft Docs</a></p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/azure/active-directory/fundamentals/concept-fundamentals-mfa-get-started">組織での Azure AD Multi-Factor Authentication - Azure Active Directory | Microsoft Docs</a></p>
+<p>どうやらAzureのMFAは、利用しているライセンスごとに設定可能な方法に差異が発生しているようです。</p>
+<p>前述の「条件付きアクセス ポリシー」は<code>Enterprise Mobility + Security E5</code>または<code>Azure AD Premium P2</code>のライセンスを購入しているアカウントでのみ使用可能な設定のようですので、今回は<code>Azure AD Free</code>のユーザでも利用可能な<a href="https://docs.microsoft.com/ja-jp/azure/active-directory/fundamentals/concept-fundamentals-security-defaults">セキュリティの既定値群</a>による設定を行います。</p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/azure/active-directory/authentication/concept-mfa-licensing">Azure AD Multi-Factor Authentication のバージョンと従量課金プラン | Microsoft Docs</a></p>
+<h3 id="セキュリティの既定値群の設定">セキュリティの既定値群の設定</h3>
+<p>「セキュリティの既定値群」によるMFAの有効化は以下の手順で設定できました。</p>
+<p>まず、Azureポータルから<a href="https://portal.azure.com/#blade/Microsoft_AAD_IAM/ActiveDirectoryMenuBlade">Azure Active Directory</a>を開き、[プロパティ]を選択します。</p>
+<p>ここで、「セキュリティの既定値群の有効化」を行います。</p>
+<p><img src="/media/2022-02-08-azure-setup-on-security/image-11.png" alt="image-11.png"></p>
+<p>続いて、Azureポータルから<a href="https://portal.azure.com/#blade/Microsoft_AAD_IAM/ActiveDirectoryMenuBlade">Azure Active Directory</a>を開き、[すべてのユーザー]を選択します。</p>
+<p>ここから[ユーザーごとのMFA]をクリックして以下の画面を開き、[quick steps]の[有効にする]をクリックしてMFAを有効化できました。</p>
+<p><img src="/media/2022-02-08-azure-setup-on-security/image-12.png" alt="image-12.png"></p>
+<p>これで管理アカウントにMFAの設定ができたっぽいです。</p>
+<p>残念ながら「改善アクション」で推奨されている方法は「条件付きポリシー」による設定であり、今回はライセンス的に実践できませんでした。</p>
+<p><img src="/media/2022-02-08-azure-setup-on-security/image-13.png" alt="image-13.png"></p>
+<p>とはいえ管理アカウントにはMFAをちゃんと設定できているため、「改善アクション」から「代替の軽減策を利用して解決済み」を選択しておきました。</p>
+<p><img src="/media/2022-02-08-azure-setup-on-security/image-14.png" alt="image-14.png"></p>
+<h2 id="セキュリティで保護されたアクセスのためにすべてのユーザーが多要素認証を完了できることを確認する">セキュリティで保護されたアクセスのためにすべてのユーザーが多要素認証を完了できることを確認する</h2>
+<p>続いてもMFAです。</p>
+<p>今度は管理者ロールだけではなくすべてのユーザにMFAを設定せよ、という推奨事項ですね。</p>
+<blockquote>
+<p>多要素認証 (MFA) は、これらのユーザーがアクセスできるデバイスとデータを保護するのに役立ちます。</p>
+<p>Microsoft  Authenticator アプリや電話番号などの認証方法を追加すると、1  つの認証方法がセキュリティ侵害を受けた場合の保護を強化させることができます。</p>
+</blockquote>
+<p>残念ながらこちらについてもライセンス的に「条件付きポリシー」の設定ができませんので、前述の手順と同様にすべてのユーザにMFAを設定し、「改善アクション」から「代替の軽減策を利用して解決済み」を選択しておきました。</p>
+<h2 id="パスワードを無期限にする">パスワードを無期限にする</h2>
+<p>次は「パスワードを無期限にする」設定です。</p>
+<p>日本企業などでは一般的に数か月に1回パスワード変更が強制されるところが多いように感じていますが、最近の研究ではこれはバッドプラクティスだそうです。</p>
+<blockquote>
+<p>定期的なパスワードのリセットが適用されると、パスワードのセキュリティが低下することが研究で判明しています。</p>
+<p>ユーザーは弱めのパスワードを選んで、リセットのたびに少しだけパスワードを変える傾向があります。</p>
+<p>ユーザーが強力なパスワード (長くて複雑で、実用的な言葉が存在しない)  を作成すれば、将来も今と同じくらいパスワードが強力なはずです。</p>
+<p>特別な理由がない限り定期的なパスワード更新を行うことが Microsoft  のセキュリティに対する正式な姿勢で、クラウドのみのテナントにはパスワード ポリシーが期限切れにならないように設定することをお勧めします。</p>
+</blockquote>
+<p>一部UI上の和訳がおかしいですが、「1つの強力なパスワードを設定し、特別な理由がない限りパスワードを変更しない」ことがMicrosoftの推奨事項になっているようです。</p>
+<p>ちなみに、UI上で「定期的なパスワード更新を行うことが Microsoft  のセキュリティに対する正式な姿勢で~」とな手ちる箇所は、英語版のUIでは以下の表記でした。</p>
+<blockquote>
+<p>It is Microsoft's official security position to not expire passwords periodically without a specific reason, and recommends that cloud-only tenants set the password policy to never expire.</p>
+</blockquote>
+<p>「パスワードは定期的に変更しない」ことが推奨という理解であっているようです。</p>
+<p>というわけで、パスワードの期限設定を変更していきましょう。</p>
+<h3 id="windows-powershell-用-microsoft-azure-ad-モジュールでパスワードの有効期限を設定する">Windows PowerShell 用 Microsoft Azure AD モジュールでパスワードの有効期限を設定する</h3>
+<p>「Windows PowerShell 用 Microsoft Azure AD モジュール」を使うとパスワードの有効期限のぽ利子設定を変更できるようです。</p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/azure/active-directory/authentication/concept-sspr-policy">セルフサービス パスワード リセット ポリシー - Azure Active Directory | Microsoft Docs</a></p>
+<p>とりあえず「Windows PowerShell 用 Microsoft Azure AD モジュール」を使うために、<code>Connect-AzureAD</code>をインストールする必要があります。</p>
+<p>管理者権限でPowerShellを起動したら以下のコマンドを実行します。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-function)">Install-Module</span> AzureAD
+</code></pre>
+<p>インストールが完了すると<code>Connect-AzureAD</code>コマンドレットが使えるようになっています。</p>
+<p><code>Connect-AzureAD</code>コマンドレットを使った接続方法については以下が参考になります。</p>
+<p>今回はAADに接続したいため、<code>-TenantId</code>でAADのテナントIDを指定しておくと良いと思います。</p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/powershell/module/azuread/connect-azuread?view=azureadps-2.0#examples">Connect-AzureAD (AzureAD) | Microsoft Docs</a></p>
+<p>接続が完了すると以下のような表示が出てきます。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-function)">Connect-AzureAD</span> <span style="color:var(--astro-code-token-keyword)">-</span>TenantId XXXXXXXX<span style="color:var(--astro-code-token-keyword)">-</span>XXXX<span style="color:var(--astro-code-token-keyword)">-</span>XXXX<span style="color:var(--astro-code-token-keyword)">-</span>XXXX<span style="color:var(--astro-code-token-keyword)">-</span>XXXXXXXXXXXX
+Account            Environment TenantId                             TenantDomain 					 AccountType
+<span style="color:var(--astro-code-token-keyword)">-------</span>            <span style="color:var(--astro-code-token-keyword)">-----------</span> <span style="color:var(--astro-code-token-keyword)">--------</span>                             <span style="color:var(--astro-code-token-keyword)">------------</span> 					 <span style="color:var(--astro-code-token-keyword)">-----------</span>
+XXXXXXXXXXX		   AzureCloud  XXXXXXXX<span style="color:var(--astro-code-token-keyword)">-</span>XXXX<span style="color:var(--astro-code-token-keyword)">-</span>XXXX<span style="color:var(--astro-code-token-keyword)">-</span>XXXX<span style="color:var(--astro-code-token-keyword)">-</span>XXXXXXXXXXXX <span style="color:var(--astro-code-token-function)">xxxxxxxxxx.onmicrosoft.com</span>   User
+</code></pre>
+<p>これでテナントにPowerShellからログインできたので、以下のコマンドですべてのユーザでパスワードを無期限に設定します。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-function)">Get-AzureADUser</span> <span style="color:var(--astro-code-token-keyword)">-</span>All <span style="color:var(--astro-code-token-constant)">$true</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">Set-AzureADUser</span> <span style="color:var(--astro-code-token-keyword)">-</span>PasswordPolicies DisablePasswordExpiration
+</code></pre>
+<p>これで設定完了です。</p>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/azure/active-directory/authentication/concept-sspr-policy">セルフサービス パスワード リセット ポリシー - Azure Active Directory | Microsoft Docs</a></p>
+<h2 id="従来の認証を禁止するポリシーを有効にする">従来の認証を禁止するポリシーを有効にする</h2>
+<p>続いての設定は「従来の認証を禁止するポリシー」の設定です。</p>
+<blockquote>
+<p>今日、セキュリティを侵害しているサインインの試みのほとんどは、従来の認証によるものです。</p>
+<p>Office 2010 などの以前の Office  クライアントは先進認証をサポートしておらず、IMAP、SMTP、POP3 などの従来のプロトコルを使用します。</p>
+<p>従来の認証では多要素認証  (MFA) がサポートされません。環境で MFA  ポリシーが構成されている場合でも、不正ユーザーが従来のプロトコルを利用して、これらのポリシーの適用をバイパスできます。</p>
+</blockquote>
+<p>残念ながらこの設定も「条件付きポリシー」の設定が必要なので、「セキュリティの既定値群」の設定を有効化しているということで、「改善アクション」から「代替の軽減策を利用して解決済み」を選択しておきました。</p>
+<h2 id="サインインのリスク-ポリシーを有効にする">サインインのリスク ポリシーを有効にする</h2>
+<p>次は<code>Azure AD Identity Protection</code>からサインインのリスク ポリシーを有効にする方法を見ていきます。</p>
+<blockquote>
+<p>サインインのリスク ポリシーを有効にすると、疑わしいサインインに対して多要素認証 (MFA) が要求されるようになります。</p>
+</blockquote>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/azure/active-directory/identity-protection/overview-identity-protection">Azure Active Directory Identity Protection とは | Microsoft Docs</a></p>
+<p>とはいえ、僕の使っているライセンスの場合はサインインリスク是正ポリシーが無効化されており、有効にできないようになっていたため、こちらは「リスクの許容」としておきました。</p>
+<p><img src="/media/2022-02-08-azure-setup-on-security/image-15.png" alt="image-15.png"></p>
+<h2 id="ユーザーのリスク-ポリシーを有効にする">ユーザーのリスク ポリシーを有効にする</h2>
+<p>前項同様<code>Azure AD Identity Protection</code>から設定する項目です。</p>
+<blockquote>
+<p>ユーザー リスク ポリシーを有効にすると、ユーザー アカウントのセキュリティ侵害の可能性が Azure Active Directory  によって検出されます。</p>
+<p>管理者は、ユーザーの特定のリスク レベルに自動的に対応するために、ユーザーのリスクに関する条件付きアクセス  ポリシーを構成できます。</p>
+<p>たとえば、リソースへのアクセスをブロックしたり、ユーザー  アカウントをクリーンな状態に戻すためにパスワードの変更を要求したりできます。</p>
+</blockquote>
+<p>こちらも同じく有効にできないようになっていたため、「リスクの許容」としておきました。</p>
+<h2 id="管理対象外のアプリケーションに対するユーザーの承認を許可しない">管理対象外のアプリケーションに対するユーザーの承認を許可しない</h2>
+<p>AADとサードパーティのアプリケーションを統合する場合のアクセス許可の制御が推奨事項になっているようです。</p>
+<blockquote>
+<p>統合されたサードパーティ製アプリのアクセス許可を規制して、サービスのセキュリティを強化します。</p>
+<p>堅牢なセキュリティ管理策をサポートする、必要なアプリのみにアクセスを許可します。</p>
+<p>サードパーティ製アプリケーションは Microsoft  によって作成されていないため、テナントからのデータの流出など、悪意のある目的に使用される可能性があります。</p>
+<p>攻撃者は、セキュリティ侵害を受けたアカウントを利用せずに、これらの統合されたアプリを通じてサービスへのアクセスを維持し続けることができます。</p>
+</blockquote>
+<p>参考：<a href="https://docs.microsoft.com/ja-jp/azure/active-directory/saas-apps/tutorial-list">Azure AD で使用する SaaS アプリの統合に関するチュートリアル | Microsoft Docs</a></p>
+<p>今のところはサードパーティサービスとAADの統合は想定していないのでスキップします。</p>
+<h2 id="全体管理者を複数指定する">全体管理者を複数指定する</h2>
+<p>管理者を複数用意しましょうという推奨事項です。</p>
+<blockquote>
+<p>全体管理者を複数指定しておくと、組織の要求を満たすことや義務を果たすことができない場合に役立ちます。</p>
+<p>チームのだれかが必要に応じてアクセスできる代理人または緊急対応用アカウントを用意しておくことが重要です。</p>
+<p>また、管理者がお互いの侵害の兆候を監視できるようにもなります。</p>
+</blockquote>
+<p>不在時やアカウント認証情報紛失時の対応だけでなく、不正防止にも有用です。</p>
+<p>この辺の話はCISSPのコンテンツにも含まれてましたね。</p>
+<p>今回は個人で使用するためこちらもスキップします。</p>
+<h2 id="制限付き管理ロールを使用する">制限付き管理ロールを使用する</h2>
+<p>普段使用するユーザアカウントとしてグローバルアドミニストレータロールのアカウントを使用するのは非推奨です。</p>
+<blockquote>
+<p>制限付き管理者のユーザーは、標準ユーザーよりも多くの特権を持っていますが、全体管理者よりは少ないです。</p>
+<p>必要な管理作業を実行するために制限付き管理者のロールを活用すると、高価値で影響力の大きい全体管理者のロールが割り当てられたユーザーの数を減らすことができます。</p>
+<p>全体管理者の代わりに、パスワード管理者や Exchange Online 管理者などのロールをユーザーに割り当てると、全体管理特権アカウントが侵害される可能性を削減できます</p>
+</blockquote>
+<p>AADのコンソールから新規のユーザーを追加して、適当な管理者用のロールを割り当てしておきました。</p>
+<p>MFAの付与も忘れずに。</p>
+<h2 id="セルフサービスによるパスワードのリセットを有効にする">セルフサービスによるパスワードのリセットを有効にする</h2>
+<p>管理者以外のユーザがパスワードリセットを行えるようにするかどうかを設定します。</p>
+<blockquote>
+<p>Azure Active Directory  でのセルフサービスによるパスワードのリセットを利用すると、ユーザーはパスワードのリセットのためにヘルプデスクを利用する必要がなくなります。</p>
+<p>この機能は、簡単に推測できるパスワードの使用を防止する、Azure AD の動的な禁止パスワードと併用できます。</p>
+</blockquote>
+<p>以下の画面から設定できますが、今回は個人使用のため、「なし」のままにしておきます。</p>
+<p><img src="/media/2022-02-08-azure-setup-on-security/image-16.png" alt="image-16.png"></p>
+<h2 id="まとめ">まとめ</h2>
+<p>ちょっとAzureを触りたくなったのでまず手始めに<code>Secure Score for Identity</code>に表示されている推奨事項を一通り確認してみました。</p>
+<p>これで最低限アカウント関連のベストプラクティスは実施できたかと思うので、これから色々遊んでみようと思います。</p>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="azure-setup-on-security" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

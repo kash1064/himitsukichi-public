@@ -1,0 +1,362 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Magical WinDbg VOL.2 [Chapter 6: Dynamic Analysis of DoPDriver] | かえるのひみつきち</title><meta name="description" content="This is the web edition of Magical WinDbg 2 - Learn User-Mode &amp; Kernel Debugging Through CTFs -, distributed at Tech Book Fest 16."><link rel="canonical" href="https://kashiwaba-yuki.com/magical-windbg-vol2-06-en/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/magical-windbg-vol2-06-en/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Magical WinDbg VOL.2 [Chapter 6: Dynamic Analysis of DoPDriver] | かえるのひみつきち"><meta property="og:description" content="This is the web edition of Magical WinDbg 2 - Learn User-Mode &amp; Kernel Debugging Through CTFs -, distributed at Tech Book Fest 16."><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/magical-windbg-vol2-06-en/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/magical-windbg-vol2.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="Main"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="Search articles" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Search articles</span><kbd>/</kbd></button><a class="language" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>日本語</a><button class="icon-button theme" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> All articles</a><header><h1>Magical WinDbg VOL.2 [Chapter 6: Dynamic Analysis of DoPDriver]</h1><time datetime="2024-05-26T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2024.05.26</time><div class="chips"><a href="/tag/magical-win-dbg-en/">Magical WinDbg (en)</a><a href="/tag/windows-en/">Windows (en)</a><a href="/tag/win-dbg-en/">WinDbg (en)</a><a href="/tag/english/">English</a></div></header><details class="toc" open><summary>Contents</summary><a href="#table-of-contents">Table of Contents</a><a href="#dynamically-analyze-the-driverentry-function">Dynamically Analyze the DriverEntry Function</a><a href="#dynamically-analyze-the-callback-function-registered-with-pssetcreateprocessnotifyroutine">Dynamically Analyze the Callback Function Registered with PsSetCreateProcessNotifyRoutine</a><a href="#identify-the-flag-with-a-brute-force-attack-using-breakpoint-settings">Identify the Flag with a Brute-Force Attack Using Breakpoint Settings</a><a href="#dynamically-analyze-the-checkimagefilename-function">Dynamically Analyze the checkImageFileName Function</a><a href="#identify-the-image-file-name-with-a-javascript-based-debugger-script">Identify the Image File Name with a JavaScript-Based Debugger Script</a><a href="#inspect-the-paged-pool-information">Inspect the Paged Pool Information</a><a href="#identify-the-memory-block-address-from-the-pool-tag">Identify the Memory Block Address from the Pool Tag</a><a href="#identify-the-memory-allocation-address-using-poolhittag">Identify the Memory Allocation Address Using PoolHitTag</a><a href="#summary-of-chapter-6">Summary of Chapter 6</a><a href="#afterword">Afterword</a><a href="#links-to-each-chapter">Links to Each Chapter</a><a href="#footnote-label">Footnotes</a></details><div class="prose"><blockquote>
+<p>This page has been machine-translated from the <a href="/magical-windbg-vol2-06">original page</a>.</p>
+</blockquote>
+<p>In this chapter, we will identify the second Flag by dynamically analyzing DoPDriver using Windows kernel debugging.</p>
+<p>As confirmed in Chapter 5, to identify the second Flag, you need to launch a process whose image file name can pass the validation performed by the checkImageFileName function (the function at address 0x140001000).</p>
+<p>In this chapter, we will dynamically analyze DoPDriver with kernel debugging while identifying the correct image file name through a brute-force attack.</p>
+<p>For instructions on loading a Windows kernel driver into a virtual machine and setting up an environment for kernel debugging, please refer to Chapter 1.</p>
+<!-- omit in toc -->
+<h2 id="table-of-contents">Table of Contents</h2>
+<ul>
+<li><a href="#dynamically-analyze-the-driverentry-function">Dynamically Analyze the DriverEntry Function</a></li>
+<li><a href="#dynamically-analyze-the-callback-function-registered-with-pssetcreateprocessnotifyroutine">Dynamically Analyze the Callback Function Registered with PsSetCreateProcessNotifyRoutine</a></li>
+<li><a href="#identify-the-flag-with-a-brute-force-attack-using-breakpoint-settings">Identify the Flag with a Brute-Force Attack Using Breakpoint Settings</a></li>
+<li><a href="#dynamically-analyze-the-checkimagefilename-function">Dynamically Analyze the checkImageFileName Function</a></li>
+<li><a href="#identify-the-image-file-name-with-a-javascript-based-debugger-script">Identify the Image File Name with a JavaScript-Based Debugger Script</a></li>
+<li><a href="#inspect-the-paged-pool-information">Inspect the Paged Pool Information</a></li>
+<li><a href="#identify-the-memory-block-address-from-the-pool-tag">Identify the Memory Block Address from the Pool Tag</a></li>
+<li><a href="#identify-the-memory-allocation-address-using-poolhittag">Identify the Memory Allocation Address Using PoolHitTag</a></li>
+<li><a href="#summary-of-chapter-6">Summary of Chapter 6</a></li>
+<li><a href="#afterword">Afterword</a></li>
+<li><a href="#links-to-each-chapter">Links to Each Chapter</a></li>
+</ul>
+<h2 id="dynamically-analyze-the-driverentry-function">Dynamically Analyze the DriverEntry Function</h2>
+<p>As described in Chapter 5, a kernel driver module such as DoPDriver executes the DriverEntry function when it starts.</p>
+<p>However, unlike a user-mode program, a kernel driver cannot be launched from the debugger.</p>
+<p>Also, debugging the DriverEntry function by setting a breakpoint on it requires a slightly special approach.</p>
+<p>This is because you cannot use DoPDriver's routine names until the driver has been loaded, so you cannot use the <code>bp</code> command to set a breakpoint on the DriverEntry function.</p>
+<p>Therefore, to debug the DriverEntry function, you must either use the <code>bu</code> command to set a deferred breakpoint on an unresolved routine name, or enable debugging when the module is loaded by using a WinDbg feature.</p>
+<p>If you want to set a deferred breakpoint on the DriverEntry function with the <code>bu</code> command, use <code>bu DoPDriver+0x11cc</code>.</p>
+<p>After executing <code>bu DoPDriver+0x11cc</code>, once DoPDriver is loaded, the routine name is resolved automatically and the system stops in the DriverEntry function.</p>
+<p>The easiest way to debug the DriverEntry function is probably to set a deferred breakpoint with the <code>bu</code> command, but in this book I will intentionally use the method of enabling debugging when a module is loaded.</p>
+<p>To enable debugging when a module is loaded, attach WinDbg to the virtual machine as a kernel debugger, open [File] &gt; [Settings] in WinDbg, and change [Events &amp; Exception] &gt; [Load module on all modules] to [Break].</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-001.png" alt="Change the Load module on all modules setting"></p>
+<p>After changing [Load module on all modules] to [Break], resume system execution with the <code>g</code> command and have DoPClient load DoPDriver into the system.</p>
+<p>If the setting has been applied correctly, the virtual machine's system will temporarily stop at this point, and you will be able to use kernel debugger commands.</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-002.png" alt="The system stops when the driver is loaded"></p>
+<p>By using the [Load module on all modules] debugger setting to stop the system when DoPDriver is loaded, you can set breakpoints using DoPDriver symbols.</p>
+<p>So, to analyze the DriverEntry function, set a breakpoint at <code>DoPDriver+0x11cc</code>, which Chapter 5 identified as the address of the DriverEntry function.</p>
+<p>Even when WinDbg is used as a kernel debugger, many commands are the same as those used when debugging a user-mode program.</p>
+<p>Therefore, execute <code>bp DoPDriver+0x11cc ; g</code> to set a breakpoint on the DriverEntry function and then resume system execution.</p>
+<p>Once the breakpoint is set and system execution resumes, the system almost immediately stops at <code>DoPDriver+0x11cc</code>.</p>
+<p>At this point, issuing a command such as <code>uf @rip</code> lets you inspect the disassembly of the DriverEntry function.</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-003.png" alt="Inspect the disassembly of DriverEntry"></p>
+<p>As confirmed in Chapter 5, the DriverEntry function first creates a device object by calling IoCreateDevice with arguments such as DeviceName.</p>
+<p>Here, we will first use the debugger to identify the value of DeviceName, which is passed as a <code>UNICODE_STRING</code> object to the IoCreateDevice function, and the addresses of the functions assigned as dispatch routines in the driver object.</p>
+<p>To do this, continue execution until <code>DoPDriver+0x1229</code>, which executes the <code>call  qword [rel IoCreateDevice]</code> instruction.</p>
+<p>There are several ways to continue execution to a specific address, but here I used <code>pa DoPDriver+0x1229</code> to step all the way to <code>DoPDriver+0x1229</code> at once.</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-004.png" alt="Step to the address that calls IoCreateDevice"></p>
+<p>The <code>pa</code> command <sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref="" aria-describedby="footnote-label">1</a></sup> is a type of step command, but because it can perform step execution all the way to the specified address, it is convenient when you want to advance execution to a given address without setting a breakpoint.</p>
+<p>However, because the <code>pa</code> command executes the program step by step, the runtime overhead is large.</p>
+<p>Therefore, if the number of steps to the specified address is high, it is better to use the <code>g</code> command or something similar.</p>
+<p>After using the <code>pa</code> command to reach the address immediately before the call to IoCreateDevice (<code>DoPDriver+0x1229</code>), next inspect the register and stack information with <code>r rcx,rdx,r8,r9 ; dps rsp L3</code>.</p>
+<pre><code>1: kd&gt; r rcx,rdx,r8,r9 ; dps rsp L3
+rcx=ffff818bb49eaa70 rdx=0000000000000000 r8=ffffbc0b8ff338a0 r9=0000000000000022
+ffffbc0b`8ff33860  00000000`00000000
+ffffbc0b`8ff33868  00000000`00000000
+ffffbc0b`8ff33870  ffff818b`b71e83d0
+</code></pre>
+<p>Under the Windows x64 calling convention, when all arguments are integer values, the first argument is stored in the RCX register and the third argument is stored in the R8 register.</p>
+<p>In other words, the pointer to the driver object passed as the first argument to the IoCreateDevice function is in RCX, and DeviceName passed as the third argument is stored at the address held in the R8 register.</p>
+<p>In fact, even if you output the data at the address pointed to by the R8 register with <code>db @R8 L0x10</code>, you can confirm that DeviceName is not stored as a plain string.</p>
+<p>However, if you interpret the address pointed to by the R8 register as a <code>UNICODE_STRING</code> structure with the <code>dt nt!_UNICODE_STRING @R8</code> command, you can confirm in the debugger that a DeviceName of <code>\Device\DoPDriver</code> is defined.</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-005.png" alt="Inspect the third argument when IoCreateDevice is called"></p>
+<p>Now that we have confirmed DeviceName, next inspect the driver object and check the values assigned to its dispatch routines.</p>
+<p>The pointer to the driver object is held in the RCX register, which is the first argument to the IoCreateDevice function.</p>
+<p>If you run the <code>dt nt!_DRIVER_OBJECT @RCX</code> command against this address, you can inspect the driver object information whose DriverName is set to <code>\Device\DoPDriver</code>.</p>
+<p>Furthermore, if you click MajorFunction, you can confirm—just as in Chapter 5—that two dispatch routines are registered: <code>DriverObject-&gt;MajorFunction[0(IRP_MJ_CREATE)]</code> and <code>DriverObject-&gt;MajorFunction[2(IRP_MJ_CLOSE)]</code>, and you can inspect the addresses of the functions registered for each.</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-006.png" alt="Inspect the dispatch routines in the driver object"></p>
+<h2 id="dynamically-analyze-the-callback-function-registered-with-pssetcreateprocessnotifyroutine">Dynamically Analyze the Callback Function Registered with PsSetCreateProcessNotifyRoutine</h2>
+<p>Next, let's use the debugger to inspect the behavior of the callback function registered with PsSetCreateProcessNotifyRoutine.</p>
+<p>First, set a breakpoint with <code>bp DoPDriver+0x12E0 ; g</code> and resume system execution.</p>
+<p>You can then confirm that the system will not break and debugger commands will be unavailable until some process is created or deleted on the system.</p>
+<p>After that, clear all breakpoint settings with the <code>bc *</code> command, then set a new breakpoint with an associated command using <code>bp DoPDriver+0x131C "da @RAX ; g"</code>, and resume system execution with the <code>g</code> command.</p>
+<p>The address <code>DoPDriver+0x131C</code> is the instruction immediately after the PsGetProcessImageFileName function executes, which Chapter 5 showed returns a process's image file name.</p>
+<p>Because the PsGetProcessImageFileName function returns the process image file name as its return value, executing <code>da @RAX</code> prints the retrieved image file name to the console.</p>
+<p>In fact, after setting this breakpoint, you can confirm that every time some process is created in the system, the <code>da @RAX</code> command runs and the image file name is printed to the console.</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-007.png" alt="The image file name of the process that triggered the callback function"></p>
+<h2 id="identify-the-flag-with-a-brute-force-attack-using-breakpoint-settings">Identify the Flag with a Brute-Force Attack Using Breakpoint Settings</h2>
+<p>Now let's use WinDbg to identify the image file name that can pass the validation performed by the checkImageFileName function (the function at address 0x140001000).</p>
+<p>First, we will try to obtain the Flag using the simplest possible method: breakpoints.</p>
+<p>For example, if you set the following two breakpoints, every time some process is started you can print its image file name to the console and then output whether it passed validation in the checkImageFileName function.</p>
+<pre><code>bp DoPDriver+0x131C "da @RAX ; g"
+bp DoPDriver+0x1333 ".if (@zf == 1) { .printf \"======&gt; Correct\\n \" } .else { .printf \"======&gt; Failed\\n \" ; g }"
+</code></pre>
+<p>At the second breakpoint, processing branches depending on whether the zero flag is 1 after the return value of the checkImageFileName function is compared.</p>
+<p>If the image file name passes validation in the checkImageFileName function, it prints the string Correct and temporarily stops system execution.</p>
+<p>On the other hand, if the image file name does not pass validation, it prints the string Failed and then resumes program execution with the <code>g</code> command.</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-008.png" alt="Brute-force attack using breakpoint settings"></p>
+<p>After setting the above breakpoints, it is theoretically possible to identify the Flag by brute-forcing processes whose image file names are 13 characters long using a Python script or something similar.</p>
+<p>However, breakpoint evaluation by the debugger has a large overhead, and especially in kernel debugging—where the system being debugged is itself interrupted—repeating the above cycle of stopping and resuming the system takes a very long time.</p>
+<p>Therefore, in a case like this, brute-forcing a 13-character image file name using printable ASCII characters would require an enormous number of attempts, so you would not be able to identify the correct image file name even after spending tens of hours on it.</p>
+<p>So, we will dynamically analyze the validation process of the checkImageFileName function to look for a more efficient way to identify the Flag.</p>
+<h2 id="dynamically-analyze-the-checkimagefilename-function">Dynamically Analyze the checkImageFileName Function</h2>
+<p>To dynamically analyze the checkImageFileName function (the function at address 0x140001000), let's revisit the analysis results from Chapter 5.</p>
+<p>As confirmed in Chapter 5, checkImageFileName extracts the image file name string passed as an argument one character at a time, performs some complex calculation on it, and compares the result with hard-coded integer values.</p>
+<p>We also know that when a loop counter with an initial value of 0 becomes 13 (0xd) or greater, the loop exits, which means the correct image file name is 13 characters long.</p>
+<p>So first, let's use dynamic analysis to check whether the above analysis result is correct.</p>
+<p>After clearing existing breakpoints with <code>bc *</code>, first set a breakpoint with the <code>bp DoPDriver+0x1050</code> command.</p>
+<p>At this address, the <code>movsx   eax,byte ptr [r11]</code> instruction is executed.</p>
+<p>As confirmed in Chapter 5, the image file name that checkImageFileName receives as an argument is stored at the pointer address held in the R11 register.</p>
+<p>The code executed at <code>DoPDriver+0x1050</code> corresponds to extracting that string one character at a time inside the loop.</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-009.png" alt="Loop processing that extracts the image file name one character at a time"></p>
+<p>After setting the breakpoint and resuming system execution with the <code>g</code> command, run any program inside the virtual machine.</p>
+<p>In this book, I ran HelloWorld.exe, which can be downloaded from the following repository, as a test.</p>
+<br>
+<p>HelloWorld.exe:</p>
+<p><a href="https://github.com/kash1064/ctf-and-windows-debug/blob/main/HelloWorld.exe">https://github.com/kash1064/ctf-and-windows-debug/</a></p>
+<br>
+<p>When you run this program, the breakpoint at <code>DoPDriver+0x1050</code> is hit and execution temporarily stops.</p>
+<p>At this point, running the <code>da @R11</code> command confirms that the string <code>HelloWorld.exe</code> is stored at the pointer address held in the R11 register.</p>
+<p>Furthermore, after stepping through the <code>movsx   eax,byte ptr [r11]</code> instruction, you can confirm that the EAX register contains 0x48 (H), the first character of the image file name.</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-010.png" alt="Extract one character from the R11 register into the EAX register"></p>
+<p>The code that compares a hard-coded integer value with the result of performing some calculation on the character extracted at <code>DoPDriver+0x1050</code> is at <code>DoPDriver+0x114a</code>.</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-011.png" alt="Compare the result of performing some calculation on the extracted character with an integer value"></p>
+<p>So next, set a breakpoint at this address and see whether the above validation can be bypassed by tampering with the zero flag.</p>
+<p>After setting a breakpoint with the <code>bp DoPDriver+0x114a</code> command, resume execution with the <code>g</code> command.</p>
+<p>If you run the <code>r zf</code> command immediately after the integer value is checked, you can confirm that the zero flag is 0, which tells you that the character H is not the first character of the image file name that yields the correct Flag.</p>
+<p>If you resume program execution as is, the validation will fail and the loop processing will end, so before resuming execution, overwrite the zero flag to 1 with <code>r zf=1</code>.</p>
+<p>When you enter the <code>g</code> command and resume system execution with the zero flag tampered, the loop continues and the breakpoint at <code>DoPDriver+0x1050</code> is hit again.</p>
+<p>At this point, the loop is on its second iteration, and you can confirm that the pointer address in the R11 register has shifted to point to the second character of the image file name.</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-012.png" alt="The pointer in the R11 register points to the second character of the image file name"></p>
+<p>This confirms that the checkImageFileName function validates the image file name one character at a time, and that tampering with the zero flag at address <code>DoPDriver+0x114a</code> lets you bypass the validation result.</p>
+<p>In other words, just like DoPClient, all characters in the image file name can be validated in a single attempt, which means the correct image file name can be identified with at most 95 brute-force attempts from 0x20 to 0x7E.</p>
+<h2 id="identify-the-image-file-name-with-a-javascript-based-debugger-script">Identify the Image File Name with a JavaScript-Based Debugger Script</h2>
+<p>In Chapter 4, we used cdb.exe and a debugger command script to identify the correct Flag.</p>
+<p>This time, unlike DoPClient, the loaded debugger script is not reinitialized every time a brute-force attempt is made, so we can perform the brute-force attack with a powerful JavaScript-based debugger script.</p>
+<p>To identify the correct image file name, we will use the following JavaScript file loaded into the kernel debugger and a Python script file that runs in the virtual machine and brute-forces the image file name.</p>
+<p>The JavaScript loaded into the kernel debugger is as follows.</p>
+<pre class="astro-code" data-language="javascript" tabindex="0"><code class="language-javascript"><span style="color:var(--astro-code-token-comment)">// .scriptrun C:\CTF\Autorun2.js</span>
+<span style="color:var(--astro-code-token-string-expression)">"use strict"</span>;
+
+<span style="color:var(--astro-code-token-keyword)">let</span> word <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">""</span>;
+<span style="color:var(--astro-code-token-keyword)">let</span> correctImageFileName <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">new</span> <span style="color:var(--astro-code-token-function)">Array</span>(<span style="color:var(--astro-code-token-constant)">13</span>)<span style="color:var(--astro-code-token-function)">.fill</span>(<span style="color:var(--astro-code-token-string-expression)">"*"</span>);
+
+<span style="color:var(--astro-code-token-keyword)">function</span> <span style="color:var(--astro-code-token-function)">RunCommands</span>(cmd) {
+<span style="color:var(--astro-code-token-keyword)">let</span> ctl <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">host</span>.<span style="color:var(--astro-code-token-constant)">namespace</span>.<span style="color:var(--astro-code-token-constant)">Debugger</span>.<span style="color:var(--astro-code-token-constant)">Utility</span>.Control;
+<span style="color:var(--astro-code-token-keyword)">let</span> output <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">ctl</span><span style="color:var(--astro-code-token-function)">.ExecuteCommand</span>(cmd);
+
+<span style="color:var(--astro-code-token-keyword)">for</span> (<span style="color:var(--astro-code-token-keyword)">let</span> line <span style="color:var(--astro-code-token-keyword)">of</span> output) {
+<span style="color:var(--astro-code-token-constant)">host</span><span style="color:var(--astro-code-token-function)">.</span><span style="color:var(--astro-code-token-constant)">diagnostics</span><span style="color:var(--astro-code-token-function)">.debugLog</span>(<span style="color:var(--astro-code-token-string-expression)">"  "</span><span style="color:var(--astro-code-token-punctuation)">,</span> line<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-string-expression)">"\n"</span>);
+}
+
+<span style="color:var(--astro-code-token-keyword)">return</span> output;
+}
+
+<span style="color:var(--astro-code-token-keyword)">function</span> <span style="color:var(--astro-code-token-function)">SetBreakPoints</span>() {
+<span style="color:var(--astro-code-token-keyword)">let</span> ctl <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">host</span>.<span style="color:var(--astro-code-token-constant)">namespace</span>.<span style="color:var(--astro-code-token-constant)">Debugger</span>.<span style="color:var(--astro-code-token-constant)">Utility</span>.Control;
+<span style="color:var(--astro-code-token-keyword)">let</span> breakpoint;
+
+breakpoint <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">ctl</span><span style="color:var(--astro-code-token-function)">.SetBreakpointAtOffset</span>(<span style="color:var(--astro-code-token-string-expression)">"DoPDriver"</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">0x1054</span>);
+<span style="color:var(--astro-code-token-constant)">breakpoint</span>.Command <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"dx -r1 @$autoRun2.CheckPoint1() ; g"</span>;
+
+breakpoint <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">ctl</span><span style="color:var(--astro-code-token-function)">.SetBreakpointAtOffset</span>(<span style="color:var(--astro-code-token-string-expression)">"DoPDriver"</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">0x114a</span>);
+<span style="color:var(--astro-code-token-constant)">breakpoint</span>.Command <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"dx -r1 @$autoRun2.CheckPoint2() ; r zf = 1 ; g"</span>;
+
+<span style="color:var(--astro-code-token-keyword)">return</span>;
+}
+
+<span style="color:var(--astro-code-token-keyword)">function</span> <span style="color:var(--astro-code-token-function)">Result</span>() {
+<span style="color:var(--astro-code-token-constant)">host</span><span style="color:var(--astro-code-token-function)">.</span><span style="color:var(--astro-code-token-constant)">diagnostics</span><span style="color:var(--astro-code-token-function)">.debugLog</span>(<span style="color:var(--astro-code-token-string-expression)">"correctImageFileName is: "</span>);
+
+<span style="color:var(--astro-code-token-keyword)">for</span> (<span style="color:var(--astro-code-token-keyword)">let</span> w <span style="color:var(--astro-code-token-keyword)">of</span> correctImageFileName ) {
+<span style="color:var(--astro-code-token-constant)">host</span><span style="color:var(--astro-code-token-function)">.</span><span style="color:var(--astro-code-token-constant)">diagnostics</span><span style="color:var(--astro-code-token-function)">.debugLog</span>(w);
+}
+
+<span style="color:var(--astro-code-token-constant)">host</span><span style="color:var(--astro-code-token-function)">.</span><span style="color:var(--astro-code-token-constant)">diagnostics</span><span style="color:var(--astro-code-token-function)">.debugLog</span>(<span style="color:var(--astro-code-token-string-expression)">"\n"</span>);
+<span style="color:var(--astro-code-token-keyword)">return</span>;
+}
+
+<span style="color:var(--astro-code-token-keyword)">function</span> <span style="color:var(--astro-code-token-function)">CheckPoint1</span>() {
+<span style="color:var(--astro-code-token-comment)">// Get one character from the image file name from the EAX register</span>
+<span style="color:var(--astro-code-token-keyword)">let</span> context <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">host</span>.<span style="color:var(--astro-code-token-constant)">namespace</span>.<span style="color:var(--astro-code-token-constant)">Debugger</span>.<span style="color:var(--astro-code-token-constant)">State</span>.<span style="color:var(--astro-code-token-constant)">DebuggerVariables</span>.<span style="color:var(--astro-code-token-constant)">curthread</span>.<span style="color:var(--astro-code-token-constant)">Registers</span>.User;
+<span style="color:var(--astro-code-token-keyword)">let</span> eaxValue <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">context</span>.eax;
+word <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">String</span><span style="color:var(--astro-code-token-function)">.fromCodePoint</span>(eaxValue);
+
+<span style="color:var(--astro-code-token-keyword)">return</span>;
+}
+
+<span style="color:var(--astro-code-token-keyword)">function</span> <span style="color:var(--astro-code-token-function)">CheckPoint2</span>() {
+<span style="color:var(--astro-code-token-keyword)">let</span> context <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">host</span>.<span style="color:var(--astro-code-token-constant)">namespace</span>.<span style="color:var(--astro-code-token-constant)">Debugger</span>.<span style="color:var(--astro-code-token-constant)">State</span>.<span style="color:var(--astro-code-token-constant)">DebuggerVariables</span>.<span style="color:var(--astro-code-token-constant)">curthread</span>.<span style="color:var(--astro-code-token-constant)">Registers</span>.User;
+<span style="color:var(--astro-code-token-keyword)">let</span> r9Value <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">context</span>.r9d;
+<span style="color:var(--astro-code-token-keyword)">let</span> r11Value <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">context</span>.r11;
+<span style="color:var(--astro-code-token-keyword)">let</span> zeroFlagValue <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">context</span>.zf;
+
+<span style="color:var(--astro-code-token-comment)">// Determine whether validation succeeded from the zero flag value</span>
+<span style="color:var(--astro-code-token-keyword)">if</span> (zeroFlagValue <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">1</span>) {
+correctImageFileName[<span style="color:var(--astro-code-token-function)">parseInt</span>(r9Value<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">16</span>)] <span style="color:var(--astro-code-token-keyword)">=</span> word;
+}
+
+<span style="color:var(--astro-code-token-keyword)">return</span>;
+}
+
+<span style="color:var(--astro-code-token-keyword)">function</span> <span style="color:var(--astro-code-token-function)">initializeScript</span>() {
+<span style="color:var(--astro-code-token-keyword)">return</span> [
+<span style="color:var(--astro-code-token-keyword)">new</span> <span style="color:var(--astro-code-token-constant)">host</span><span style="color:var(--astro-code-token-function)">.apiVersionSupport</span>(<span style="color:var(--astro-code-token-constant)">1</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">7</span>)<span style="color:var(--astro-code-token-punctuation)">,</span>
+];
+}
+
+<span style="color:var(--astro-code-token-keyword)">function</span> <span style="color:var(--astro-code-token-function)">invokeScript</span>() {
+<span style="color:var(--astro-code-token-function)">RunCommands</span>(<span style="color:var(--astro-code-token-string-expression)">"dx @$autoRun2 = Debugger.State.Scripts.Autorun2.Contents"</span>);
+<span style="color:var(--astro-code-token-function)">RunCommands</span>(<span style="color:var(--astro-code-token-string-expression)">"dx @$autoRun2.SetBreakPoints()"</span>);
+<span style="color:var(--astro-code-token-function)">RunCommands</span>(<span style="color:var(--astro-code-token-string-expression)">"g"</span>);
+<span style="color:var(--astro-code-token-keyword)">return</span>;
+}
+</code></pre>
+<p>The Python script executed on the virtual machine side is as follows.</p>
+<pre class="astro-code" data-language="python" tabindex="0"><code class="language-python"><span style="color:var(--astro-code-token-keyword)">import</span> os
+<span style="color:var(--astro-code-token-keyword)">import</span> subprocess
+
+exe_path <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"C:\\CTF\\HelloWorld.exe"</span>
+<span style="color:var(--astro-code-token-keyword)">for</span> i <span style="color:var(--astro-code-token-keyword)">in</span> <span style="color:var(--astro-code-token-function)">range</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">20</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">7F</span><span style="color:var(--astro-code-token-punctuation)">):</span>
+<span style="color:var(--astro-code-token-keyword)">if</span> <span style="color:var(--astro-code-token-function)">chr</span><span style="color:var(--astro-code-token-punctuation)">(i)</span> <span style="color:var(--astro-code-token-keyword)">in</span> [<span style="color:var(--astro-code-token-string-expression)">"\\"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">"?"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">"&lt;"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">"&gt;"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">":"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">"*"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">"|"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">"\""</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">"."</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-string-expression)">"/"</span>]<span style="color:var(--astro-code-token-punctuation)">:</span>
+<span style="color:var(--astro-code-token-keyword)">continue</span>
+
+new_exe_path <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"C:\\CTF\\</span><span style="color:var(--astro-code-token-constant)">{}</span><span style="color:var(--astro-code-token-string-expression)">.exe"</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">format</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-function)">chr</span><span style="color:var(--astro-code-token-punctuation)">(i)</span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-constant)">9</span><span style="color:var(--astro-code-token-punctuation)">)</span>
+os<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">rename</span><span style="color:var(--astro-code-token-punctuation)">(exe_path,new_exe_path)</span>
+exe_path <span style="color:var(--astro-code-token-keyword)">=</span> new_exe_path
+proc <span style="color:var(--astro-code-token-keyword)">=</span> subprocess<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">Popen</span><span style="color:var(--astro-code-token-punctuation)">([exe_path])</span>
+proc<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">kill</span><span style="color:var(--astro-code-token-punctuation)">()</span>
+</code></pre>
+<p>This script can be downloaded from the following repository as Autorun2.js and Stage2_Solver.py, respectively.</p>
+<br>
+<p>Autorun2.js and <code>Stage2_Solver.py</code>:</p>
+<p><a href="https://github.com/kash1064/ctf-and-windows-debug/blob/main/Autorun2.js">https://github.com/kash1064/ctf-and-windows-debug/</a></p>
+<br>
+<p>The structure of the JavaScript loaded into the kernel debugger is almost the same as Autorun.js used in Chapter 4.</p>
+<p>In this script, a breakpoint is set at <code>DoPDriver+0x1054</code>, the address immediately after extracting one character of the image file name from the address held in the R11 register, and the CheckPoint1 function stores the character being evaluated in the variable <code>word</code>.</p>
+<p>Then, at the breakpoint set at <code>DoPDriver+0x114a</code>, where the evaluation result can be checked, the CheckPoint2 function runs and uses the zero flag value to determine whether the character saved in <code>word</code> matches the corresponding character in the correct image file name.</p>
+<p>With this script, you can brute-force each character of the correct image file name by running processes such as <code>AAAAAAAAA.exe</code> and <code>ZZZZZZZZZ.exe</code>.</p>
+<p>And the script used to brute-force the file name is Stage2_Solver.py.</p>
+<p>This script brute-forces the image file name by renaming and running <code>C:\CTF\HelloWorld.exe</code>, a program that only outputs the string <code>Hello World</code>.</p>
+<p>By using these two scripts, you can identify the correct image file name in 95 attempts from 0x20 to 0x7E.</p>
+<p>The program used here can be replaced with any EXE file, but you can also use HelloWorld.exe by downloading it from the following repository and renaming it. HelloWorld.exe is simply a program that prints the string "Hello World" to the console.</p>
+<p>Place the downloaded HelloWorld.exe directly under the <code>C:\CTF</code> folder in the virtual machine.</p>
+<br>
+<p>HelloWorld.exe:</p>
+<p><a href="https://github.com/kash1064/ctf-and-windows-debug/blob/main/HelloWorld.exe">https://github.com/kash1064/ctf-and-windows-debug/blob/main/HelloWorld.exe</a></p>
+<br>
+<p>Once everything is ready, run the following commands in order in the kernel debugger to perform the brute-force attack.</p>
+<p>This flushes the existing breakpoints and then loads the Autorun2.js script.</p>
+<pre><code>bc *
+.scriptrun &lt;full path to Autorun2.js&gt;
+</code></pre>
+<p>After loading Autorun2.js into the debugger, run <code>Stage2_Solver.py</code> on the virtual machine side.</p>
+<p>Although the number of attempts is only 95, if a breakpoint is hit in the kernel debugger, the system itself may temporarily stop, so it can take more than 10 minutes for all processing to finish.</p>
+<p>After <code>Stage2_Solver.py</code> finishes running, the correct image file name should be recorded in the <code>correctImageFileName</code> array in Autorun2.js, so run the <code>dx -r1 @$autoRun2.Result()</code> command in the debugger.</p>
+<p>This lets us identify the correct image file name as <code>topsecret.exe</code>.</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-013.png" alt="Identify the image file name by brute force"></p>
+<h2 id="inspect-the-paged-pool-information">Inspect the Paged Pool Information</h2>
+<p>Now that we have identified the correct image file name as topsecret.exe with a brute-force attack, let's check whether the Flag is really stored in the region allocated by ExAllocatePoolWithTag.</p>
+<p>Before checking, reboot the virtual machine once to clear the existing paged pool.</p>
+<p>After rebooting the virtual machine, attach the kernel debugger before launching DoPClient and execute the <code>!poolused</code> command <sup><a href="#user-content-fn-2" id="user-content-fnref-2" data-footnote-ref="" aria-describedby="footnote-label">2</a></sup>.</p>
+<p>If you run this extension command without options, it outputs a list of the pool tags and memory usage for the paged pool and nonpaged pool.</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-014.png" alt="Inspect paged pool information in the kernel debugger"></p>
+<p>Because the pool tag of the paged pool created by DoPDriver was <code>flag</code>, run the <code>!poolused 0 flag</code> command using the tag name as the option argument.</p>
+<p>However, because DoPDriver has not yet been used at this point, a paged pool with the tag <code>flag</code> does not yet exist, so no information is displayed.</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-015.png" alt="Inspect information about paged pool allocations with the tag flag"></p>
+<p>Now that we have confirmed that no paged pool with the tag <code>flag</code> currently exists in the system, next launch DoPClient, enter the password <code>FLAG{You_can_use_debug_script_in_WinDbg_Next}</code>, and load DoPDriver into the system again.</p>
+<p>Then run the <code>bp DoPDriver+0x135e</code> command in WinDbg to set a breakpoint at <code>DoPDriver+0x135e</code>.</p>
+<p>This address is where the ExAllocatePoolWithTag function is called via <code>call  qword [rel ExAllocatePoolWithTag]</code>.</p>
+<p>If <code>topsecret.exe</code>, which we identified earlier, is indeed the correct image file name, it should pass the validation in the checkImageFileName function and this code should execute.</p>
+<p>When you launch any executable renamed to topsecret.exe in the virtual machine, execution temporarily stops at the address <code>DoPDriver+0x135e</code>.</p>
+<p>Here, inspect the arguments to the ExAllocatePoolWithTag function with the <code>r ECX,EDX,R8d</code> command.</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-016.png" alt="Inspect the arguments to the ExAllocatePoolWithTag function"></p>
+<p>As confirmed in Chapter 5, the ExAllocatePoolWithTag function takes the following three arguments and returns a pointer to the allocated memory as its return value.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">PVOID <span style="color:var(--astro-code-token-function)">ExAllocatePoolWithTag</span>(
+  [in] <span style="color:var(--astro-code-token-function)">__drv_strictTypeMatch</span>(__drv_typeExpr)POOL_TYPE PoolType<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in] SIZE_T                                         NumberOfBytes<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in] ULONG                                          Tag
+);
+</code></pre>
+<p>The value stored in ECX was 1, which specifies PagedPool as PoolType.</p>
+<p>Also, <code>0x67616c66</code>, which is stored in R8d, is the hexadecimal representation of the string <code>galf</code>, which is the pool tag <code>flag</code> arranged in reverse order. (When specifying a pool tag in the ExAllocatePoolWithTag function, you use the value obtained by reversing a tag name of up to four characters.)</p>
+<p>Next, step through with the <code>p</code> command to complete the paged pool allocation performed by the ExAllocatePoolWithTag function.</p>
+<p>If the ExAllocatePoolWithTag function successfully allocates paged pool memory, the RAX register, which stores the return value, holds the pointer address of the allocated memory region.</p>
+<p>Also, if you run the <code>!poolused 0 flag</code> command again, you can confirm that one paged pool with the tag <code>flag</code>, which did not exist earlier, has now been allocated.</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-017.png" alt="Inspect the address of the paged pool allocated by ExAllocatePoolWithTag"></p>
+<p>The ExAllocatePoolWithTag function allocates pool memory and returns a pointer to the allocated block.</p>
+<p>In this case, on a 64-bit OS, the allocated block is prefixed with a 16-byte <code>POOL_HEADER</code> structure.</p>
+<p>Therefore, if you access the address 16 bytes before the block address allocated by the ExAllocatePoolWithTag function with the <code>dt nt!_POOL_HEADER @RAX-0x10</code> command, you can confirm that header information including the pool tag <code>flag</code> exists there.</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-018.png" alt="Inspect the pool header information"></p>
+<p>You can also inspect this memory block with the <code>!pool</code> command <sup><a href="#user-content-fn-3" id="user-content-fnref-3" data-footnote-ref="" aria-describedby="footnote-label">3</a></sup>, which displays information about a specific pool allocation, and confirm the pool header address and pool tag that way as well.</p>
+<p>This command checks whether the address received as an argument exists within a pool block, and if it does, it can display the pool header address, pool tag, and the contents stored in that pool.</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-019.png" alt="Inspect the allocated block with the !pool command"></p>
+<p>Now that we have confirmed the creation of paged pool memory by the ExAllocatePoolWithTag function, just to be safe, record the pointer address of the memory block held in the RAX register (0xffff828292b6b270 in this case), then resume system execution with the <code>g</code> command.</p>
+<p>Once system execution resumes, DoPDriver should store the second Flag string in the paged pool region it created.</p>
+<p>In fact, after resuming execution with the <code>g</code> command, temporarily stopping the system again, and then running the <code>!pool 0xffff828292b6b270 1</code> command against the memory block address we identified earlier, you can display the data written into the region allocated with the pool tag <code>flag</code>.</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-020.png" alt="Inspect the header and contents of the allocated block with the !pool command"></p>
+<p>However, in this state it is difficult to tell whether the second Flag string has really been written there, so by using the <code>du</code> command to display the Unicode string at the target address and executing <code>du ffff828292b6b270</code>, we were able to confirm that the correct Flag, <code>FLAG{The_important_process_is_topsecret.exe}</code>, had been written into the memory block.</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-021.png" alt="Inspect the Flag in the memory block"></p>
+<p>This identifies the second correct Flag.</p>
+<h2 id="identify-the-memory-block-address-from-the-pool-tag">Identify the Memory Block Address from the Pool Tag</h2>
+<p>We were able to identify the second correct Flag by inspecting the address of the memory block allocated by the ExAllocatePoolWithTag function, but static analysis will not always let you identify the code that allocates the pool associated with a specific pool tag the way it did this time.</p>
+<p>So from here, besides identifying the executing code that performs the memory allocation through static analysis, we will try a different approach to identify the address of the memory block associated with a specific pool tag.</p>
+<p>One way to identify a paged pool address from a pool tag is the <code>!poolfind</code> command <sup><a href="#user-content-fn-4" id="user-content-fnref-4" data-footnote-ref="" aria-describedby="footnote-label">4</a></sup>.</p>
+<p>The <code>!poolfind</code> command can search all paged and nonpaged pool regions for instances with a specific pool tag.</p>
+<p>For example, running <code>!poolfind -tag "Proc"</code> as shown below lets you search paged pool for the addresses of instances whose tag name is Proc.</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-022.png" alt="Search for a pool tag with !poolfind"></p>
+<p>However, in many cases, searching for a pool tag with <code>!poolfind</code> takes an extremely long time.</p>
+<p>Also, although the details are unclear, I have seen scattered reports of debugger hangs and missed pool-tag detections, so searching for pool tags with <code>!poolfind</code> is not very efficient.</p>
+<p>Therefore, rather than searching for the pool tag, we will use PoolHitTag to detect a memory allocation that uses a specific pool tag, and identify the memory block address from the return value of the ExAllocatePoolWithTag function.</p>
+<h2 id="identify-the-memory-allocation-address-using-poolhittag">Identify the Memory Allocation Address Using PoolHitTag</h2>
+<p>When performing live debugging, one way to identify the memory address associated with a specific pool tag name is to use PoolHitTag.<sup><a href="#user-content-fn-5" id="user-content-fnref-5" data-footnote-ref="" aria-describedby="footnote-label">5</a></sup></p>
+<p>PoolHitTag can be configured with the <code>ed nt!poolhittag</code> command.</p>
+<p>For example, if you want to specify the pool tag name <code>flag</code>, use the four-character tag name reversed to match little-endian format, as in <code>ed nt!poolhittag 'galf'</code>.</p>
+<p>If the setting has been applied correctly, you can confirm that the specified pool tag name has been set by running the <code>db nt!poolhittag L4</code> command.</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-023.png" alt="Configure PoolHitTag"></p>
+<p>Incidentally, to clear the PoolHitTag setting, use the <code>ed nt!poolhittag 0</code> command.</p>
+<p>After setting PoolHitTag, running topsecret.exe in the virtual machine causes the system to temporarily stop in the middle of the ExAllocateHeapPool function as shown below.</p>
+<p>At this time, you can confirm that the RAX register contains <code>flag</code>, which is the pool tag name you specified.</p>
+<p>Also, if you inspect the stack backtrace at the point where PoolHitTag is hit, you can confirm that DoPDriver is requesting the memory allocation associated with this pool tag.</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-024.png" alt="Detect the allocation of pool tag flag with PoolHitTag"></p>
+<p>Therefore, by issuing the <code>gu</code> command twice to execute until the function completes, you can inspect the registers immediately after DoPDriver executes the ExAllocatePoolWithTag function.</p>
+<p>From here, following the same steps as in the previous section, we were able to use the RAX register—which stores the return value—to identify the address of the memory block allocated with the pool tag <code>flag</code>.</p>
+<p><img src="/media/MagicalWinDbgv2/driver-kernel-debug-025.png" alt="Identify the address of the allocated memory block"></p>
+<p>Identifying the allocation source of memory using PoolHitTag in this way is also useful when troubleshooting issues such as memory leaks in kernel space.</p>
+<h2 id="summary-of-chapter-6">Summary of Chapter 6</h2>
+<p>In this chapter, by using a kernel debugger for dynamic analysis, we were able to identify the correct image file name through brute force and determine the second Flag.</p>
+<p>Kernel debugging is a fairly high-barrier technique, because the memory space being debugged is enormous and it also requires a certain understanding of a difficult OS architecture.</p>
+<p>However, even simply using the minimum knowledge and basic commands introduced in this chapter can help you understand how the OS and drivers behave, and can also be applied to troubleshooting issues such as memory leaks in pool regions.</p>
+<p>Of course, real-world kernel debugging requires consideration of many factors not covered in this chapter, such as the context of processes and user sessions, the object manager, and the I/O manager, but I hope the contents of this book can serve as one stepping stone toward mastering those more advanced techniques.</p>
+<h2 id="afterword">Afterword</h2>
+<p>Thank you very much for reading this book all the way to the end.</p>
+<p>In this book, following my previous work, "Magical WinDbg - Enjoying Windows Dump Analysis and Troubleshooting by Feel -," I introduced techniques for live debugging of user-mode software and kernel drivers with WinDbg.</p>
+<p>There is a relatively rich body of knowledge about Windows user-mode debugging, but there is far less information about kernel debugging and the powerful scripting features available in the latest WinDbg.</p>
+<p>For that reason, I wrote this book with a particular focus on introducing analysis automation with JavaScript-based debugger scripts and information that can help readers get started with kernel debugging.</p>
+<p>I hope this book will be of some help to anyone who is becoming interested in WinDbg and Windows kernel debugging and wants to get started.</p>
+<p>Once again, thank you for reading this book.</p>
+<h2 id="links-to-each-chapter">Links to Each Chapter</h2>
+<ul>
+<li><a href="/magical-windbg-vol2-00-en">Preface</a></li>
+<li><a href="/magical-windbg-vol2-01-en">Chapter 1: Environment Setup</a></li>
+<li><a href="/magical-windbg-vol2-02-en">Chapter 2: Surface Analysis of DoPClient and DoPDriver</a></li>
+<li><a href="/magical-windbg-vol2-03-en">Chapter 3: Static Analysis of DoPClient</a></li>
+<li><a href="/magical-windbg-vol2-04-en">Chapter 4: Dynamic Analysis of DoPClient</a></li>
+<li><a href="/magical-windbg-vol2-05-en">Chapter 5: Static Analysis of DoPDriver</a></li>
+<li><a href="/magical-windbg-vol2-06-en">Chapter 6: Dynamic Analysis of DoPDriver</a></li>
+</ul>
+<section data-footnotes="" class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2>
+<ol>
+<li id="user-content-fn-1">
+<p>pa (step to address) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/pa--step-to-address-">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/pa--step-to-address-</a> <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-2">
+<p>!poolused <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/-poolused">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/-poolused</a> <a href="#user-content-fnref-2" data-footnote-backref="" aria-label="Back to reference 2" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-3">
+<p>!pool <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/-pool">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/-pool</a> <a href="#user-content-fnref-3" data-footnote-backref="" aria-label="Back to reference 3" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-4">
+<p>!poolfind <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/-poolfind">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/-poolfind</a> <a href="#user-content-fnref-4" data-footnote-backref="" aria-label="Back to reference 4" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-5">
+<p>Finding a Kernel-Mode Memory Leak with the Kernel Debugger <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/using-the-kernel-debugger-to-find-a-kernel-mode-memory-leak">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/using-the-kernel-debugger-to-find-a-kernel-mode-memory-leak</a> <a href="#user-content-fnref-5" data-footnote-backref="" aria-label="Back to reference 5" class="data-footnote-backref">↩</a></p>
+</li>
+</ol>
+</section>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>Comments</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>Sign in with GitHub to comment.</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="magical-windbg-vol2-06-en" data-strict="1" data-lang="en" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="About the author" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>I used to work in reverse engineering. Now I’m exploring local LLMs. I’m a fan of WinDbg and antivirus software.</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="Search articles" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="Keyword" placeholder="Title, description or tag"><form method="dialog"><button class="icon-button" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

@@ -1,0 +1,209 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Windows で DLL ファイルを作成して様々な方法でプロセスにロードしてみる | かえるのひみつきち</title><meta name="description" content="Windows で DLL ファイルを作成して様々な方法でプロセスにロードしてみました。"><link rel="canonical" href="https://kashiwaba-yuki.com/windows-create-dll/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/windows-create-dll/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Windows で DLL ファイルを作成して様々な方法でプロセスにロードしてみる | かえるのひみつきち"><meta property="og:description" content="Windows で DLL ファイルを作成して様々な方法でプロセスにロードしてみました。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/windows-create-dll/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/windows-create-dll.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>Windows で DLL ファイルを作成して様々な方法でプロセスにロードしてみる</h1><time datetime="2025-01-05T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2025.01.05</time><div class="chips"><a href="/tag/win-dbg/">WinDbg</a><a href="/tag/reversing/">Reversing</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#もくじ">もくじ</a><a href="#hello-world-dll-をつくる">Hello World DLL をつくる</a><a class="nested" href="#dll-の-reson-code">DLL の Reson Code</a><a class="nested" href="#dllmain-のベストプラクティス">DLLMain のベストプラクティス</a><a href="#プロセスに-dll-をロードする">プロセスに DLL をロードする</a><a class="nested" href="#dll-の検索順序">DLL の検索順序</a><a class="nested" href="#rundll32exe-からプロセスのエクスポート関数を実行する">rundll32.exe からプロセスのエクスポート関数を実行する</a><a href="#リモートプロセスで-dll-をロードする">リモートプロセスで DLL をロードする</a><a class="nested" href="#virtualallocex-と-writeproessmemory-でリモートプロセスに-dll-をロードする">VirtualAllocEx と WriteProessMemory でリモートプロセスに DLL をロードする</a><a href="#reflective-dll-injection-について">Reflective DLL Injection について</a><a href="#まとめ">まとめ</a></details><div class="prose"><p>今回は Windows で DLL ファイルを作成してプロセスにロードする方法をいくつか試してみました。</p>
+<p>なお、本記事は法律および倫理に違反する情報を公開するものではありません。</p>
+<!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#hello-world-dll-%E3%82%92%E3%81%A4%E3%81%8F%E3%82%8B">Hello World DLL をつくる</a>
+<ul>
+<li><a href="#dll-%E3%81%AE-reson-code">DLL の Reson Code</a></li>
+<li><a href="#dllmain-%E3%81%AE%E3%83%99%E3%82%B9%E3%83%88%E3%83%97%E3%83%A9%E3%82%AF%E3%83%86%E3%82%A3%E3%82%B9">DLLMain のベストプラクティス</a></li>
+</ul>
+</li>
+<li><a href="#%E3%83%97%E3%83%AD%E3%82%BB%E3%82%B9%E3%81%AB-dll-%E3%82%92%E3%83%AD%E3%83%BC%E3%83%89%E3%81%99%E3%82%8B">プロセスに DLL をロードする</a>
+<ul>
+<li><a href="#dll-%E3%81%AE%E6%A4%9C%E7%B4%A2%E9%A0%86%E5%BA%8F">DLL の検索順序</a></li>
+<li><a href="#rundll32exe-%E3%81%8B%E3%82%89%E3%83%97%E3%83%AD%E3%82%BB%E3%82%B9%E3%81%AE%E3%82%A8%E3%82%AF%E3%82%B9%E3%83%9D%E3%83%BC%E3%83%88%E9%96%A2%E6%95%B0%E3%82%92%E5%AE%9F%E8%A1%8C%E3%81%99%E3%82%8B">rundll32.exe からプロセスのエクスポート関数を実行する</a></li>
+</ul>
+</li>
+<li><a href="#%E3%83%AA%E3%83%A2%E3%83%BC%E3%83%88%E3%83%97%E3%83%AD%E3%82%BB%E3%82%B9%E3%81%A7-dll-%E3%82%92%E3%83%AD%E3%83%BC%E3%83%89%E3%81%99%E3%82%8B">リモートプロセスで DLL をロードする</a>
+<ul>
+<li><a href="#virtualallocex-%E3%81%A8-writeproessmemory-%E3%81%A7%E3%83%AA%E3%83%A2%E3%83%BC%E3%83%88%E3%83%97%E3%83%AD%E3%82%BB%E3%82%B9%E3%81%AB-dll-%E3%82%92%E3%83%AD%E3%83%BC%E3%83%89%E3%81%99%E3%82%8B">VirtualAllocEx と WriteProessMemory でリモートプロセスに DLL をロードする</a></li>
+</ul>
+</li>
+<li><a href="#reflective-dll-injection-%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6">Reflective DLL Injection について</a></li>
+<li><a href="#%E3%81%BE%E3%81%A8%E3%82%81">まとめ</a></li>
+</ul>
+<h2 id="hello-world-dll-をつくる">Hello World DLL をつくる</h2>
+<p>Visual Studio で新しい DLL プロジェクトを作成し、dllmain.cpp を以下のコードに置き換えることで、ロード時に <code>Hello, World!</code> という文字列をメッセージボックスで表示する DLL を作成できます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">#include</span> <span style="color:var(--astro-code-token-string-expression)">&lt;Windows.h&gt;</span>
+
+<span style="color:var(--astro-code-token-comment)">// Exported function</span>
+<span style="color:var(--astro-code-token-keyword)">extern</span> <span style="color:var(--astro-code-token-string-expression)">"C"</span> {
+    <span style="color:var(--astro-code-token-function)">__declspec(dllexport)</span> <span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">ShowMessage()</span> {
+        <span style="color:var(--astro-code-token-function)">MessageBoxA(</span><span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-string-expression)">"Hello, World!"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-string-expression)">"DLL Message"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> MB_OK </span><span style="color:var(--astro-code-token-keyword)">|</span><span style="color:var(--astro-code-token-function)"> MB_ICONINFORMATION)</span>;
+    }
+
+    <span style="color:var(--astro-code-token-function)">__declspec(dllexport)</span> <span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">ShowMessage2()</span> {
+        <span style="color:var(--astro-code-token-function)">MessageBoxA(</span><span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-string-expression)">"Hello, New World!"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-string-expression)">"DLL Message"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> MB_OK </span><span style="color:var(--astro-code-token-keyword)">|</span><span style="color:var(--astro-code-token-function)"> MB_ICONINFORMATION)</span>;
+    }
+}
+
+BOOL APIENTRY <span style="color:var(--astro-code-token-function)">DllMain</span>( HMODULE hModule<span style="color:var(--astro-code-token-punctuation)">,</span>
+                       DWORD  ul_reason_for_call<span style="color:var(--astro-code-token-punctuation)">,</span>
+                       LPVOID lpReserved
+                     )
+{
+    <span style="color:var(--astro-code-token-keyword)">switch</span> (ul_reason_for_call)
+    {
+    <span style="color:var(--astro-code-token-keyword)">case</span> DLL_PROCESS_ATTACH<span style="color:var(--astro-code-token-punctuation)">:</span> {
+        <span style="color:var(--astro-code-token-function)">ShowMessage()</span>;
+        <span style="color:var(--astro-code-token-keyword)">break</span>;
+    };
+    <span style="color:var(--astro-code-token-keyword)">case</span> DLL_THREAD_ATTACH<span style="color:var(--astro-code-token-punctuation)">:</span>
+    <span style="color:var(--astro-code-token-keyword)">case</span> DLL_THREAD_DETACH<span style="color:var(--astro-code-token-punctuation)">:</span>
+    <span style="color:var(--astro-code-token-keyword)">case</span> DLL_PROCESS_DETACH<span style="color:var(--astro-code-token-punctuation)">:</span>
+        <span style="color:var(--astro-code-token-keyword)">break</span>;
+    }
+    <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">TRUE</span>;
+}
+</code></pre>
+<p>このとき、メッセージボックスを取得する関数である ShowMessage は <code>extern __declspec(dllexport) void ShowMessage()</code> によってエクスポートされた関数として定義されます。</p>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/cpp/build/exporting-from-a-dll-using-declspec-dllexport?view=msvc-170&amp;redirectedfrom=MSDN">__declspec(dllexport) を使った DLL からのエクスポート | Microsoft Learn</a></p>
+<p>この ShowMessage 関数は、<code>DLL_PROCESS_ATTACH</code> 時に呼び出されるため、DLL がプロセスにロードされた際に実行されます。</p>
+<p><img src="/media/2024-12-31-windows-create-dll/image-20241231221242487.png" alt="image-20241231221242487"></p>
+<p>DLL のサンプルコードをビルドする際には、今回は特に必要のない Precompiled ヘッダを無効化しておきます。</p>
+<p><img src="/media/2024-12-31-windows-create-dll/image-20250102103357561.png" alt="image-20250102103357561"></p>
+<h3 id="dll-の-reson-code">DLL の Reson Code</h3>
+<p><code>DLL_PROCESS_ATTACH</code> は、DllMain 関数の引数 fdwReason として渡される Reson Code(DLL のエントリポイントが呼び出された理由を示す値) に該当します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">BOOL WINAPI <span style="color:var(--astro-code-token-function)">DllMain</span>(
+  _In_ HINSTANCE hinstDLL<span style="color:var(--astro-code-token-punctuation)">,</span>
+  _In_ DWORD     fdwReason<span style="color:var(--astro-code-token-punctuation)">,</span>
+  _In_ LPVOID    lpvReserved
+);
+</code></pre>
+<p><code>DLL_PROCESS_ATTACH</code> が使用される場合は、以下の通り LoadLibrary によって DLL がプロセスにロードされた場合などに該当するようです。</p>
+<blockquote>
+<p>DLL_PROCESS_ATTACH 1:
+プロセスが起動した結果、または LoadLibrary の呼び出しの結果として、DLL が現在のプロセスの仮想アドレス空間に読み込まれます。
+DLL では、この機会を使用してインスタンス データを初期化したり、 TlsAlloc 関数を使用してスレッド ローカル ストレージ (TLS) インデックスを割り当てたりできます。
+lpvReserved パラメーターは、DLL が静的または動的に読み込まれているかどうかを示します。</p>
+</blockquote>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows/win32/dlls/dllmain">DllMain エントリ ポイント (Process.h) - Win32 apps | Microsoft Learn</a></p>
+<p>ちなみに、Binary Ninja でこの DLL を解析してみると、以下のようなデコンパイル結果を得ることができます。</p>
+<p><img src="/media/2024-12-31-windows-create-dll/image-20241231221310375.png" alt="image-20241231221310375"></p>
+<h3 id="dllmain-のベストプラクティス">DLLMain のベストプラクティス</h3>
+<p>DLLMain 関数は、以下の図のようにローダーロックが保持されている間に実行されるため、利用にいくつかの制限があるようです。</p>
+<p><img src="/media/2024-12-31-windows-create-dll/fig1.png" alt="what happens when a library is loaded"></p>
+<p>DllMain に関するベストプラクティスについてまとめられた以下の公開情報に記載の通り、DLLMain の動作によってデッドロックやクラッシュが発生しないように注意する必要があるようです。</p>
+<p>例えば、DLLMain のスレッドはローダーロックを保持するため、追加の DLL を動的に読み込むことはできません。</p>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows/win32/dlls/dynamic-link-library-best-practices">ダイナミック リンク ライブラリのベスト プラクティス - Win32 apps | Microsoft Learn</a></p>
+<h2 id="プロセスに-dll-をロードする">プロセスに DLL をロードする</h2>
+<p>プロセスは LoadLibrary 関数を使用することで、指定したディスク上のモジュールファイル名のファイルをロードすることができます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">HMODULE <span style="color:var(--astro-code-token-function)">LoadLibraryA</span>(
+  [in] LPCSTR lpLibFileName
+);
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows/win32/api/libloaderapi/nf-libloaderapi-loadlibrarya">LoadLibraryA 関数 (libloaderapi.h) - Win32 apps | Microsoft Learn</a></p>
+<p>この時、lpLibFileName には完全パスもしくはファイル名のみを指定できるようですが、ファイル名のみを指定した場合は標準の検索順序に従って DLL がロードされます。</p>
+<h3 id="dll-の検索順序">DLL の検索順序</h3>
+<p>標準の検索順序については色々と条件によって変わるようではありますが、とりあえず既定で有効な「安全な DLL 検索モード」が有効化されており、かつアプリケーションが代替検索順序を使用していない場合には以下の順序で DLL の検索が行われるようです。</p>
+<ol>
+<li>The directory from which the application loaded.</li>
+<li>The system directory.</li>
+<li>The 16-bit system directory.</li>
+<li>The Windows directory.</li>
+<li>The current directory.</li>
+<li>The directories that are listed in the PATH environment variable.</li>
+</ol>
+<p>悪用が比較的容易なカレントディレクトリが下にある点がポイントです。</p>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows/win32/dlls/dynamic-link-library-search-order">Dynamic-link library search order - Win32 apps | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows/win32/dlls/dynamic-link-library-security">ダイナミック リンク ライブラリのセキュリティ - Win32 apps | Microsoft Learn</a></p>
+<p>実際、手元の Windows 10 環境で試してみたところ、確かに上記の順序の通りアプリケーションの実行ファイルが配置されたフォルダから順に DLL の検索を行っているとみられるイベントを確認することができました。</p>
+<p><img src="/media/2024-12-31-windows-create-dll/image-20250101104959674.png" alt="image-20250101104959674"></p>
+<h3 id="rundll32exe-からプロセスのエクスポート関数を実行する">rundll32.exe からプロセスのエクスポート関数を実行する</h3>
+<p>作成した DLL がエクスポートしている関数については、rundll32.exe を使用することでも呼び出すことができます。</p>
+<p>以下は、作成した TESTDLL.dll の ShowMessage2 関数を実行するコマンドです。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># rundll32.exe &lt;DLL file&gt;,&lt;Export function&gt;</span>
+<span style="color:var(--astro-code-token-function)">rundll32.exe</span> <span style="color:var(--astro-code-token-string)">TESTDLL.dll,ShowMessage2</span>
+</code></pre>
+<p>実際に上記のコマンドを実行すると、定義したエクスポート関数が呼び出されることを確認できます。</p>
+<p><img src="/media/2024-12-31-windows-create-dll/image-20250101121830055.png" alt="image-20250101121830055"></p>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows-server/administration/windows-commands/rundll32">rundll32 | Microsoft Learn</a></p>
+<p>この rundll32.exe は、LoadLibraryExW 関数を使用して DLL の読み込みを行うようです。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">HMODULE <span style="color:var(--astro-code-token-function)">LoadLibraryExW</span>(
+  [in] LPCWSTR lpLibFileName<span style="color:var(--astro-code-token-punctuation)">,</span>
+       HANDLE  hFile<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in] DWORD   dwFlags
+);
+</code></pre>
+<p>参考：<a href="https://www.cybereason.co.jp/blog/security/8909/">Rundll32：悪意あるコードを実行する悪名高きプロキシ | BLOG | サイバーリーズン | EDR（次世代エンドポイントセキュリティ）</a></p>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows/win32/api/libloaderapi/nf-libloaderapi-loadlibraryexw">LoadLibraryExW 関数 (libloaderapi.h) - Win32 apps | Microsoft Learn</a></p>
+<h2 id="リモートプロセスで-dll-をロードする">リモートプロセスで DLL をロードする</h2>
+<p>ローカルプロセス内で DLL をロードする方法の次は、リモートプロセスに特定の DLL をロードする方法を試していきます。</p>
+<p>なお、DLL Injection のテクニック自体は Malware などに特別に悪用されているものではなく、セキュリティソフトウェアなどの商用ソフトウェアでも利用されるテクニックです。</p>
+<p>例えば SEP では sysfer.dll をシステム内の他のプロセスにインジェクションすることに依存していることが公式のドキュメントで案内されています。</p>
+<p>参考：<a href="https://knowledge.broadcom.com/external/article/181736/how-to-create-an-application-control-exc.html?utm_source=chatgpt.com">How to create an Application Control exception or stop sysfer.dll injection into a process with Endpoint Protection</a></p>
+<p>SEP が DLL Injection を行う際に使用するテクニックについては公式の情報には記載がありませんでしたが、以下の記事によると KeInitializeApc と KeInsertQueueApc を使用しているらしい記載が確認できます。</p>
+<p>参考：<a href="https://community.osr.com/t/security-software-and-undocumented-api-usage/53297">Security Software and Undocumented API Usage - NTDEV - OSR Developer Community</a></p>
+<h3 id="virtualallocex-と-writeproessmemory-でリモートプロセスに-dll-をロードする">VirtualAllocEx と WriteProessMemory でリモートプロセスに DLL をロードする</h3>
+<p>今回は、リモートプロセスのメモリ領域を確保する VirtualAllocEx 関数を使用して割り当てたメモリに WriteProessMemory 関数でロードする DLL のパスを書き込み、そのコードを CreateRemoteThread 関数経由で実行した LoadLibrary 関数でロードすることによる DLL Injection のテクニックを試していきます。</p>
+<p>なお、今回試した方法は Microsoft が用意している正規の API を使用してリモートプロセスに DLL をロードするものです。</p>
+<p>前述の通り DLL Injection のテクニック自体は正規のツールでも利用するものであり、この操作自体が何らかの不正な攻撃を行うものではありません。</p>
+<p>※ ただし、念のため本記事ではコピペ可能なコードは記載せず、一般的な Windows の API 関数の呼び出しコードのみを記載するようにしています。</p>
+<p>リモートプロセスに DLL をロードするため、まずは <code>scanf_s</code> 関数で受け取ったターゲットプロセスの PID を使用し、OpenProcess 関数でターゲットプロセスのハンドルを取得します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">HANDLE <span style="color:var(--astro-code-token-function)">OpenProcess</span>(
+  [in] DWORD dwDesiredAccess<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in] BOOL  bInheritHandle<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in] DWORD dwProcessId
+);
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows/win32/api/processthreadsapi/nf-processthreadsapi-openprocess">OpenProcess 関数 (processthreadsapi.h) - Win32 apps | Microsoft Learn</a></p>
+<p>今回は PID を手動で入力することを想定していますが、プログラム内でシステム内のプロセス列挙と検索を行う方法でもターゲットプロセスのハンドルを取得することができます。</p>
+<p>参考：<a href="/win32api-getprocesslist">Win32 API でシステム内のプロセス情報を列挙してみるやつ - かえるのひみつきち</a></p>
+<p>プロセスのハンドルを取得したら、そのプロセスハンドルを引数として VirtualAllocEx 関数を実行し、リモートプロセスにロードする DLL のファイル名を書き込むメモリ領域を確保します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">pAddress <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">VirtualAllocEx</span>(hProcess<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-punctuation)">,</span> dwSizeToWrite<span style="color:var(--astro-code-token-punctuation)">,</span> MEM_COMMIT <span style="color:var(--astro-code-token-keyword)">|</span> MEM_RESERVE<span style="color:var(--astro-code-token-punctuation)">,</span> PAGE_READWRITE);
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows/win32/api/memoryapi/nf-memoryapi-virtualallocex">VirtualAllocEx 関数 (memoryapi.h) - Win32 apps | Microsoft Learn</a></p>
+<p>続けて、リモートプロセスで確保したメモリ領域に WriteProcessMemory 関数で DLL ファイル名を書き込みます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-function)">WriteProcessMemory</span>(hProcess<span style="color:var(--astro-code-token-punctuation)">,</span> pAddress<span style="color:var(--astro-code-token-punctuation)">,</span> DLLFileName<span style="color:var(--astro-code-token-punctuation)">,</span> dwSizeToWrite<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>lpNumberOfBytesWritten) <span style="color:var(--astro-code-token-keyword)">||</span> lpNumberOfBytesWritten <span style="color:var(--astro-code-token-keyword)">!=</span> dwSizeToWrite)
+</code></pre>
+<p>書き込み用のデータは WriteProcessMemory 関数の第 3 引数で指定しています。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">BOOL <span style="color:var(--astro-code-token-function)">WriteProcessMemory</span>(
+  [in]  HANDLE  hProcess<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in]  LPVOID  lpBaseAddress<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in]  LPCVOID lpBuffer<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in]  SIZE_T  nSize<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [out] SIZE_T  <span style="color:var(--astro-code-token-keyword)">*</span>lpNumberOfBytesWritten
+);
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows/win32/api/memoryapi/nf-memoryapi-writeprocessmemory">WriteProcessMemory 関数 (memoryapi.h) - Win32 apps | Microsoft Learn</a></p>
+<p>最後に、GetProcAddress 関数で kernel32.dll でエクスポートされている LoadLibraryW 関数のアドレスを取得し、CreateRemoteThread 関数を使用してターゲットプロセスのスレッドを起動します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">LPVOID	pLoadLibraryW <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">GetProcAddress</span>(<span style="color:var(--astro-code-token-function)">GetModuleHandle</span>(L<span style="color:var(--astro-code-token-string-expression)">"kernel32.dll"</span>)<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-string-expression)">"LoadLibraryW"</span>);
+HANDLE	hThread <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">CreateRemoteThread</span>(hProcess<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-punctuation)">,</span> pLoadLibraryW<span style="color:var(--astro-code-token-punctuation)">,</span> pAddress<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">NULL</span>);
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows/win32/api/libloaderapi/nf-libloaderapi-getprocaddress">GetProcAddress 関数 (libloaderapi.h) - Win32 apps | Microsoft Learn</a></p>
+<p>CreateRemoteThread 関数は、別のプロセスの仮想アドレス空間で実行されるスレッドを作成できる関数です。</p>
+<p>lpStartAddress には取得した LoadLibraryW 関数のアドレスを、またスレッド関数に渡す引数である lpParameter には、ターゲットプロセスのメモリ領域内に書き込んだロードする DLL のファイル名へのポインタを指定します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">HANDLE <span style="color:var(--astro-code-token-function)">CreateRemoteThread</span>(
+  [in]  HANDLE                 hProcess<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in]  LPSECURITY_ATTRIBUTES  lpThreadAttributes<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in]  SIZE_T                 dwStackSize<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in]  LPTHREAD_START_ROUTINE lpStartAddress<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in]  LPVOID                 lpParameter<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in]  DWORD                  dwCreationFlags<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [out] LPDWORD                lpThreadId
+);
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows/win32/api/processthreadsapi/nf-processthreadsapi-createremotethread">CreateRemoteThread 関数 (processthreadsapi.h) - Win32 apps | Microsoft Learn</a></p>
+<p>ちなみに、この時ローカルプロセスで取得した LoadLibraryW 関数のアドレスをリモートプロセスで実行する CreateRemoteThread 関数の引数にそのまま転用できるのは、kernel32.dll のアドレスがプロセス間で共有されているためです。(そのため、ローカルプロセスとターゲットプロセスの bit 数が違う場合にはこの方法による DLL のロードは利用できないそうです)</p>
+<p>この一連の操作を実行することで、PID で指定したターゲットプロセスに任意の DLL をロードすることができました。</p>
+<p><img src="/media/2024-12-31-windows-create-dll/image-20250105203913817.png" alt="image-20250105203913817"></p>
+<p><img src="/media/2024-12-31-windows-create-dll/image-20250105204019521.png" alt="image-20250105204019521"></p>
+<p>なお、この時ロードする DLL を探索する順序は、デフォルトの場合既定の検索順序と同じでした。</p>
+<p>ただ、ロードするプロセスはあくまでリモートプロセスとなるので、優先される参照元は DLL Injection を行うプログラムの実行フォルダではなく、ターゲットプロセスの実行ファイルが存在するフォルダになっていました。</p>
+<p>そのため、この方法で DLL Injection を行う際には、ロード対象の DLL ファイルのフルパスを指定するか、アプリケーションフォルダやシステムフォルダ、または PATH の通ったフォルダなどに事前にロードする DLL ファイルを配置しておく必要があります。</p>
+<p>※ 以下は Notepad++ に DLL Injection を試みた場合の TESTDLL.dll の検索順序。</p>
+<p><img src="/media/2024-12-31-windows-create-dll/image-20250105204238809.png" alt="image-20250105204238809"></p>
+<h2 id="reflective-dll-injection-について">Reflective DLL Injection について</h2>
+<p>上記の方法で行う DLL Injection は、ファイルとして存在する DLL を単にロードするだけのものです。</p>
+<p>しかし、悪用目的で DLL Injection のテクニックを使用する場合には、このような古典的な手法ではなく、Reflective DLL Injection と呼ばれる手法がよく悪用されるそうです。</p>
+<p>参考：<a href="https://msmania.github.io/2015/04/27/reflective-dll-injection.html">Reflective DLL Injection | すなのかたまり</a></p>
+<p>参考：<a href="https://cyberfortress.jp/2020/10/30/reflective-dll-injection/">Reflective DLL Injection で調べる不正コード - サイバーフォートレス</a></p>
+<p>詳しい実装については若干怒られが発生する可能性がありそうなので記載しませんが、上記の記事に非常に詳しく書いてあるので参考になりました。</p>
+<h2 id="まとめ">まとめ</h2>
+<p>今回は Windows で DLL のロードを行ういくつかの方法についてまとめてみました。</p>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="windows-create-dll" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

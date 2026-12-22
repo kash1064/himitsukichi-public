@@ -1,0 +1,311 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Magical WinDbg VOL.1【付録 A WinDbg の Tips】 | かえるのひみつきち</title><meta name="description" content="技術書典 15 で頒布した Magical WinDbg -雰囲気で楽しむ Windows ダンプ解析とトラブルシューティング- VOL.1 の WEB 版です。"><link rel="canonical" href="https://kashiwaba-yuki.com/magical-windbg-vol1-50/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/magical-windbg-vol1-50/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Magical WinDbg VOL.1【付録 A WinDbg の Tips】 | かえるのひみつきち"><meta property="og:description" content="技術書典 15 で頒布した Magical WinDbg -雰囲気で楽しむ Windows ダンプ解析とトラブルシューティング- VOL.1 の WEB 版です。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/magical-windbg-vol1-50/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/magical-windbg-vol1.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>Magical WinDbg VOL.1【付録 A WinDbg の Tips】</h1><time datetime="2023-11-15T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2023.11.15</time><div class="chips"><a href="/tag/magical-win-dbg/">Magical WinDbg</a><a href="/tag/windows/">Windows</a><a href="/tag/win-dbg/">WinDbg</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#もくじ">もくじ</a><a href="#command-ウィンドウの結果をファイルに出力する">Command ウィンドウの結果をファイルに出力する</a><a href="#windbg-コマンドをスクリプト化して実行する">WinDbg コマンドをスクリプト化して実行する</a><a href="#mex-拡張機能を使用する">MEX 拡張機能を使用する</a><a href="#フルメモリダンプからファイルの中身を参照する">フルメモリダンプからファイルの中身を参照する</a><a href="#ダンプファイルから-windbg-で実行ファイルを抽出する">ダンプファイルから WinDbg で実行ファイルを抽出する</a><a href="#各章へのリンク">各章へのリンク</a><a href="#footnote-label">Footnotes</a></details><div class="prose"><p>この章では、本書の内容に含めることができなかったデバッガ操作のテクニックをいくつか紹介します。</p>
+<!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#command-%E3%82%A6%E3%82%A3%E3%83%B3%E3%83%89%E3%82%A6%E3%81%AE%E7%B5%90%E6%9E%9C%E3%82%92%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%81%AB%E5%87%BA%E5%8A%9B%E3%81%99%E3%82%8B">Command ウィンドウの結果をファイルに出力する</a></li>
+<li><a href="#windbg-%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%82%92%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%E5%8C%96%E3%81%97%E3%81%A6%E5%AE%9F%E8%A1%8C%E3%81%99%E3%82%8B">WinDbg コマンドをスクリプト化して実行する</a></li>
+<li><a href="#mex-%E6%8B%A1%E5%BC%B5%E6%A9%9F%E8%83%BD%E3%82%92%E4%BD%BF%E7%94%A8%E3%81%99%E3%82%8B">MEX 拡張機能を使用する</a></li>
+<li><a href="#%E3%83%95%E3%83%AB%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%80%E3%83%B3%E3%83%97%E3%81%8B%E3%82%89%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%81%AE%E4%B8%AD%E8%BA%AB%E3%82%92%E5%8F%82%E7%85%A7%E3%81%99%E3%82%8B">フルメモリダンプからファイルの中身を参照する</a></li>
+<li><a href="#%E3%83%80%E3%83%B3%E3%83%97%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%81%8B%E3%82%89-windbg-%E3%81%A7%E5%AE%9F%E8%A1%8C%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%82%92%E6%8A%BD%E5%87%BA%E3%81%99%E3%82%8B">ダンプファイルから WinDbg で実行ファイルを抽出する</a></li>
+<li><a href="#%E5%90%84%E7%AB%A0%E3%81%B8%E3%81%AE%E3%83%AA%E3%83%B3%E3%82%AF">各章へのリンク</a></li>
+</ul>
+<h2 id="command-ウィンドウの結果をファイルに出力する">Command ウィンドウの結果をファイルに出力する</h2>
+<p>WinDbg の Command ウインドウは、任意のファイルに実行結果を出力するように設定することが可能です。</p>
+<p>これは、WinDbg を使用した解析の履歴を保存したい場合や、出力が膨大な量になるコマンドの実行結果を WinDbg 以外の方法で解析したい場合などに便利です。</p>
+<p>WinDbg のコマンド出力結果を指定のファイルに保存したい場合、Command ウインドウにて <code>.logopen &lt;保存先のファイルのフルパス&gt;</code> コマンドを実行します。</p>
+<p>このコマンドによって、以降のコマンド実行結果が ASCII テキスト形式で指定したパスのファイルに書き込まれるようになります。</p>
+<p>書き込みを終了してファイルを閉じるには、<code>.logclose</code> コマンド実行します。</p>
+<p>上記のコマンドを実行することで、以下の画像のように出力結果がログに保存されます。</p>
+<p><img src="/media/MagicalWinDbgv1/appendix-logfile-01.png" alt="ログファイルに出力されたコマンド実行結果"></p>
+<p>なお、<code>.logopen</code> コマンドでログの出力先を指定した場合、そのパスにすでにファイルが存在している場合は、既存のファイルのデータが削除され、新しいコマンド出力結果が上書きされるため注意してください。</p>
+<p>もし、既存のファイルに追記する形でコマンド出力結果を保存したい場合は、<code>.logopen</code> コマンドではなく <code>.logappend &lt;保存先のファイルのフルパス&gt;</code> コマンドを使用します。</p>
+<p>また、うっかり過去の解析結果を保存したファイルを上書きしてしまうことを避けたい場合には、<code>.logopen</code> コマンドの <code>/t</code> オプションを使用することもできます。</p>
+<p><code>/t</code> オプションを使用すると、以下の例のように、指定のファイルパスに自動的に記録の開始日時に関するタイムスタンプ情報が追加されるため、既存のファイルの上書きを防ぐことが可能になります。</p>
+<pre><code>0:000&gt; .logopen /t C:\Users\Public\windbg.log
+Closing open log file C:\Users\Public\windbg.log
+Opened log file 'C:\Users\Public\windbg_1058_2023-09-24_08-36-13-088.log'
+</code></pre>
+<p>どのコマンドを使用する場合も、書き込みを終了してファイルを閉じるには、<code>.logclose</code> コマンド使用します。</p>
+<p>WinDbg の出力結果の保存に関するより詳しい情報は、以下の公式ドキュメントを参照してください。</p>
+<br>
+<p>WinDbg でのログファイルの保持:</p>
+<p><a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/keeping-a-log-file-in-windbg">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/keeping-a-log-file-in-windbg</a></p>
+<br>
+<h2 id="windbg-コマンドをスクリプト化して実行する">WinDbg コマンドをスクリプト化して実行する</h2>
+<p>WinDbg ではスクリプト化した複雑な処理を実行することが可能です。</p>
+<p>本書でダンプファイルの解析にコマンドを使用した際には、WinDbg の Command ウインドウに単一のコマンド、もしくは セミコロン(<code>;</code>) で区切った複数のコマンドを入力して実行していました。</p>
+<p>しかし、より効率的に解析を行う場合には、複雑なコマンドを一括で実行したり、条件分岐を設定して実行するコマンドを制御したりする必要がある場合があります。</p>
+<p>例えば、以下のスクリプトはカーネルメモリ空間内の EPROCESS 構造体を列挙し、If 文を使用して D4C.exe のプロセスが見つかったときにそのアドレスのみを出力する事ができるスクリプトです。</p>
+<pre><code>$$  Get process list LIST_ENTRY in $t0.
+r $t0 = nt!PsActiveProcessHead
+
+$$  Iterate over all processes in list.
+.for (r $t1 = poi(@$t0);
+      (@$t1 != 0) &amp; (@$t1 != @$t0);
+      r $t1 = poi(@$t1))
+{
+    r? $t2 = #CONTAINING_RECORD(@$t1, nt!_EPROCESS, ActiveProcessLinks);
+    as /x Procc @$t2
+
+    $$  Get image name into $ImageName.
+    as /ma $ImageName @@c++(&amp;@$t2-&gt;ImageFileName[0])
+
+    .block
+    {
+	   .if ($scmp("D4C.exe","${$ImageName}")) { } .else {.echo ${$ImageName} at ${Procc}}
+    }
+
+    ad $ImageName
+    ad Procc
+}
+</code></pre>
+<p>このスクリプトを <code>C:\Users\Win10\Downloads\windbg_script.txt</code> として保存し、WinDbg で以下のように呼び出すことで実行できます。</p>
+<pre><code>6: kd&gt; $$&gt;a&lt;C:\Users\Win10\Downloads\windbg_script.txt
+D4C.exe at 0xffffc18f45284080
+</code></pre>
+<p>なお、スクリプトの呼び出しコマンド<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref="" aria-describedby="footnote-label">1</a></sup>や、このスクリプト内で使用している条件分岐<sup><a href="#user-content-fn-2" id="user-content-fnref-2" data-footnote-ref="" aria-describedby="footnote-label">2</a></sup>とループ<sup><a href="#user-content-fn-3" id="user-content-fnref-3" data-footnote-ref="" aria-describedby="footnote-label">3</a></sup>の構文、またエイリアス<sup><a href="#user-content-fn-4" id="user-content-fnref-4" data-footnote-ref="" aria-describedby="footnote-label">4</a></sup>や疑似レジスタ<sup><a href="#user-content-fn-5" id="user-content-fnref-5" data-footnote-ref="" aria-describedby="footnote-label">5</a></sup>の使用方法については、本書では詳しく解説しません。</p>
+<p>各コマンドの詳細については公開ドキュメントの情報を参照してください。</p>
+<h2 id="mex-拡張機能を使用する">MEX 拡張機能を使用する</h2>
+<p>MEX 拡張機能は、Microsoft が公式に提供している WinDbg 用の拡張機能です。</p>
+<p>MEX 拡張機能のいくつかのコマンドについては 7 章で使用しました。</p>
+<p>本書で実施した程度の解析であれば MEX 拡張機能を使用する必要はありませんが、覚えておくと便利かと思います。</p>
+<p>MEX 拡張機能を利用するにはまず、以下の URL からダウンロード可能な Mex.exe を Windows システムで実行します。</p>
+<br>
+<p>Download MEX Debugging Extension from Official Microsoft Download Center:</p>
+<p><a href="https://www.microsoft.com/en-us/download/details.aspx?id=53304">https://www.microsoft.com/en-us/download/details.aspx?id=53304</a></p>
+<br>
+<p>次に、利用規約に同意した後に表示されるウィンドウで任意のフォルダパスを指定し、MEX 拡張機能のモジュールを配置します。</p>
+<p><img src="/media/MagicalWinDbgv1/MEX-001.png" alt="MEX モジュールの展開"></p>
+<p>上記で指定したパスをエクスプローラで参照すると <code>Mex.zip</code> というファイルが配置されていることを確認できるので、この ZIP ファイルを解凍してください。</p>
+<p>解凍したフォルダ内に含まれる <code>mex.dll</code> というファイルを <code>.load &lt;mex.dll のフルパス&gt;</code> コマンドで WinDbg にロードすることで、MEX 拡張機能を利用できるようになります。</p>
+<p>本書では MEX 拡張機能について詳細な解説は行いませんが、<code>!mex.help -all</code> コマンドを実行することで使用可能な各機能に関するヘルプを出力できます。</p>
+<h2 id="フルメモリダンプからファイルの中身を参照する">フルメモリダンプからファイルの中身を参照する</h2>
+<p>この項ではフルメモリダンプで取得したメモリデータからファイルのデータを取得するテクニックを紹介します。</p>
+<p>Windows システムでは、キャッシュマネージャという仕組みによってファイルのコンテンツやファイルシステムのメタデータなどをキャッシュします。<sup><a href="#user-content-fn-6" id="user-content-fnref-6" data-footnote-ref="" aria-describedby="footnote-label">6</a></sup></p>
+<p>このキャッシュマネージャは「仮想ブロックキャッシュ(Virtual Block Caching)」という仕組みによってどのファイルのどの部分がキャッシュ内に存在するかを追跡します。</p>
+<p>本書では、メモリにマップされたファイルオブジェクトからキャッシュマネージャの管理する「仮想アドレス制御ブロック(VACB)」と呼ばれる構造体のアドレスを特定することで、メモリ内にキャッシュされた情報からからシステム内のファイルコンテンツを抽出することを試みます。</p>
+<p>なお、この方法はフルメモリダンプで取得したメモリ内のページにキャッシュデータが存在していることを前提とするため、取得したフルメモリダンプから必ずしもファイルのコンテンツを取得できるとは限らない点に注意が必要です。</p>
+<p>フルメモリダンプからファイルコンテンツを抽出するため、まずは取得したフルメモリダンプを WinDbg にロードして <code>!memusage</code> コマンドを実行します。</p>
+<p><code>!memusage</code> コマンドの出力結果は膨大になるため、事前に <code>.logopen</code> コマンドで実行結果をファイルに出力する設定を有効化しておくことをおすすめします。</p>
+<p><code>!memusage</code> コマンドを実行して PFN データベースの情報を解析した結果、mapped_file として no-cached-file.txt と Microsoft-Windows-Windows Defender%4Operational.evtx(Microsoft Defender ウイルス対策のイベントログファイル) の存在を確認できました。</p>
+<pre><code>0: kd&gt; !memusage
+loading PFN database
+{{ 省略 }}
+Usage Summary (in Kb):
+Control       Valid Standby Dirty Shared Locked PageTables  name
+・・・
+ffffc40861b53750     0      4     0     0     0     0  mapped_file( no-cached-file.txt )
+・・・
+ffffc40861b5c350    68      0     0     0    68     0  mapped_file( Microsoft-Windows-Windows Defender%4Operational.evtx )
+・・・
+</code></pre>
+<p>ここで特定した Control の情報を参照するには <code>!ca</code> 拡張機能<sup><a href="#user-content-fn-7" id="user-content-fnref-7" data-footnote-ref="" aria-describedby="footnote-label">7</a></sup>を使用します。</p>
+<p><code>mapped_file( no-cached-file.txt )</code> に対応するコントロール領域のアドレスである 0xffffc40861b53750 を使用して <code>!ca ffffc40861b53750</code> コマンドを実行したところ、以下の結果を得ることができました。</p>
+<p><img src="/media/MagicalWinDbgv1/windbg-read-file-001.png" alt="!ca で no-cached-file.txt のコントロール領域の情報を取得する"></p>
+<p>同じく、<code>mapped_file( Microsoft-Windows-Windows Defender%4Operational.evtx )</code> に対応するコントロール領域のアドレスである 0xffffc40861b5c350 を使用して <code>!ca ffffc40861b5c350</code> コマンドを実行したところ、結果は以下のようになりました。</p>
+<p><img src="/media/MagicalWinDbgv1/windbg-read-file-002.png" alt="!ca でイベントログファイルのコントロール領域の情報を取得する"></p>
+<p>この出力結果から、各ファイルのパスとファイルオブジェクトのアドレスを確認できます。</p>
+<p>例えば、no-cached-file.txt の出力結果では <code>File Object  ffffc40861f5f720</code> と表示されているため、このファイルのファイルオブジェクトが 0xffffc40861f5f720 に存在していることを特定できます。</p>
+<p>また、イベントログファイルの出力結果は <code>File Object  ffffc40861920440</code> となっていることを確認できます。</p>
+<p>確認のためにこれらのアドレスを使用して <code>!fileobj</code> 拡張機能を実行することで、ファイルオブジェクトの詳細情報を参照できることを確認しておきます。</p>
+<pre><code># no-cached-file.txt のファイルオブジェクトを調査
+0: kd&gt; !fileobj ffffc40861f5f720
+
+\Users\Vuln\Desktop\no-cached-file.txt
+
+Device Object: 0xffffc4085b32ec00   \Driver\volmgr
+Vpb: 0xffffc4085b3c69c0
+Access: Read SharedRead SharedWrite 
+
+Flags:  0x44042
+	Synchronous IO
+	Cache Supported
+	Cleanup Complete
+	Handle Created
+
+Final Status: 80000005
+FsContext: 0xffff83807b62d700	FsContext2: 0xffff83807ceb2580
+CurrentByteOffset: 0
+Cache Data:
+  Section Object Pointers: ffffc40861f22a98
+  Shared Cache Map: 00000000
+
+
+# イベントログファイルのファイルオブジェクトを調査
+0: kd&gt; !fileobj ffffc40861920440
+
+\Windows\System32\winevt\Logs\Microsoft-Windows-Windows Defender%4Operational.evtx
+
+Device Object: 0xffffc4085b32ec00   \Driver\volmgr
+Vpb: 0xffffc4085b3c69c0
+Event signalled
+Access: Read Write SharedRead 
+
+Flags:  0x41042
+	Synchronous IO
+	Cache Supported
+	Modified
+	Handle Created
+
+FsContext: 0xffff83807a55f700	FsContext2: 0xffff83807a55f970
+Private Cache Map: 0xffffc40861582b98
+CurrentByteOffset: 36a0
+Cache Data:
+  Section Object Pointers: ffffc40861981b38
+  Shared Cache Map: ffffc40861582a20         File Offset: 36a0 in VACB number 0
+  Vacb: ffffc4085abd5ea0
+  Your data is at: ffff9688ea9436a0
+</code></pre>
+<p>各ファイルオブジェクトのアドレスを特定できたので、次に <code>nt!_FILE_OBJECT</code> 構造体内の情報から <code>nt!_SECTION_OBJECT_POINTERS</code> 構造体のアドレスを取得します。</p>
+<pre><code># no-cached-file.txt のファイルオブジェクトを調査
+0: kd&gt; dt nt!_FILE_OBJECT ffffc40861f5f720 SectionObjectPointer
+   +0x028 SectionObjectPointer : 0xffffc408`61f22a98 _SECTION_OBJECT_POINTERS
+
+# イベントログファイルのファイルオブジェクトを調査
+0: kd&gt; dt nt!_FILE_OBJECT ffffc40861920440 SectionObjectPointer
+   +0x028 SectionObjectPointer : 0xffffc408`61981b38 _SECTION_OBJECT_POINTERS
+</code></pre>
+<p>さらにこのアドレスが指す <code>nt!_SECTION_OBJECT_POINTERS</code> 構造体の情報をダンプします。</p>
+<p>先に no-cached-file.txt の情報をダンプしてみると、以下のように SharedCacheMap が空であることがわかります。</p>
+<p>この場合、no-cached-file.txt はキャッシュマネージャによってキャッシュされていないため、キャッシュからコンテンツを参照することができません。</p>
+<pre><code>0: kd&gt; dt nt!_SECTION_OBJECT_POINTERS ffffc408`61f22a98 
+   +0x000 DataSectionObject : 0xffffc408`61b53750 Void
+   +0x008 SharedCacheMap   : (null) 
+   +0x010 ImageSectionObject : (null)
+</code></pre>
+<p>では次に、イベントログファイルの構造体情報をダンプしてみます。</p>
+<pre><code>0: kd&gt; dt nt!_SECTION_OBJECT_POINTERS ffffc40861981b38
+   +0x000 DataSectionObject : 0xffffc408`61b5c350 Void
+   +0x008 SharedCacheMap   : 0xffffc408`61582a20 Void
+   +0x010 ImageSectionObject : (null) 
+</code></pre>
+<p>こちらは SharedCacheMap に 0xffffc40861582a20 というアドレスが格納されていることがわかります。</p>
+<p>SharedCacheMap 構造体の中には VACB のアドレスが含まれています。</p>
+<p>そのため、特定した SharedCacheMap のアドレスを使用して <code>t nt!_SHARED_CACHE_MAP ffffc40861582a20 Vacbs</code> コマンドを実行することで、対象ファイルのコンテンツが含まれるキャッシュを参照するための VACB のアドレスを特定できます。</p>
+<pre><code>0: kd&gt; dt nt!_SHARED_CACHE_MAP ffffc40861582a20 Vacbs
+   +0x058 Vacbs : 0xffffc408`61582a58  -&gt; 0xffffc408`5abd5ea0 _VACB
+</code></pre>
+<p>上記のコマンドで特定した VACB のアドレス 0xffffc4085abd5ea0 を使用して <code>nt!_VACB</code> 構造体の情報をダンプすることで、以下の情報を取得できました。</p>
+<pre><code>0: kd&gt; dt nt!_VACB ffffc4085abd5ea0
+   +0x000 BaseAddress      : 0xffff9688`ea940000 Void
+   +0x008 SharedCacheMap   : 0xffffc408`61582a20 _SHARED_CACHE_MAP
+   +0x010 Overlay          : &lt;anonymous-tag&gt;
+   +0x020 ArrayHead        : 0xffffc408`5abce000 _VACB_ARRAY_HEADER
+</code></pre>
+<p>VACB 構造体はシステムの VACB 配列によって管理されており、各 VACB エントリはシステムキャッシュ用に割り当てられている 256 KB のスロットのアドレスを記述しています。<sup><a href="#user-content-fn-8" id="user-content-fnref-8" data-footnote-ref="" aria-describedby="footnote-label">8</a></sup></p>
+<p>つまり、Microsoft Defender ウイルス対策のイベントログファイルのコンテンツは、VACB の BaseAddress で確認したアドレス 0xffff9688ea940000 にキャッシュされていることがわかります。</p>
+<p>実際に <code>db 0xffff9688ea940000 L60</code> コマンドで、BaseAddress から 60 バイト分のメモリをダンプしてみると、Windows のイベントログファイル(EVTX) フォーマットのシグネチャにあたる <code>ElfFile\x00</code> から始まるデータであることがわかります。</p>
+<p><img src="/media/MagicalWinDbgv1/windbg-read-file-003.png" alt="イベントログファイルのキャッシュされたメモリのダンプ"></p>
+<p>※ Windows のイベントログファイル(EVTX) フォーマットの詳細な仕様は公開されていませんが、Github で公開されている <a href="https://github.com/libyal/libevtx/blob/main/documentation/Windows%20XML%20Event%20Log%20(EVTX).asciidoc#windows-xml-event-log-evtx-format">libyal/libevtx</a> リポジトリの情報から、ファイルヘッダやチャンクヘッダに関する情報を得ることができます。</p>
+<p>さらに、この BaseAddress から始まるメモリ領域にイベントログファイルのデータが書き込まれているかどうか確認するため、<code>.writemem C:\windefend-event.txt ffff9688ea940000 L10000</code> コマンドで適当に 10000 バイト分のデータを windefend-event.txt にダンプします。</p>
+<p>イベントログファイル内のテキストはワイド文字列として書き込まれているので、<code>strings -e l windefend-event.txt</code> のようなコマンドを使用してファイルのテキストを抽出すると、以下のようなイベントログファイル内に記述されるデータを取得できていることがわかりました。</p>
+<pre><code>$ strings -e l windefend-event.txt
+・・・
+Microsoft Defender Antivirus
+4.18.23080.2006
+1.397.865.0
+1.1.23080.2005
+Security intelligence update
+C:\ProgramData\Microsoft\Windows Defender\Scans\RtSigs\data\884898236a1fb17353dac39aea1e06cfeadc24e4
+0.0.0.0
+10/20/2023 11:36:23 AM
+Duration
+2592000000
+Microsoft-Windows-Windows Defender
+Microsoft-Windows-Windows Defender/Operational
+</code></pre>
+<p>ちなみに、今回は VACB のアドレスに到達するためにファイルオブジェクトのアドレスから構造体の情報を順に辿っていきましたが、<code>!finddata</code> 拡張機能<sup><a href="#user-content-fn-9" id="user-content-fnref-9" data-footnote-ref="" aria-describedby="footnote-label">9</a></sup>を使用すると、もっと簡単にコンテンツがキャッシュされたアドレスを特定できます。</p>
+<p>ここまでに調査した no-cached-file.txt とイベントログファイルのファイルオブジェクトのアドレスを使用して <code>!finddata</code> コマンドを実行すると、以下のような結果が得られました。</p>
+<pre><code># no-cached-file.txt のファイルオブジェクトを調査
+0: kd&gt; !finddata ffffc40861f5f720
+・・・
+FindData for FileObject ffffc40861f5f720   Section Object Pointers: ffffc40861f22a98
+Shared Cache Map: 00000000Unable to read nt!_SHARED_CACHE_MAP at 0000000000000000
+
+
+# イベントログファイルのファイルオブジェクトを調査
+0: kd&gt; !finddata ffffc40861920440
+・・・
+FindData for FileObject ffffc40861920440   Section Object Pointers: ffffc40861981b38
+Shared Cache Map: ffffc40861582a20         File Offset: 0 in VACB number 0
+Vacb: ffffc4085abd5ea0
+Your data is at: ffff9688ea940000
+</code></pre>
+<p>メモリ内にキャッシュが存在していなかった no-cached-file.txt の場合は <code>nt!_SHARED_CACHE_MAP</code> 構造体のアドレスを参照できなかった旨のテキストが出力されています。</p>
+<p>一方で、イベントログファイルの場合は、<code>Your data is at: ffff9688ea940000</code> として、VACB 構造体の情報から特定したコンテンツのキャッシュされているアドレスが出力されました。</p>
+<p>以上で、フルメモリダンプからシステムにキャッシュされたファイルのデータを抽出することができました。</p>
+<p>この方法では狙ったファイルや元の完全なファイルを取得することは困難ですが、フルメモリダンプを解析する上で知っておくと面白いテクニックかと思います。</p>
+<h2 id="ダンプファイルから-windbg-で実行ファイルを抽出する">ダンプファイルから WinDbg で実行ファイルを抽出する</h2>
+<p>実際のトラブルシューティングの場面で使用する必要はありませんが、例えばマルウェアに感染した端末のダンプファイルを解析する場合などに、メモリダンプから元の実行ファイルを取得したい場合があります。</p>
+<p>そのような場合は、プロセスのメモリ内に展開されたデータを WinDbg で抽出してファイルとしてエクスポートすることで、実行ファイル(PE ファイル)を取得できます。</p>
+<p>しかし、この方法でプロセスのメモリから展開した実行ファイルは、元の実行ファイルと完全に同一のファイルではない点に注意する必要があります。<sup><a href="#user-content-fn-10" id="user-content-fnref-10" data-footnote-ref="" aria-describedby="footnote-label">10</a></sup></p>
+<p>この理由は複数ありますが、1 つは PE ファイルの一部のセクションがプロセスメモリ内に展開されないことが挙げられます。</p>
+<p>また、メモリに展開されたグローバル変数の値や実行コードなどがプログラムによってに書き換えられた場合にも、元の実行ファイルを抽出することができなくなります。</p>
+<p>プロセスメモリから元の実行ファイルと完全に同一のファイルを抽出することが困難な理由は他にもありますが、本書では詳細な解説は割愛します。</p>
+<p>プロセスメモリからの実行ファイルの抽出については参考文献に記載している「The Art of Memory Forensics」で詳しく解説されています。</p>
+<p>本書では、WinDbg を使用してプロセスのフルメモリダンプから D4C.exe の実行ファイル復元を行います。</p>
+<p>基本的には、PE ファイルのローダの逆の操作を行い、プロセスのメモリ内に展開された PE ヘッダや各セクションの情報を抜き出して 1 つのファイルとしてマージすることでファイルの復元が可能です。</p>
+<p>5 章や 6 章で紹介したように <code>!dh -f</code> コマンドと <code>!dh -s</code> コマンドを使用して IAT やセクションヘッダの情報を取得し、<code>.writemem</code> コマンドで各領域のメモリをファイルをとして出力していく方法でも実行ファイルの復元は技術的には可能です。</p>
+<p>しかし、今回は Github 上で公開されているオープンソースの拡張機能(<a href="https://github.com/HongThatCong/dumpext">HongThatCong/dumpext</a>)を利用して実行ファイルの抽出を行います。</p>
+<p>なお、本書ではあくまでプロセスダンプから実行ファイルを抽出可能であるということの紹介のみを行うため、拡張機能の詳細については解説しません。</p>
+<p>実行ファイルの抽出のため、6 章で取得した D4C.exe のプロセスダンプを使用します。</p>
+<p>D4C.exe のプロセスダンプを WinDbg にロードしたら、<a href="https://github.com/HongThatCong/dumpext">HongThatCong/dumpext</a> リポジトリからダウンロードした拡張機能を <code>.load C:\Users\Public\Downloads\dumpext.dll</code> コマンドで読み込みます。</p>
+<p>拡張機能をロードしたら、<code>!dumpext.dump_pe !D4C</code> コマンドを実行してプロセスから実行ファイルをダンプします。</p>
+<p><img src="/media/MagicalWinDbgv1/windbg-recover-file-001.png" alt="!dumpext.dump_pe !D4C による実行ファイルのダンプ"></p>
+<p>拡張機能によって出力されたバイナリは WinDbg の実行フォルダ(<code>C:\Program Files (x86)\Windows Kits\10\Debuggers\x64</code>) に dump.out として保存されるため、dump.exe などにリネームしておきます。</p>
+<p>dump.exe を実行してみると、オリジナルの D4C.exe と同じように起動し、各種機能を利用できました。</p>
+<p>しかし、ここで取得した dump.exe とオリジナルの D4C.exe のファイルハッシュを比較してみると、ダンプファイルから取得したファイルは元のファイルとは一致していないことがわかります。</p>
+<p><img src="/media/MagicalWinDbgv1/windbg-recover-file-003.png" alt="ファイルハッシュの比較"></p>
+<p>以上の通り、プロセスダンプから元のファイルと完全には一致しないものの、実行可能な EXE ファイルを抽出できることが確認できました。</p>
+<h2 id="各章へのリンク">各章へのリンク</h2>
+<ul>
+<li><a href="/magical-windbg-vol1-00">まえがき</a></li>
+<li><a href="/magical-windbg-vol1-01">1 章 環境構築</a></li>
+<li><a href="/magical-windbg-vol1-02">2 章 WinDbg の基本操作</a></li>
+<li><a href="/magical-windbg-vol1-03">3 章 解析に必要な前提知識</a></li>
+<li><a href="/magical-windbg-vol1-04">4 章 アプリケーションのクラッシュダンプを解析する</a></li>
+<li><a href="/magical-windbg-vol1-05">5 章 システムクラッシュ時のフルメモリダンプを解析する</a></li>
+<li><a href="/magical-windbg-vol1-06">6 章 プロセスダンプからユーザモードアプリケーションのメモリリーク事象を調査する</a></li>
+<li><a href="/magical-windbg-vol1-07">7 章 フルメモリダンプからユーザモードメモリリーク事象を調査する</a></li>
+<li><a href="/magical-windbg-vol1-50">付録 A WinDbg の Tips</a></li>
+<li><a href="/magical-windbg-vol1-51">付録 B Volatility 3 でクラッシュダンプを解析する</a></li>
+</ul>
+<section data-footnotes="" class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2>
+<ol>
+<li id="user-content-fn-1">
+<p>$&lt;, $&gt;&lt;, $$&lt;, $$&gt;&lt;, $$ &gt;a&lt; Run Script File: <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-----------------------a---run-script-file-">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-----------------------a---run-script-file-</a> <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-2">
+<p>.if: <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-if">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-if</a> <a href="#user-content-fnref-2" data-footnote-backref="" aria-label="Back to reference 2" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-3">
+<p>.for: <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-for">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-for</a> <a href="#user-content-fnref-3" data-footnote-backref="" aria-label="Back to reference 3" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-4">
+<p>as, aS Set Alias: <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/as--as--set-alias-">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/as--as--set-alias-</a> <a href="#user-content-fnref-4" data-footnote-backref="" aria-label="Back to reference 4" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-5">
+<p>疑似レジスタの構文: <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/pseudo-register-syntax">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/pseudo-register-syntax</a> <a href="#user-content-fnref-5" data-footnote-backref="" aria-label="Back to reference 5" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-6">
+<p>インサイド Windows 第 7 版 下 P.595 (Andrea Allievi, Mark E.Russinovich, Alex Ionescu, David A.Solomon 著 / 山内和朗 訳 / 日系 BP 社 / 2022 年) <a href="#user-content-fnref-6" data-footnote-backref="" aria-label="Back to reference 6" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-7">
+<p>!ca 拡張機能 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-ca">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-ca</a> <a href="#user-content-fnref-7" data-footnote-backref="" aria-label="Back to reference 7" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-8">
+<p>インサイド Windows 第 7 版 下 P.606 (Andrea Allievi, Mark E.Russinovich, Alex Ionescu, David A.Solomon 著 / 山内和朗 訳 / 日系 BP 社 / 2022 年) <a href="#user-content-fnref-8" data-footnote-backref="" aria-label="Back to reference 8" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-9">
+<p>!finddata 拡張機能 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-finddata">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-finddata</a> <a href="#user-content-fnref-9" data-footnote-backref="" aria-label="Back to reference 9" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-10">
+<p>The Art of Memory Forensics: Detecting Malware and Threats in Windows, Linux, and Mac Memory 1st Edition P.239 (Michael Hale Ligh, Andrew Case, Jamie Levy, AAron Walters 著 / Wiley / 2014 年 ) <a href="#user-content-fnref-10" data-footnote-backref="" aria-label="Back to reference 10" class="data-footnote-backref">↩</a></p>
+</li>
+</ol>
+</section>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="magical-windbg-vol1-50" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

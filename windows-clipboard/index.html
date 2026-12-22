@@ -1,0 +1,227 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Windows のクリップボード実装に関するメモ書き | かえるのひみつきち</title><meta name="description" content="Windows のクリップボード実装に関するメモ書きです。"><link rel="canonical" href="https://kashiwaba-yuki.com/windows-clipboard/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/windows-clipboard/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Windows のクリップボード実装に関するメモ書き | かえるのひみつきち"><meta property="og:description" content="Windows のクリップボード実装に関するメモ書きです。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/windows-clipboard/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/windows-clipboard.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>Windows のクリップボード実装に関するメモ書き</h1><time datetime="2026-01-05T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2026.01.05</time><div class="chips"><a href="/tag/windows/">Windows</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#もくじ">もくじ</a><a href="#windows-のクリップボードについて">Windows のクリップボードについて</a><a class="nested" href="#クリップボードの形式">クリップボードの形式</a><a class="nested" href="#クリップボードの操作">クリップボードの操作</a><a class="nested" href="#クリップボードの所有権">クリップボードの所有権</a><a href="#クリップボード操作の実装">クリップボード操作の実装</a><a class="nested" href="#win32-api-による-read-操作">Win32 API による Read 操作</a><a class="nested" href="#win32-api-による-write-操作">Win32 API による Write 操作</a><a class="nested" href="#ole-クリップボード">OLE クリップボード</a><a href="#まとめ">まとめ</a></details><div class="prose"><p>今回は Windows のクリップボード操作やしくみ、データの参照について、学習したことをサンプルプログラムとともにまとめます。</p>
+<!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#windows-%E3%81%AE%E3%82%AF%E3%83%AA%E3%83%83%E3%83%97%E3%83%9C%E3%83%BC%E3%83%89%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6">Windows のクリップボードについて</a>
+<ul>
+<li><a href="#%E3%82%AF%E3%83%AA%E3%83%83%E3%83%97%E3%83%9C%E3%83%BC%E3%83%89%E3%81%AE%E5%BD%A2%E5%BC%8F">クリップボードの形式</a></li>
+<li><a href="#%E3%82%AF%E3%83%AA%E3%83%83%E3%83%97%E3%83%9C%E3%83%BC%E3%83%89%E3%81%AE%E6%93%8D%E4%BD%9C">クリップボードの操作</a></li>
+<li><a href="#%E3%82%AF%E3%83%AA%E3%83%83%E3%83%97%E3%83%9C%E3%83%BC%E3%83%89%E3%81%AE%E6%89%80%E6%9C%89%E6%A8%A9">クリップボードの所有権</a></li>
+</ul>
+</li>
+<li><a href="#%E3%82%AF%E3%83%AA%E3%83%83%E3%83%97%E3%83%9C%E3%83%BC%E3%83%89%E6%93%8D%E4%BD%9C%E3%81%AE%E5%AE%9F%E8%A3%85">クリップボード操作の実装</a>
+<ul>
+<li><a href="#win32-api-%E3%81%AB%E3%82%88%E3%82%8B-read-%E6%93%8D%E4%BD%9C">Win32 API による Read 操作</a></li>
+<li><a href="#win32-api-%E3%81%AB%E3%82%88%E3%82%8B-write-%E6%93%8D%E4%BD%9C">Win32 API による Write 操作</a></li>
+<li><a href="#ole-%E3%82%AF%E3%83%AA%E3%83%83%E3%83%97%E3%83%9C%E3%83%BC%E3%83%89">OLE クリップボード</a></li>
+</ul>
+</li>
+<li><a href="#%E3%81%BE%E3%81%A8%E3%82%81">まとめ</a></li>
+</ul>
+<h2 id="windows-のクリップボードについて">Windows のクリップボードについて</h2>
+<p>クリップボード自体は、アプリケーションがデータを転送できるようにするための仕組みです。</p>
+<p>クリップボード機能を使用することで、ユーザーは異なるアプリケーション間でテキストやファイル、画像など様々なデータをやり取りすることができます。</p>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows/win32/dataxchg/about-the-clipboard">クリップボードについて - Win32 apps | Microsoft Learn</a></p>
+<h3 id="クリップボードの形式">クリップボードの形式</h3>
+<p>Windows のクリップボードにはテキストはもちろん、HTML やリッチテキスト、様々な形式のオブジェクトを保存できます。</p>
+<p>これにより、例えばブラウザやエディタなどから他のアプリケーションにテキストをコピーしようとした場合に、単なるテキストだけでなく文字の装飾や背景色など様々な情報がコピーされるといった状況が発生します。</p>
+<p>多くの場合に使用されるデータの種類は Windows の標準のクリップボードの形式に含まれていますが、ユーザーが新しいクリップボード形式を登録することもできます。</p>
+<p>また、アプリケーションによりプライベート形式というものも登録することができるようです。</p>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows/win32/dataxchg/clipboard-formats">クリップボードの形式 - Win32 apps | Microsoft Learn</a></p>
+<p>システムに事前定義されたクリップボード形式には様々な種類があり、例えばコピーしたテキストは自動的に <code>CF_UNICODETEXT</code> や <code>CF_TEXT</code> などに保存されるようです。</p>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows/win32/dataxchg/standard-clipboard-formats">標準クリップボード形式 (Winuser.h) - Win32 apps | Microsoft Learn</a></p>
+<h3 id="クリップボードの操作">クリップボードの操作</h3>
+<p>クリップボードの操作を実装するために使用可能な方法はいくつかありそうですが、どの方法を使用する場合でも最終的には <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/winuser/nf-winuser-openclipboard">OpenClipboard 関数 (winuser.h)</a> を使用してクリップボードを開くことがスタートになるようです。</p>
+<p>また、システムで同時にクリップボードを開くことができるアプリケーションは 1 つのみであるため、特定のアプリケーションが OpenClipboard 関数を使用してクリップボードを開いている場合には他のアプリケーションがクリップボードを開くことができなくなるようです。</p>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows/win32/dataxchg/clipboard-operations">クリップボード操作 - Win32 apps | Microsoft Learn</a></p>
+<p>実際に、テストとして以下のプログラムを実行してみると、OpenClipboard 関数によりクリップボードを取得した後のスリープ時間中には、ブラウザなどの他のアプリケーションでテキストのコピーやペースト操作が動作しなくなりました。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">#include</span> <span style="color:var(--astro-code-token-string-expression)">&lt;windows.h&gt;</span>
+<span style="color:var(--astro-code-token-keyword)">#include</span> <span style="color:var(--astro-code-token-string-expression)">&lt;iostream&gt;</span>
+<span style="color:var(--astro-code-token-keyword)">#include</span> <span style="color:var(--astro-code-token-string-expression)">&lt;string&gt;</span>
+
+<span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">OpenClipboardWithSleep</span>() {
+
+    <span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">OpenClipboard(</span><span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-function)">)</span>) {
+        std::cerr <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> <span style="color:var(--astro-code-token-string-expression)">"Failed to open clipboard."</span> <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> std::endl;
+        <span style="color:var(--astro-code-token-keyword)">return</span>;
+    }
+
+    <span style="color:var(--astro-code-token-comment)">// Sleep for demonstration purposes (not required in production)</span>
+    <span style="color:var(--astro-code-token-function)">Sleep(</span><span style="color:var(--astro-code-token-constant)">10000</span><span style="color:var(--astro-code-token-function)">)</span>;
+
+    <span style="color:var(--astro-code-token-function)">CloseClipboard()</span>;
+
+}
+
+<span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-function)">wmain</span>() {
+
+    <span style="color:var(--astro-code-token-function)">OpenClipboardWithSleep()</span>;
+    <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+}
+</code></pre>
+<p>なお、クリップボード操作に関するサンプルコードは以下にまとめられています。</p>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows/win32/dataxchg/using-the-clipboard">クリップボードの使用 - Win32 apps | Microsoft Learn</a></p>
+<h3 id="クリップボードの所有権">クリップボードの所有権</h3>
+<p>クリップボードに情報をコピーする際にはまず、<a href="https://learn.microsoft.com/ja-jp/windows/win32/api/winuser/nf-winuser-emptyclipboard">EmptyClipboard 関数 (winuser.h) </a> を呼び出してクリップボード内のデータを空にしてハンドルを解放した後に、そのクリップボードの所有権を現在クリップボードを開いているウィンドウに割り当てます。</p>
+<p>クリップボードの所有者は <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/winuser/nf-winuser-getclipboardowner">GetClipboardOwner 関数 (winuser.h)</a> により調べることができます。</p>
+<p>また、クリップボードには遅延レンダリングというパフォーマンス向上のための仕組みが存在しており、<a href="https://learn.microsoft.com/ja-jp/windows/win32/api/winuser/nf-winuser-setclipboarddata">SetClipboardData 関数 (winuser.h)</a> でクリップボードにデータを保存する際に hMem パラメーターに NULL を指定することで利用することができます。</p>
+<p>遅延レンダリングを使用すると、コピー時ではなく貼り付けなどの要求時に、要求された形式のデータがクリップボードの所有者からコピーされる動作となり、不要なレンダリングによるパフォーマンス影響を回避できます。</p>
+<p>なお、遅延レンダリングは大きなデータなどをコピーする際のパフォーマンスが改善される反面、ペースト時にアプリケーションの応答が遅延することや、アプリケーションが終了しているとデータをコピーできないなどのデメリットも存在するようです。</p>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows/win32/dataxchg/clipboard-operations#cut-and-copy-operations">クリップボード操作 - Win32 apps | Microsoft Learn</a></p>
+<p>参考：<a href="https://doslabo.com/blog/windows-clip-board">スペック次第で性能が変わるWindowsのクリップボード | どすらぼ</a></p>
+<h2 id="クリップボード操作の実装">クリップボード操作の実装</h2>
+<p>Windows クリップボードの学習のため、いくつかのコードを作成して動作を確認しました。</p>
+<h3 id="win32-api-による-read-操作">Win32 API による Read 操作</h3>
+<p>以下は、<a href="https://learn.microsoft.com/ja-jp/windows/win32/api/winuser/nf-winuser-getclipboarddata">GetClipboardData 関数 (winuser.h) </a> でクリップボード内のデータを読み出した結果を HEX Dump 化したものです。</p>
+<p><img src="/media/2026-01-02-windows-clipboard/image-20260104091655978.png" alt="image-20260104091655978"></p>
+<p><img src="/media/2026-01-02-windows-clipboard/image-20260104091645000.png" alt="image-20260104091645000"></p>
+<p>以下が、GetClipboardData 関数によるデータ読み出しを行う関数の実装です。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">ReadAndDumpClipboard</span>() {
+
+    <span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">OpenClipboard(</span><span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-function)">)</span>) {
+        std::cerr <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> <span style="color:var(--astro-code-token-string-expression)">"Failed to open clipboard."</span> <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> std::endl;
+        <span style="color:var(--astro-code-token-keyword)">return</span>;
+    }
+
+    std::cout <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> <span style="color:var(--astro-code-token-string-expression)">"=== Clipboard Content Dump ==="</span> <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> std::endl;
+
+    UINT format <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+    <span style="color:var(--astro-code-token-keyword)">int</span> count <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+
+	<span style="color:var(--astro-code-token-comment)">// Enumerate all clipboard formats</span>
+    <span style="color:var(--astro-code-token-keyword)">while</span> ((format <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">EnumClipboardFormats(format)</span>) <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">0</span>) {
+        count<span style="color:var(--astro-code-token-keyword)">++</span>;
+        std::wstring formatName <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">GetFormatNameString(format)</span>;
+
+        std::wcout <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> L<span style="color:var(--astro-code-token-string-expression)">"["</span> <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> count <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> L<span style="color:var(--astro-code-token-string-expression)">"] Format ID: "</span> <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> std::dec <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> format
+            <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> L<span style="color:var(--astro-code-token-string-expression)">" | Name: "</span> <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> formatName <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> std::endl;
+
+		<span style="color:var(--astro-code-token-comment)">// Get clipboard data handle</span>
+        HANDLE hData <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">GetClipboardData(format)</span>;
+        <span style="color:var(--astro-code-token-keyword)">if</span> (hData <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">NULL</span>) {
+            std::cout <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> <span style="color:var(--astro-code-token-string-expression)">"    [Error] GetClipboardData returned NULL."</span> <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> std::endl;
+            <span style="color:var(--astro-code-token-keyword)">continue</span>;
+        }
+
+		<span style="color:var(--astro-code-token-comment)">// If we can lock the data, we assume it's a memory block</span>
+        <span style="color:var(--astro-code-token-keyword)">void*</span> pData <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">GlobalLock(hData)</span>;
+        <span style="color:var(--astro-code-token-keyword)">if</span> (pData) {
+            <span style="color:var(--astro-code-token-keyword)">size_t</span> size <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">GlobalSize(hData)</span>;
+            std::cout <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> <span style="color:var(--astro-code-token-string-expression)">"    Type: Memory Block | Size: "</span> <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> std::dec <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> size <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> <span style="color:var(--astro-code-token-string-expression)">" bytes"</span> <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> std::endl <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> std::endl;
+
+            <span style="color:var(--astro-code-token-function)">PrintHexDump(pData</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> size)</span>;
+
+            <span style="color:var(--astro-code-token-function)">GlobalUnlock(hData)</span>;
+        }
+        <span style="color:var(--astro-code-token-keyword)">else</span> {
+			<span style="color:var(--astro-code-token-comment)">// Fallback for non-lockable formats</span>
+            std::cout <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> <span style="color:var(--astro-code-token-string-expression)">"    Type: GDI Handle or Non-Lockable Object (Cannot dump raw bytes safely)"</span> <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> std::endl <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> std::endl;
+        }
+    }
+
+    <span style="color:var(--astro-code-token-keyword)">if</span> (count <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0</span>) {
+        std::cout <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> <span style="color:var(--astro-code-token-string-expression)">"Clipboard is empty."</span> <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> std::endl;
+    }
+
+    <span style="color:var(--astro-code-token-function)">CloseClipboard()</span>;
+
+}
+</code></pre>
+<p>GetClipboardData 関数は、引数として受け取ったクリップボード形式の値と対応するクリップボードオブジェクトへのハンドルを返す関数です。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">HANDLE <span style="color:var(--astro-code-token-function)">GetClipboardData</span>(
+  [in] UINT uFormat
+);
+</code></pre>
+<p>クリップボードで現在使用できるクリップボード形式のリストについては、<a href="https://learn.microsoft.com/ja-jp/windows/win32/api/winuser/nf-winuser-enumclipboardformats">EnumClipboardFormats 関数 (winuser.h) </a> の呼び出しごとに取得することができるため、以下のループで順にクリップボードデータを参照しています。(利用可能なクリップボードデータがそれ以上存在しない場合、関数の戻り値は 0 になります)</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// Enumerate all clipboard formats</span>
+<span style="color:var(--astro-code-token-keyword)">while</span> ((format <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">EnumClipboardFormats</span>(format)) <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">0</span>) { }
+</code></pre>
+<p>取得したクリップボードオブジェクトのハンドル内のデータは <a href="https://learn.microsoft.com/ja-jp/windows/win32/dataxchg/using-the-clipboard#paste-information-from-the-clipboard">クリップボードから情報を貼り付ける</a> のサンプルコードのように、<a href="https://learn.microsoft.com/ja-jp/windows/win32/api/winbase/nf-winbase-globallock">GlobalLock 関数 (winbase.h)</a> によりメモリブロックをロックした上で読み取りを行います。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// If we can lock the data, we assume it's a memory block</span>
+<span style="color:var(--astro-code-token-keyword)">void*</span> pData <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">GlobalLock</span>(hData);
+<span style="color:var(--astro-code-token-keyword)">if</span> (pData) {
+    <span style="color:var(--astro-code-token-keyword)">size_t</span> size <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">GlobalSize(hData)</span>;
+    std::cout <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> <span style="color:var(--astro-code-token-string-expression)">"    Type: Memory Block | Size: "</span> <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> std::dec <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> size <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> <span style="color:var(--astro-code-token-string-expression)">" bytes"</span> <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> std::endl <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> std::endl;
+
+    <span style="color:var(--astro-code-token-function)">PrintHexDump(pData</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> size)</span>;
+
+    <span style="color:var(--astro-code-token-function)">GlobalUnlock(hData)</span>;
+}
+</code></pre>
+<p><a href="https://learn.microsoft.com/ja-jp/windows/win32/api/winuser/nf-winuser-setclipboarddata">SetClipboardData 関数 (winuser.h) </a> によりクリップボードデータを保存する場合には、保存先のグローバルメモリは <code>GMEM_MOVEABLE</code> フラグを使用して移動可能メモリとして割り当てされていることが前提となるため、このメモリ領域にアクセスするために GlobalLock 関数を必要とします。</p>
+<blockquote>
+<p>hMem パラメーターがメモリ オブジェクトを識別する場合、オブジェクトは GMEM_MOVEABLE フラグを持つ 関数を使用して割り当てられている必要があります。</p>
+</blockquote>
+<p>参考：<a href="https://stackoverflow.com/questions/27151468/windows-api-clipboard-globallock-use-or-not-to-use">c++ - Windows API - Clipboard - GlobalLock - use or not to use? - Stack Overflow</a></p>
+<p>参考：<a href="https://wisdom.sakura.ne.jp/system/winapi/win32/win90.html">クリップボード</a></p>
+<h3 id="win32-api-による-write-操作">Win32 API による Write 操作</h3>
+<p>クリップボードへの情報の書き込み(コピー)操作についても、以下のサンプルコードと同様の処理を実装することで実現できます。</p>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows/win32/dataxchg/using-the-clipboard#copy-information-to-the-clipboard">情報をクリップボードにコピーする</a></p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// Using Win32 API to write and read clipboard text</span>
+<span style="color:var(--astro-code-token-keyword)">bool</span> <span style="color:var(--astro-code-token-function)">WriteTextToClipboard</span>(<span style="color:var(--astro-code-token-keyword)">const</span> std::wstring<span style="color:var(--astro-code-token-keyword)">&amp;</span> text) {
+    
+    <span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">OpenClipboard(</span><span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-function)">)</span>) {
+        std::cerr <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> <span style="color:var(--astro-code-token-string-expression)">"Failed to open clipboard."</span> <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> std::endl;
+        <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">false</span>;
+    }
+    <span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">EmptyClipboard()</span>) {
+        std::cerr <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> <span style="color:var(--astro-code-token-string-expression)">"Failed to empty clipboard."</span> <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> std::endl;
+        <span style="color:var(--astro-code-token-function)">CloseClipboard()</span>;
+        <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">false</span>;
+	}
+
+	<span style="color:var(--astro-code-token-comment)">// Calculate size in bytes (including null terminator)</span>
+    <span style="color:var(--astro-code-token-keyword)">size_t</span> size <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-constant)">text</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">length</span>() <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">1</span>) <span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">sizeof</span>(<span style="color:var(--astro-code-token-constant)">wchar_t</span>);
+
+	<span style="color:var(--astro-code-token-comment)">// Need to allocate global memory for clipboard data(GMEM_MOVEABLE)</span>
+    HGLOBAL hGlob <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">GlobalAlloc(GMEM_MOVEABLE</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> size)</span>;
+    <span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">!</span>hGlob) {
+        <span style="color:var(--astro-code-token-function)">CloseClipboard()</span>;
+        <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">false</span>;
+    }
+
+	<span style="color:var(--astro-code-token-comment)">// Lock the memory and copy the text</span>
+    <span style="color:var(--astro-code-token-keyword)">void*</span> pMem <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">GlobalLock(hGlob)</span>;
+    <span style="color:var(--astro-code-token-keyword)">if</span> (pMem) {
+
+        <span style="color:var(--astro-code-token-function)">memcpy(pMem</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">text</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">c_str()</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> size)</span>;
+        <span style="color:var(--astro-code-token-function)">GlobalUnlock(hGlob)</span>;
+
+		<span style="color:var(--astro-code-token-comment)">// Set the clipboard data as CF_UNICODETEXT</span>
+        <span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-function)">SetClipboardData(CF_UNICODETEXT</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> hGlob)</span> <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">NULL</span>) {
+            <span style="color:var(--astro-code-token-function)">GlobalFree(hGlob)</span>;
+            std::cerr <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> <span style="color:var(--astro-code-token-string-expression)">"Failed to set clipboard data."</span> <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> std::endl;
+        }
+        <span style="color:var(--astro-code-token-keyword)">else</span> {
+            std::cout <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> <span style="color:var(--astro-code-token-string-expression)">"[Write] Successfully copied text to clipboard."</span> <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> std::endl;
+        }
+    }
+
+    <span style="color:var(--astro-code-token-function)">CloseClipboard()</span>;
+    <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">true</span>;
+}
+</code></pre>
+<p>上記のコードでは、まず引数を NULL として呼び出した OpenClipboard 関数でクリップボードを開いて現在のタスクに割り当てた後、<a href="https://learn.microsoft.com/ja-jp/windows/win32/api/winuser/nf-winuser-emptyclipboard">EmptyClipboard 関数 (winuser.h) </a> でクリップボードを空にした上でクリップボードの所有権を現在のウインドウに割り当てます。</p>
+<p>さらに、前述の通り <code>GMEM_MOVEABLE</code> フラグを使用して <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/winbase/nf-winbase-globalalloc">GlobalAlloc 関数 (winbase.h)</a> により移動可能メモリを確保し、GlobalLock -&gt; memcpy -&gt; GlobalUnlock によりクリップボードに保存したいデータを書き込みます。</p>
+<p>最後に、<a href="https://learn.microsoft.com/ja-jp/windows/win32/api/winuser/nf-winuser-setclipboarddata">SetClipboardData 関数 (winuser.h)</a> で保存したいデータを書き込んだハンドルを <code>CF_UNICODETEXT</code> 形式のクリップボードとして配置します。</p>
+<p>これで、以下のように <code>CF_UNICODETEXT</code> 形式のクリップボードに保存したテキストがワイド文字列として書き込まれたことを確認できます。</p>
+<p>なお、Windows では特定のクリップボード形式は対応する他の形式のデータとしても自動的に保存されます。</p>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows/win32/dataxchg/clipboard-formats#synthesized-clipboard-formats">クリップボードの形式 - Win32 apps | Microsoft Learn</a></p>
+<p>そのため、<code>SetClipboardData(CF_UNICODETEXT, hGlob)</code> にて明示的に <code>CF_UNICODETEXT</code> 形式のクリップボードのみにデータを保存した場合でも、 <code>CF_UNICODETEXT</code> の暗黙的な型変換対象である <code>CF_TEXT</code> や <code>CF_OEMTEXT</code> に 1 バイト文字列に自動変換されたテキストが保存される動作となっているようです。</p>
+<p><img src="/media/2026-01-02-windows-clipboard/image-20260104180352020.png" alt="image-20260104180352020"></p>
+<h3 id="ole-クリップボード">OLE クリップボード</h3>
+<p>Windows では、ここまでに確認した Win32 API を直接使用する方法とは別に、OLE/COM モデルを使用する方法で実装することもできます。</p>
+<p>COM ベースの OLE クリップボードを使用する場合、<a href="https://learn.microsoft.com/ja-jp/windows/win32/api/ole2/nf-ole2-olegetclipboard">OleGetClipboard 関数 (ole2.h)</a> で取得した <a href="https://learn.microsoft.com/ja-jp/dotnet/api/system.windows.forms.idataobject?view=windowsdesktop-8.0">IDataObject インターフェイス (System.Windows.Forms) </a> オブジェクトをインターフェースとしてデータのやり取りが行われます。</p>
+<p>OleGetClipboard 関数で取得したクリップボードのデータを受け取るための IDataObject インターフェースから様々な形式のクリップボードデータを読み出す場合、<code>DATADIR_GET</code> をパラメーターに渡した <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/objidl/nf-objidl-idataobject-enumformatetc">IDataObject::EnumFormatEtc (objidl.h)</a> を使用して列挙したデータオブジェクトでサポートされている形式を指定して <a href="https://learn.microsoft.com/ja-jp/dotnet/api/system.windows.idataobject.getdata?view=windowsdesktop-8.0">IDataObject.GetData メソッド (System.Windows)</a> を呼び出します。</p>
+<p>EnumFormatEtc メソッドで取得できる <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/objidl/ns-objidl-formatetc">FORMATETC (objidl.h)</a> は一般化されたクリップボード形式を抽象化しています。</p>
+<p>また、OLE クリップボードではグローバルメモリ以外のストレージメディアなどもデータ転送に使用できるように拡張されているらしく、FORMATETC 構造体の TYMED 列挙型でメディアの種類を指しているようです。</p>
+<p>例えば、この値が <code>TYMED_HGLOBAL</code> を指す場合にはストレージメディアとしてグローバルメモリハンドルが使用されていることを意味します。</p>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/cpp/mfc/clipboard-using-the-ole-clipboard-mechanism?view=msvc-170">クリップボード: OLE クリップボード メカニズムの使用 | Microsoft Learn</a></p>
+<p>参考：<a href="https://www.sinis.ro/static/ch19c.htm">The OLE Clipboard</a></p>
+<h2 id="まとめ">まとめ</h2>
+<p>Windows のクリップボードについてメモ書きしました。</p>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="windows-clipboard" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

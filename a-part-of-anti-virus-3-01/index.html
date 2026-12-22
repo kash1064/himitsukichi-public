@@ -1,0 +1,338 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A PART OF ANTI-VIRUS 3 - 公開サンプルコードで学ぶ Windows Filtering Platform (WFP) - (WEB 版) 【1 章 WFP の概要とアーキテクチャ】 | かえるのひみつきち</title><meta name="description" content="技術書典 20 で頒布した A PART OF ANTI-VIRUS 3 の WEB 版です。"><link rel="canonical" href="https://kashiwaba-yuki.com/a-part-of-anti-virus-3-01/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/a-part-of-anti-virus-3-01/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="A PART OF ANTI-VIRUS 3 - 公開サンプルコードで学ぶ Windows Filtering Platform (WFP) - (WEB 版) 【1 章 WFP の概要とアーキテクチャ】 | かえるのひみつきち"><meta property="og:description" content="技術書典 20 で頒布した A PART OF ANTI-VIRUS 3 の WEB 版です。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/a-part-of-anti-virus-3-01/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/a-part-of-anti-virus-3.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>A PART OF ANTI-VIRUS 3 - 公開サンプルコードで学ぶ Windows Filtering Platform (WFP) - (WEB 版) 【1 章 WFP の概要とアーキテクチャ】</h1><time datetime="2026-04-11T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2026.04.11</time><div class="chips"><a href="/tag/a-part-of-anti-virus-3/">A PART OF ANTI-VIRUS 3</a><a href="/tag/windows/">Windows</a><a href="/tag/win-dbg/">WinDbg</a><a href="/tag/anti-virus/">AntiVirus</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#wfp-とは">WFP とは</a><a class="nested" href="#wfp-の概要">WFP の概要</a><a class="nested" href="#windows-ネットワークスタックにおける-wfp">Windows ネットワークスタックにおける WFP</a><a class="nested" href="#エンドポイントセキュリティにおける-wfp-の利用">エンドポイントセキュリティにおける WFP の利用</a><a href="#wfp-のアーキテクチャ">WFP のアーキテクチャ</a><a class="nested" href="#フィルターエンジン-filter-engine">フィルターエンジン (Filter Engine)</a><a class="nested" href="#フィルタリングレイヤーとサブレイヤー">フィルタリングレイヤーとサブレイヤー</a><a class="nested" href="#フィルター">フィルター</a><a class="nested" href="#base-filtering-engine-bfe">Base Filtering Engine (BFE)</a><a class="nested" href="#shim">Shim</a><a class="nested" href="#callout-ドライバー">Callout ドライバー</a><a class="nested" href="#フィルタリングレイヤーとフィルター">フィルタリングレイヤーとフィルター</a><a href="#wfp-フィルターの情報を確認する方法">WFP フィルターの情報を確認する方法</a><a class="nested" href="#wfp-explorer-を使用する">WFP Explorer を使用する</a><a class="nested" href="#netsh-wfp-コマンドを使用する">netsh wfp コマンドを使用する</a><a class="nested" href="#netsh-wfp-show-state">netsh wfp show state</a><a class="nested" href="#netsh-wfp-show-filters">netsh wfp show filters</a><a class="nested" href="#netsh-wfp-show-netevents">netsh wfp show netevents</a><a class="nested" href="#netsh-wfp-capture">netsh wfp capture</a><a href="#まとめ">まとめ</a><a href="#本書のもくじ">本書のもくじ</a><a href="#footnote-label">Footnotes</a></details><div class="prose"><p>本章では、WFP の概要と基本的なアーキテクチャについて解説します。</p>
+<p>WFP は、Windows におけるエンドポイントセキュリティ、
+特にネットワーク通信の監視や制御を語る上では避けて通ることのできない仕組みです。</p>
+<p>WFP は OS 標準の Microsoft Defender ファイアウォールだけでなく、
+Antivirus や EDR などのエンドポイントセキュリティ製品など、様々な用途で利用されています。</p>
+<p>この章では、2 章以降で WFP を利用したツールやドライバーを作成するための土台として、WFP がなぜセキュリティ製品に利用されるのか、
+またその全体像や構成要素がどのように連携してパケットを処理しているのかをできるだけシンプルに解説します。</p>
+<h2 id="wfp-とは">WFP とは</h2>
+<h3 id="wfp-の概要">WFP の概要</h3>
+<p>WFP は Windows Vista および Windows Server 2008 以降で
+ネットワークフィルタリングアプリケーションを作成するためのプラットフォームを提供する一連の API とシステムサービスです。</p>
+<p>WFP は IPv4/IPv6 をサポートしており、データのフィルタリングや変更、再挿入 (re-injection) やパケットとストリームの両方の処理を可能としています。
+さらに、システムブート時に Base Filtering Engine (BFE) が起動するまでの間のセキュリティの提供や、IPsec で暗号化される前と暗号化後の両方のデータの処理などを実現できます。<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref="" aria-describedby="footnote-label">1</a></sup></p>
+<p>WFP を使用することで、開発者やアプリケーションベンダーは Windows 用のファイアウォールや侵入検知システム (IDS/IPS)、
+また Antivirus やネットワーク監視ツールなど、様々なソフトウェアを実装できます。</p>
+<p>例えば、Windows に既定で搭載されている Microsoft Defender ファイアウォールも、
+この WFP を利用してステートフルファイアウォールや様々な条件に基づく通信のフィルタリングを実現しています。<sup><a href="#user-content-fn-2" id="user-content-fnref-2" data-footnote-ref="" aria-describedby="footnote-label">2</a></sup></p>
+<p>実際に WFP Explorer などのツールを用いてシステム内に登録されている WFP フィルターを確認すると、
+ファイアウォール以外にも Antivirus や VPN ソフトなど、様々なアプリケーションが WFP を利用していることを確認できます。</p>
+<p>このようなネットワークフィルタリングアプリケーションを作成するためのプラットフォームとして提供される WFP には、
+Windows のネットワークスタック内のすべてのレベルでネットワークトラフィックを監視、受信、処理するためのプラットフォームが含まれています。</p>
+<p>以下の図は WFP の様々なコンポーネントのアーキテクチャを示したものです。<sup><a href="#user-content-fn-3" id="user-content-fnref-3" data-footnote-ref="" aria-describedby="footnote-label">3</a></sup></p>
+<p><img src="/media/A-Part-of-AntiVirus-3/01-wfp-001.png" alt="WFP のアーキテクチャ"></p>
+<p>このアーキテクチャ図に記載されている通り、WFP は大きく分けて以下のコンポーネントにより構成されています。
+各コンポーネントの詳細については後述します。</p>
+<ul>
+<li>フィルターエンジン (Filter Engine)</li>
+<li>Base Filtering Engine (BFE)</li>
+<li>Shim</li>
+<li>Callout ドライバー</li>
+</ul>
+<h3 id="windows-ネットワークスタックにおける-wfp">Windows ネットワークスタックにおける WFP</h3>
+<p>以下の図は、「インサイド Windows 第 6 版 上」から引用した Windows ネットワークコンポーネントの概要を表したものです。(本書執筆時点で最新の「インサイド Windows 第 7 版」では、ネットワークの章が削除されているため第 6 版を参照しています。)<sup><a href="#user-content-fn-4" id="user-content-fnref-4" data-footnote-ref="" aria-describedby="footnote-label">4</a></sup></p>
+<p>この図からも、WFP は Windows のネットワークスタック内の様々なレベルで処理を行うことがわかります。</p>
+<p><img src="/media/A-Part-of-AntiVirus-3/01-wfp-002.png" alt="OSI モデルと Windows ネットワークコンポーネント"></p>
+<p>WFP では、フィルターエンジンによりネットワーク上のフィルタリング操作を行います。
+フィルターエンジンは複数のフィルタリングレイヤー (Layer) を持ち、ネットワークスタック上の要所で Shim から渡される通信 (パケット/ストリーム/イベント) を、レイヤーに登録されたフィルター群と照合して最終的なアクションを決定します。</p>
+<h3 id="エンドポイントセキュリティにおける-wfp-の利用">エンドポイントセキュリティにおける WFP の利用</h3>
+<p>ネットワーク通信は、一般に不正な URL へのアクセスやマルウェアのダウンロード、
+またはリモートログオン試行やネットワークにポートが解放されているサービスに対する侵害など、
+悪意のある攻撃者による端末の侵入の起点として利用されます。</p>
+<p>また、万が一端末が侵害されて組織内のネットワークに侵入された場合には、
+侵害された端末を足掛かりとして組織ネットワーク内の情報収集や、外部からの遠隔操作コマンドの受信、
+さらには「ラテラルムーブメント (横展開/水平移動)」と呼ばれる侵害範囲の拡大や、外部への機密情報の漏洩など、
+一連の攻撃の中の様々なタイミングでネットワーク通信が利用されます。</p>
+<p>そのため、ネットワーク通信のモニタリングはセキュリティの観点で極めて重要なポイントの 1 つとなっています。</p>
+<p>しかし、いわゆる NIDS (Network Intrusion Detection System) と呼ばれるような侵入検知システムを導入するためには、
+監視対象のネットワーク経路上に、通信のモニタリングが可能な機器を配置する必要があります。</p>
+<p>※ ここで記載している NIDS は、Windows の Network Driver Interface Specification (NDIS) <sup><a href="#user-content-fn-5" id="user-content-fnref-5" data-footnote-ref="" aria-describedby="footnote-label">5</a></sup> とは異なります。</p>
+<p>この特性により、NIDS は組織ネットワークとインターネットの境界などの通信を効果的に監視できる一方で、
+ネットワーク内のすべての端末間にネットワーク機器を配置することは運用やコストなどの面から実現が困難な場合が多く、
+組織ネットワーク内の各エンドポイント (端末) 間の通信の監視を行うことはできません。</p>
+<p><img src="/media/A-Part-of-AntiVirus-3/01-wfp-003.png" alt="NIDS によるネットワーク通信モニタリングのイメージ図"></p>
+<p>また、仮に組織内の各ネットワークセグメントにネットワーク機器を配置するなどの集約型の構成とすることで
+エンドポイント間の通信をある程度効果的にモニタリングできるようにした場合でも、いくつかのセキュリティ上の課題が残ります。</p>
+<p>そのうちの 1 つは、現在行われる主要なネットワーク通信のほとんどが TLS によって暗号化されている点です。</p>
+<p>TLS により通信が暗号化されている場合、ネットワーク経路上に配置された機器はモニタリング対象のネットワーク通信データを参照することができないため、
+通信内容に基づく監視やブロックを行う場合には一般に TLS インスペクションなどと呼ばれる Man-in-the-Middle (MiTM) による通信の復号と再暗号化が必要となります。</p>
+<p>また 2 点目の課題として、通信経路上のネットワーク機器で収集した情報には
+端末内でその通信を開始したプロセス(アプリケーション)に関する情報が含まれていない点が挙げられます。</p>
+<p>そのため、ネットワーク機器ベースのモニタリングでは、通信を開始したプロセスに関する情報を記録することができず、
+アプリケーションのコンテキストによる分析や調査を行うことが困難です。</p>
+<p>他にも、ネットワーク機器ベースのモニタリングには、ネットワーク機器を経由しない方法で端末間の接続が行われた場合や、
+リモートワークなどにより、組織のネットワーク以外のネットワークに端末が接続している場合のモニタリングが不可能となるような課題も存在します。</p>
+<p>ネットワーク機器ベースの NIDS について上記のような課題が存在していることなどを背景とし、
+エンドポイントベースのネットワークモニタリングがエンドポイントセキュリティ対策の 1 つとして重要視されています。</p>
+<p>エンドポイントベースのネットワークモニタリングとは、通信経路上のネットワーク機器ではなく、
+端末内で稼働するサービスにより、端末が送受信するネットワーク通信の分析や監視を行うものです。</p>
+<p>ネットワーク機器ベースのものと比較して、エンドポイントベースのネットワークモニタリングには一般に以下のような利点があります。</p>
+<ul>
+<li>端末内で暗号化前、もしくは復号後のパケットデータを分析することができる</li>
+<li>アプリケーションのコンテキストを使用した通信のフィルタリングや監視を行うことができる</li>
+<li>端末が接続しているネットワークや通信経路に依存せず、端末の通信をモニタリングすることができる</li>
+</ul>
+<p>このようなエンドポイントベースのネットワークモニタリングの機能は Antivirus や EDR、その他のネットワーク監視製品などの様々なソフトウェアにて提供されています。</p>
+<p>そして、これらのソフトウェアが Windows でエンドポイントベースのネットワークモニタリングを
+実現するために使用する主要なプラットフォームが、本書で解説する WFP です。</p>
+<h2 id="wfp-のアーキテクチャ">WFP のアーキテクチャ</h2>
+<p>この項では、WFP によるネットワーク通信のフィルタリングや監視を行う仕組みについて解説します。</p>
+<p>以下の図は、Microsoft の公開ドキュメントに記載されている WFP の関連コンポーネントのアーキテクチャを示したものです。</p>
+<p><img src="/media/A-Part-of-AntiVirus-3/01-wfp-001.png" alt="WFP のアーキテクチャ"></p>
+<p>前述した通り、WFP は大きく分けて以下のコンポーネントにより構成されています。</p>
+<ul>
+<li>フィルターエンジン (Filter Engine)</li>
+<li>Base Filtering Engine (BFE)</li>
+<li>Shim</li>
+<li>Callout ドライバー</li>
+</ul>
+<h3 id="フィルターエンジン-filter-engine">フィルターエンジン (Filter Engine)</h3>
+<p>WFP のフィルターエンジンはネットワークデータのフィルタリングなどを行うためのコンポーネントであり、ユーザーモードとカーネルモードの両方にそれぞれ存在しています。(アーキテクチャ図の UM Filter Engine と KM Filter Engine)</p>
+<p>フィルターエンジンには Windows のネットワークスタックレイヤーにマッピングされた複数のフィルタリングレイヤーが含まれています。</p>
+<p>特に、本書で扱うセキュリティのコンテキストで重要となる TCP/IP スタックのネットワーク層とトランスポート層でのフィルター処理や Callout 関数の呼び出しについてはカーネルモード側のコンポーネントが担っています。<sup><a href="#user-content-fn-6" id="user-content-fnref-6" data-footnote-ref="" aria-describedby="footnote-label">6</a></sup></p>
+<h3 id="フィルタリングレイヤーとサブレイヤー">フィルタリングレイヤーとサブレイヤー</h3>
+<p>フィルタリングレイヤー (レイヤー) は、前述したフィルターエンジンにより管理されるコンテナーであり、フィルターをセットとして整理する機能を持っています。<sup><a href="#user-content-fn-7" id="user-content-fnref-7" data-footnote-ref="" aria-describedby="footnote-label">7</a></sup></p>
+<p>内部的に設定された GUID で管理される各レイヤーには、レイヤーごとに追加できるフィルターの種類が定義されています。<sup><a href="#user-content-fn-8" id="user-content-fnref-8" data-footnote-ref="" aria-describedby="footnote-label">8</a></sup></p>
+<p>また、各レイヤーはサブレイヤーに分割され、サブレイヤーの優先順位 (weight) に従って評価されます。
+サブレイヤーはシステムに既定で組み込まれているものに加えて、開発者が独自に追加/定義することも可能です。</p>
+<h3 id="フィルター">フィルター</h3>
+<p>フィルターは、受信もしくは送信されるパケット/ストリーム/イベントなどと照合されるルールであり、
+条件に合致する通信のブロックや、Callout 関数の呼び出しなど、
+パケットをどのように扱うかをフィルターエンジンに指示します。</p>
+<h3 id="base-filtering-engine-bfe">Base Filtering Engine (BFE)</h3>
+<p>Base Filtering Engine (BFE) とは、WFP コンポーネント間の調整を行うユーザーモードサービスです。</p>
+<p>BFE は WFP のユーザーモード API を実装しており、プラットフォームの管理やカーネルモード側のコンポーネントとの通信を行います。<sup><a href="#user-content-fn-9" id="user-content-fnref-9" data-footnote-ref="" aria-describedby="footnote-label">9</a></sup></p>
+<p>BFE の主要なタスクは、システムへのフィルターの追加と削除、フィルター構成の保存、および WFP 構成セキュリティの強制です。<sup><a href="#user-content-fn-10" id="user-content-fnref-10" data-footnote-ref="" aria-describedby="footnote-label">10</a></sup></p>
+<p>詳しくは 2 章以降で解説しますが、アプリケーションは WFP の API を利用して BFE にフィルターの登録などの操作を要求します。</p>
+<h3 id="shim">Shim</h3>
+<p>Shim は、1 つまたは複数のフィルタリングレイヤーに対して「Classifying (分類)」を行うカーネルコンポーネントです。<sup><a href="#user-content-fn-11" id="user-content-fnref-11" data-footnote-ref="" aria-describedby="footnote-label">11</a></sup></p>
+<p>Shim はネットワークスタックとフィルターエンジンの中間に位置しており、パケットやストリーム、およびイベントがネットワークスタックを通過する際、Shim はこれらを解析して分類可能な条件や値を抽出した後、フィルターエンジンを呼び出して特定のレイヤー内のフィルターと照合します。</p>
+<p>そして、その照合結果を元に、対応するネットワークスタックで特定のネットワークトラフィックを許可もしくはブロックします。</p>
+<p>Shim は端的に言うと、WFP のフィルターエンジンに対して Windows のネットワークスタックを通過するパケットの可視性を提供するコンポーネントです。</p>
+<p>以下は、ネットワークスタックを通過するパケットについて、対応する Shim が WFP フィルターの照合結果を元にアクションを決定する流れをまとめたものです。<sup><a href="#user-content-fn-12" id="user-content-fnref-12" data-footnote-ref="" aria-describedby="footnote-label">12</a></sup></p>
+<ol>
+<li>パケットがネットワークスタックに入ります。</li>
+<li>ネットワークスタックは、適切な Shim を特定し、呼び出します。</li>
+<li>Shim は、特定のレイヤーにおいて「Classifying (分類)」プロセスを呼び出します。</li>
+<li>分類プロセス中に登録されているフィルターの照合が行われ、その結果に応じたアクションが決定されます。</li>
+<li>分類プロセスで Callout フィルターに一致した場合、対応する Callout 関数が呼び出されます。</li>
+<li>Shim は、最終的なフィルタリング決定に基づいてパケットの Drop などの操作を行います。</li>
+</ol>
+<h3 id="callout-ドライバー">Callout ドライバー</h3>
+<p>Callout ドライバーは、カーネルモードのフィルタリングレイヤーにおいて、
+フィルターエンジンに独自の Callout 関数を登録することで、WFP のフィルタリング機能を拡張します。<sup><a href="#user-content-fn-13" id="user-content-fnref-13" data-footnote-ref="" aria-describedby="footnote-label">13</a></sup></p>
+<p>WFP の Callout はパケットの詳細分析や改変などをサポートしており、
+Antivirus などのセキュリティソフトウェアでも利用されます。</p>
+<h3 id="フィルタリングレイヤーとフィルター">フィルタリングレイヤーとフィルター</h3>
+<p>フィルタリングレイヤー (レイヤー) は、フィルターエンジンにより管理されるコンテナーであり、
+フィルターをセットとして整理する機能を持っています。
+また、内部的に設定された GUID で管理される各レイヤーには、レイヤーごとに追加できるフィルターの種類が定義されています。</p>
+<p>フィルタリングレイヤーは対応するネットワークスタックに応じて複数存在しています。</p>
+<p>以下は、WFP の主要なフィルタリングレイヤーの例です。</p>
+<ul>
+<li>Inbound/Outbound ALE レイヤー</li>
+<li>Stream/Datagram レイヤー</li>
+<li>Inbound/Outbound Transport レイヤー</li>
+<li>Inbound/Outbound IP レイヤー</li>
+</ul>
+<p>例えば端末から IPv4 を使用して TCP 接続を行う場合は、まずアウトバウンドの ALE レイヤー (<code>FWPM_LAYER_ALE_AUTH_CONNECT_V4</code>) によって TCP 接続要求が検査されます。<sup><a href="#user-content-fn-14" id="user-content-fnref-14" data-footnote-ref="" aria-describedby="footnote-label">14</a></sup>
+(ALE レイヤーはアプリケーションのコンテキストでのフィルタリングをサポートしており、エンドポイントセキュリティ用途でのフィルタリングにおいて非常に重要なレイヤーです。)</p>
+<p>TCP 接続要求が ALE レイヤーを通過した場合、SYN パケットがアウトバウンドの Transport レイヤー (<code>FWPM_LAYER_OUTBOUND_TRANSPORT_V4</code>) とアウトバウンドの IP レイヤー (<code>FWPM_LAYER_OUTBOUND_IPPACKET_V4</code>) の順に検査された後に送信されます。<sup><a href="#user-content-fn-15" id="user-content-fnref-15" data-footnote-ref="" aria-describedby="footnote-label">15</a></sup></p>
+<p>また、TCP 接続完了後に送信されるデータについては、Stream レイヤー(<code>FWPM_LAYER_STREAM_V4</code>) や、
+アウトバウンドの Transport、IP レイヤーなどで検査されます。</p>
+<p>開発者は、その目的や用途に合わせて、適切なフィルタリングレイヤーにフィルターを登録できます。</p>
+<p>しかし、フィルターは様々なアプリケーションが追加することが可能なコンポーネントであるため、
+特定の通信に対して競合する処理 (許可またはブロック) を行うことを指定したフィルターが同時に適用される状況が発生する場合があります。</p>
+<p>そのため、WFP では最終的な判定を決定する「Filter Arbitration (フィルター調停)」のロジックが定められています。<sup><a href="#user-content-fn-16" id="user-content-fnref-16" data-footnote-ref="" aria-describedby="footnote-label">16</a></sup></p>
+<p>Filter Arbitration が最終的な判定を行う上で特に重要な要素は以下です。</p>
+<ul>
+<li>各フィルタリングレイヤーに割り当てられたサブレイヤーの優先順位 (Weight とも呼ばれます)</li>
+<li>各サブレイヤーに割り当てられたフィルターが定義した処理(許可/ブロック など)</li>
+<li>各サブレイヤーに割り当てられたフィルターの優先順位 (Weight)</li>
+<li>オーバライドの許可設定 (<code>FWPS_RIGHT_ACTION_WRITE</code> など) の有無</li>
+</ul>
+<p>本書では Filter Arbitration のロジックにより通信が許可もしくはブロックされる細かいパターンについては扱いませんが、
+特定のフィルタリングレイヤーにおける判定ロジックは基本的には以下のように判定されます。</p>
+<ol>
+<li>レイヤーはサブレイヤーに分割され、ネットワークトラフィックはサブレイヤーの優先順位 (Weight) が高い順に評価されます。</li>
+<li>各サブレイヤー内では、条件に一致するフィルターが Weight の高い順に評価されます。</li>
+<li>サブレイヤー内で一致したフィルターを評価していき、"Permit" または "Block" が返された時点でそのサブレイヤー内の残りのフィルター評価はスキップされ、最後に評価されたフィルターのアクションがそのサブレイヤーの結果になります。(フィルターが "Continue" を返す場合もあります。)</li>
+<li>レイヤー全体としては、サブレイヤーごとの結果を集約して最終的なアクションを決定します。</li>
+<li>オーバーライド可否はフィルターごとに制御でき、<code>FWPS_RIGHT_ACTION_WRITE</code> や <code>FWPM_FILTER_FLAG_CLEAR_ACTION_RIGHT</code> により、"soft/hard" な許可もしくはブロックを行います。
+例えば "soft block" は他のサブレイヤーの許可アクションに上書きされる可能性がありますが、"hard block" は別のサブレイヤーで許可することが不可能であり、ブロックが最終的な判定結果となります。<sup><a href="#user-content-fn-17" id="user-content-fnref-17" data-footnote-ref="" aria-describedby="footnote-label">17</a></sup></li>
+</ol>
+<p>以下は、Microsoft の公開ドキュメント<sup><a href="#user-content-fn-18" id="user-content-fnref-18" data-footnote-ref="" aria-describedby="footnote-label">18</a></sup>から引用した Filter Arbitration ロジックのイメージ図です。</p>
+<p>各レイヤー内のボックスはそれぞれサブレイヤーを表しており、ALE のレイヤー内ですべてのサブレイヤーが評価された結果、
+サブレイヤーとしての優先順位は FW1 (Firewall 1) より低い FW2 (Firewall 2) のブロックアクションが最終的な判定結果に利用されることを示しています。</p>
+<p><img src="/media/A-Part-of-AntiVirus-3/01-wfp-004.png" alt="Filter Arbitration のイメージ図"></p>
+<h2 id="wfp-フィルターの情報を確認する方法">WFP フィルターの情報を確認する方法</h2>
+<p>この項では、実際にシステムに登録されている WFP のコンポーネントの情報や、
+通信のフィルタリング状況を確認する方法を解説します。</p>
+<h3 id="wfp-explorer-を使用する">WFP Explorer を使用する</h3>
+<p>システムに登録されている WFP コンポーネントを参照するために最も効果的な方法の 1 つは、WFP Explorer を使用することです。</p>
+<p>WFP Explorer は、インサイド Windows 第 7 版の著者でもある Pavel Yosifovich 氏が公開している GUI ツールであり、
+以下のリポジトリからダウンロードすることができます。</p>
+<p>WFP Explorer</p>
+<p><a href="https://github.com/zodiacon/AllTools/blob/master/WFPExp.exe">https://github.com/zodiacon/AllTools/blob/master/WFPExp.exe</a></p>
+<p>WFP Explorer を使用すると、システムに登録されているプロバイダーやフィルターなどの様々な情報を GUI 上で直感的に一覧参照することができます。(アプリケーションがフィルター等を登録する際に指定しているセキュリティディスクリプタによっては、WFP Explorer のようなツールや netsh コマンドの出力結果に表示されない場合があります。)</p>
+<p><img src="/media/A-Part-of-AntiVirus-3/01-wfp-005.png" alt="WFP Explorer でプロバイダーの一覧を参照する"></p>
+<p>これらの情報は後述する netsh wfp コマンドを使用した方法でも参照可能ですが、
+素早くフィルターなどの情報を確認する場合には WFP Explorer の方が適しています。</p>
+<h3 id="netsh-wfp-コマンドを使用する">netsh wfp コマンドを使用する</h3>
+<p>netsh wfp コマンドは、WFP の管理とトラブルシューティングのために提供されているツールです。<sup><a href="#user-content-fn-19" id="user-content-fnref-19" data-footnote-ref="" aria-describedby="footnote-label">19</a></sup></p>
+<p>netsh wfp コマンドには様々なオプションがありますが、本書で特に使用するコマンドを以下にまとめます。</p>
+<h3 id="netsh-wfp-show-state">netsh wfp show state</h3>
+<p>以下のコマンドは WFP と IPsec の現在の状態をファイルに出力します。</p>
+<p><code>netsh wfp show state file=-</code> のようにファイルパスの部分を <code>-</code> に置き換えることで、
+コンソール上に結果を出力することも可能ですが、データ量が多いので通常はファイルとして保存して確認します。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">netsh wfp show state file<span style="color:var(--astro-code-token-keyword)">=%</span>USERPROFILE<span style="color:var(--astro-code-token-keyword)">%</span>\Downloads\wfpstate.xml
+</code></pre>
+<p>このコマンドで出力した XML は以下のような要素で構成されており、プロバイダーやサブレイヤーなどの情報を確認できます。</p>
+<p><img src="/media/A-Part-of-AntiVirus-3/01-wfp-006.png" alt="WFP の状態"></p>
+<h3 id="netsh-wfp-show-filters">netsh wfp show filters</h3>
+<p>以下のコマンドは、指定の条件を含むフィルターの情報を出力するためのコマンドです。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">netsh wfp show filters verbose<span style="color:var(--astro-code-token-keyword)">=</span>ON file<span style="color:var(--astro-code-token-keyword)">=%</span>USERPROFILE<span style="color:var(--astro-code-token-keyword)">%</span>\Downloads\wfpfilters.xml
+</code></pre>
+<p>条件には、プロトコルやローカル/リモートアドレスやポート番号、
+またはアプリケーションのパスやユーザーの SID、トラフィックの方向などを指定できます。</p>
+<p>例えば、トラフィックの送受信を行っているアプリケーションのパスを条件としたい場合は、
+以下の例のように appid に対象のアプリケーションのフルパスを指定します。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">netsh wfp show filters verbose<span style="color:var(--astro-code-token-keyword)">=</span>OFF file<span style="color:var(--astro-code-token-keyword)">=%</span>USERPROFILE<span style="color:var(--astro-code-token-keyword)">%</span>\Downloads\wfpfilters.xml appid<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)">"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe"</span>
+</code></pre>
+<h3 id="netsh-wfp-show-netevents">netsh wfp show netevents</h3>
+<p>以下は、直近のネットワークイベントを出力するためのコマンドです。</p>
+<p>WFP フィルターによるネットワークトラフィックのフィルタリング結果などを確認できます。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">netsh wfp show netevents file<span style="color:var(--astro-code-token-keyword)">=%</span>USERPROFILE<span style="color:var(--astro-code-token-keyword)">%</span>\Downloads\wfpnetevents.xml
+</code></pre>
+<p>netevents の場合も、プロトコルやローカル/リモートアドレスやポート番号、
+またはアプリケーションのパスやユーザーの SID などを条件として指定できます。</p>
+<h3 id="netsh-wfp-capture">netsh wfp capture</h3>
+<p>以下のコマンドは、WFP によって処理されるネットワークイベントのキャプチャセッションを開始するコマンドです。</p>
+<p><code>netsh wfp capture start</code> コマンドを実行してキャプチャセッションを開始後、
+<code>netsh wfp capture stop</code> コマンドを実行するまでのイベントをキャプチャできます。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">netsh wfp capture start cab<span style="color:var(--astro-code-token-keyword)">=</span>off file<span style="color:var(--astro-code-token-keyword)">=%</span>USERPROFILE<span style="color:var(--astro-code-token-keyword)">%</span>\Downloads\wfpdiag
+
+netsh wfp capture stop
+</code></pre>
+<p>このコマンドを実行した結果生成される wfpdiag.xml からネットワークイベントを確認することができます。</p>
+<p>以下は wfpdiag.xml に含まれるドロップイベントの抜粋です。</p>
+<pre class="astro-code" data-language="xml" tabindex="0"><code class="language-xml">&lt;<span style="color:var(--astro-code-token-string-expression)">netEvent</span>&gt;
+   &lt;<span style="color:var(--astro-code-token-string-expression)">header</span>&gt;
+   	&lt;<span style="color:var(--astro-code-token-string-expression)">timeStamp</span>&gt;2026-02-11T01:28:57.540Z&lt;/<span style="color:var(--astro-code-token-string-expression)">timeStamp</span>&gt;
+   	&lt;<span style="color:var(--astro-code-token-string-expression)">ipVersion</span>&gt;FWP_IP_VERSION_V4&lt;/<span style="color:var(--astro-code-token-string-expression)">ipVersion</span>&gt;
+   	&lt;<span style="color:var(--astro-code-token-string-expression)">ipProtocol</span>&gt;6&lt;/<span style="color:var(--astro-code-token-string-expression)">ipProtocol</span>&gt;
+   	&lt;<span style="color:var(--astro-code-token-string-expression)">localAddrV4</span>&gt;192.168.52.236&lt;/<span style="color:var(--astro-code-token-string-expression)">localAddrV4</span>&gt;
+   	&lt;<span style="color:var(--astro-code-token-string-expression)">remoteAddrV4</span>&gt;8.8.8.8&lt;/<span style="color:var(--astro-code-token-string-expression)">remoteAddrV4</span>&gt;
+   	&lt;<span style="color:var(--astro-code-token-string-expression)">localPort</span>&gt;50685&lt;/<span style="color:var(--astro-code-token-string-expression)">localPort</span>&gt;
+   	&lt;<span style="color:var(--astro-code-token-string-expression)">remotePort</span>&gt;80&lt;/<span style="color:var(--astro-code-token-string-expression)">remotePort</span>&gt;
+   	&lt;<span style="color:var(--astro-code-token-string-expression)">appId</span>&gt;
+   		&lt;<span style="color:var(--astro-code-token-string-expression)">asString</span>&gt;\.d.e.v.i.c.e.\.h.a.r.d.d.i.s.k.v.o.l.u.m.e.3.\.p.r.o.g.r.a.m. .f.i.l.e.s. .(.x.8.6.).\.m.i.c.r.o.s.o.f.t.\.e.d.g.e.\.a.p.p.l.i.c.a.t.i.o.n.\.m.s.e.d.g.e...e.x.e...&lt;/<span style="color:var(--astro-code-token-string-expression)">asString</span>&gt;
+   	&lt;/<span style="color:var(--astro-code-token-string-expression)">appId</span>&gt;
+   	&lt;/<span style="color:var(--astro-code-token-string-expression)">header</span>&gt;
+   &lt;<span style="color:var(--astro-code-token-string-expression)">type</span>&gt;FWPM_NET_EVENT_TYPE_CLASSIFY_DROP&lt;/<span style="color:var(--astro-code-token-string-expression)">type</span>&gt;
+   &lt;<span style="color:var(--astro-code-token-string-expression)">classifyDrop</span>&gt;
+   	&lt;<span style="color:var(--astro-code-token-string-expression)">filterId</span>&gt;71422&lt;/<span style="color:var(--astro-code-token-string-expression)">filterId</span>&gt;
+   	&lt;<span style="color:var(--astro-code-token-string-expression)">layerId</span>&gt;48&lt;/<span style="color:var(--astro-code-token-string-expression)">layerId</span>&gt;
+   &lt;/<span style="color:var(--astro-code-token-string-expression)">classifyDrop</span>&gt;
+   &lt;<span style="color:var(--astro-code-token-string-expression)">internalFields</span>&gt;
+   	&lt;<span style="color:var(--astro-code-token-string-expression)">terminatingFiltersInfo</span> <span style="color:var(--astro-code-token-function)">numItems</span>=<span style="color:var(--astro-code-token-string-expression)">"2"</span>&gt;
+   		&lt;<span style="color:var(--astro-code-token-string-expression)">item</span>&gt;
+   			&lt;<span style="color:var(--astro-code-token-string-expression)">filterId</span>&gt;71422&lt;/<span style="color:var(--astro-code-token-string-expression)">filterId</span>&gt;
+   			&lt;<span style="color:var(--astro-code-token-string-expression)">subLayer</span>&gt;32768&lt;/<span style="color:var(--astro-code-token-string-expression)">subLayer</span>&gt;
+   			&lt;<span style="color:var(--astro-code-token-string-expression)">actionType</span>&gt;FWP_ACTION_BLOCK&lt;/<span style="color:var(--astro-code-token-string-expression)">actionType</span>&gt;
+   		&lt;/<span style="color:var(--astro-code-token-string-expression)">item</span>&gt;
+   		&lt;<span style="color:var(--astro-code-token-string-expression)">item</span>&gt;
+   			&lt;<span style="color:var(--astro-code-token-string-expression)">filterId</span>&gt;69913&lt;/<span style="color:var(--astro-code-token-string-expression)">filterId</span>&gt;
+   			&lt;<span style="color:var(--astro-code-token-string-expression)">subLayer</span>&gt;FWPP_SUBLAYER_INTERNAL_FIREWALL_WF&lt;/<span style="color:var(--astro-code-token-string-expression)">subLayer</span>&gt;
+   			&lt;<span style="color:var(--astro-code-token-string-expression)">actionType</span>&gt;FWP_ACTION_PERMIT&lt;/<span style="color:var(--astro-code-token-string-expression)">actionType</span>&gt;
+   		&lt;/<span style="color:var(--astro-code-token-string-expression)">item</span>&gt;
+   	&lt;/<span style="color:var(--astro-code-token-string-expression)">terminatingFiltersInfo</span>&gt;
+   	&lt;<span style="color:var(--astro-code-token-string-expression)">policyAppId</span>/&gt;
+   &lt;/<span style="color:var(--astro-code-token-string-expression)">internalFields</span>&gt;
+&lt;/<span style="color:var(--astro-code-token-string-expression)">netEvent</span>&gt;
+</code></pre>
+<p>このイベントからは、msedge.exe による <code>8.8.8.8</code> の 80 番ポート宛ての通信が
+<code>FWPM_NET_EVENT_TYPE_CLASSIFY_DROP</code> の通りドロップされたことを示しており、
+フィルター ID 71422 のフィルターにより <code>FWP_ACTION_BLOCK</code> によりブロックの評価が行われたことがわかります。</p>
+<p>また、<code>netsh wfp show state</code> などで出力した情報と組み合わせることで、
+layerId が 48 であるレイヤー (<code>FWPM_LAYER_ALE_AUTH_CONNECT_V4</code>) にて、
+filterId が 71422 のフィルター (<code>Block Edge</code>) により通信のブロック判定が行われたことなども確認できます。</p>
+<h2 id="まとめ">まとめ</h2>
+<p>本章では、WFP が Windows のネットワークスタックに組み込まれたフィルタリングプラットフォームであり、Microsoft Defender ファイアウォールや Antivirus または EDR などの実装に広く利用されていることを確認しました。</p>
+<p>また、WFP の主要コンポーネントであるフィルターエンジン、BFE、Shim、Callout ドライバーの役割と、
+フィルタリングレイヤー/サブレイヤー/フィルターの関係を整理するとともに、
+サブレイヤーやフィルターの優先順位、オーバーライド可否に基づいて最終的な許可/ブロック判定が決定される動作について解説しました。</p>
+<p>次章では、ユーザーモードから WFP フィルターを利用してトラフィックのフィルタリングを行うサンプルコードの解説を行います。</p>
+<h2 id="本書のもくじ">本書のもくじ</h2>
+<ul>
+<li><a href="/a-part-of-anti-virus-3-00">まえがき</a></li>
+<li><a href="/a-part-of-anti-virus-3-01">1 章 WFP の概要とアーキテクチャ</a></li>
+<li><a href="/a-part-of-anti-virus-3-02">2 章 WFP によるアクセス制御を行うサンプル</a></li>
+<li><a href="/a-part-of-anti-virus-3-03">3 章 Callout ドライバーによるアクセス制御を行うサンプル</a></li>
+</ul>
+<section data-footnotes="" class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2>
+<ol>
+<li id="user-content-fn-1">
+<p>WFP Features <a href="https://learn.microsoft.com/ja-jp/windows/win32/fwp/about-windows-filtering-platform#wfp-features">https://learn.microsoft.com/ja-jp/windows/win32/fwp/about-windows-filtering-platform#wfp-features</a> <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-2">
+<p>インサイド Windows 第 6 版 上 P.736 ( Mark E. Russinovich, David A. Solomon, Alex Inescu 著 / 株式会社クイープ 訳 / 日経BP社 / 2012 年) <a href="#user-content-fnref-2" data-footnote-backref="" aria-label="Back to reference 2" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-3">
+<p>WFP Architecture <a href="https://learn.microsoft.com/ja-jp/windows/win32/fwp/windows-filtering-platform-architecture-overview">https://learn.microsoft.com/ja-jp/windows/win32/fwp/windows-filtering-platform-architecture-overview</a> <a href="#user-content-fnref-3" data-footnote-backref="" aria-label="Back to reference 3" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-4">
+<p>インサイド Windows 第 6 版 上 P.653 ( Mark E. Russinovich, David A. Solomon, Alex Inescu 著 / 株式会社クイープ 訳 / 日経BP社 / 2012 年) <a href="#user-content-fnref-4" data-footnote-backref="" aria-label="Back to reference 4" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-5">
+<p>Overview of NDIS driver types <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/network/ndis-drivers">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/network/ndis-drivers</a> <a href="#user-content-fnref-5" data-footnote-backref="" aria-label="Back to reference 5" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-6">
+<p>Filter Engine <a href="https://learn.microsoft.com/ja-jp/windows/win32/fwp/windows-filtering-platform-architecture-overview#filter-engine">https://learn.microsoft.com/ja-jp/windows/win32/fwp/windows-filtering-platform-architecture-overview#filter-engine</a> <a href="#user-content-fnref-6" data-footnote-backref="" aria-label="Back to reference 6" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-7">
+<p>WFP Operation <a href="https://learn.microsoft.com/ja-jp/windows/win32/fwp/basic-operation">https://learn.microsoft.com/ja-jp/windows/win32/fwp/basic-operation</a> <a href="#user-content-fnref-7" data-footnote-backref="" aria-label="Back to reference 7" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-8">
+<p>Filtering conditions available at each filtering layer <a href="https://learn.microsoft.com/ja-jp/windows/win32/fwp/filtering-conditions-available-at-each-filtering-layer">https://learn.microsoft.com/ja-jp/windows/win32/fwp/filtering-conditions-available-at-each-filtering-layer</a> <a href="#user-content-fnref-8" data-footnote-backref="" aria-label="Back to reference 8" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-9">
+<p>Windows Kernel Programming, Second Edition P.472 (Pavel Yosifovich 著 / Independently published / 2023 年) <a href="#user-content-fnref-9" data-footnote-backref="" aria-label="Back to reference 9" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-10">
+<p>Base Filtering Engine <a href="https://learn.microsoft.com/ja-jp/windows/win32/fwp/windows-filtering-platform-architecture-overview#base-filtering-engine">https://learn.microsoft.com/ja-jp/windows/win32/fwp/windows-filtering-platform-architecture-overview#base-filtering-engine</a> <a href="#user-content-fnref-10" data-footnote-backref="" aria-label="Back to reference 10" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-11">
+<p>Shims <a href="https://learn.microsoft.com/ja-jp/windows/win32/fwp/basic-operation#shims">https://learn.microsoft.com/ja-jp/windows/win32/fwp/basic-operation#shims</a> <a href="#user-content-fnref-11" data-footnote-backref="" aria-label="Back to reference 11" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-12">
+<p>WFP Operation <a href="https://learn.microsoft.com/ja-jp/windows/win32/fwp/basic-operation#wfp-operation-1">https://learn.microsoft.com/ja-jp/windows/win32/fwp/basic-operation#wfp-operation-1</a> <a href="#user-content-fnref-12" data-footnote-backref="" aria-label="Back to reference 12" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-13">
+<p>Callout Drivers <a href="https://learn.microsoft.com/ja-jp/windows/win32/fwp/windows-filtering-platform-architecture-overview#callout-drivers">https://learn.microsoft.com/ja-jp/windows/win32/fwp/windows-filtering-platform-architecture-overview#callout-drivers</a> <a href="#user-content-fnref-13" data-footnote-backref="" aria-label="Back to reference 13" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-14">
+<p>Packet Inspection Points <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/network/packet-inspection-points">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/network/packet-inspection-points</a> <a href="#user-content-fnref-14" data-footnote-backref="" aria-label="Back to reference 14" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-15">
+<p>TCP Packet Flows <a href="https://learn.microsoft.com/ja-jp/windows/win32/fwp/tcp-packet-flows">https://learn.microsoft.com/ja-jp/windows/win32/fwp/tcp-packet-flows</a> <a href="#user-content-fnref-15" data-footnote-backref="" aria-label="Back to reference 15" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-16">
+<p>Filter Arbitration <a href="https://learn.microsoft.com/ja-jp/windows/win32/fwp/filter-arbitration">https://learn.microsoft.com/ja-jp/windows/win32/fwp/filter-arbitration</a> <a href="#user-content-fnref-16" data-footnote-backref="" aria-label="Back to reference 16" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-17">
+<p>Configurable Override Policy <a href="https://learn.microsoft.com/ja-jp/windows/win32/fwp/filter-arbitration#configurable-override-policy">https://learn.microsoft.com/ja-jp/windows/win32/fwp/filter-arbitration#configurable-override-policy</a> <a href="#user-content-fnref-17" data-footnote-backref="" aria-label="Back to reference 17" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-18">
+<p>Filter Arbitration <a href="https://learn.microsoft.com/ja-jp/windows/win32/fwp/filter-arbitration">https://learn.microsoft.com/ja-jp/windows/win32/fwp/filter-arbitration</a> <a href="#user-content-fnref-18" data-footnote-backref="" aria-label="Back to reference 18" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-19">
+<p>netsh wfp <a href="https://learn.microsoft.com/ja-jp/windows-server/administration/windows-commands/netsh-wfp">https://learn.microsoft.com/ja-jp/windows-server/administration/windows-commands/netsh-wfp</a> <a href="#user-content-fnref-19" data-footnote-backref="" aria-label="Back to reference 19" class="data-footnote-backref">↩</a></p>
+</li>
+</ol>
+</section>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="a-part-of-anti-virus-3-01" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

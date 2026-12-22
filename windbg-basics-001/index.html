@@ -1,0 +1,1294 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>WinDbg でダンプ解析、ライブデバッグを行う時のチートシート | かえるのひみつきち</title><meta name="description" content="個人的によく使う WinDbg コマンドなどをまとめたチートシートです。内容については今後追加していく予定です。"><link rel="canonical" href="https://kashiwaba-yuki.com/windbg-basics-001/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/windbg-basics-001/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="WinDbg でダンプ解析、ライブデバッグを行う時のチートシート | かえるのひみつきち"><meta property="og:description" content="個人的によく使う WinDbg コマンドなどをまとめたチートシートです。内容については今後追加していく予定です。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/windbg-basics-001/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/windbg-basics-001.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>WinDbg でダンプ解析、ライブデバッグを行う時のチートシート</h1><time datetime="2023-04-07T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2023.04.07</time><div class="chips"><a href="/tag/win-dbg/">WinDbg</a><a href="/tag/reversing/">Reversing</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#もくじ">もくじ</a><a href="#まえがき">まえがき</a><a href="#よく使うリンク集">よく使うリンク集</a><a href="#シンボル設定の追加とロード">シンボル設定の追加とロード</a><a href="#モジュール一覧の操作情報取得lm-x-ln">モジュール一覧の操作、情報取得(lm, x, ln)</a><a href="#レジスタの参照と操作r">レジスタの参照と操作(r)</a><a href="#メモリの参照と編集dcdpsetc">メモリの参照と編集(dc,dps,etc..)</a><a href="#メモリ内の検索s">メモリ内の検索(s)</a><a href="#メモリデータをファイルとして保存する">メモリデータをファイルとして保存する</a><a href="#アセンブリコードの出力uubetc">アセンブリコードの出力(u,ub,etc...)</a><a href="#変数と構造体の出力dvdt">変数と構造体の出力(dv,dt)</a><a class="nested" href="#pe-バイナリの情報を参照する">PE バイナリの情報を参照する</a><a href="#ブレークポイントの設定bpbubm">ブレークポイントの設定(bp,bu,bm)</a><a class="nested" href="#読み取り書き込みアクセスを監視するba">読み取り、書き込みアクセスを監視する(ba)</a><a class="nested" href="#ブレークポイント設定の管理blbdetc">ブレークポイント設定の管理(bl,bd,etc...)</a><a class="nested" href="#dll-やカーネルドライバのロード時にブレークする">DLL やカーネルドライバのロード時にブレークする</a><a href="#コード実行コマンド">コード実行コマンド</a><a class="nested" href="#step-overp">Step Over(p)</a><a class="nested" href="#step-intot">Step Into(t)</a><a class="nested" href="#gog">go(g)</a><a href="#コマンド出力をファイルに保存する">コマンド出力をファイルに保存する</a><a class="nested" href="#コマンドラインオプションを使用して出力をファイルに保存する">コマンドラインオプションを使用して出力をファイルに保存する</a><a href="#拡張機能">拡張機能</a><a class="nested" href="#help拡張機能のヘルプ">!help：拡張機能のヘルプ</a><a class="nested" href="#analyze例外やバグチェックに関する情報の取得">!analyze：例外やバグチェックに関する情報の取得</a><a class="nested" href="#addressメモリやプロセスに関する情報の参照">!address：メモリやプロセスに関する情報の参照</a><a class="nested" href="#handleシステムまたはプロセスのハンドル情報の参照">!handle：システムまたはプロセスのハンドル情報の参照</a><a class="nested" href="#スレッド環境ブロックtebの情報取得">スレッド環境ブロック(TEB)の情報取得</a><a class="nested" href="#プロセス環境ブロックpebの情報取得">プロセス環境ブロック(PEB)の情報取得</a><a class="nested" href="#dumpext-拡張機能による-pe-ファイルの抽出">!dumpext 拡張機能による PE ファイルの抽出</a><a class="nested" href="#mex-の使用">MEX の使用</a><a href="#config-コマンド">Config コマンド</a><a href="#その他のコマンド">その他のコマンド</a><a href="#スクリプトファイルの使用">スクリプトファイルの使用</a><a class="nested" href="#条件分岐">条件分岐</a><a class="nested" href="#ループコマンド">ループコマンド</a><a class="nested" href="#ブロックを作成する">ブロックを作成する</a><a class="nested" href="#エイリアスを作成削除する">エイリアスを作成、削除する</a><a class="nested" href="#疑似レジスタを使用する">疑似レジスタを使用する</a><a class="nested" href="#サンプルプロセス列挙とファイル名を取得">サンプル：プロセス列挙とファイル名を取得</a><a class="nested" href="#サンプルワンライナーで-zf-を書き換えながらループ処理を継続する">サンプル：ワンライナーで ZF を書き換えながらループ処理を継続する</a><a href="#javascript-ベースのデバッガスクリプト">JavaScript ベースのデバッガスクリプト</a><a href="#ユーザモードプロセスの解析">ユーザモードプロセスの解析</a><a class="nested" href="#ユーザモードスレッド">ユーザモードスレッド</a><a class="nested" href="#ユーザモードプロセス">ユーザモードプロセス</a><a class="nested" href="#スタックバックトレースとフレームの表示">スタックバックトレースとフレームの表示</a><a class="nested" href="#ユーザモードヒープの調査">ユーザモードヒープの調査</a><a href="#カーネルモードダンプの解析">カーネルモードダンプの解析</a><a class="nested" href="#フルメモリダンプの取得設定">フルメモリダンプの取得設定</a><a class="nested" href="#カーネル構造体の情報を列挙する">カーネル構造体の情報を列挙する</a><a class="nested" href="#プロセス情報を列挙する">プロセス情報を列挙する</a><a class="nested" href="#スレッド情報を列挙する">スレッド情報を列挙する</a><a class="nested" href="#プロセスのハンドル情報を列挙する">プロセスのハンドル情報を列挙する</a><a class="nested" href="#物理仮想メモリの情報を出力する">物理、仮想メモリの情報を出力する</a><a class="nested" href="#カーネルメモリダンプでコンテキストを合わせる">カーネルメモリダンプでコンテキストを合わせる</a><a class="nested" href="#セッション-id-とプロセスの調査">セッション ID とプロセスの調査</a><a class="nested" href="#システムのレジストリ情報の探索">システムのレジストリ情報の探索</a><a class="nested" href="#システムオブジェクトの確認">システムオブジェクトの確認</a><a class="nested" href="#kpcr-と-kprcb-を参照して-cpu-の統計情報を読む">KPCR と KPRCB を参照して CPU の統計情報を読む</a><a class="nested" href="#pool-の調査">Pool の調査</a><a href="#sos-デバッガー拡張を使用した-net-ランタイムの解析">SOS デバッガー拡張を使用した .Net ランタイムの解析</a><a class="nested" href="#マネージドコードのスタックトレースを表示する">マネージドコードのスタックトレースを表示する</a><a class="nested" href="#マネージドスタック上のオブジェクトを調べる">マネージドスタック上のオブジェクトを調べる</a><a class="nested" href="#プロセス内のマネージドスレッドを表示する">プロセス内のマネージドスレッドを表示する</a><a href="#リモートデバッグ">リモートデバッグ</a><a class="nested" href="#仮想マシン内のプロセスをクライアント側の-windbg-でデバッグする方法">仮想マシン内のプロセスをクライアント側の WinDbg でデバッグする方法</a><a href="#ライブデバッグ">ライブデバッグ</a><a class="nested" href="#カーネルデバッガの接続hyper-vvirtualbox">カーネルデバッガの接続(Hyper-V、VirtualBox)</a><a class="nested" href="#例外や特定のイベント発生時のデバッガの操作を設定する">例外や特定のイベント発生時のデバッガの操作を設定する</a><a href="#フィルタドライバの調査">フィルタドライバの調査</a><a class="nested" href="#fltkd-拡張機能のコマンド">fltkd 拡張機能のコマンド</a><a href="#解析に必要な知識">解析に必要な知識</a><a class="nested" href="#32bit-と-64bit-の呼び出し規約を理解する">32bit と 64bit の呼び出し規約を理解する</a><a class="nested" href="#ntglobalflag">NTGLOBALFLAG</a><a class="nested" href="#exception_record">EXCEPTION_RECORD</a><a class="nested" href="#eprocessethread">EPROCESS、ETHREAD</a><a class="nested" href="#guard-page">Guard page</a><a class="nested" href="#sysenter-命令">sysenter 命令</a><a href="#よくある例外">よくある例外</a><a class="nested" href="#access-violation-例外">Access Violation 例外</a><a href="#環境設定">環境設定</a><a class="nested" href="#visual-studio-のリンカ設定を変更する">Visual Studio のリンカ設定を変更する</a><a class="nested" href="#release-ビルド時の最適化を無効化する">Release ビルド時の最適化を無効化する</a><a href="#windbg-のトラブルシューティング">WinDbg のトラブルシューティング</a><a class="nested" href="#nt-symbols-are-incorrect-please-fix-symbolsのエラーが出力される場合">「NT symbols are incorrect, please fix symbols」のエラーが出力される場合</a><a href="#その他の-tips">その他の Tips</a><a class="nested" href="#windbgx86-と-windbgx64-どちらを使用すべきですか">WinDbg(X86) と WinDbg(X64) どちらを使用すべきですか？</a><a class="nested" href="#windbgclassic-でダークテーマを使用する">WinDbg(Classic) でダークテーマを使用する</a></details><div class="prose"><p>個人的によく使う WinDbg コマンドなどをまとめたチートシートです。</p>
+<p>内容については今後追加していく予定です。</p>
+<!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#%E3%82%88%E3%81%8F%E4%BD%BF%E3%81%86%E3%83%AA%E3%83%B3%E3%82%AF%E9%9B%86">よく使うリンク集</a></li>
+<li><a href="#%E3%82%B7%E3%83%B3%E3%83%9C%E3%83%AB%E8%A8%AD%E5%AE%9A%E3%81%AE%E8%BF%BD%E5%8A%A0%E3%81%A8%E3%83%AD%E3%83%BC%E3%83%89">シンボル設定の追加とロード</a></li>
+<li><a href="#%E3%83%A2%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB%E4%B8%80%E8%A6%A7%E3%81%AE%E6%93%8D%E4%BD%9C%E6%83%85%E5%A0%B1%E5%8F%96%E5%BE%97lm-x-ln">モジュール一覧の操作、情報取得(lm, x, ln)</a></li>
+<li><a href="#%E3%83%AC%E3%82%B8%E3%82%B9%E3%82%BF%E3%81%AE%E5%8F%82%E7%85%A7%E3%81%A8%E6%93%8D%E4%BD%9Cr">レジスタの参照と操作(r)</a></li>
+<li><a href="#%E3%83%A1%E3%83%A2%E3%83%AA%E3%81%AE%E5%8F%82%E7%85%A7%E3%81%A8%E7%B7%A8%E9%9B%86dcdpsetc">メモリの参照と編集(dc,dps,etc..)</a></li>
+<li><a href="#%E3%83%A1%E3%83%A2%E3%83%AA%E5%86%85%E3%81%AE%E6%A4%9C%E7%B4%A2s">メモリ内の検索(s)</a></li>
+<li><a href="#%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%87%E3%83%BC%E3%82%BF%E3%82%92%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%81%A8%E3%81%97%E3%81%A6%E4%BF%9D%E5%AD%98%E3%81%99%E3%82%8B">メモリデータをファイルとして保存する</a></li>
+<li><a href="#%E3%82%A2%E3%82%BB%E3%83%B3%E3%83%96%E3%83%AA%E3%82%B3%E3%83%BC%E3%83%89%E3%81%AE%E5%87%BA%E5%8A%9Buubetc">アセンブリコードの出力(u,ub,etc...)</a></li>
+<li><a href="#%E5%A4%89%E6%95%B0%E3%81%A8%E6%A7%8B%E9%80%A0%E4%BD%93%E3%81%AE%E5%87%BA%E5%8A%9Bdvdt">変数と構造体の出力(dv,dt)</a>
+<ul>
+<li><a href="#pe-%E3%83%90%E3%82%A4%E3%83%8A%E3%83%AA%E3%81%AE%E6%83%85%E5%A0%B1%E3%82%92%E5%8F%82%E7%85%A7%E3%81%99%E3%82%8B">PE バイナリの情報を参照する</a></li>
+</ul>
+</li>
+<li><a href="#%E3%83%96%E3%83%AC%E3%83%BC%E3%82%AF%E3%83%9D%E3%82%A4%E3%83%B3%E3%83%88%E3%81%AE%E8%A8%AD%E5%AE%9Abpbubm">ブレークポイントの設定(bp,bu,bm)</a>
+<ul>
+<li><a href="#%E8%AA%AD%E3%81%BF%E5%8F%96%E3%82%8A%E6%9B%B8%E3%81%8D%E8%BE%BC%E3%81%BF%E3%82%A2%E3%82%AF%E3%82%BB%E3%82%B9%E3%82%92%E7%9B%A3%E8%A6%96%E3%81%99%E3%82%8Bba">読み取り、書き込みアクセスを監視する(ba)</a></li>
+<li><a href="#%E3%83%96%E3%83%AC%E3%83%BC%E3%82%AF%E3%83%9D%E3%82%A4%E3%83%B3%E3%83%88%E8%A8%AD%E5%AE%9A%E3%81%AE%E7%AE%A1%E7%90%86blbdetc">ブレークポイント設定の管理(bl,bd,etc...)</a></li>
+<li><a href="#dll-%E3%82%84%E3%82%AB%E3%83%BC%E3%83%8D%E3%83%AB%E3%83%89%E3%83%A9%E3%82%A4%E3%83%90%E3%81%AE%E3%83%AD%E3%83%BC%E3%83%89%E6%99%82%E3%81%AB%E3%83%96%E3%83%AC%E3%83%BC%E3%82%AF%E3%81%99%E3%82%8B">DLL やカーネルドライバのロード時にブレークする</a></li>
+</ul>
+</li>
+<li><a href="#%E3%82%B3%E3%83%BC%E3%83%89%E5%AE%9F%E8%A1%8C%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89">コード実行コマンド</a>
+<ul>
+<li><a href="#step-overp">Step Over(p)</a></li>
+<li><a href="#step-intot">Step Into(t)</a></li>
+<li><a href="#gog">go(g)</a></li>
+</ul>
+</li>
+<li><a href="#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E5%87%BA%E5%8A%9B%E3%82%92%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%81%AB%E4%BF%9D%E5%AD%98%E3%81%99%E3%82%8B">コマンド出力をファイルに保存する</a>
+<ul>
+<li><a href="#%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89%E3%83%A9%E3%82%A4%E3%83%B3%E3%82%AA%E3%83%97%E3%82%B7%E3%83%A7%E3%83%B3%E3%82%92%E4%BD%BF%E7%94%A8%E3%81%97%E3%81%A6%E5%87%BA%E5%8A%9B%E3%82%92%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%81%AB%E4%BF%9D%E5%AD%98%E3%81%99%E3%82%8B">コマンドラインオプションを使用して出力をファイルに保存する</a></li>
+</ul>
+</li>
+<li><a href="#%E6%8B%A1%E5%BC%B5%E6%A9%9F%E8%83%BD">拡張機能</a>
+<ul>
+<li><a href="#help%E6%8B%A1%E5%BC%B5%E6%A9%9F%E8%83%BD%E3%81%AE%E3%83%98%E3%83%AB%E3%83%97">!help：拡張機能のヘルプ</a></li>
+<li><a href="#analyze%E4%BE%8B%E5%A4%96%E3%82%84%E3%83%90%E3%82%B0%E3%83%81%E3%82%A7%E3%83%83%E3%82%AF%E3%81%AB%E9%96%A2%E3%81%99%E3%82%8B%E6%83%85%E5%A0%B1%E3%81%AE%E5%8F%96%E5%BE%97">!analyze：例外やバグチェックに関する情報の取得</a></li>
+<li><a href="#address%E3%83%A1%E3%83%A2%E3%83%AA%E3%82%84%E3%83%97%E3%83%AD%E3%82%BB%E3%82%B9%E3%81%AB%E9%96%A2%E3%81%99%E3%82%8B%E6%83%85%E5%A0%B1%E3%81%AE%E5%8F%82%E7%85%A7">!address：メモリやプロセスに関する情報の参照</a></li>
+<li><a href="#handle%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0%E3%81%BE%E3%81%9F%E3%81%AF%E3%83%97%E3%83%AD%E3%82%BB%E3%82%B9%E3%81%AE%E3%83%8F%E3%83%B3%E3%83%89%E3%83%AB%E6%83%85%E5%A0%B1%E3%81%AE%E5%8F%82%E7%85%A7">!handle：システムまたはプロセスのハンドル情報の参照</a></li>
+<li><a href="#%E3%82%B9%E3%83%AC%E3%83%83%E3%83%89%E7%92%B0%E5%A2%83%E3%83%96%E3%83%AD%E3%83%83%E3%82%AFteb%E3%81%AE%E6%83%85%E5%A0%B1%E5%8F%96%E5%BE%97">スレッド環境ブロック(TEB)の情報取得</a></li>
+<li><a href="#%E3%83%97%E3%83%AD%E3%82%BB%E3%82%B9%E7%92%B0%E5%A2%83%E3%83%96%E3%83%AD%E3%83%83%E3%82%AFpeb%E3%81%AE%E6%83%85%E5%A0%B1%E5%8F%96%E5%BE%97">プロセス環境ブロック(PEB)の情報取得</a></li>
+<li><a href="#dumpext-%E6%8B%A1%E5%BC%B5%E6%A9%9F%E8%83%BD%E3%81%AB%E3%82%88%E3%82%8B-pe-%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%81%AE%E6%8A%BD%E5%87%BA">!dumpext 拡張機能による PE ファイルの抽出</a></li>
+<li><a href="#mex-%E3%81%AE%E4%BD%BF%E7%94%A8">MEX の使用</a></li>
+</ul>
+</li>
+<li><a href="#config-%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89">Config コマンド</a></li>
+<li><a href="#%E3%81%9D%E3%81%AE%E4%BB%96%E3%81%AE%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89">その他のコマンド</a></li>
+<li><a href="#%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%81%AE%E4%BD%BF%E7%94%A8">スクリプトファイルの使用</a>
+<ul>
+<li><a href="#%E6%9D%A1%E4%BB%B6%E5%88%86%E5%B2%90">条件分岐</a></li>
+<li><a href="#%E3%83%AB%E3%83%BC%E3%83%97%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89">ループコマンド</a></li>
+<li><a href="#%E3%83%96%E3%83%AD%E3%83%83%E3%82%AF%E3%82%92%E4%BD%9C%E6%88%90%E3%81%99%E3%82%8B">ブロックを作成する</a></li>
+<li><a href="#%E3%82%A8%E3%82%A4%E3%83%AA%E3%82%A2%E3%82%B9%E3%82%92%E4%BD%9C%E6%88%90%E5%89%8A%E9%99%A4%E3%81%99%E3%82%8B">エイリアスを作成、削除する</a></li>
+<li><a href="#%E7%96%91%E4%BC%BC%E3%83%AC%E3%82%B8%E3%82%B9%E3%82%BF%E3%82%92%E4%BD%BF%E7%94%A8%E3%81%99%E3%82%8B">疑似レジスタを使用する</a></li>
+<li><a href="#%E3%82%B5%E3%83%B3%E3%83%97%E3%83%AB%E3%83%97%E3%83%AD%E3%82%BB%E3%82%B9%E5%88%97%E6%8C%99%E3%81%A8%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E5%90%8D%E3%82%92%E5%8F%96%E5%BE%97">サンプル：プロセス列挙とファイル名を取得</a></li>
+<li><a href="#%E3%82%B5%E3%83%B3%E3%83%97%E3%83%AB%E3%83%AF%E3%83%B3%E3%83%A9%E3%82%A4%E3%83%8A%E3%83%BC%E3%81%A7-zf-%E3%82%92%E6%9B%B8%E3%81%8D%E6%8F%9B%E3%81%88%E3%81%AA%E3%81%8C%E3%82%89%E3%83%AB%E3%83%BC%E3%83%97%E5%87%A6%E7%90%86%E3%82%92%E7%B6%99%E7%B6%9A%E3%81%99%E3%82%8B">サンプル：ワンライナーで ZF を書き換えながらループ処理を継続する</a></li>
+</ul>
+</li>
+<li><a href="#javascript-%E3%83%99%E3%83%BC%E3%82%B9%E3%81%AE%E3%83%87%E3%83%90%E3%83%83%E3%82%AC%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88">JavaScript ベースのデバッガスクリプト</a></li>
+<li><a href="#%E3%83%A6%E3%83%BC%E3%82%B6%E3%83%A2%E3%83%BC%E3%83%89%E3%83%97%E3%83%AD%E3%82%BB%E3%82%B9%E3%81%AE%E8%A7%A3%E6%9E%90">ユーザモードプロセスの解析</a>
+<ul>
+<li><a href="#%E3%83%A6%E3%83%BC%E3%82%B6%E3%83%A2%E3%83%BC%E3%83%89%E3%82%B9%E3%83%AC%E3%83%83%E3%83%89">ユーザモードスレッド</a></li>
+<li><a href="#%E3%83%A6%E3%83%BC%E3%82%B6%E3%83%A2%E3%83%BC%E3%83%89%E3%83%97%E3%83%AD%E3%82%BB%E3%82%B9">ユーザモードプロセス</a></li>
+<li><a href="#%E3%82%B9%E3%82%BF%E3%83%83%E3%82%AF%E3%83%90%E3%83%83%E3%82%AF%E3%83%88%E3%83%AC%E3%83%BC%E3%82%B9%E3%81%A8%E3%83%95%E3%83%AC%E3%83%BC%E3%83%A0%E3%81%AE%E8%A1%A8%E7%A4%BA">スタックバックトレースとフレームの表示</a></li>
+<li><a href="#%E3%83%A6%E3%83%BC%E3%82%B6%E3%83%A2%E3%83%BC%E3%83%89%E3%83%92%E3%83%BC%E3%83%97%E3%81%AE%E8%AA%BF%E6%9F%BB">ユーザモードヒープの調査</a></li>
+</ul>
+</li>
+<li><a href="#%E3%82%AB%E3%83%BC%E3%83%8D%E3%83%AB%E3%83%A2%E3%83%BC%E3%83%89%E3%83%80%E3%83%B3%E3%83%97%E3%81%AE%E8%A7%A3%E6%9E%90">カーネルモードダンプの解析</a>
+<ul>
+<li><a href="#%E3%83%95%E3%83%AB%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%80%E3%83%B3%E3%83%97%E3%81%AE%E5%8F%96%E5%BE%97%E8%A8%AD%E5%AE%9A">フルメモリダンプの取得設定</a></li>
+<li><a href="#%E3%82%AB%E3%83%BC%E3%83%8D%E3%83%AB%E6%A7%8B%E9%80%A0%E4%BD%93%E3%81%AE%E6%83%85%E5%A0%B1%E3%82%92%E5%88%97%E6%8C%99%E3%81%99%E3%82%8B">カーネル構造体の情報を列挙する</a></li>
+<li><a href="#%E3%83%97%E3%83%AD%E3%82%BB%E3%82%B9%E6%83%85%E5%A0%B1%E3%82%92%E5%88%97%E6%8C%99%E3%81%99%E3%82%8B">プロセス情報を列挙する</a></li>
+<li><a href="#%E3%82%B9%E3%83%AC%E3%83%83%E3%83%89%E6%83%85%E5%A0%B1%E3%82%92%E5%88%97%E6%8C%99%E3%81%99%E3%82%8B">スレッド情報を列挙する</a></li>
+<li><a href="#%E3%83%97%E3%83%AD%E3%82%BB%E3%82%B9%E3%81%AE%E3%83%8F%E3%83%B3%E3%83%89%E3%83%AB%E6%83%85%E5%A0%B1%E3%82%92%E5%88%97%E6%8C%99%E3%81%99%E3%82%8B">プロセスのハンドル情報を列挙する</a></li>
+<li><a href="#%E7%89%A9%E7%90%86%E4%BB%AE%E6%83%B3%E3%83%A1%E3%83%A2%E3%83%AA%E3%81%AE%E6%83%85%E5%A0%B1%E3%82%92%E5%87%BA%E5%8A%9B%E3%81%99%E3%82%8B">物理、仮想メモリの情報を出力する</a></li>
+<li><a href="#%E3%82%AB%E3%83%BC%E3%83%8D%E3%83%AB%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%80%E3%83%B3%E3%83%97%E3%81%A7%E3%82%B3%E3%83%B3%E3%83%86%E3%82%AD%E3%82%B9%E3%83%88%E3%82%92%E5%90%88%E3%82%8F%E3%81%9B%E3%82%8B">カーネルメモリダンプでコンテキストを合わせる</a></li>
+<li><a href="#%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3-id-%E3%81%A8%E3%83%97%E3%83%AD%E3%82%BB%E3%82%B9%E3%81%AE%E8%AA%BF%E6%9F%BB">セッション ID とプロセスの調査</a></li>
+<li><a href="#%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0%E3%81%AE%E3%83%AC%E3%82%B8%E3%82%B9%E3%83%88%E3%83%AA%E6%83%85%E5%A0%B1%E3%81%AE%E6%8E%A2%E7%B4%A2">システムのレジストリ情報の探索</a></li>
+<li><a href="#kpcr-%E3%81%A8-kprcb-%E3%82%92%E5%8F%82%E7%85%A7%E3%81%97%E3%81%A6-cpu-%E3%81%AE%E7%B5%B1%E8%A8%88%E6%83%85%E5%A0%B1%E3%82%92%E8%AA%AD%E3%82%80">KPCR と KPRCB を参照して CPU の統計情報を読む</a></li>
+<li><a href="#pool-%E3%81%AE%E8%AA%BF%E6%9F%BB">Pool の調査</a></li>
+</ul>
+</li>
+<li><a href="#sos-%E3%83%87%E3%83%90%E3%83%83%E3%82%AC%E3%83%BC%E6%8B%A1%E5%BC%B5%E3%82%92%E4%BD%BF%E7%94%A8%E3%81%97%E3%81%9F-net-%E3%83%A9%E3%83%B3%E3%82%BF%E3%82%A4%E3%83%A0%E3%81%AE%E8%A7%A3%E6%9E%90">SOS デバッガー拡張を使用した .Net ランタイムの解析</a>
+<ul>
+<li><a href="#%E3%83%9E%E3%83%8D%E3%83%BC%E3%82%B8%E3%83%89%E3%82%B3%E3%83%BC%E3%83%89%E3%81%AE%E3%82%B9%E3%82%BF%E3%83%83%E3%82%AF%E3%83%88%E3%83%AC%E3%83%BC%E3%82%B9%E3%82%92%E8%A1%A8%E7%A4%BA%E3%81%99%E3%82%8B">マネージドコードのスタックトレースを表示する</a></li>
+<li><a href="#%E3%83%9E%E3%83%8D%E3%83%BC%E3%82%B8%E3%83%89%E3%82%B9%E3%82%BF%E3%83%83%E3%82%AF%E4%B8%8A%E3%81%AE%E3%82%AA%E3%83%96%E3%82%B8%E3%82%A7%E3%82%AF%E3%83%88%E3%82%92%E8%AA%BF%E3%81%B9%E3%82%8B">マネージドスタック上のオブジェクトを調べる</a></li>
+<li><a href="#%E3%83%97%E3%83%AD%E3%82%BB%E3%82%B9%E5%86%85%E3%81%AE%E3%83%9E%E3%83%8D%E3%83%BC%E3%82%B8%E3%83%89%E3%82%B9%E3%83%AC%E3%83%83%E3%83%89%E3%82%92%E8%A1%A8%E7%A4%BA%E3%81%99%E3%82%8B">プロセス内のマネージドスレッドを表示する</a></li>
+</ul>
+</li>
+<li><a href="#%E3%83%AA%E3%83%A2%E3%83%BC%E3%83%88%E3%83%87%E3%83%90%E3%83%83%E3%82%B0">リモートデバッグ</a>
+<ul>
+<li><a href="#%E4%BB%AE%E6%83%B3%E3%83%9E%E3%82%B7%E3%83%B3%E5%86%85%E3%81%AE%E3%83%97%E3%83%AD%E3%82%BB%E3%82%B9%E3%82%92%E3%82%AF%E3%83%A9%E3%82%A4%E3%82%A2%E3%83%B3%E3%83%88%E5%81%B4%E3%81%AE-windbg-%E3%81%A7%E3%83%87%E3%83%90%E3%83%83%E3%82%B0%E3%81%99%E3%82%8B%E6%96%B9%E6%B3%95">仮想マシン内のプロセスをクライアント側の WinDbg でデバッグする方法</a></li>
+</ul>
+</li>
+<li><a href="#%E3%83%A9%E3%82%A4%E3%83%96%E3%83%87%E3%83%90%E3%83%83%E3%82%B0">ライブデバッグ</a>
+<ul>
+<li><a href="#%E3%82%AB%E3%83%BC%E3%83%8D%E3%83%AB%E3%83%87%E3%83%90%E3%83%83%E3%82%AC%E3%81%AE%E6%8E%A5%E7%B6%9Ahyper-vvirtualbox">カーネルデバッガの接続(Hyper-V、VirtualBox)</a></li>
+<li><a href="#%E4%BE%8B%E5%A4%96%E3%82%84%E7%89%B9%E5%AE%9A%E3%81%AE%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88%E7%99%BA%E7%94%9F%E6%99%82%E3%81%AE%E3%83%87%E3%83%90%E3%83%83%E3%82%AC%E3%81%AE%E6%93%8D%E4%BD%9C%E3%82%92%E8%A8%AD%E5%AE%9A%E3%81%99%E3%82%8B">例外や特定のイベント発生時のデバッガの操作を設定する</a></li>
+</ul>
+</li>
+<li><a href="#%E3%83%95%E3%82%A3%E3%83%AB%E3%82%BF%E3%83%89%E3%83%A9%E3%82%A4%E3%83%90%E3%81%AE%E8%AA%BF%E6%9F%BB">フィルタドライバの調査</a>
+<ul>
+<li><a href="#fltkd-%E6%8B%A1%E5%BC%B5%E6%A9%9F%E8%83%BD%E3%81%AE%E3%82%B3%E3%83%9E%E3%83%B3%E3%83%89">fltkd 拡張機能のコマンド</a></li>
+</ul>
+</li>
+<li><a href="#%E8%A7%A3%E6%9E%90%E3%81%AB%E5%BF%85%E8%A6%81%E3%81%AA%E7%9F%A5%E8%AD%98">解析に必要な知識</a>
+<ul>
+<li><a href="#32bit-%E3%81%A8-64bit-%E3%81%AE%E5%91%BC%E3%81%B3%E5%87%BA%E3%81%97%E8%A6%8F%E7%B4%84%E3%82%92%E7%90%86%E8%A7%A3%E3%81%99%E3%82%8B">32bit と 64bit の呼び出し規約を理解する</a></li>
+<li><a href="#ntglobalflag">NTGLOBALFLAG</a></li>
+<li><a href="#exception_record">EXCEPTION_RECORD</a></li>
+<li><a href="#eprocessethread">EPROCESS、ETHREAD</a></li>
+<li><a href="#guard-page">Guard page</a></li>
+<li><a href="#sysenter-%E5%91%BD%E4%BB%A4">sysenter 命令</a></li>
+</ul>
+</li>
+<li><a href="#%E3%82%88%E3%81%8F%E3%81%82%E3%82%8B%E4%BE%8B%E5%A4%96">よくある例外</a>
+<ul>
+<li><a href="#access-violation-%E4%BE%8B%E5%A4%96">Access Violation 例外</a></li>
+</ul>
+</li>
+<li><a href="#%E7%92%B0%E5%A2%83%E8%A8%AD%E5%AE%9A">環境設定</a>
+<ul>
+<li><a href="#visual-studio-%E3%81%AE%E3%83%AA%E3%83%B3%E3%82%AB%E8%A8%AD%E5%AE%9A%E3%82%92%E5%A4%89%E6%9B%B4%E3%81%99%E3%82%8B">Visual Studio のリンカ設定を変更する</a></li>
+<li><a href="#release-%E3%83%93%E3%83%AB%E3%83%89%E6%99%82%E3%81%AE%E6%9C%80%E9%81%A9%E5%8C%96%E3%82%92%E7%84%A1%E5%8A%B9%E5%8C%96%E3%81%99%E3%82%8B">Release ビルド時の最適化を無効化する</a></li>
+</ul>
+</li>
+<li><a href="#windbg-%E3%81%AE%E3%83%88%E3%83%A9%E3%83%96%E3%83%AB%E3%82%B7%E3%83%A5%E3%83%BC%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0">WinDbg のトラブルシューティング</a>
+<ul>
+<li><a href="#nt-symbols-are-incorrect-please-fix-symbols%E3%81%AE%E3%82%A8%E3%83%A9%E3%83%BC%E3%81%8C%E5%87%BA%E5%8A%9B%E3%81%95%E3%82%8C%E3%82%8B%E5%A0%B4%E5%90%88">「NT symbols are incorrect, please fix symbols」のエラーが出力される場合</a></li>
+</ul>
+</li>
+<li><a href="#%E3%81%9D%E3%81%AE%E4%BB%96%E3%81%AE-tips">その他の Tips</a>
+<ul>
+<li><a href="#windbgx86-%E3%81%A8-windbgx64-%E3%81%A9%E3%81%A1%E3%82%89%E3%82%92%E4%BD%BF%E7%94%A8%E3%81%99%E3%81%B9%E3%81%8D%E3%81%A7%E3%81%99%E3%81%8B">WinDbg(X86) と WinDbg(X64) どちらを使用すべきですか？</a></li>
+<li><a href="#windbgclassic-%E3%81%A7%E3%83%80%E3%83%BC%E3%82%AF%E3%83%86%E3%83%BC%E3%83%9E%E3%82%92%E4%BD%BF%E7%94%A8%E3%81%99%E3%82%8B">WinDbg(Classic) でダークテーマを使用する</a></li>
+</ul>
+</li>
+</ul>
+<!-- omit in toc -->
+<h2 id="まえがき">まえがき</h2>
+<p>本記事の内容はすべて一般に公開されている情報や、出版された書籍、または個人の検証環境で動作確認を実施した結果のみを元に作成しています。</p>
+<p>関連記事はこちら。</p>
+<ul>
+<li><a href="/windbg-process-001">WinDbg で Windows のプロセス情報を読むためのメモ書き</a></li>
+<li><a href="/windbg-gflags-tutorial">GFlags でグローバルフラグを設定して詳細デバッグを行うためのナレッジ集 </a></li>
+</ul>
+<h2 id="よく使うリンク集">よく使うリンク集</h2>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/debugging-resources">Debugging Resources - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/commands">Commands - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://www.google.com/search?q=site%3Ahttps%3A%2F%2Flearn.microsoft.com%2Fen-us%2Fwindows-hardware%2Fdrivers%2Fdebugger%20">Docs 検索用リンク</a></p>
+<p>参考：<a href="https://degiuli.github.io/WinDBG/Intro.html">WinDBG</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/windbg-release-notes">WinDbg Release notes - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="http://windbg.info/download/doc/pdf/WinDbg_A_to_Z_color_JP.pdf">WinDbg_A_to_Z</a></p>
+<p>参考：<a href="http://www.windbg.info/apps/46-crashme.html">CrashMe Application</a> / <a href="https://mikedoszhang.blogspot.com/search?q=WinDbg">Mike Dos Zhang: Search results for WinDbg</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/shows/inside/">Inside Show | Microsoft Learn</a></p>
+<h2 id="シンボル設定の追加とロード">シンボル設定の追加とロード</h2>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># キャッシュとシンボルストアの設定(置き換え)</span>
+<span style="color:var(--astro-code-token-function)">.sympath</span> <span style="color:var(--astro-code-token-string)">cache*C:</span>\U<span style="color:var(--astro-code-token-string)">sers</span>\k<span style="color:var(--astro-code-token-string)">ash1064</span>\D<span style="color:var(--astro-code-token-string)">ocuments</span>\s<span style="color:var(--astro-code-token-string)">ymbols</span>;<span style="color:var(--astro-code-token-function)">srv*C:\Users\kash1064\Documents\symbols*https://msdl.microsoft.com/download/symbols</span>
+
+<span style="color:var(--astro-code-token-comment)"># シンボルストア設定の追加</span>
+<span style="color:var(--astro-code-token-function)">.sympath+</span> <span style="color:var(--astro-code-token-string)">C:</span>\U<span style="color:var(--astro-code-token-string)">sers</span>\k<span style="color:var(--astro-code-token-string)">ash1064</span>\D<span style="color:var(--astro-code-token-string)">ownloads</span>
+
+<span style="color:var(--astro-code-token-comment)"># 現在の設定の確認</span>
+<span style="color:var(--astro-code-token-function)">.sympath</span>
+
+<span style="color:var(--astro-code-token-comment)"># シンボルファイルのロード</span>
+<span style="color:var(--astro-code-token-function)">.reload</span> <span style="color:var(--astro-code-token-string)">/f</span> <span style="color:var(--astro-code-token-string)">HEVD.sys</span>
+<span style="color:var(--astro-code-token-function)">.reload</span> <span style="color:var(--astro-code-token-string)">/f</span>
+
+<span style="color:var(--astro-code-token-comment)"># シンボルロード時の詳細ログを確認する場合</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">sym</span> <span style="color:var(--astro-code-token-string)">noisy</span>
+<span style="color:var(--astro-code-token-function)">.reload</span> <span style="color:var(--astro-code-token-string)">/f</span> <span style="color:var(--astro-code-token-string)">HEVD.sys</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">sym</span> <span style="color:var(--astro-code-token-string)">quiet</span>
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/symbol-path">シンボル パスの構成: Windows デバッガー - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/-sympath--set-symbol-path-">.sympath (シンボル パスの設定) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/-reload--reload-module-">.reload (モジュールのリロード) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/-sym">!sym (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<p>通常は不要ですが、ミニダンプなどの場合は .exepath により実行ファイルの検索パスの指定が必要になることがあります。</p>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/-exepath--set-executable-path-">.exepath (実行可能ファイルのパスの設定) - Windows drivers | Microsoft Learn</a></p>
+<h2 id="モジュール一覧の操作情報取得lm-x-ln">モジュール一覧の操作、情報取得(lm, x, ln)</h2>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># モジュールの列挙</span>
+<span style="color:var(--astro-code-token-function)">lm</span>
+
+<span style="color:var(--astro-code-token-comment)"># a から始まるモジュールの列挙</span>
+<span style="color:var(--astro-code-token-function)">lm</span> <span style="color:var(--astro-code-token-string)">m</span> <span style="color:var(--astro-code-token-string)">a*</span>
+
+<span style="color:var(--astro-code-token-comment)"># モジュール情報の表示、タイムスタンプなども表示できる</span>
+<span style="color:var(--astro-code-token-comment)"># !lmi でも、モジュールの詳細情報を取得できる</span>
+<span style="color:var(--astro-code-token-function)">lm</span> <span style="color:var(--astro-code-token-string)">Dvm</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">modulenam</span>e<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+
+<span style="color:var(--astro-code-token-comment)"># シンボルからモジュールの main 関数のアドレスを解決</span>
+<span style="color:var(--astro-code-token-function)">x</span> <span style="color:var(--astro-code-token-string)">modulename!*main*</span>
+
+<span style="color:var(--astro-code-token-comment)"># a から始まる関数名の列挙</span>
+<span style="color:var(--astro-code-token-function)">x</span> <span style="color:var(--astro-code-token-string)">/D</span> <span style="color:var(--astro-code-token-string)">/f</span> <span style="color:var(--astro-code-token-string)">modulename!a*</span>
+
+<span style="color:var(--astro-code-token-comment)"># アドレスからシンボル名を解決</span>
+<span style="color:var(--astro-code-token-function)">ln</span> <span style="color:var(--astro-code-token-string)">address</span>
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/lm--list-loaded-modules-">lm (List Loaded Modules) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/x--examine-symbols-">x (Examine Symbols) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/ln--list-nearest-symbols-">ln (List Nearest Symbols) - Windows drivers | Microsoft Learn</a></p>
+<h2 id="レジスタの参照と操作r">レジスタの参照と操作(r)</h2>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># レジスタの一覧表示</span>
+<span style="color:var(--astro-code-token-function)">r</span>
+
+<span style="color:var(--astro-code-token-comment)"># 特定レジスタ、複数レジスタの表示</span>
+<span style="color:var(--astro-code-token-function)">r</span> <span style="color:var(--astro-code-token-string)">eip</span>
+<span style="color:var(--astro-code-token-function)">r</span> <span style="color:var(--astro-code-token-string)">zf</span>
+<span style="color:var(--astro-code-token-function)">r</span> <span style="color:var(--astro-code-token-string)">eax,ebx,ecx,edx,ebp,eip</span>
+
+<span style="color:var(--astro-code-token-comment)"># レジスタの値の書き換え</span>
+<span style="color:var(--astro-code-token-function)">r</span> <span style="color:var(--astro-code-token-string)">eax=</span><span style="color:var(--astro-code-token-constant)">00000001</span>
+<span style="color:var(--astro-code-token-function)">r</span> <span style="color:var(--astro-code-token-string)">zf=</span><span style="color:var(--astro-code-token-constant)">0</span>
+
+<span style="color:var(--astro-code-token-comment)"># 2 番目のスレッドに割り当てられているレジスタの表示</span>
+<span style="color:var(--astro-code-token-comment)"># または、~1s などで現在のスレッドを切り替えてから出力する</span>
+<span style="color:var(--astro-code-token-keyword)">~</span>1 r
+
+<span style="color:var(--astro-code-token-comment)"># すべてのスレッドに関連づけられているレジスタの表示</span>
+<span style="color:var(--astro-code-token-keyword)">~*</span> r eax
+
+<span style="color:var(--astro-code-token-comment)"># xmm0 を符号なし 16 バイトとして表示</span>
+<span style="color:var(--astro-code-token-comment)"># xmm1 は倍精度浮動小数点形式で表示</span>
+<span style="color:var(--astro-code-token-function)">r</span> <span style="color:var(--astro-code-token-string)">xmm0:16ub,</span> <span style="color:var(--astro-code-token-string)">xmm1:d</span>
+
+<span style="color:var(--astro-code-token-comment)"># 疑似レジスタの表示</span>
+<span style="color:var(--astro-code-token-function)">r</span> $peb<span style="color:var(--astro-code-token-string)">,</span>$teb
+
+<span style="color:var(--astro-code-token-comment)"># eax に ebx の値をコピー</span>
+<span style="color:var(--astro-code-token-function)">r</span> <span style="color:var(--astro-code-token-string)">eax</span> <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-string)">@ebx</span>
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/r--registers-">r (Registers) - Windows drivers | Microsoft Learn</a></p>
+<h2 id="メモリの参照と編集dcdpsetc">メモリの参照と編集(dc,dps,etc..)</h2>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># メモリアドレスの範囲またはオフセットを指定してメモリ内の Hex と ASCII を出力</span>
+<span style="color:var(--astro-code-token-function)">dc</span> <span style="color:var(--astro-code-token-constant)">0x1000</span> <span style="color:var(--astro-code-token-constant)">0x1200</span>
+
+<span style="color:var(--astro-code-token-comment)"># L はオブジェクトカウントを指す</span>
+<span style="color:var(--astro-code-token-comment)"># dc @addr L1 は DWORD 1 つ分、dq @addr L1 は QWORD 1 つ分</span>
+<span style="color:var(--astro-code-token-function)">dc</span> <span style="color:var(--astro-code-token-string)">@eip</span> <span style="color:var(--astro-code-token-string)">L1</span>
+<span style="color:var(--astro-code-token-function)">dc</span> <span style="color:var(--astro-code-token-constant)">0x1000</span> <span style="color:var(--astro-code-token-string)">L20</span>
+
+<span style="color:var(--astro-code-token-comment)"># アドレス単体や、アドレス値を持つレジスタを参照することも可能</span>
+<span style="color:var(--astro-code-token-function)">dc</span> <span style="color:var(--astro-code-token-constant)">0x1000</span>
+<span style="color:var(--astro-code-token-function)">dc</span> <span style="color:var(--astro-code-token-string)">eax</span>
+
+<span style="color:var(--astro-code-token-comment)"># dps、dqs でメモリ内の値をポインタサイズに合わせた値と、解決可能な場合にはシンボル情報を表示</span>
+<span style="color:var(--astro-code-token-function)">dps</span> <span style="color:var(--astro-code-token-string)">rsp</span>
+<span style="color:var(--astro-code-token-function)">dqs</span> <span style="color:var(--astro-code-token-string)">rsp</span>
+
+<span style="color:var(--astro-code-token-comment)"># 32bit(ddp)、64bit(dqp)でメモリを表示</span>
+<span style="color:var(--astro-code-token-function)">ddp</span> <span style="color:var(--astro-code-token-constant)">0x1000</span>
+<span style="color:var(--astro-code-token-function)">dqp</span> <span style="color:var(--astro-code-token-constant)">0x1000</span>
+
+<span style="color:var(--astro-code-token-comment)"># ASCII 文字列で表示</span>
+<span style="color:var(--astro-code-token-function)">da</span> <span style="color:var(--astro-code-token-constant)">0x1000</span>
+
+<span style="color:var(--astro-code-token-comment)"># UNICODE 文字列で表示</span>
+<span style="color:var(--astro-code-token-function)">du</span> <span style="color:var(--astro-code-token-string)">rsp+0x40</span>
+
+<span style="color:var(--astro-code-token-comment)"># バイト値の書き換え</span>
+<span style="color:var(--astro-code-token-function)">eb</span> <span style="color:var(--astro-code-token-constant)">0x1000</span> 
+
+<span style="color:var(--astro-code-token-comment)"># ASCII 文字列の書き換え</span>
+<span style="color:var(--astro-code-token-function)">ea</span> <span style="color:var(--astro-code-token-constant)">0x1000</span> <span style="color:var(--astro-code-token-string-expression)">"change ascii"</span>
+
+<span style="color:var(--astro-code-token-comment)"># 疑似レジスタの利用、$p には直近の d* コマンドの結果が格納されている</span>
+<span style="color:var(--astro-code-token-function)">dd</span> <span style="color:var(--astro-code-token-string)">r11</span> <span style="color:var(--astro-code-token-string)">L1</span> ; <span style="color:var(--astro-code-token-function)">?</span> $p
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/d--da--db--dc--dd--dd--df--dp--dq--du--dw--dw--dyb--dyd--display-memor">d, da, db, dc, dd, dD, df, dp, dq, du, dw (Display Memory) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/dda--ddp--ddu--dpa--dpp--dpu--dqa--dqp--dqu--display-referenced-memory">dda, ddp, ddu, dpa, dpp, dpu, dqa, dqp, dqu (Display Referenced Memory) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/dds--dps--dqs--display-words-and-symbols-">dds, dps, dqs (Display Words and Symbols) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/e--ea--eb--ed--ed--ef--ep--eq--eu--ew--eza--ezu--enter-values-">e, ea, eb, ed, eD, ef, ep, eq, eu, ew, eza (Enter Values) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/pseudo-register-syntax">疑似レジスタの構文 - Windows drivers | Microsoft Learn</a></p>
+<h2 id="メモリ内の検索s">メモリ内の検索(s)</h2>
+<p>基本的なメモリ内の探索は以下のコマンドで実現できます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># RSP のアドレスから 1000000 バイトの範囲で DWORD 値 H を検索する</span>
+<span style="color:var(--astro-code-token-function)">s</span> <span style="color:var(--astro-code-token-string)">-d</span> <span style="color:var(--astro-code-token-string)">@rsp</span> <span style="color:var(--astro-code-token-string)">L1000000</span> <span style="color:var(--astro-code-token-string-expression)">'H'</span>
+
+<span style="color:var(--astro-code-token-comment)"># RSP のアドレスから 1000000 バイトの範囲で ASCII 文字列 Hello を検索する</span>
+<span style="color:var(--astro-code-token-function)">s</span> <span style="color:var(--astro-code-token-string)">-a</span> <span style="color:var(--astro-code-token-string)">@rsp</span> <span style="color:var(--astro-code-token-string)">L10000000</span> <span style="color:var(--astro-code-token-string-expression)">"Hello"</span>  
+
+<span style="color:var(--astro-code-token-comment)"># 0 から 0x7fffffff までの広い範囲で ASCII 文字列 Hello を検索する</span>
+<span style="color:var(--astro-code-token-comment)"># 256 MB 以上の大きな範囲を検索する場合は、 L? の指定が必ず必要になる</span>
+<span style="color:var(--astro-code-token-function)">s</span> <span style="color:var(--astro-code-token-string)">-a</span> <span style="color:var(--astro-code-token-constant)">0</span> <span style="color:var(--astro-code-token-string)">L?7fffffff</span> <span style="color:var(--astro-code-token-string-expression)">"Hello"</span>
+
+<span style="color:var(--astro-code-token-comment)"># ASCII と同様に、Unicord 文字列も検索することができる</span>
+<span style="color:var(--astro-code-token-function)">s</span> <span style="color:var(--astro-code-token-string)">-u</span> <span style="color:var(--astro-code-token-string)">@rsp</span> <span style="color:var(--astro-code-token-string)">L1000000</span> <span style="color:var(--astro-code-token-string-expression)">'Hello'</span>
+<span style="color:var(--astro-code-token-function)">s</span> <span style="color:var(--astro-code-token-string)">-u</span> <span style="color:var(--astro-code-token-constant)">0</span> <span style="color:var(--astro-code-token-string)">L?7fffffff</span> <span style="color:var(--astro-code-token-string-expression)">"Hello"</span>
+</code></pre>
+<p>以下は、ASCII 文字列と Unicord 文字列をそれぞれ検索した場合の差分を確認した結果です。</p>
+<p><img src="/media/2023-03-31-windbg-basics-001/image-20230401234723850.png" alt="image-20230401234723850"></p>
+<p>また、特定のバイトパターンを指定してメモリ内の情報を検索することもできます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># RSP のアドレスから 400 バイトの範囲で「長さ 4 文字以上の ASCII 文字列」を検索</span>
+<span style="color:var(--astro-code-token-function)">s</span> <span style="color:var(--astro-code-token-string)">-[l4]sa</span> <span style="color:var(--astro-code-token-string)">@rsp</span> <span style="color:var(--astro-code-token-string)">L400</span>
+
+<span style="color:var(--astro-code-token-comment)"># RSP のアドレスから 400 バイトの範囲内の「書き込み可能アドレス」から「長さ 4 文字以上の ASCII 文字列」を検索</span>
+<span style="color:var(--astro-code-token-function)">s</span> <span style="color:var(--astro-code-token-string)">-[wl4]sa</span> <span style="color:var(--astro-code-token-string)">@rsp</span> <span style="color:var(--astro-code-token-string)">L400</span>
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/s--search-memory-">s (Search Memory) - Windows drivers | Microsoft Learn</a></p>
+<h2 id="メモリデータをファイルとして保存する">メモリデータをファイルとして保存する</h2>
+<p><code>.writemem</code> コマンドを使用することで、デバッグ中にメモリ内の特定のアドレスレンジのデータをファイルとして保存することができます。</p>
+<p>例えば、プログラムの実行中にメモリ内で展開されたキーや復号された実行コードなどをファイルとしてエクスポートできます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># アドレス 0xb3f668 から 0x100 バイト分のメモリデータを C:\Temp\output.bin に保存</span>
+<span style="color:var(--astro-code-token-function)">.writemem</span> <span style="color:var(--astro-code-token-string)">C:</span>\T<span style="color:var(--astro-code-token-string)">emp</span>\o<span style="color:var(--astro-code-token-string)">utput.bin</span> <span style="color:var(--astro-code-token-constant)">0xb3f668</span> <span style="color:var(--astro-code-token-string)">L0x100</span>
+
+<span style="color:var(--astro-code-token-comment)"># バイナリのオフセット 3000 から 0x1ce00 バイト分のメモリデータを C:\Temp\output.exe に保存</span>
+<span style="color:var(--astro-code-token-function)">.writemem</span> <span style="color:var(--astro-code-token-string)">C:</span>\T<span style="color:var(--astro-code-token-string)">emp</span>\o<span style="color:var(--astro-code-token-string)">utput.exe</span> <span style="color:var(--astro-code-token-string)">binary+3000</span> <span style="color:var(--astro-code-token-string)">L0x1ce00</span>
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/-writemem--write-memory-to-file-">.writemem (ファイルへのメモリの書き込み) - Windows drivers | Microsoft Learn</a></p>
+<h2 id="アセンブリコードの出力uubetc">アセンブリコードの出力(u,ub,etc...)</h2>
+<p>以下のコマンドで Disassembly ウインドウで参照できるものと同じアセンブリコードを出力できます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># EIP から数行のアセンブリコードを出力(ub は逆方向に出力)</span>
+<span style="color:var(--astro-code-token-function)">u</span>
+<span style="color:var(--astro-code-token-function)">ub</span>
+
+<span style="color:var(--astro-code-token-comment)"># 指定のアドレスから 10 行分のアセンブリコードを出力</span>
+<span style="color:var(--astro-code-token-function)">u</span> <span style="color:var(--astro-code-token-constant)">0x1000</span> <span style="color:var(--astro-code-token-string)">L10</span>
+
+<span style="color:var(--astro-code-token-comment)"># 特定のレジスタ内のアドレスを使用することも可能</span>
+<span style="color:var(--astro-code-token-function)">u</span> <span style="color:var(--astro-code-token-string)">eax</span> <span style="color:var(--astro-code-token-string)">L10</span>
+<span style="color:var(--astro-code-token-function)">u</span> <span style="color:var(--astro-code-token-string)">eip</span> <span style="color:var(--astro-code-token-string)">L20</span>
+
+<span style="color:var(--astro-code-token-comment)"># 関数のアドレスまたはシンボル名から特定の関数全体のコードを出力</span>
+<span style="color:var(--astro-code-token-function)">uf</span> <span style="color:var(--astro-code-token-constant)">0x1000</span>
+<span style="color:var(--astro-code-token-function)">uf</span> <span style="color:var(--astro-code-token-string)">module!function</span>
+
+<span style="color:var(--astro-code-token-comment)"># 対象関するルーチン内の call 命令のみ抽出</span>
+<span style="color:var(--astro-code-token-function)">uf</span> <span style="color:var(--astro-code-token-string)">/c</span> <span style="color:var(--astro-code-token-constant)">0x1000</span>
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/u--unassemble-">u, ub, uu (Unassemble) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/uf--unassemble-function-">uf (Unassemble Function) - Windows drivers | Microsoft Learn</a></p>
+<h2 id="変数と構造体の出力dvdt">変数と構造体の出力(dv,dt)</h2>
+<p>変数や構造体情報を取得できるコマンドです。</p>
+<p>特に、<code>dt</code> でカーネル構造体の情報を取得することは非常に多くあります。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># 現在のスコープ内のローカル変数を出力(/t で型名を表示)</span>
+<span style="color:var(--astro-code-token-function)">dv</span>
+<span style="color:var(--astro-code-token-function)">dv</span> <span style="color:var(--astro-code-token-string)">/t</span>
+
+<span style="color:var(--astro-code-token-comment)"># 変数の型名は dt コマンドからも解決することができる</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">local_val_name</span>
+
+<span style="color:var(--astro-code-token-comment)"># シンボル名またはアドレスから構造体を解決</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">MyStruct</span>
+
+<span style="color:var(--astro-code-token-comment)"># 構造体のメンバになっているサブ構造体の情報も再帰的に列挙するために -r もしくは -b を使用する</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">-r</span> <span style="color:var(--astro-code-token-string)">MyStruct</span>
+
+<span style="color:var(--astro-code-token-comment)"># -r1 -r2 などのようにして再帰的に表示する構造体の階層を指定できる</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">-r2</span> <span style="color:var(--astro-code-token-string)">MyStruct</span>
+
+<span style="color:var(--astro-code-token-comment)"># カーネル構造体の型情報を列挙できる</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">nt!_*</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">nt!*PEB*</span>
+
+<span style="color:var(--astro-code-token-comment)"># 特定の構造体のアドレスを指定することで実際の値を取得できる</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">nt!_EPROCESS</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">EPROCESSのアドレ</span>ス<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+
+<span style="color:var(--astro-code-token-comment)"># サブタイプ名を指定することで、特定の値のみ抽出することもできる</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">nt!_EPROCESS</span> <span style="color:var(--astro-code-token-string)">ImageFileName</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">EPROCESSのアドレ</span>ス<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+
+<span style="color:var(--astro-code-token-comment)"># -l オプションでリンクされたリストをたどって構造体情報をダンプする</span>
+<span style="color:var(--astro-code-token-comment)"># -y オプションで「指定の文字列が名前の先頭部分に一致する」行を出力する</span>
+<span style="color:var(--astro-code-token-comment)"># -o オプションでオフセットを非表示にする</span>
+<span style="color:var(--astro-code-token-comment)"># -i オプションでサブタイプのインデントを行わない</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">nt!_EPROCESS</span> <span style="color:var(--astro-code-token-string)">-l</span> <span style="color:var(--astro-code-token-string)">ActiveProcessLinks.Flink</span>  <span style="color:var(--astro-code-token-string)">-y</span> <span style="color:var(--astro-code-token-string)">Ima</span> <span style="color:var(--astro-code-token-string)">-yoi</span> <span style="color:var(--astro-code-token-string)">Uni</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">EPROCESSのアドレ</span>ス<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+
+<span style="color:var(--astro-code-token-comment)"># dt ではサブ構造体の情報を取得できないので -r か -b スイッチを使う</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">ntdll!_EPROCESS</span> <span style="color:var(--astro-code-token-string)">-r</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">EPROCESSのアドレ</span>ス<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">ntdll!_EPROCESS</span> <span style="color:var(--astro-code-token-string)">-b</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">EPROCESSのアドレ</span>ス<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/dv--display-local-variables-">dv (Display Local Variables) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/dt--display-type-">dt (Display Type) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/sysinternals/resources/windows-internals">インサイド Windows 第 7 版 上 P.44</a></p>
+<p>解析対象の構造体に双方向リストが含まれる場合、dt コマンドで再帰的にリストで連結された情報を取得することができます。(カーネルデバッグ時の<code>_EPROCESS</code>構造体の列挙など)</p>
+<p>また、dv コマンドは 64bit 呼び出し規約や<code>Fast calling convention</code>(引数を可能な限りレジスタ経由で渡す呼び出し規約)では有効に動作しません。</p>
+<p>例えば、x86 Windows で標準的に使用される呼び出し規約<code>__cdecl </code>は引数がすべてスタック経由で与えられるため、dv コマンドで安定してローカル引数を参照することが可能です。</p>
+<p>参考：<a href="https://www.glamenv-septzen.net/view/581#id2d585d">抄訳メモ/Calling Conventions Demystified - Glamenv-Septzen.net</a></p>
+<h3 id="pe-バイナリの情報を参照する">PE バイナリの情報を参照する</h3>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># テーブル情報を参照する</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">dh</span> <span style="color:var(--astro-code-token-string)">-f</span> <span style="color:var(--astro-code-token-string)">!</span><span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">module_nam</span>e<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+
+<span style="color:var(--astro-code-token-comment)"># テーブル情報から特定したアドレスとサイズからインポートテーブルの情報を列挙する</span>
+<span style="color:var(--astro-code-token-function)">dps</span> <span style="color:var(--astro-code-token-string)">!</span><span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">module_nam</span>e<span style="color:var(--astro-code-token-keyword)">&gt;</span><span style="color:var(--astro-code-token-string)">+</span><span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">IAT</span> <span style="color:var(--astro-code-token-string)">のアドレ</span>ス<span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-string)">!</span><span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">module_nam</span>e<span style="color:var(--astro-code-token-keyword)">&gt;</span><span style="color:var(--astro-code-token-string)">+</span><span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">IAT</span> <span style="color:var(--astro-code-token-string)">のアドレ</span>ス<span style="color:var(--astro-code-token-keyword)">&gt;</span><span style="color:var(--astro-code-token-string)">+</span><span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">IAT</span> <span style="color:var(--astro-code-token-string)">のサイ</span>ズ<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+
+<span style="color:var(--astro-code-token-comment)"># DOS ヘッダの列挙</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">/r</span> <span style="color:var(--astro-code-token-string)">_IMAGE_DOS_HEADER</span> <span style="color:var(--astro-code-token-string)">@@masm</span>(<span style="color:var(--astro-code-token-keyword)">!&lt;</span>module_name<span style="color:var(--astro-code-token-keyword)">&gt;</span>)
+
+<span style="color:var(--astro-code-token-comment)"># NT ヘッダ(FileHeader / OptionalHeader)の列挙</span>
+<span style="color:var(--astro-code-token-comment)"># e_lfanew は、DOS ヘッダの 0x3C にある PE ヘッダのポインタから取得</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">/r</span> <span style="color:var(--astro-code-token-string)">_IMAGE_NT_HEADERS64</span> <span style="color:var(--astro-code-token-string)">@@masm</span>(<span style="color:var(--astro-code-token-keyword)">!&lt;</span>module_name<span style="color:var(--astro-code-token-keyword)">&gt;</span>+<span style="color:var(--astro-code-token-keyword)">&lt;</span>e_lfanew の値<span style="color:var(--astro-code-token-keyword)">&gt;</span>)
+
+<span style="color:var(--astro-code-token-comment)"># NT ヘッダ の FileHeader のサイズに SizeOfOptionalHeader の値を足したアドレスから最初の SectionHeader を取得する </span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">/r</span> <span style="color:var(--astro-code-token-string)">_IMAGE_SECTION_HEADER</span> <span style="color:var(--astro-code-token-string)">@@masm</span>(<span style="color:var(--astro-code-token-keyword)">!&lt;</span>module_name<span style="color:var(--astro-code-token-keyword)">&gt;</span>+0xF8+0x018+<span style="color:var(--astro-code-token-keyword)">&lt;</span>SizeOfOptionalHeader<span style="color:var(--astro-code-token-keyword)">&gt;</span>)
+
+<span style="color:var(--astro-code-token-comment)"># _IMAGE_SECTION_HEADER のサイズである 0x28 を足して行くと次のセクションの情報を参照できる(事前に構造体のシンボルをロードする必要あり)</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">/r</span> <span style="color:var(--astro-code-token-string)">_IMAGE_SECTION_HEADER</span> <span style="color:var(--astro-code-token-string)">@@masm</span>(<span style="color:var(--astro-code-token-keyword)">!&lt;</span>module_name<span style="color:var(--astro-code-token-keyword)">&gt;</span>+0xF8+0x018+<span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span>SizeOfOptionalHeader&gt;+0x28)
+</code></pre>
+<h2 id="ブレークポイントの設定bpbubm">ブレークポイントの設定(bp,bu,bm)</h2>
+<p>ブレークポイントは、bp、bu、bm の 3 つのコマンドを使用して設定することができます。</p>
+<p>bp は通常のブレークポイント設定で、コマンドで指定したシンボルやアドレスにブレークポイントを設定します。</p>
+<p>一方で、未解決のアドレスや bp で解決できなかったアドレスについては bu を使用してブレークポイントを設定します。</p>
+<p>※ bu コマンドを使用すると、例えばカーネルデバッグ中に後からロードされたシステムドライバなどにブレークポイントを設定できます。</p>
+<p>さらに、bm コマンドを使用することでパターンを使用してシンボルに対してブレークポイントを設定できます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># オフセットを指定してブレークポイントを設定</span>
+<span style="color:var(--astro-code-token-function)">bp</span> <span style="color:var(--astro-code-token-string)">module+0x123</span>
+<span style="color:var(--astro-code-token-function)">bu</span> <span style="color:var(--astro-code-token-string)">dllmodule!DLLMain</span>
+
+<span style="color:var(--astro-code-token-comment)"># mem から始まる複数のモジュールにまとめてブレークポイントを設定</span>
+<span style="color:var(--astro-code-token-function)">bm</span> <span style="color:var(--astro-code-token-string)">myprogram!mem*</span>
+</code></pre>
+<p>また、ブレークポイントを設定する場合にはブレークポイントにマッチした場合の処理や、停止されるまでに該当のコードが呼び出される回数を指定することも可能です。</p>
+<p>加えて、IF 文などの条件分岐を定義してブレーク時の動作を細かく条件付けできます。</p>
+<p>条件式に使用できる演算子しては、<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/masm-numbers-and-operators">MASM Numbers and Operators</a> などが利用できます。</p>
+<p>条件分岐は .if や j コマンドで定義できますが、現在はこの記法は推奨されておらず、<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/setting-a-conditional-breakpoint">Conditional breakpoints in WinDbg</a> の通り<code>bp /w "(Condition)" Address</code>の記法を使用することができます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># ブレークポイントを設定した処理が 7 回目に呼び出された場合に実行を停止する</span>
+<span style="color:var(--astro-code-token-function)">bp</span> <span style="color:var(--astro-code-token-string)">MyTest+0xb</span> <span style="color:var(--astro-code-token-constant)">7</span>
+
+<span style="color:var(--astro-code-token-comment)"># ブレークポイントにマッチした後、 EAX と変数 MyVar の出力を行い、自動的に実行を再開する</span>
+<span style="color:var(--astro-code-token-function)">bp</span> <span style="color:var(--astro-code-token-string)">ntdll!RtlRaiseException</span> <span style="color:var(--astro-code-token-string-expression)">"r eax; dt MyVar; gc"</span>
+
+<span style="color:var(--astro-code-token-comment)"># echo で任意の文字列を出力して処理を続行</span>
+<span style="color:var(--astro-code-token-function)">bp</span> <span style="color:var(--astro-code-token-string)">module!myFunction</span> <span style="color:var(--astro-code-token-string-expression)">".echo myFunction executed; gc"</span>
+
+<span style="color:var(--astro-code-token-comment)"># IF 文条件式の基本的な構文</span>
+<span style="color:var(--astro-code-token-function)">bp</span> <span style="color:var(--astro-code-token-string)">module!myFunction</span> <span style="color:var(--astro-code-token-string-expression)">".if () {} .else {}"</span>
+
+<span style="color:var(--astro-code-token-comment)"># var のアドレスを poi で逆解決し、10 進数の 10 と比較</span>
+<span style="color:var(--astro-code-token-comment)"># 一致すれば何もせずブレークし、一致しない場合は処理を継続する</span>
+<span style="color:var(--astro-code-token-function)">bp</span> <span style="color:var(--astro-code-token-string)">module!myFunction</span> <span style="color:var(--astro-code-token-string-expression)">".if ( poi(var) == 0n10 ) {} .else { gc }"</span>
+
+<span style="color:var(--astro-code-token-comment)"># 以下も上記と同等の結果を得られる</span>
+<span style="color:var(--astro-code-token-function)">bp</span> <span style="color:var(--astro-code-token-string)">module!myFunction</span> <span style="color:var(--astro-code-token-string-expression)">"j ( poi(var) == 0n10 ) ''; 'gc'"</span>
+
+<span style="color:var(--astro-code-token-comment)"># ブレークポイントをすべてクリア</span>
+<span style="color:var(--astro-code-token-function)">bc</span> <span style="color:var(--astro-code-token-string)">*</span>
+
+<span style="color:var(--astro-code-token-comment)"># /1 によりワンショットブレークポイント(1 度のみブレークする)を設定</span>
+<span style="color:var(--astro-code-token-function)">bp</span> <span style="color:var(--astro-code-token-string)">/1</span> <span style="color:var(--astro-code-token-string)">nt!IoCreateDevice</span>
+</code></pre>
+<p>ちなみに、gc コマンドは条件付きブレークポイントからの移動を指示するコマンドで、これをブレーク時の条件に含める場合、このブレークポイントに到達した際の実行コマンド(g や F10 など)と同じ方法で処理を進めるように指定することができます。</p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/bp--bu--bm--set-breakpoint-">bp, bu, bm (Set Breakpoint) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/gc--go-from-conditional-breakpoint-">gc (Go from Conditional Breakpoint) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/j--execute-if---else-">j (Execute If - Else) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/setting-a-conditional-breakpoint">Conditional breakpoints in WinDbg and other Windows debuggers - Windows drivers | Microsoft Learn</a></p>
+<p>また、ブレークポイントの条件はスクリプトファイルを使用して制御することも可能です。</p>
+<p>詳しくは<a href="#%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E3%81%AE%E4%BD%BF%E7%94%A8">スクリプトファイルの使用</a>に記載します。</p>
+<h3 id="読み取り書き込みアクセスを監視するba">読み取り、書き込みアクセスを監視する(ba)</h3>
+<p>ba コマンドを使用することで、実行コードだけでなく、特定のメモリ領域にアクセスが発生した場合のブレークポイントも設定することができます。</p>
+<p>この時指定可能な値は大きく「実行(e)」、「読み取り/書き込み(r)」、「書き込み(w)」の 3 つです。</p>
+<p>また、カーネルデバッグ時限定で、「I/O(i)」オプションで特定の I/O ポートに対するアクセスが行われた場合のブレークポイントを構成することもできます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># 変数名または変数のアドレスから「4 バイト分の領域に読み取りアクセスが発生した場合」にブレークする</span>
+<span style="color:var(--astro-code-token-function)">ba</span> <span style="color:var(--astro-code-token-string)">r4</span> <span style="color:var(--astro-code-token-string)">myVar</span>
+<span style="color:var(--astro-code-token-function)">ba</span> <span style="color:var(--astro-code-token-string)">r4</span> <span style="color:var(--astro-code-token-constant)">0x1000</span>
+
+<span style="color:var(--astro-code-token-comment)"># 対象に書き込みアクセスが発生した場合にブレークする</span>
+<span style="color:var(--astro-code-token-function)">ba</span> <span style="color:var(--astro-code-token-string)">w4</span> <span style="color:var(--astro-code-token-constant)">0x1000</span>
+
+<span style="color:var(--astro-code-token-comment)"># 3f8 から 3f8+4 の範囲のポートで I/O が発生した場合にブレークする(カーネルデバッグ時のみ)</span>
+<span style="color:var(--astro-code-token-function)">ba</span> <span style="color:var(--astro-code-token-string)">i4</span> <span style="color:var(--astro-code-token-string)">3f8</span>
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/ba--break-on-access-">ba (Break on Access) - Windows drivers | Microsoft Learn</a></p>
+<h3 id="ブレークポイント設定の管理blbdetc">ブレークポイント設定の管理(bl,bd,etc...)</h3>
+<p>現在のブレークポイント設定の確認や有効化/無効化は以下のコマンドで行うことができます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># 現在設定されているブレークポイントの列挙</span>
+<span style="color:var(--astro-code-token-comment)"># ここで表示されるブレークポイントの ID は他の管理コマンドで対象を指定する際に使用できる</span>
+<span style="color:var(--astro-code-token-function)">bl</span>
+
+<span style="color:var(--astro-code-token-comment)"># すべてのブレークポイントを無効化する</span>
+<span style="color:var(--astro-code-token-function)">bd</span> <span style="color:var(--astro-code-token-string)">*</span>
+
+<span style="color:var(--astro-code-token-comment)"># ID 1 のブレークポイントのみを無効化する</span>
+<span style="color:var(--astro-code-token-function)">bd</span> <span style="color:var(--astro-code-token-constant)">1</span>
+
+<span style="color:var(--astro-code-token-comment)"># すべてのブレークポイントを有効化する</span>
+<span style="color:var(--astro-code-token-function)">be</span> <span style="color:var(--astro-code-token-string)">*</span>
+
+<span style="color:var(--astro-code-token-comment)"># ID 1 のブレークポイントのみを有効化する</span>
+<span style="color:var(--astro-code-token-function)">be</span> <span style="color:var(--astro-code-token-constant)">1</span>
+
+<span style="color:var(--astro-code-token-comment)"># 現在のブレークポイント設定に使用したコマンドを上から順にリストする</span>
+<span style="color:var(--astro-code-token-function)">.bpcmds</span>
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/bl--breakpoint-list-">bl (Breakpoint List) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/be--breakpoint-enable-">be (Breakpoint Enable) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/bd--breakpoint-disable-">bd (Breakpoint Disable) - Windows drivers | Microsoft Learn</a></p>
+<p>また、現在のブレークポイント設定や条件式を更新したい場合は以下のコマンドを使用します。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># ブレークポイントの ID を変更する</span>
+<span style="color:var(--astro-code-token-comment)"># 複数の ID 変更を一括で行うこともできる</span>
+<span style="color:var(--astro-code-token-function)">br</span> <span style="color:var(--astro-code-token-string)">OldID</span> <span style="color:var(--astro-code-token-string)">NewID</span>
+<span style="color:var(--astro-code-token-function)">br</span> <span style="color:var(--astro-code-token-string)">OldID</span> <span style="color:var(--astro-code-token-string)">NewID</span> <span style="color:var(--astro-code-token-string)">OldID2</span> <span style="color:var(--astro-code-token-string)">NewID2</span> <span style="color:var(--astro-code-token-string)">OldID3</span> <span style="color:var(--astro-code-token-string)">NewID3</span> 
+
+<span style="color:var(--astro-code-token-comment)"># ブレークポイントのコマンド部分を修正できる</span>
+<span style="color:var(--astro-code-token-function)">bs</span> <span style="color:var(--astro-code-token-string)">ID</span> [<span style="color:var(--astro-code-token-string-expression)">"CommandString"</span>] 
+
+<span style="color:var(--astro-code-token-comment)"># ブレークポイントの条件文を変更できます</span>
+<span style="color:var(--astro-code-token-function)">bsc</span> <span style="color:var(--astro-code-token-string)">ID</span> <span style="color:var(--astro-code-token-string)">Condition</span> [<span style="color:var(--astro-code-token-string-expression)">"CommandString"</span>] 
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/br--breakpoint-renumber-">br (Breakpoint Renumber) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/bs--update-breakpoint-command-">bs (Update Breakpoint Command) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/bsc--update-conditional-breakpoint-">bsc (Update Conditional Breakpoint) - Windows drivers | Microsoft Learn</a></p>
+<h3 id="dll-やカーネルドライバのロード時にブレークする">DLL やカーネルドライバのロード時にブレークする</h3>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># HEVD.sys のドライバーロード時にブレークする</span>
+<span style="color:var(--astro-code-token-function)">sxe</span> <span style="color:var(--astro-code-token-string)">ld</span> <span style="color:var(--astro-code-token-string)">HEVD.sys</span>
+
+<span style="color:var(--astro-code-token-comment)"># ロード時のブレーク後に nt!IoCreateDevice に対するワンショットブレークポイントをセット</span>
+<span style="color:var(--astro-code-token-function)">bp</span> <span style="color:var(--astro-code-token-string)">/1</span> <span style="color:var(--astro-code-token-string)">nt!IoCreateDevice</span>
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/sx--sxd--sxe--sxi--sxn--sxr--sx---set-exceptions-">sx、sxd、sxe、sxi、sxn、sxr、sx- (例外の設定) - Windows drivers | Microsoft Learn</a></p>
+<h2 id="コード実行コマンド">コード実行コマンド</h2>
+<p>WinDbg でコード実行を行う場合、大きく分けて以下の 3 つの操作を行うことができます。</p>
+<ul>
+<li>Step：単一の命令またはコードを実行する(Step Over)</li>
+<li>Trace：単一の命令またはソース行を実行する(Step Into)</li>
+<li>Go：プロセスまたはスレッドの実行を再開する</li>
+</ul>
+<h3 id="step-overp">Step Over(p)</h3>
+<p>p コマンドや F10 キーで単一の命令またはコードを実行します。</p>
+<p>WinDbg では p コマンドや F10 キーで実行する操作は Step Over に該当し、 call 命令では呼び出し先の関数には移動せず、call 命令の次の行の処理に進みます。</p>
+<p>ちなみに、デフォルトでは Step Over 時にレジスタとフラグが出力されますが、pr のように各コマンドに r を付与するか、<code>.prompt_allow -reg</code>コマンドを実行することでレジスタとフラグの出力を無効化することができます。(元に戻す場合は<code>.prompt_allow +reg</code>コマンドを実行します)</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># ステップオーバーの処理を行う</span>
+<span style="color:var(--astro-code-token-function)">p</span> (または <span style="color:var(--astro-code-token-string)">F10</span>)
+
+<span style="color:var(--astro-code-token-comment)"># 5 行分ステップオーバーを実行する</span>
+<span style="color:var(--astro-code-token-function)">p</span> <span style="color:var(--astro-code-token-constant)">5</span>
+
+<span style="color:var(--astro-code-token-comment)"># ステップオーバーの実行後に WinDbg コマンドを実行する</span>
+<span style="color:var(--astro-code-token-function)">p</span> <span style="color:var(--astro-code-token-string-expression)">"k;r eax"</span>
+
+<span style="color:var(--astro-code-token-comment)"># 指定のアドレスに到達するまで Step Over を繰り返す</span>
+<span style="color:var(--astro-code-token-function)">pa</span> <span style="color:var(--astro-code-token-string)">StopAddress</span>
+
+<span style="color:var(--astro-code-token-comment)"># 次の call 命令の呼び出し行まで Step Over する</span>
+<span style="color:var(--astro-code-token-function)">pc</span>
+
+<span style="color:var(--astro-code-token-comment)"># pc の場合もカウント実行が可能</span>
+<span style="color:var(--astro-code-token-function)">pc</span> <span style="color:var(--astro-code-token-constant)">3</span>
+
+<span style="color:var(--astro-code-token-comment)"># 次の ret 命令の呼び出し行まで Step Over する</span>
+<span style="color:var(--astro-code-token-function)">pt</span>
+
+<span style="color:var(--astro-code-token-comment)"># 次の call 命令または ret 命令の呼び出し行まで Step Over する</span>
+<span style="color:var(--astro-code-token-function)">pct</span>
+
+<span style="color:var(--astro-code-token-comment)"># 次の条件分岐の呼び出しまで Step Over する</span>
+<span style="color:var(--astro-code-token-function)">ph</span>
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/p--step-">p (Step) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/pa--step-to-address-">pa (Step to Address) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/pc--step-to-next-call-">pc (Step to Next Call) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/pt--step-to-next-return-">pt (Step to Next Return) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/pct--step-to-next-call-or-return-">pct (Step to Next Call or Return) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/ph--step-to-next-branching-instruction-">ph (Step to Next Branching Instruction) - Windows drivers | Microsoft Learn</a></p>
+<h3 id="step-intot">Step Into(t)</h3>
+<p>TODO：追記予定</p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/t--trace-">t (Trace) - Windows drivers | Microsoft Learn</a></p>
+<h3 id="gog">go(g)</h3>
+<p>TODO：追記予定</p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/g--go-">g (Go) - Windows drivers | Microsoft Learn</a></p>
+<h2 id="コマンド出力をファイルに保存する">コマンド出力をファイルに保存する</h2>
+<p>.logopen コマンドを使用すると、WinDbg のコマンド実行とその出力結果を任意のファイルに保存することができます。</p>
+<p>デフォルトでは出力されるテキストは ASCII 文字列ですが、 /u オプションを使用することで Unicord 文字列を指定することができます。</p>
+<p>特に、process コマンドなどのような大量の情報を一気に出力する場合などに便利です。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># 任意のログファイルにコマンド出力を記録する(ASCII テキスト)</span>
+<span style="color:var(--astro-code-token-function)">.logopen</span> <span style="color:var(--astro-code-token-string)">C:</span>\U<span style="color:var(--astro-code-token-string)">sers</span>\P<span style="color:var(--astro-code-token-string)">ublic</span>\w<span style="color:var(--astro-code-token-string)">indbg.log</span>
+
+<span style="color:var(--astro-code-token-comment)"># プロセス ID と現在の日時を付与(/t)して任意のログファイルにコマンド出力を記録する</span>
+<span style="color:var(--astro-code-token-function)">.logopen</span> <span style="color:var(--astro-code-token-string)">/t</span> <span style="color:var(--astro-code-token-string)">C:</span>\U<span style="color:var(--astro-code-token-string)">sers</span>\P<span style="color:var(--astro-code-token-string)">ublic</span>\w<span style="color:var(--astro-code-token-string)">indbg.log</span>
+
+<span style="color:var(--astro-code-token-comment)"># プロセスやファイル情報などから自動的にファイル名を決定して保存</span>
+<span style="color:var(--astro-code-token-function)">.logopen</span> <span style="color:var(--astro-code-token-string)">/d</span>
+
+<span style="color:var(--astro-code-token-comment)"># 既存のログファイルに追記する</span>
+<span style="color:var(--astro-code-token-function)">.logappend</span> <span style="color:var(--astro-code-token-string)">C:</span>\U<span style="color:var(--astro-code-token-string)">sers</span>\P<span style="color:var(--astro-code-token-string)">ublic</span>\w<span style="color:var(--astro-code-token-string)">indbg.log</span>
+
+<span style="color:var(--astro-code-token-comment)"># ファイルを閉じて記録を終了する</span>
+<span style="color:var(--astro-code-token-function)">.logclose</span>
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/keeping-a-log-file-in-windbg">Keeping a Log File in WinDbg - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-logopen--open-log-file-">.logopen (Open Log File) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-logappend--append-log-file-">.logappend (Append Log File) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-logclose--close-log-file-">.logclose (Close Log File) - Windows drivers | Microsoft Learn</a></p>
+<h3 id="コマンドラインオプションを使用して出力をファイルに保存する">コマンドラインオプションを使用して出力をファイルに保存する</h3>
+<p><code>-logo FilePath</code>オプションを使用して WinDbg を起動することで、コマンドウインドウの出力をすべて指定のファイルに記録することができます。</p>
+<p>これは、アプリケーションの Debugger フラグに WinDbg のパスを指定する場合にも使用できます。</p>
+<p>また、ショートカットの編集から、WinDbg の起動時に<code>-logo</code>オプションを指定することもできます。</p>
+<p>例えば、以下のコマンドラインをショートカットに設定すると、<code>C:\Users\Public\debug.log</code>に常に出力結果が保存されるようになります。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">C:\Program</span> <span style="color:var(--astro-code-token-string)">Files</span> (x86)\Windows Kits\10\Debuggers\x64\windbg.exe -logo  C:\Users\Public\debug.log
+</code></pre>
+<p>なお、上記の例で<code>-logo</code>オプションを使用する場合、ファイルは毎回 WinDbg を起動するたびに上書きされるので注意が必要です。</p>
+<h2 id="拡張機能">拡張機能</h2>
+<p>ロードされている拡張機能は<code>.chain</code>で確認できます。</p>
+<p>デフォルトの拡張機能は以下の種類があり、それぞれ DLL として読み込まれます。</p>
+<ul>
+<li>ext</li>
+<li>wow64exts</li>
+<li>dbghelp</li>
+<li>exts</li>
+<li>uext</li>
+<li>ntsdexts</li>
+</ul>
+<h3 id="help拡張機能のヘルプ">!help：拡張機能のヘルプ</h3>
+<p><code>!help</code>拡張機能は既定では ext 拡張機能のコマンド一覧を出力します。</p>
+<p>ただし、help 拡張機能は他にもいくつかの拡張機能に存在しており、<code>!ext.help</code>や<code>!wow64exts.help</code>などの記法でそれぞれの拡張機能のコマンド一覧にアクセスできます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># ext 拡張機能のヘルプを出力</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">ext.help</span>
+
+<span style="color:var(--astro-code-token-function)">analyze</span> [-v][level]        - Analyzes current exception or bugcheck (<span style="color:var(--astro-code-token-function)">levels</span> <span style="color:var(--astro-code-token-string)">are</span> <span style="color:var(--astro-code-token-string)">0..9</span>)
+<span style="color:var(--astro-code-token-function)">owner</span> [symbol!module]      - Displays the Owner <span style="color:var(--astro-code-token-keyword)">for</span> current exception or bugcheck
+<span style="color:var(--astro-code-token-function)">comment</span>                    <span style="color:var(--astro-code-token-string)">-</span> <span style="color:var(--astro-code-token-string)">Displays</span> <span style="color:var(--astro-code-token-string)">the</span> <span style="color:var(--astro-code-token-string)">Dump</span><span style="color:var(--astro-code-token-string-expression)">'s Comment(s)</span>
+
+<span style="color:var(--astro-code-token-string-expression)">error [errorcode]          - Displays Win32 or NTSTATUS error string</span>
+<span style="color:var(--astro-code-token-string-expression)">gle [-all]                 - Displays the Last Error &amp; Last Status of the current thread</span>
+
+<span style="color:var(--astro-code-token-string-expression)">address [address]          - Displays the address space layout</span>
+<span style="color:var(--astro-code-token-string-expression)">        [-UsageType]       - Displays the address space regions of the given type</span>
+
+<span style="color:var(--astro-code-token-string-expression)">cpuid [processor]          - Displays the CPU information for a specific or all CPUs</span>
+
+<span style="color:var(--astro-code-token-string-expression)">exchain                    - Displays exception chain for the current thread</span>
+
+<span style="color:var(--astro-code-token-string-expression)">for_each_process &lt;cmd&gt;     - Executes command for each process</span>
+<span style="color:var(--astro-code-token-string-expression)">for_each_thread &lt;cmd&gt;      - Executes command for each thread</span>
+<span style="color:var(--astro-code-token-string-expression)">for_each_frame &lt;cmd&gt;       - Executes command for each frame in the current thread</span>
+<span style="color:var(--astro-code-token-string-expression)">for_each_local &lt;cmd&gt; $$&lt;n&gt; - Executes command for each local variable in the current frame,</span>
+<span style="color:var(--astro-code-token-string-expression)">                             substituting the fixed-name alias $u&lt;n&gt; for each occurrence of $$&lt;n&gt;</span>
+
+<span style="color:var(--astro-code-token-string-expression)">imggp &lt;imagebase&gt;          - Displays GP directory entry for 64-bit image</span>
+<span style="color:var(--astro-code-token-string-expression)">imgreloc &lt;imagebase&gt;       - Relocates modules for an image</span>
+
+<span style="color:var(--astro-code-token-string-expression)">str &lt;address&gt;              - Displays ANSI_STRING or OEM_STRING</span>
+<span style="color:var(--astro-code-token-string-expression)">ustr &lt;address&gt;             - Displays UNICODE_STRING</span>
+
+<span style="color:var(--astro-code-token-string-expression)">list [-? | parameters]     - Displays lists</span>
+
+<span style="color:var(--astro-code-token-string-expression)">cppexr &lt;exraddress&gt;        - Displays a C++ EXCEPTION_RECORD</span>
+<span style="color:var(--astro-code-token-string-expression)">obja &lt;address&gt;             - Displays OBJECT_ATTRIBUTES[32|64]</span>
+<span style="color:var(--astro-code-token-string-expression)">rtlavl &lt;address&gt;           - Displays RTL_AVL_TABLE</span>
+<span style="color:var(--astro-code-token-string-expression)">std_map &lt;address&gt;          - Displays a std::map&lt;&gt;</span>
+</code></pre>
+<h3 id="analyze例外やバグチェックに関する情報の取得">!analyze：例外やバグチェックに関する情報の取得</h3>
+<p><code>!analyze</code>は ext 拡張に含まれるコマンドで、クラッシュダンプなどの解析で非常に有用です。</p>
+<p>発生した例外と紐づく Register Context を表示する <code>.ecxr</code> コマンドの出力結果などもここに含まれます。(<code>.exr -1</code> は、システムで発生した最新の例外の情報を表示します。)</p>
+<p>システムダンプの場合、<code>.bugcheck</code> コマンドによるシステムクラッシュの発生原因に関する情報も参照できます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># 主要な解析の実行</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">analyze</span> <span style="color:var(--astro-code-token-string)">-v</span>
+
+<span style="color:var(--astro-code-token-comment)"># グローバルフラグ</span>
+<span style="color:var(--astro-code-token-function)">NTGLOBALFLAG</span>
+
+<span style="color:var(--astro-code-token-comment)"># プロセスやアプリケーション関連の情報が記録される</span>
+<span style="color:var(--astro-code-token-function)">PROCESS_BAM_CURRENT_THROTTLED</span>
+<span style="color:var(--astro-code-token-function)">PROCESS_BAM_PREVIOUS_THROTTLED</span>
+<span style="color:var(--astro-code-token-function)">APPLICATION_VERIFIER_FLAGS</span>
+
+<span style="color:var(--astro-code-token-comment)"># EXCEPTION_RECORD には例外発生、クラッシュしたプロセスの情報が記録される</span>
+<span style="color:var(--astro-code-token-function)">EXCEPTION_RECORD:</span>  (.exr <span style="color:var(--astro-code-token-string)">-1</span>)
+<span style="color:var(--astro-code-token-function)">ExceptionAddress:</span> <span style="color:var(--astro-code-token-string)">00007ffce5c60910</span> (ntdll!LdrpDoDebuggerBreak+0x0000000000000030)
+	<span style="color:var(--astro-code-token-function)">ExceptionCode:</span> <span style="color:var(--astro-code-token-constant)">80000003</span> (Break <span style="color:var(--astro-code-token-string)">instruction</span> <span style="color:var(--astro-code-token-string)">exception</span>)
+	<span style="color:var(--astro-code-token-function)">ExceptionFlags:</span> <span style="color:var(--astro-code-token-constant)">00000000</span>
+
+<span style="color:var(--astro-code-token-comment)"># 例外発生時のスタックコールバックがきろくされる</span>
+<span style="color:var(--astro-code-token-comment)"># ~0s ; .cxr ; kb のコマンドでも同等の内容を出力できる</span>
+<span style="color:var(--astro-code-token-function)">STACK_TEXT</span>
+
+<span style="color:var(--astro-code-token-comment)"># 問題のカテゴリを表示する</span>
+<span style="color:var(--astro-code-token-function)">FAILURE_BUCKET_ID</span>
+</code></pre>
+<p>参考：<a href="https://degiuli.github.io/WinDBG/WinDBG.html">WinDBG !analyze extension command</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-analyze">analyze (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="/magical-windbg-vol1-04#analyze-%E6%8B%A1%E5%BC%B5%E6%A9%9F%E8%83%BD%E3%81%A7%E3%82%AF%E3%83%A9%E3%83%83%E3%82%B7%E3%83%A5%E3%83%80%E3%83%B3%E3%83%97%E3%82%92%E5%88%86%E6%9E%90%E3%81%99%E3%82%8B">Magical WinDbg VOL.1【4 章 アプリケーションのクラッシュダンプを解析する】 - !analyze 拡張機能でクラッシュダンプを分析する</a></p>
+<p>参考：<a href="/magical-windbg-vol1-05#analyze-%E6%8B%A1%E5%BC%B5%E6%A9%9F%E8%83%BD%E3%81%A7%E3%82%AF%E3%83%A9%E3%83%83%E3%82%B7%E3%83%A5%E3%83%80%E3%83%B3%E3%83%97%E3%82%92%E5%88%86%E6%9E%90%E3%81%99%E3%82%8B">Magical WinDbg VOL.1【5 章 システムクラッシュ時のフルメモリダンプを解析する】 - !analyze 拡張機能でクラッシュダンプを分析する</a></p>
+<h3 id="addressメモリやプロセスに関する情報の参照">!address：メモリやプロセスに関する情報の参照</h3>
+<p><code>!address</code>も ext 拡張に含まれるコマンドで、指定したアドレスのメモリ領域やプロセスに関する情報を表示します。</p>
+<p>例えば、<code>malloc</code>関数の戻り値のアドレスに対して<code>!address</code>コマンドを発行するなどによって、対象のメモリ領域に関する情報を取得することができます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># 各メモリブロックの情報を出力する </span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">address</span>
+
+<span style="color:var(--astro-code-token-comment)"># 指定のアドレスに関する情報を出力する</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">address</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">Addres</span>s<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+
+<span style="color:var(--astro-code-token-comment)"># ユーザモードデバッグでメモリに関する統計情報を出力する</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">address</span> <span style="color:var(--astro-code-token-string)">-summary</span> 
+</code></pre>
+<p>以下の Docs のパラメータ表の通り、対象のメモリ領域の用途やステータス、保護の状態など様々な情報を取得することができます。</p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-address">address (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<h3 id="handleシステムまたはプロセスのハンドル情報の参照">!handle：システムまたはプロセスのハンドル情報の参照</h3>
+<p><code>!handle</code>も ext 拡張に含まれるコマンドで、システムやプロセスのハンドルに関する情報を取得できます。</p>
+<p>ユーザモードデバッグで使用した場合、そのプロセスのハンドル情報の一覧や統計情報を取得できる。</p>
+<p>オプションなしの<code>!handle</code>コマンドで取得できる情報は、Process Explorer のハンドルビューと非常に近しい情報を取得することができます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># ハンドル情報の取得</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">handle</span>
+
+<span style="color:var(--astro-code-token-comment)"># すべてのハンドルの詳細な情報をダンプ</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">handle</span> <span style="color:var(--astro-code-token-constant)">0</span> <span style="color:var(--astro-code-token-constant)">0xf</span>
+
+<span style="color:var(--astro-code-token-comment)"># ハンドル ID が 430 のハンドルの詳細な情報を取得</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">handle</span> <span style="color:var(--astro-code-token-constant)">430</span> <span style="color:var(--astro-code-token-constant)">0xf</span>
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-handle">handle (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<h3 id="スレッド環境ブロックtebの情報取得">スレッド環境ブロック(TEB)の情報取得</h3>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># TEB の情報をダンプ</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">teb</span>
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-teb">teb (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<h3 id="プロセス環境ブロックpebの情報取得">プロセス環境ブロック(PEB)の情報取得</h3>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># PEB の情報をダンプ</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">peb</span>
+</code></pre>
+<h3 id="dumpext-拡張機能による-pe-ファイルの抽出">!dumpext 拡張機能による PE ファイルの抽出</h3>
+<p>オープンソースの !dumpext 拡張機能を使用することで、PE ヘッダの情報を簡単にダンプしたり、ダンプファイル内から PE バイナリを抽出することができます。</p>
+<p>事前に、以下の Github リポジトリの手順で拡張機能をビルドしておきます。</p>
+<p>参考：<a href="https://github.com/pstolarz/dumpext">pstolarz/dumpext: WinDbg debugger extension library providing various tools to analyse, dump and fix (restore) Microsoft Portable Executable files for both 32 (PE) and 64-bit (PE+) platforms.</a></p>
+<p>あとは以下でダンプファイルから PE バイナリをエクスポートできます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># ビルド済みバイナリを https://kashiwaba-yuki.com/file/dumpext.dll からダウンロードしておく。</span>
+<span style="color:var(--astro-code-token-function)">.load</span> <span style="color:var(--astro-code-token-string)">C:</span>\U<span style="color:var(--astro-code-token-string)">sers</span>\U<span style="color:var(--astro-code-token-string)">ser</span>\D<span style="color:var(--astro-code-token-string)">ownloads</span>\d<span style="color:var(--astro-code-token-string)">umpext.dll</span>
+
+<span style="color:var(--astro-code-token-comment)"># プロセスダンプから PE バイナリを "C:\Program Files (x86)\Windows Kits\10\Debuggers\x64" に dump.out としてエクスポートする</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">dumpext.dump_pe</span> <span style="color:var(--astro-code-token-string)">!</span><span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">module_nam</span>e<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-peb">peb (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<h3 id="mex-の使用">MEX の使用</h3>
+<p>参考：<a href="/magical-windbg-vol1-50">Magical WinDbg VOL.1【付録 A WinDbg の Tips】</a></p>
+<h2 id="config-コマンド">Config コマンド</h2>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># シンボル設定の確認</span>
+<span style="color:var(--astro-code-token-function)">.sympath</span>
+
+<span style="color:var(--astro-code-token-comment)"># シンボルキャッシュとソースの設定</span>
+<span style="color:var(--astro-code-token-function)">.sympath</span> <span style="color:var(--astro-code-token-string)">cache*C:</span>\s<span style="color:var(--astro-code-token-string)">ymbols</span>;<span style="color:var(--astro-code-token-function)">srv*https://msdl.microsoft.com/download/symbols</span>
+<span style="color:var(--astro-code-token-function)">.reload</span>
+
+<span style="color:var(--astro-code-token-comment)"># シンボル読み込み時の詳細を出力/抑制</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">sym</span> <span style="color:var(--astro-code-token-string)">noisy</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">sym</span> <span style="color:var(--astro-code-token-string)">quiet</span>
+
+<span style="color:var(--astro-code-token-comment)"># 不一致シンボルの強制読み込み(非推奨)</span>
+<span style="color:var(--astro-code-token-function)">.reload</span> <span style="color:var(--astro-code-token-string)">/f</span> <span style="color:var(--astro-code-token-string)">/i</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">modulenam</span>e<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+
+<span style="color:var(--astro-code-token-comment)"># ロードされている拡張機能のリストを出力</span>
+<span style="color:var(--astro-code-token-function)">.chain</span>
+
+<span style="color:var(--astro-code-token-comment)"># 追加の拡張機能のロード</span>
+<span style="color:var(--astro-code-token-function)">.load</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">拡張機能</span> <span style="color:var(--astro-code-token-string)">DLL</span> <span style="color:var(--astro-code-token-string)">のパ</span>ス<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+
+<span style="color:var(--astro-code-token-comment)"># 拡張機能の詳細を表示</span>
+<span style="color:var(--astro-code-token-function)">.extmatch</span> <span style="color:var(--astro-code-token-string)">/D</span> <span style="color:var(--astro-code-token-string)">/e</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">モジュー</span>ル<span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-string)">*</span>
+
+<span style="color:var(--astro-code-token-comment)"># ヘルプウィンドウの起動</span>
+<span style="color:var(--astro-code-token-function)">.hh</span>
+
+<span style="color:var(--astro-code-token-comment)"># ダンプファイルとして保存</span>
+<span style="color:var(--astro-code-token-comment)"># https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-dump--create-dump-file-</span>
+<span style="color:var(--astro-code-token-function)">.dump</span> [options] FileName
+</code></pre>
+<h2 id="その他のコマンド">その他のコマンド</h2>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># ?&lt;Hex&gt; で 10 進数変換が可能</span>
+<span style="color:var(--astro-code-token-keyword)">?</span>ff
+<span style="color:var(--astro-code-token-keyword)">&gt;</span> Evaluate expression: 255 = 000000ff
+
+<span style="color:var(--astro-code-token-comment)"># 以下のように演算結果を評価することも可能</span>
+<span style="color:var(--astro-code-token-keyword)">?</span>ffff-f
+<span style="color:var(--astro-code-token-keyword)">&gt;</span> Evaluate expression: 65520 = 0000fff0
+
+<span style="color:var(--astro-code-token-comment)"># ユーザモードデバッグで現在のプロセスのステータスを表示する</span>
+<span style="color:var(--astro-code-token-keyword)">|</span>
+
+<span style="color:var(--astro-code-token-comment)"># デバッグ中のシステムを表示する</span>
+<span style="color:var(--astro-code-token-keyword)">||</span>
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/commands">Commands - Windows drivers | Microsoft Learn</a></p>
+<h2 id="スクリプトファイルの使用">スクリプトファイルの使用</h2>
+<p>WinDgb コマンドを記載したテキストファイルを使用することで、WinDgb のコマンド実行をある程度自動化することができます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># ファイルで定義したスクリプトを実行</span>
+<span style="color:var(--astro-code-token-function)">$</span>&lt;C:\windbgcmd.txt
+
+<span style="color:var(--astro-code-token-comment)"># 単一のコマンドブロックとして実行(ブレークポイントを使うならこちらの方がよい)</span>
+<span style="color:var(--astro-code-token-function)">$</span>&gt;&lt;C:\windbgcmd.txt
+
+<span style="color:var(--astro-code-token-comment)"># コマンド引数を設定(標準入力ではない)</span>
+<span style="color:var(--astro-code-token-comment)"># .echo argument is ${$arg1} などのコマンドを使う場合に使用可能</span>
+$$<span style="color:var(--astro-code-token-keyword)">&gt;</span>a<span style="color:var(--astro-code-token-keyword)">&lt;</span>C:\windbgcmd.txt test_text
+
+<span style="color:var(--astro-code-token-comment)"># eax レジスタに 1234 が含まれるまで実行を続けるスクリプト eaxstep を再帰的に呼び出す</span>
+<span style="color:var(--astro-code-token-comment)"># .if (@eax == 1234) { .echo 1234 } .else { t "$&lt;eaxstep" }</span>
+<span style="color:var(--astro-code-token-function)">t</span> <span style="color:var(--astro-code-token-string-expression)">"$&lt;C:\\eaxstep"</span>
+</code></pre>
+<p><img src="/media/2023-03-31-windbg-basics-001/image-20230407210644712.png" alt="image-20230407210644712"></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-----------------------a---run-script-file-">$ , $ , $$ , $$ , $$ a (Run Script File) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/executing-until-a-specified-state-is-reached">Executing Until a Specified State is Reached - Windows drivers | Microsoft Learn</a></p>
+<h3 id="条件分岐">条件分岐</h3>
+<p>WinDbg コマンドもしくはスクリプトの内部では以下のような条件式を扱うことができます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># IF トークンの使用</span>
+<span style="color:var(--astro-code-token-function)">.if</span> (Condition) { <span style="color:var(--astro-code-token-function)">Commands</span> <span style="color:var(--astro-code-token-string)">}</span> 
+<span style="color:var(--astro-code-token-function)">.if</span> (Condition) { <span style="color:var(--astro-code-token-function)">Commands</span> <span style="color:var(--astro-code-token-string)">}</span> <span style="color:var(--astro-code-token-string)">.else</span> <span style="color:var(--astro-code-token-string)">{</span> <span style="color:var(--astro-code-token-string)">Commands</span> <span style="color:var(--astro-code-token-string)">}</span> 
+<span style="color:var(--astro-code-token-function)">.if</span> (Condition) { <span style="color:var(--astro-code-token-function)">Commands</span> <span style="color:var(--astro-code-token-string)">}</span> <span style="color:var(--astro-code-token-string)">.elsif</span> (Condition) { <span style="color:var(--astro-code-token-function)">Commands</span> <span style="color:var(--astro-code-token-string)">}</span> 
+<span style="color:var(--astro-code-token-function)">.if</span> (Condition) { <span style="color:var(--astro-code-token-function)">Commands</span> <span style="color:var(--astro-code-token-string)">}</span> <span style="color:var(--astro-code-token-string)">.elsif</span> (Condition) { <span style="color:var(--astro-code-token-function)">Commands</span> <span style="color:var(--astro-code-token-string)">}</span> <span style="color:var(--astro-code-token-string)">.else</span> <span style="color:var(--astro-code-token-string)">{</span> <span style="color:var(--astro-code-token-string)">Commands</span> <span style="color:var(--astro-code-token-string)">}</span>
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-if">.if (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/control-flow-tokens">Control Flow Tokens - Windows drivers | Microsoft Learn</a></p>
+<p>この時、Condition には様々な上限を含めることができます。</p>
+<p>WinDbg の場合、MASM 演算子と C++ の演算子がサポートされています。</p>
+<p>特に MASM 演算子の<code>poi</code>によるアドレス解決や Non-Numeric な演算子である<code>$scmp("String1", "String2")</code>による文字列比較などは頻繁に使用します。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># $scmp は C++ の strcmp と同等の評価を行うため、文字列が一致した場合は 0 を返す</span>
+<span style="color:var(--astro-code-token-function)">.if</span> ($scmp(<span style="color:var(--astro-code-token-string-expression)">"${$ImageName}"</span>,<span style="color:var(--astro-code-token-string-expression)">"notepad.exe"</span>)) {  } .else { <span style="color:var(--astro-code-token-function)">.echo</span> <span style="color:var(--astro-code-token-string)">match</span> <span style="color:var(--astro-code-token-string)">}</span>
+
+<span style="color:var(--astro-code-token-comment)"># 疑似レジスタ $t1 のアドレスが指す値を $t1 に再代入する</span>
+<span style="color:var(--astro-code-token-function)">r</span> $t1 <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-string)">poi</span>(<span style="color:var(--astro-code-token-function)">@$t1</span>)
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/masm-numbers-and-operators">MASM Numbers and Operators - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/c---numbers-and-operators">C++ numbers and operators - Windows drivers | Microsoft Learn</a></p>
+<p>その他、条件式に使える演算子は以下から探すことができます。</p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/numerical-expression-syntax">Numerical Expression Syntax - Windows drivers | Microsoft Learn</a></p>
+<h3 id="ループコマンド">ループコマンド</h3>
+<p>WinDbg の<code>.for</code>コマンドは C 言語の for とほぼ同等の動作になります。</p>
+<p>また、<code>.foreach</code>コマンドは WinDbg のコマンド出力やファイル内の情報を要素ごとに分割して 1 つずつ指定のコマンドに与えることができます。</p>
+<p><code>.foreach</code>コマンドで与えられる要素は、処理中の<code>place</code>を置き換えます。</p>
+<p>また、<code>.while</code>と<code>.do</code>もループコマンドとして使用できます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># WinDbg の for 構文(カンマではなくセミコロンで分割)</span>
+<span style="color:var(--astro-code-token-function)">.for</span> (InitialCommand ; <span style="color:var(--astro-code-token-function)">Condition</span> ; <span style="color:var(--astro-code-token-function)">IncrementCommands</span>) { <span style="color:var(--astro-code-token-function)">Commands</span> <span style="color:var(--astro-code-token-string)">}</span> 
+
+<span style="color:var(--astro-code-token-comment)"># foreach 構文</span>
+<span style="color:var(--astro-code-token-function)">.foreach</span> [Options] ( <span style="color:var(--astro-code-token-function)">Variable</span>  <span style="color:var(--astro-code-token-string)">{</span> <span style="color:var(--astro-code-token-string)">InCommands</span> <span style="color:var(--astro-code-token-string)">}</span> ) { <span style="color:var(--astro-code-token-function)">OutCommands</span> <span style="color:var(--astro-code-token-string)">}</span> 
+<span style="color:var(--astro-code-token-function)">.foreach</span> [Options] /s ( <span style="color:var(--astro-code-token-function)">Variable</span>  <span style="color:var(--astro-code-token-string-expression)">"InString"</span> ) { <span style="color:var(--astro-code-token-function)">OutCommands</span> <span style="color:var(--astro-code-token-string)">}</span> 
+<span style="color:var(--astro-code-token-function)">.foreach</span> [Options] /f ( <span style="color:var(--astro-code-token-function)">Variable</span>  <span style="color:var(--astro-code-token-string-expression)">"InFile"</span> ) { <span style="color:var(--astro-code-token-function)">OutCommands</span> <span style="color:var(--astro-code-token-string)">}</span> 
+
+<span style="color:var(--astro-code-token-comment)"># 処理をループさせて実行させたい場合</span>
+<span style="color:var(--astro-code-token-function)">.while</span> (1) { <span style="color:var(--astro-code-token-function)">Commands</span> <span style="color:var(--astro-code-token-string)">}</span>
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-for">.for (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-foreach">.foreach (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-while">.while (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-do">.do (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<p><code>.for</code>コマンドは以下のような構文で使用できます。</p>
+<p><code>.continue</code>と<code>.break</code>によるループ操作は、C 言語と同じように動作します。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># 疑似レジスタを使用して for ループを実行</span>
+<span style="color:var(--astro-code-token-function)">.for</span> (r $t1 <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>; $t1 <span style="color:var(--astro-code-token-keyword)">&lt;</span> <span style="color:var(--astro-code-token-constant)">7</span>; <span style="color:var(--astro-code-token-function)">r</span> $t1 <span style="color:var(--astro-code-token-string)">=</span> $t1 <span style="color:var(--astro-code-token-string)">+</span> <span style="color:var(--astro-code-token-constant)">1</span>) { <span style="color:var(--astro-code-token-function)">r</span> $t1 <span style="color:var(--astro-code-token-string)">}</span>
+
+<span style="color:var(--astro-code-token-comment)"># continue で次のループにジャンプする</span>
+<span style="color:var(--astro-code-token-function)">.for</span> (r $t1 <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>; $t1 <span style="color:var(--astro-code-token-keyword)">&lt;</span> <span style="color:var(--astro-code-token-constant)">7</span>; <span style="color:var(--astro-code-token-function)">r</span> $t1 <span style="color:var(--astro-code-token-string)">=</span> $t1 <span style="color:var(--astro-code-token-string)">+</span> <span style="color:var(--astro-code-token-constant)">1</span>) { <span style="color:var(--astro-code-token-function)">.if</span> ( $t1 <span style="color:var(--astro-code-token-string)">==</span> <span style="color:var(--astro-code-token-constant)">3</span> ) { <span style="color:var(--astro-code-token-function)">.echo</span> <span style="color:var(--astro-code-token-string)">skip</span> ; <span style="color:var(--astro-code-token-function)">.continue</span> <span style="color:var(--astro-code-token-string)">}</span> ; <span style="color:var(--astro-code-token-function)">r</span> $t1 <span style="color:var(--astro-code-token-string)">}</span>
+
+<span style="color:var(--astro-code-token-comment)"># break でループを停止する</span>
+<span style="color:var(--astro-code-token-function)">.for</span> (r $t1 <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>; $t1 <span style="color:var(--astro-code-token-keyword)">&lt;</span> <span style="color:var(--astro-code-token-constant)">7</span>; <span style="color:var(--astro-code-token-function)">r</span> $t1 <span style="color:var(--astro-code-token-string)">=</span> $t1 <span style="color:var(--astro-code-token-string)">+</span> <span style="color:var(--astro-code-token-constant)">1</span>) { <span style="color:var(--astro-code-token-function)">.if</span> ( $t1 <span style="color:var(--astro-code-token-string)">==</span> <span style="color:var(--astro-code-token-constant)">3</span> ) { <span style="color:var(--astro-code-token-function)">.echo</span> <span style="color:var(--astro-code-token-string)">stop</span> ; <span style="color:var(--astro-code-token-function)">.break</span> <span style="color:var(--astro-code-token-string)">}</span> ; <span style="color:var(--astro-code-token-function)">r</span> $t1 <span style="color:var(--astro-code-token-string)">}</span>
+</code></pre>
+<p>以下は、関数内の call 時の引数をすべてファイルにダンプすることができるサンプルです。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">.logopen</span> <span style="color:var(--astro-code-token-string)">/t</span> <span style="color:var(--astro-code-token-string)">C:</span>\U<span style="color:var(--astro-code-token-string)">sers</span>\P<span style="color:var(--astro-code-token-string)">ublic</span>\w<span style="color:var(--astro-code-token-string)">indbg.log</span>
+<span style="color:var(--astro-code-token-function)">.while</span> (1) { <span style="color:var(--astro-code-token-function)">pc</span>;<span style="color:var(--astro-code-token-function)">.echo</span> <span style="color:var(--astro-code-token-string)">rcd</span>;<span style="color:var(--astro-code-token-function)">dc</span> <span style="color:var(--astro-code-token-string)">@rcx</span> <span style="color:var(--astro-code-token-string)">L10</span>;<span style="color:var(--astro-code-token-function)">.echo</span> <span style="color:var(--astro-code-token-string)">rdx</span>; <span style="color:var(--astro-code-token-function)">dc</span> <span style="color:var(--astro-code-token-string)">@rdx</span> <span style="color:var(--astro-code-token-string)">L10</span>;<span style="color:var(--astro-code-token-function)">.echo</span> <span style="color:var(--astro-code-token-string)">r8</span>; <span style="color:var(--astro-code-token-function)">dc</span> <span style="color:var(--astro-code-token-string)">@r8</span> <span style="color:var(--astro-code-token-string)">L10</span>;<span style="color:var(--astro-code-token-function)">.echo</span> <span style="color:var(--astro-code-token-string)">r9</span>; <span style="color:var(--astro-code-token-function)">dc</span> <span style="color:var(--astro-code-token-string)">@r9</span> <span style="color:var(--astro-code-token-string)">L10</span>;<span style="color:var(--astro-code-token-function)">.echo</span> <span style="color:var(--astro-code-token-string)">stack</span>; <span style="color:var(--astro-code-token-function)">dc</span> <span style="color:var(--astro-code-token-string)">@rsp</span> <span style="color:var(--astro-code-token-string)">L10</span>;<span style="color:var(--astro-code-token-function)">.echo</span> <span style="color:var(--astro-code-token-string)">rip</span>; <span style="color:var(--astro-code-token-function)">u</span> <span style="color:var(--astro-code-token-string)">rip</span> <span style="color:var(--astro-code-token-string)">L1</span> <span style="color:var(--astro-code-token-string)">}</span>
+</code></pre>
+<h3 id="ブロックを作成する">ブロックを作成する</h3>
+<p><code>.block</code>コマンドは、コード内に新しいブロックを追加します。</p>
+<p>これは、後述する Alias を変数のように使用する場合などに頻繁に使用します。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">Commands</span> ; <span style="color:var(--astro-code-token-function)">.block</span> <span style="color:var(--astro-code-token-string)">{</span> <span style="color:var(--astro-code-token-string)">Commands</span> <span style="color:var(--astro-code-token-string)">}</span> ; <span style="color:var(--astro-code-token-function)">Commands</span> 
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-block">.block (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<h3 id="エイリアスを作成削除する">エイリアスを作成、削除する</h3>
+<p><code>as</code>と<code>aS</code>コマンドは、Alias の定義を行います。</p>
+<p>WinDbg では、疑似レジスタと同様に、Alias を変数のように使用できます。</p>
+<p>ただし、定義した Alias は現在のブロックでは機能しないため、Alias を定義した後に<code>.block</code>コマンドで新しいブロックを作成する必要があります。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># 文字列や数値を定義する</span>
+<span style="color:var(--astro-code-token-function)">as</span> <span style="color:var(--astro-code-token-string)">Name</span> <span style="color:var(--astro-code-token-constant)">10</span>
+<span style="color:var(--astro-code-token-function)">aS</span> <span style="color:var(--astro-code-token-string)">Name</span> <span style="color:var(--astro-code-token-string-expression)">"Test Value"</span> ; <span style="color:var(--astro-code-token-function)">.block</span> <span style="color:var(--astro-code-token-string)">{</span> <span style="color:var(--astro-code-token-string)">.echo</span> <span style="color:var(--astro-code-token-string)">Name</span> <span style="color:var(--astro-code-token-string)">}</span>
+
+<span style="color:var(--astro-code-token-comment)"># Address からヌル終端までの ASCII 文字列を定義</span>
+<span style="color:var(--astro-code-token-function)">as</span> <span style="color:var(--astro-code-token-string)">/ma</span> <span style="color:var(--astro-code-token-string)">Name</span> <span style="color:var(--astro-code-token-string)">Address</span> 
+
+<span style="color:var(--astro-code-token-comment)"># Address からヌル終端までの Unicode 文字列を定義</span>
+<span style="color:var(--astro-code-token-function)">as</span> <span style="color:var(--astro-code-token-string)">/mu</span> <span style="color:var(--astro-code-token-string)">Name</span> <span style="color:var(--astro-code-token-string)">Address</span> 
+
+<span style="color:var(--astro-code-token-comment)"># Address から 64bit の値を定義</span>
+<span style="color:var(--astro-code-token-function)">as</span> <span style="color:var(--astro-code-token-string)">/x</span> <span style="color:var(--astro-code-token-string)">Name</span> <span style="color:var(--astro-code-token-string)">Expression</span> 
+
+<span style="color:var(--astro-code-token-comment)"># ファイル の内容と同等の値を定義</span>
+<span style="color:var(--astro-code-token-function)">aS</span> <span style="color:var(--astro-code-token-string)">/f</span> <span style="color:var(--astro-code-token-string)">Name</span> <span style="color:var(--astro-code-token-string)">File</span> 
+
+<span style="color:var(--astro-code-token-comment)"># コマンド出力の値を定義</span>
+<span style="color:var(--astro-code-token-function)">as</span> <span style="color:var(--astro-code-token-string)">/c</span> <span style="color:var(--astro-code-token-string)">Name</span> <span style="color:var(--astro-code-token-string)">CommandString</span> 
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/as--as--set-alias-">as, aS (Set Alias) - Windows drivers | Microsoft Learn</a></p>
+<h3 id="疑似レジスタを使用する">疑似レジスタを使用する</h3>
+<p>WinDbg では値を保持するための疑似レジスタをサポートしており、既定の疑似レジスタを通して値を参照したり、任意の疑似レジスタを登録することができます。</p>
+<p>疑似レジスタは、<code>$</code>マークを先頭に持ちます。MASM 構文を使用する場合は<code>@</code>を付与することができます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># 疑似レジスタの値を出力</span>
+<span style="color:var(--astro-code-token-keyword)">?</span> $ip
+<span style="color:var(--astro-code-token-keyword)">?</span> @$ip
+<span style="color:var(--astro-code-token-function)">r</span> $ip
+<span style="color:var(--astro-code-token-function)">r</span> <span style="color:var(--astro-code-token-string)">@</span>$ip
+
+<span style="color:var(--astro-code-token-comment)"># 任意の疑似レジスタを定義する</span>
+<span style="color:var(--astro-code-token-function)">r</span> $t0 <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-constant)">7</span>
+
+<span style="color:var(--astro-code-token-comment)"># 疑似レジスタを使用して、任意のアドレスのポインタを poi で参照する</span>
+<span style="color:var(--astro-code-token-function)">r</span> $t0 <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-string)">nt!PsActiveProcessHead</span>;<span style="color:var(--astro-code-token-function)">r</span> $t1 <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-string)">poi</span>(<span style="color:var(--astro-code-token-function)">@$t0</span>);<span style="color:var(--astro-code-token-function)">r</span> $t1
+
+<span style="color:var(--astro-code-token-comment)"># 疑似レジスタで演算を行う</span>
+<span style="color:var(--astro-code-token-keyword)">??</span> @$t0+10
+
+<span style="color:var(--astro-code-token-comment)"># r コマンドで型を指定して疑似レジスタを定義する</span>
+<span style="color:var(--astro-code-token-function)">r?</span> $t15 <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-string)">*</span> (UNICODE_STRING*) 0x12ffbc
+
+<span style="color:var(--astro-code-token-comment)"># 現在のスレッドが ntopenfile を呼び出した場合のみ処理を停止する</span>
+<span style="color:var(--astro-code-token-function)">bp</span> <span style="color:var(--astro-code-token-string)">/t</span> <span style="color:var(--astro-code-token-string)">@</span>$thread <span style="color:var(--astro-code-token-string)">nt!ntopenfile</span>
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/pseudo-register-syntax">Pseudo-Register Syntax - Windows drivers | Microsoft Learn</a></p>
+<p>既定で設定されている疑似レジスタは <a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/pseudo-register-syntax#automatic-pseudo-registers">疑似レジスタ</a> にまとめられていますが、いくつかの疑似レジスタを以下に記載します。</p>
+<ul>
+<li>$ea：最後の命令の実効アドレス</li>
+<li>$ip：命令ポインタレジスタ</li>
+<li>$scopeip：現在のローカル コンテキストの命令ポインター</li>
+<li>$exentry：現在のプロセスの実行可能ファイルのエントリ ポイントのアドレス</li>
+<li>$thread：現在のスレッドのアドレス(カーネルデバッグの場合は ETHREAD ブロック、ユーザモードの場合は TEB のアドレス)</li>
+<li>$peb：現在のプロセスの PEB のアドレス</li>
+<li>$teb：現在のプロセスの TEB のアドレス</li>
+<li>$tpid: 現在のプロセスの PID を取得する</li>
+</ul>
+<h3 id="サンプルプロセス列挙とファイル名を取得">サンプル：プロセス列挙とファイル名を取得</h3>
+<ul>
+<li>カーネルデバッグ中にプロセスを列挙し、<code>notepad.exe</code>のアドレスを取得するスクリプト。</li>
+</ul>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash">$$  Get process list LIST_ENTRY in $t0.
+<span style="color:var(--astro-code-token-function)">r</span> $t0 <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-string)">nt!PsActiveProcessHead</span>
+
+$$  Iterate over all processes in list.
+<span style="color:var(--astro-code-token-function)">.for</span> (r $t1 <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-string)">poi</span>(<span style="color:var(--astro-code-token-function)">@$t0</span>);
+      (<span style="color:var(--astro-code-token-function)">@$t1</span> <span style="color:var(--astro-code-token-string)">!=</span> <span style="color:var(--astro-code-token-constant)">0</span>) <span style="color:var(--astro-code-token-punctuation)">&amp;</span> (<span style="color:var(--astro-code-token-function)">@$t1</span> <span style="color:var(--astro-code-token-string)">!=</span> <span style="color:var(--astro-code-token-string)">@</span>$t0);
+      <span style="color:var(--astro-code-token-function)">r</span> $t1 <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-string)">poi</span>(<span style="color:var(--astro-code-token-function)">@$t1</span>))
+{
+    <span style="color:var(--astro-code-token-function)">r?</span> $t2 <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-comment)">#CONTAINING_RECORD(@$t1, nt!_EPROCESS, ActiveProcessLinks);</span>
+    <span style="color:var(--astro-code-token-function)">as</span> <span style="color:var(--astro-code-token-string)">/x</span> <span style="color:var(--astro-code-token-string)">Procc</span> <span style="color:var(--astro-code-token-string)">@</span>$t2
+
+    $$  <span style="color:var(--astro-code-token-string)">Get</span> <span style="color:var(--astro-code-token-string)">image</span> <span style="color:var(--astro-code-token-string)">name</span> <span style="color:var(--astro-code-token-string)">into</span> $ImageName<span style="color:var(--astro-code-token-string)">.</span>
+    <span style="color:var(--astro-code-token-function)">as</span> <span style="color:var(--astro-code-token-string)">/ma</span> $ImageName <span style="color:var(--astro-code-token-string)">@@c++</span>(<span style="color:var(--astro-code-token-punctuation)">&amp;</span><span style="color:var(--astro-code-token-function)">@$t2-</span>&gt;<span style="color:var(--astro-code-token-string)">ImageFileName[0]</span>)
+
+    <span style="color:var(--astro-code-token-function)">.block</span>
+    {
+	<span style="color:var(--astro-code-token-function)">.if</span> ($scmp(<span style="color:var(--astro-code-token-string-expression)">"notepad.exe"</span>,<span style="color:var(--astro-code-token-string-expression)">"${$ImageName}"</span>)) { } .else {<span style="color:var(--astro-code-token-function)">.echo</span> ${$ImageName} <span style="color:var(--astro-code-token-string)">at</span> ${Procc}<span style="color:var(--astro-code-token-string)">}</span>
+    }
+
+    <span style="color:var(--astro-code-token-function)">ad</span> $ImageName
+    <span style="color:var(--astro-code-token-function)">ad</span> <span style="color:var(--astro-code-token-string)">Procc</span>
+}
+</code></pre>
+<h3 id="サンプルワンライナーで-zf-を書き換えながらループ処理を継続する">サンプル：ワンライナーで ZF を書き換えながらループ処理を継続する</h3>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">g</span> ;<span style="color:var(--astro-code-token-function)">p</span> ;<span style="color:var(--astro-code-token-function)">.if</span> (@zf <span style="color:var(--astro-code-token-string)">==</span> <span style="color:var(--astro-code-token-constant)">1</span>) { <span style="color:var(--astro-code-token-function)">.printf</span> <span style="color:var(--astro-code-token-string-expression)">"Solver: R8 is %d\n"</span><span style="color:var(--astro-code-token-string)">,</span> <span style="color:var(--astro-code-token-string)">@r8</span> ; $$&lt; <span style="color:var(--astro-code-token-string)">C:</span>\C<span style="color:var(--astro-code-token-string)">TF</span>\s<span style="color:var(--astro-code-token-string)">cript.txt</span> <span style="color:var(--astro-code-token-string)">}</span> <span style="color:var(--astro-code-token-string)">.else</span> <span style="color:var(--astro-code-token-string)">{</span> <span style="color:var(--astro-code-token-string)">.echo</span> <span style="color:var(--astro-code-token-string-expression)">"Fail."</span> ; <span style="color:var(--astro-code-token-function)">.kill</span> <span style="color:var(--astro-code-token-string)">}</span>
+</code></pre>
+<p>参考：<a href="/magical-windbg-vol2-04#%E7%B7%8F%E5%BD%93%E3%81%9F%E3%82%8A%E6%94%BB%E6%92%83%E3%81%A7%E6%AD%A3%E3%81%97%E3%81%84-flag-%E3%82%92%E7%89%B9%E5%AE%9A%E3%81%99%E3%82%8B">Magical WinDbg VOL.2【4 章 DoPClient を動的解析する】- 総当たり攻撃で正しい Flag を特定する</a></p>
+<h2 id="javascript-ベースのデバッガスクリプト">JavaScript ベースのデバッガスクリプト</h2>
+<p>参考：<a href="/magical-windbg-vol2-04#javascript-%E3%83%99%E3%83%BC%E3%82%B9%E3%81%AE%E3%83%87%E3%83%90%E3%83%83%E3%82%B0%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%E3%82%92%E4%BD%BF%E7%94%A8%E3%81%99%E3%82%8B">Magical WinDbg VOL.2【4 章 DoPClient を動的解析する】- JavaScript ベースのデバッグスクリプトを使用する</a></p>
+<p>参考：<a href="/magical-windbg-vol2-06#javascript-%E3%83%99%E3%83%BC%E3%82%B9%E3%81%AE%E3%83%87%E3%83%90%E3%83%83%E3%82%AC%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%E3%81%A7%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8%E3%83%95%E3%82%A1%E3%82%A4%E3%83%AB%E5%90%8D%E3%82%92%E7%89%B9%E5%AE%9A%E3%81%99%E3%82%8B">Magical WinDbg VOL.2【6 章 DoPDriver を動的解析する】- JavaScript ベースのデバッガスクリプトでイメージファイル名を特定する</a></p>
+<h2 id="ユーザモードプロセスの解析">ユーザモードプロセスの解析</h2>
+<h3 id="ユーザモードスレッド">ユーザモードスレッド</h3>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># ユーザモードデバッグもしくはプロセスダンプの解析にて、すべてのスレッドのコールスタックをダンプ</span>
+<span style="color:var(--astro-code-token-keyword)">~*</span>k
+
+<span style="color:var(--astro-code-token-comment)"># スレッド番号 3 を現在のコンテキストに設定</span>
+<span style="color:var(--astro-code-token-keyword)">~</span>3s
+
+<span style="color:var(--astro-code-token-comment)"># TEB の情報をダンプ</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">teb</span>
+
+<span style="color:var(--astro-code-token-comment)"># ！teb で特定した TEB のアドレスを使用して構造体を出力</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">ntdll!_TEB</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">TEB</span> <span style="color:var(--astro-code-token-string)">のアドレ</span>ス<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+</code></pre>
+<h3 id="ユーザモードプロセス">ユーザモードプロセス</h3>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># PEB の情報をダンプ</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">peb</span>
+
+<span style="color:var(--astro-code-token-comment)"># ！peb で特定した PEB のアドレスを使用して構造体を出力</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">ntdll!_PEB</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">PEB</span> <span style="color:var(--astro-code-token-string)">のアドレ</span>ス<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+</code></pre>
+<h3 id="スタックバックトレースとフレームの表示">スタックバックトレースとフレームの表示</h3>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># スタックバックトレースの表示(先頭の数字はフレーム番号)</span>
+<span style="color:var(--astro-code-token-comment)"># フレーム番号(n)、フレームポインタ(v)、フレームが使用しているメモリサイズ(f)を含めて表示させる</span>
+<span style="color:var(--astro-code-token-function)">kvnf</span>
+
+<span style="color:var(--astro-code-token-comment)"># すべてのスレッドのスタックバックトレースの表示</span>
+<span style="color:var(--astro-code-token-keyword)">~*</span>kvnf
+
+<span style="color:var(--astro-code-token-comment)"># 特定のスレッドのスタックバックトレースのみ表示</span>
+<span style="color:var(--astro-code-token-keyword)">~</span>1kvnf
+
+<span style="color:var(--astro-code-token-comment)"># 現在のプロセスのすべてのスレッドのコールスタックを表示</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">uniqstack</span>
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/k--kb--kc--kd--kp--kp--kv--display-stack-backtrace-">k, kb, kc, kd, kp, kP, kv (Display Stack Backtrace) - Windows drivers | Microsoft Learn</a></p>
+<p><code>kvn</code>コマンドなどを実行してスタックトレースの<code>ChildEBP</code>(保存された EBP)や<code>RetAddr</code>、<code>Args to Child</code>を取得できますが、これは基本的にスタック内の情報を参照しています。</p>
+<p>そのため、64bit バイナリの呼び出し規約では有効な値を含まないため注意が必要です。</p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/cpp/build/x64-calling-convention?view=msvc-170">x64 calling convention | Microsoft Learn</a></p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># フレーム番号を指定してローカル変数を表示</span>
+<span style="color:var(--astro-code-token-comment)"># /t は変数の型、/V はローカル変数の相対アドレスを含めて表示するオプション</span>
+<span style="color:var(--astro-code-token-function)">.frame</span> <span style="color:var(--astro-code-token-constant)">01</span>;<span style="color:var(--astro-code-token-function)">dv</span>
+<span style="color:var(--astro-code-token-function)">.frame</span> <span style="color:var(--astro-code-token-constant)">01</span>;<span style="color:var(--astro-code-token-function)">dv</span> <span style="color:var(--astro-code-token-string)">/t</span> <span style="color:var(--astro-code-token-string)">/V</span>
+
+<span style="color:var(--astro-code-token-comment)"># フレーム番号を指定してレジスタ情報を表示</span>
+<span style="color:var(--astro-code-token-function)">.frame</span> <span style="color:var(--astro-code-token-string)">/r</span> <span style="color:var(--astro-code-token-constant)">9</span>
+
+<span style="color:var(--astro-code-token-comment)"># フレーム番号を指定し、そのフレームを現在のコンテキストに設定する</span>
+<span style="color:var(--astro-code-token-function)">.frame</span> <span style="color:var(--astro-code-token-string)">/c</span> <span style="color:var(--astro-code-token-constant)">9</span>
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/dv--display-local-variables-">dv (Display Local Variables) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-frame--set-local-context-">.frame (Set Local Context) - Windows drivers | Microsoft Learn</a></p>
+<h3 id="ユーザモードヒープの調査">ユーザモードヒープの調査</h3>
+<p>参考：<a href="https://kashiwaba-yuki.com/magical-windbg-vol1-06#%E3%83%97%E3%83%AD%E3%82%BB%E3%82%B9%E3%83%80%E3%83%B3%E3%83%97%E3%81%8B%E3%82%89-heap-%E9%A0%98%E5%9F%9F%E3%82%92%E8%AA%BF%E6%9F%BB%E3%81%99%E3%82%8B">Magical WinDbg VOL.1【6 章 プロセスダンプからユーザモードアプリケーションのメモリリーク事象を調査する】 - プロセスダンプから Heap 領域を調査する</a></p>
+<h2 id="カーネルモードダンプの解析">カーネルモードダンプの解析</h2>
+<h3 id="フルメモリダンプの取得設定">フルメモリダンプの取得設定</h3>
+<p>以下の記事にまとめています。</p>
+<p>参考：<a href="/windows-windbg-005-kernel-dump">Windows環境でカーネルメモリダンプを手動で取得し、WinDbgで解析する方法</a></p>
+<h3 id="カーネル構造体の情報を列挙する">カーネル構造体の情報を列挙する</h3>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># NT カーネル構造体の情報を列挙する</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">nt!_*</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">nt!_*interrupt*</span>
+
+<span style="color:var(--astro-code-token-comment)"># カーネル構造体の情報をダンプする</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">nt!_KINTERRUPT</span>
+</code></pre>
+<h3 id="プロセス情報を列挙する">プロセス情報を列挙する</h3>
+<p>カーネルデバッグやフルダンプの解析を行う場合、以下のコマンドでプロセスの情報をダンプできます。</p>
+<p><code>.process</code>は、デバッガのコンテキストを変更できるコマンドで、非常に有用です。</p>
+<p>カーネルデバッグは通常、ほとんどのユーザモードアドレス空間の情報は表示されませんが、<code>.process</code>で特定のユーザモードプロセスの紺的とに変更することで、カーネルデバッグ中に特定のユーザモードプロセスを解析することができるようになります。</p>
+<p>※ コンテキストを変更した後、元のようにカーネル情報を表示する状態に戻す方法はわからないので、都度カーネルデバッガを再接続させています。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># システム内のすべてのプロセスを列挙</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">process</span> <span style="color:var(--astro-code-token-constant)">0</span> <span style="color:var(--astro-code-token-constant)">0</span>
+
+<span style="color:var(--astro-code-token-comment)"># 特定のプロセスの完全な詳細情報を取得</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">process</span> <span style="color:var(--astro-code-token-constant)">0</span> <span style="color:var(--astro-code-token-constant)">7</span> <span style="color:var(--astro-code-token-string)">notepad.exe</span>
+
+<span style="color:var(--astro-code-token-comment)"># 指定のプロセスの EPROCESS 構造体の情報を取得する</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">nt_EPROCESS</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">!process</span> <span style="color:var(--astro-code-token-string)">で特定した</span> <span style="color:var(--astro-code-token-string)">EPROCESS</span> <span style="color:var(--astro-code-token-string)">ブロックのアドレ</span>ス<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+
+<span style="color:var(--astro-code-token-comment)"># デバッガのコンテキストを指定のプロセスに変更する(！peb などが使えるようになる)</span>
+<span style="color:var(--astro-code-token-function)">.process</span> <span style="color:var(--astro-code-token-string)">/r</span> <span style="color:var(--astro-code-token-string)">/P</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">!process</span> <span style="color:var(--astro-code-token-string)">で特定した</span> <span style="color:var(--astro-code-token-string)">EPROCESS</span> <span style="color:var(--astro-code-token-string)">ブロックのアドレ</span>ス<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+
+<span style="color:var(--astro-code-token-comment)"># すべてのプロセスを探索する(すべてのプロセスに対してコマンドを発行することも可能)</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">for_each_process</span>
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-process">!process (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-process--set-process-context-">.process (Set Process Context) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-for-each-process">for_each_process - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/changing-contexts">Changing Contexts - Windows drivers | Microsoft Learn</a></p>
+<p><code>nt!_EPROCESS</code>からプロセス情報を直接列挙することもできます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># System プロセスの ActiveProcessLinks へのポインタアドレスを取得</span>
+<span style="color:var(--astro-code-token-function)">r</span> $t0 <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-string)">nt!PsActiveProcessHead</span>;<span style="color:var(--astro-code-token-function)">r</span> $t1 <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-string)">poi</span>(<span style="color:var(--astro-code-token-function)">@$t0</span>);<span style="color:var(--astro-code-token-function)">r</span> $t1
+
+<span style="color:var(--astro-code-token-comment)"># ActiveProcessLinks.Flink のオフセットを参照</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">nt!_EPROCESS</span> <span style="color:var(--astro-code-token-string)">ActiveProcessLinks</span>
+<span style="color:var(--astro-code-token-keyword)">&gt;</span> +0x448 ActiveProcessLinks 
+
+<span style="color:var(--astro-code-token-comment)"># _EPROCESS をダンプ(.process 0 0 と同等の出力)</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">nt!_EPROCESS</span> <span style="color:var(--astro-code-token-string)">-l</span> <span style="color:var(--astro-code-token-string)">ActiveProcessLinks.Flink</span> <span style="color:var(--astro-code-token-string)">-y</span> <span style="color:var(--astro-code-token-string)">Ima</span> <span style="color:var(--astro-code-token-string)">-yoi</span> <span style="color:var(--astro-code-token-string)">Uni</span> $t1<span style="color:var(--astro-code-token-string)">-0x448</span>
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/debugger-command-program-examples">デバッガー コマンド プログラムの例 - Windows drivers | Microsoft Learn</a></p>
+<h3 id="スレッド情報を列挙する">スレッド情報を列挙する</h3>
+<p>カーネルデバッグの場合でも、<code>!teb</code> コマンドによる TEB の参照はユーザモードと同様に使用できます。</p>
+<p>その際には、以下のように対象の TEB のアドレスを指定します。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># TEB の情報を参照する</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">teb</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">TEB</span> <span style="color:var(--astro-code-token-string)">のアドレ</span>ス<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+</code></pre>
+<h3 id="プロセスのハンドル情報を列挙する">プロセスのハンドル情報を列挙する</h3>
+<p><code>!handle</code>コマンドは、ユーザモードデバッグとカーネルデバッグで少々利用方法に差異が発生します。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">handle</span> <span style="color:var(--astro-code-token-string)">notepad.exe</span>
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-handle">handle (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<h3 id="物理仮想メモリの情報を出力する">物理、仮想メモリの情報を出力する</h3>
+<p><code>!memusage</code> コマンドで物理メモリ、<code>！vm</code> コマンドで仮想メモリの使用統計情報を取得できます。</p>
+<p>特に <code>!memusage</code> の出力はかなり大きいので事前に出力ログを設定しておく方が良いと思います。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># 物理メモリの使用統計情報を出力</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">memusage</span>
+
+<span style="color:var(--astro-code-token-comment)"># 仮想メモリの使用統計情報を出力</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">vm</span>
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-memusage">memusage (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-vm">vm (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<p>また、<code>!address</code>コマンドはカーネルデバッグでも使用できます。</p>
+<p>ただし、カーネルデバッグ時は出力される情報が少し少なくなります。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># 特定のプロセスの使用するメモリ領域を特定する</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">address</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">!process</span> <span style="color:var(--astro-code-token-string)">で特定した</span> <span style="color:var(--astro-code-token-string)">EPROCESS</span> <span style="color:var(--astro-code-token-string)">ブロックのアドレ</span>ス<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-address">address (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<h3 id="カーネルメモリダンプでコンテキストを合わせる">カーネルメモリダンプでコンテキストを合わせる</h3>
+<p><code>!analyze -v</code> の出力結果からコンテキストレコードを特定したら、<code>.cxr</code> コマンドを使用します。</p>
+<p>以下のように使用することで、レジスタコンテキストをコンテキストレコードに合わせることがでいます。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">.cxr <span style="color:var(--astro-code-token-keyword)">&lt;</span>アドレス<span style="color:var(--astro-code-token-keyword)">&gt;</span> ; kb
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/-cxr--display-context-record-">.cxr (コンテキスト レコードの表示) - Windows drivers | Microsoft Learn</a></p>
+<h3 id="セッション-id-とプロセスの調査">セッション ID とプロセスの調査</h3>
+<p>セッション ID を調べることで、プロセスがどのセッションのメンバーなのか調べることができます。</p>
+<p>また、<code>!sprocess</code> で取得した _MM_SESSION_SPACE のアドレスを使用して構造体情報をダンプすることもできます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># アクティブなセッションの一覧を取得</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">session</span>
+
+<span style="color:var(--astro-code-token-comment)"># ID 1 のセッションを現在のアクティブなセッションに指定</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">session</span> <span style="color:var(--astro-code-token-string)">-s</span> <span style="color:var(--astro-code-token-constant)">1</span>
+
+<span style="color:var(--astro-code-token-comment)"># 現在のセッション内のプロセスを列挙</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">sprocess</span>
+
+<span style="color:var(--astro-code-token-comment)"># セッションの詳細情報を参照する</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">nt!_MM_SESSION_SPACE</span> <span style="color:var(--astro-code-token-string)">ffffd080ba83d000</span>
+
+<span style="color:var(--astro-code-token-comment)"># セッション領域のメモリ使用状況をそれぞれ出力することもできる</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">vm</span> <span style="color:var(--astro-code-token-constant)">4</span>
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-session">session (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/sysinternals/resources/windows-internals">インサイド Windows 第 7 版 上 P.389</a></p>
+<p>参考：<a href="https://www.nirsoft.net/kernel_struct/vista/MM_SESSION_SPACE.html">struct MM_SESSION_SPACE</a></p>
+<h3 id="システムのレジストリ情報の探索">システムのレジストリ情報の探索</h3>
+<p>参考：<a href="https://kashiwaba-yuki.com/magical-windbg-vol1-07#%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0%E3%81%AE%E3%83%AC%E3%82%B8%E3%82%B9%E3%83%88%E3%83%AA%E6%83%85%E5%A0%B1%E3%82%92%E6%8E%A2%E7%B4%A2%E3%81%99%E3%82%8B">Magical WinDbg VOL.1【7 章 フルメモリダンプからユーザモードメモリリーク事象を調査する】 - システムのレジストリ情報を探索する</a></p>
+<h3 id="システムオブジェクトの確認">システムオブジェクトの確認</h3>
+<p><code>!object</code> はシステムオブジェクトに関する情報を表示できます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># Object Manager 名前空間上のオブジェクトパスを使用してオブジェクトの情報を参照する</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">object</span> \\<span style="color:var(--astro-code-token-string)">Device</span>\\<span style="color:var(--astro-code-token-string)">HarddiskVolume3</span>
+
+<span style="color:var(--astro-code-token-comment)"># HandleCount、PointerCount、RealPointerCount の情報を確認できる</span>
+<span style="color:var(--astro-code-token-comment)"># オブジェクトポインターのリーク事象などの調査に使用</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">trueref</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">Object</span> <span style="color:var(--astro-code-token-string)">のアドレ</span>ス<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/-object">!object (WinDbg) - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://community.osr.com/t/pointer-count-increased-0x8000-when-zwopenprocess-called/52999/7?utm_source=openai">Pointer count increased 0x8000 when ZwOpenProcess called - NTDEV - OSR Developer Community</a></p>
+<h3 id="kpcr-と-kprcb-を参照して-cpu-の統計情報を読む">KPCR と KPRCB を参照して CPU の統計情報を読む</h3>
+<p>カーネルプロセッサ制御領域(KPCR)とカーネルプロセッサ制御ブロック(KPRCB)には、プロセッサ固有のデータや状態、統計に関する情報が記録されています。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># 指定のプロセッサの KPRCB の情報を出力</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">prcb</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">CPU</span> <span style="color:var(--astro-code-token-string)">番</span>号<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+
+<span style="color:var(--astro-code-token-comment)"># KPCR の情報をダンプ</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">nt!_KPCR</span> <span style="color:var(--astro-code-token-string)">@</span>$pcr
+</code></pre>
+<h3 id="pool-の調査">Pool の調査</h3>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># プールタグ名の調査</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">poolused</span> <span style="color:var(--astro-code-token-constant)">0</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">タグ</span>名<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+
+<span style="color:var(--astro-code-token-comment)"># pool の調査</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">pool</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-string)">pool</span> <span style="color:var(--astro-code-token-string)">領域のアドレ</span>ス<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+
+<span style="color:var(--astro-code-token-comment)"># pooltag から pool のアドレスを特定する(めちゃくちゃ遅いのでライブデバッグで PoolHitTag を使用して)</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">poolfind</span> <span style="color:var(--astro-code-token-string)">-tag</span> <span style="color:var(--astro-code-token-string-expression)">"&lt;タグ名&gt;"</span>
+</code></pre>
+<p>参考：<a href="/magical-windbg-vol2-06#%E3%83%9A%E3%83%BC%E3%82%B8%E3%83%97%E3%83%BC%E3%83%AB%E3%81%AE%E6%83%85%E5%A0%B1%E3%82%92%E7%A2%BA%E8%AA%8D%E3%81%99%E3%82%8B">Magical WinDbg VOL.2【6 章 DoPDriver を動的解析する】 - ページプールの情報を確認する</a></p>
+<p>参考：<a href="https://kashiwaba-yuki.com/magical-windbg-vol2-06#%E3%83%97%E3%83%BC%E3%83%AB%E3%82%BF%E3%82%B0%E3%81%8B%E3%82%89%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%96%E3%83%AD%E3%83%83%E3%82%AF%E3%81%AE%E3%82%A2%E3%83%89%E3%83%AC%E3%82%B9%E3%82%92%E7%89%B9%E5%AE%9A%E3%81%99%E3%82%8B">Magical WinDbg VOL.2【6 章 DoPDriver を動的解析する】 - プールタグからメモリブロックのアドレスを特定する</a></p>
+<h2 id="sos-デバッガー拡張を使用した-net-ランタイムの解析">SOS デバッガー拡張を使用した .Net ランタイムの解析</h2>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/dotnet/core/diagnostics/sos-debugging-extension">.NET の SOS デバッグ拡張機能 - .NET | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/dotnet/framework/tools/sos-dll-sos-debugging-extension">SOS.dll (SOS デバッガー拡張) - .NET Framework | Microsoft Learn</a></p>
+<h3 id="マネージドコードのスタックトレースを表示する">マネージドコードのスタックトレースを表示する</h3>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># マネージドコードのスタックトレースを表示する</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">clrstack</span>
+
+<span style="color:var(--astro-code-token-comment)"># 特定のスレッドコンテキストに切り替えてマネージドコードのスタックトレースを表示する</span>
+<span style="color:var(--astro-code-token-keyword)">~</span>9s ; <span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">clrstack</span>
+
+<span style="color:var(--astro-code-token-comment)"># 全スレッドのマネージドスタックを表示する</span>
+<span style="color:var(--astro-code-token-keyword)">~*</span>e <span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">clrstack</span>
+
+<span style="color:var(--astro-code-token-comment)"># マネージドコードのスタックトレースをパラメーターとローカル変数の情報付きで表示する</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">clrstack</span> <span style="color:var(--astro-code-token-string)">-p</span> <span style="color:var(--astro-code-token-string)">-l</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">clrstack</span> <span style="color:var(--astro-code-token-string)">-a</span>
+</code></pre>
+<h3 id="マネージドスタック上のオブジェクトを調べる">マネージドスタック上のオブジェクトを調べる</h3>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># DumpStackObjects: 現在のスタックの範囲内で見つかったすべてのマネージド オブジェクトを表示する</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">dso</span>
+
+<span style="color:var(--astro-code-token-comment)"># DumpObj: 指定したアドレスにあるオブジェクトに関する情報を表示する</span>
+<span style="color:var(--astro-code-token-keyword)">!</span>do <span style="color:var(--astro-code-token-keyword)">&lt;</span>オブジェクトアドレス<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+</code></pre>
+<h3 id="プロセス内のマネージドスレッドを表示する">プロセス内のマネージドスレッドを表示する</h3>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># プロセス内のすべてのマネージドスレッドを表示する</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">threads</span>
+</code></pre>
+<ul>
+<li>!threads を使用すると、マネージドスレッドの Lock Count やスレッドの Apt(Apartment) の情報などを確認することができる</li>
+</ul>
+<p><img src="/media/2023-03-31-windbg-basics-001/image-20260515185001457.png" alt="image-20260515185001457"></p>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows/win32/com/processes--threads--and-apartments">プロセス、スレッド、およびアパートメント - Win32 apps | Microsoft Learn</a></p>
+<h2 id="リモートデバッグ">リモートデバッグ</h2>
+<h3 id="仮想マシン内のプロセスをクライアント側の-windbg-でデバッグする方法">仮想マシン内のプロセスをクライアント側の WinDbg でデバッグする方法</h3>
+<p>リモートマシン内のプロセスをクライアント側の WinDbg でデバッグする方法としては、リモートマシン側で起動した WinDbg にリモートアタッチする方法や、dbgsrv.exe を使用する方法があります。</p>
+<p>私は主に仮想マシン側ではなくクライアント側でシンボルリソースなどを管理したいので、WinDbg ではなく dbgsrv.exe を使用します。</p>
+<ol>
+<li>ホスト(リモートマシン側) で以下のコマンドを実行する。</li>
+</ol>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># ホスト側</span>
+<span style="color:var(--astro-code-token-function)">dbgsrv.exe</span> <span style="color:var(--astro-code-token-string)">-t</span> <span style="color:var(--astro-code-token-string)">tcp:port=</span><span style="color:var(--astro-code-token-constant)">1234</span>
+</code></pre>
+<p>2, クライアント側で以下のコマンドを実行して WinDbg を起動し、デバッグを開始する。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># クライアント側(WinDbg 起動後プロセスアタッチ等が可能)</span>
+<span style="color:var(--astro-code-token-function)">WinDbgX.exe</span> <span style="color:var(--astro-code-token-string)">-premote</span> <span style="color:var(--astro-code-token-string)">tcp:port=1234,server=</span><span style="color:var(--astro-code-token-constant)">192.168.50.8</span>
+
+<span style="color:var(--astro-code-token-comment)"># 仮想マシンで notepad.exe プロセスを開始してデバッグ</span>
+<span style="color:var(--astro-code-token-function)">WinDbgX.exe</span> <span style="color:var(--astro-code-token-string)">-premote</span> <span style="color:var(--astro-code-token-string)">tcp:port=1234,server=</span><span style="color:var(--astro-code-token-constant)">192.168.50.8</span> <span style="color:var(--astro-code-token-string)">C:</span>\W<span style="color:var(--astro-code-token-string)">indows</span>\S<span style="color:var(--astro-code-token-string)">ystem32</span>\n<span style="color:var(--astro-code-token-string)">otepad.exe</span>
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/remote-debugging-using-windbg">WinDbg を使用したリモート デバッグ - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/process-servers--user-mode-">プロセス サーバー (ユーザー モード) - Windows drivers | Microsoft Learn</a></p>
+<h2 id="ライブデバッグ">ライブデバッグ</h2>
+<h3 id="カーネルデバッガの接続hyper-vvirtualbox">カーネルデバッガの接続(Hyper-V、VirtualBox)</h3>
+<p>以下の記事にまとめています。</p>
+<p>参考：<a href="/windows-windbg-004-kernel-debug">WinDbgでWindows10環境のカーネルデバッグを行う最初の一歩</a></p>
+<h3 id="例外や特定のイベント発生時のデバッガの操作を設定する">例外や特定のイベント発生時のデバッガの操作を設定する</h3>
+<p>TODO：追記予定</p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/sx--sxd--sxe--sxi--sxn--sxr--sx---set-exceptions-">sx, sxd, sxe, sxi, sxn, sxr, sx- (Set exceptions) - Windows drivers | Microsoft Learn</a></p>
+<h2 id="フィルタドライバの調査">フィルタドライバの調査</h2>
+<h3 id="fltkd-拡張機能のコマンド">fltkd 拡張機能のコマンド</h3>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># フィルタドライバの情報を列挙(fltmc コマンドでの列挙も有用)</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">fltkd.filters</span> <span style="color:var(--astro-code-token-constant)">1</span>
+
+<span style="color:var(--astro-code-token-comment)"># 特定のフィルタの FLT_FILTER アドレスを指定することで、特定のフィルタの詳細情報を取得</span>
+<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">fltkd.filter</span> <span style="color:var(--astro-code-token-string)">ffffac8ce4df1010</span>
+
+<span style="color:var(--astro-code-token-comment)"># ここで特定した DeviceObject のアドレスを使用して詳細情報を表示</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">nt!_DRIVER_OBJECT</span> <span style="color:var(--astro-code-token-string)">ffffac8ce357c850</span>
+<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+<span style="color:var(--astro-code-token-function)">+0x000</span> <span style="color:var(--astro-code-token-string)">Type</span>             <span style="color:var(--astro-code-token-string)">:</span> <span style="color:var(--astro-code-token-string)">0n4</span>
+<span style="color:var(--astro-code-token-function)">+0x030</span> <span style="color:var(--astro-code-token-string)">DriverExtension</span>  <span style="color:var(--astro-code-token-string)">:</span> <span style="color:var(--astro-code-token-constant)">0xffffac8c</span><span style="color:var(--astro-code-token-string-expression)">`</span><span style="color:var(--astro-code-token-function)">e357c9a0</span><span style="color:var(--astro-code-token-string-expression)"> </span><span style="color:var(--astro-code-token-string)">_DRIVER_EXTENSION</span>
+<span style="color:var(--astro-code-token-function)">+0x070</span><span style="color:var(--astro-code-token-string-expression)"> </span><span style="color:var(--astro-code-token-string)">MajorFunction</span><span style="color:var(--astro-code-token-string-expression)">    </span><span style="color:var(--astro-code-token-string)">:</span><span style="color:var(--astro-code-token-string-expression)"> [28] 0xfffff800`</span><span style="color:var(--astro-code-token-function)">65e72000</span>     <span style="color:var(--astro-code-token-string)">long</span>  <span style="color:var(--astro-code-token-string)">+fffff80065e72000</span>
+
+<span style="color:var(--astro-code-token-comment)"># 次に、DeviceObject 内の MajorFunction までのオフセットを特定して、MajorFunction の情報を表示</span>
+<span style="color:var(--astro-code-token-comment)"># MajorFunction のリンクをクリックしてもちかい情報が得られる</span>
+<span style="color:var(--astro-code-token-function)">dps</span> <span style="color:var(--astro-code-token-string)">ffffac8ce357c850</span> <span style="color:var(--astro-code-token-string)">+</span> <span style="color:var(--astro-code-token-constant)">0x70</span> <span style="color:var(--astro-code-token-string)">L0n28</span>
+
+<span style="color:var(--astro-code-token-comment)"># DRIVER_EXTENSION のアドレスから構造体を調査することも可能</span>
+<span style="color:var(--astro-code-token-function)">dt</span> <span style="color:var(--astro-code-token-string)">nt!_DRIVER_EXTENSION</span> <span style="color:var(--astro-code-token-string)">ffffac8ce357c850+0x30</span>
+</code></pre>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/ifs/development-and-testing-tools#fltkd-debugger-extension">Tools for minifilter development and testing - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="http://fsfilters.blogspot.com/2011/12/debugging-minifilters-finding-callbacks.html">Of Filesystems And Other Demons: Debugging Minifilters: Finding the Callbacks</a></p>
+<h2 id="解析に必要な知識">解析に必要な知識</h2>
+<h3 id="32bit-と-64bit-の呼び出し規約を理解する">32bit と 64bit の呼び出し規約を理解する</h3>
+<p>TODO：別記事で作成予定。</p>
+<h3 id="ntglobalflag">NTGLOBALFLAG</h3>
+<p><code>NTGLOBALFLAG</code>は PEB に存在しており、デフォルト値は 0 ですがデバッグ時に値が設定されます。</p>
+<p>32bit プロセスの場合は <code>0x68</code>、64bit プロセスの場合は<code>0xBC</code>のオフセットに存在しています。</p>
+<p>そのため、プログラムが PEB 構造体のアドレスに対して <code>ZwQueryInformationProcess</code> などでアクセスし、アンチデバッグの目的で使用する場合もあります。</p>
+<p>参考：<a href="https://ctf-wiki.mahaloz.re/reverse/windows/anti-debug/ntglobalflag/">NtGlobalFlag - CTF Wiki EN</a></p>
+<p>参考：<a href="https://osandamalith.com/2016/04/23/debugger-detection-using-ntglobalflag/">Debugger Detection Using NtGlobalFlag | 🔐Blog of Osanda</a></p>
+<h3 id="exception_record">EXCEPTION_RECORD</h3>
+<p><code>EXCEPTION_RECORD</code>には例外やクラッシュに関する情報が含まれます。</p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-exception_record?redirectedfrom=MSDN">EXCEPTION_RECORD (winnt.h) - Win32 apps | Microsoft Learn</a></p>
+<p><code>ExceptionCode</code>には例外の発生理由が含まれています。</p>
+<p>一般的に記録される例外の種類については上記のページに記載があります。</p>
+<h3 id="eprocessethread">EPROCESS、ETHREAD</h3>
+<p><code>EPROCESS</code>構造体はドキュメンテーションされていない構造体ですが、システムプロセスを記述するカーネルメモリ構造体であり、<code>nt!_EPROCESS</code>としてアクセスできることが知られています。</p>
+<p>この構造体は、双方向連結リスト(<code>LIST_ENTRY</code>)<code>ActiveProcessLinks</code>によって連結されており、<code>cmd /c tasklist</code>コマンドなどが実行された場合には、このリストをたどって<code>EPROCESS</code>構造体が探索されることで、プロセスの一覧として出力されます。</p>
+<p>そのため、WinDbg 上でもカーネルデバッガでこのリストをたどることで、アクティブなプロセスを探索することができます。</p>
+<p>一方で、マルウェアなどがカーネルメモリにアクセスできる場合には、<code>ActiveProcessLinks</code>のポインタを付け替えることで、プロセス一覧に悪意のあるプロセスが表示されないように隠ぺいを行う場合があります。</p>
+<p>参考：<a href="https://www.nirsoft.net/kernel_struct/vista/EPROCESS.html">struct EPROCESS</a></p>
+<p>参考：<a href="https://www.nirsoft.net/kernel_struct/vista/ETHREAD.html">struct ETHREAD</a></p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/kernel/eprocess">Windows kernel opaque structures - Windows drivers | Microsoft Learn</a></p>
+<p>参考：<a href="https://www.ired.team/miscellaneous-reversing-forensics/windows-kernel-internals/manipulating-activeprocesslinks-to-unlink-processes-in-userland">Manipulating ActiveProcessLinks to Hide Processes in Userland - Red Team Notes</a></p>
+<h3 id="guard-page">Guard page</h3>
+<p>プログラムが Guard Page として作成されたメモリ領域にアクセスした場合、<code>STATUS_GUARD_PAGE_VIOLATION (0x80000001)</code> 例外が発生します。</p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows/win32/memory/creating-guard-pages">Creating Guard Pages - Win32 apps | Microsoft Learn</a></p>
+<h3 id="sysenter-命令">sysenter 命令</h3>
+<p>TODO：追記</p>
+<p>参考：<a href="https://wiki.osdev.org/SYSENTER">SYSENTER - OSDev Wiki</a></p>
+<h2 id="よくある例外">よくある例外</h2>
+<h3 id="access-violation-例外">Access Violation 例外</h3>
+<p>Access Violation 例外(エラーコード：C0000005)は、プログラムが保護されたメモリや破損したメモリ、存在しないポインタアドレスなどに対して読み取りや書き込みを試みた際の例外です。</p>
+<p>例えば、Use after free のように解放済みのメモリにアクセスした場合などにもこの例外がトリガーされます。</p>
+<p>また、0x0 から 0x10000(64K) までの領域のメモリにアクセスした場合は NULL ポインタ参照によって例外がトリガーされます。</p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/shows/Inside/C0000005">Access Violation C0000005 | Microsoft Learn</a></p>
+<h2 id="環境設定">環境設定</h2>
+<h3 id="visual-studio-のリンカ設定を変更する">Visual Studio のリンカ設定を変更する</h3>
+<p>最新の Visual Studio のデフォルト設定では、エクスポートテーブルがシンボルファイルに含まれません。</p>
+<p>そのため、プロジェクトの設定から、以下のように<code>/DEBUG:FULL</code>の構成を設定します。</p>
+<p><img src="/media/2023-03-31-windbg-basics-001/image-20230401113053380.png" alt="image-20230401113053380"></p>
+<h3 id="release-ビルド時の最適化を無効化する">Release ビルド時の最適化を無効化する</h3>
+<p>WinDbg の検証目的でプログラムをビルドする場合は、Release ビルド時の最適化設定を無効化しておくと良い場合があります。</p>
+<p><img src="/media/2023-03-31-windbg-basics-001/image-20230401221935008.png" alt="image-20230401221935008"></p>
+<p>なお、Debug ビルドはデフォルトで最適化が無効化されています。</p>
+<h2 id="windbg-のトラブルシューティング">WinDbg のトラブルシューティング</h2>
+<h3 id="nt-symbols-are-incorrect-please-fix-symbolsのエラーが出力される場合">「NT symbols are incorrect, please fix symbols」のエラーが出力される場合</h3>
+<p><code>!process 0 0</code> コマンド実行時などに <code>「NT symbols are incorrect, please fix symbols」</code> というエラーが出力される場合、シンボルの読み込みに何らかの問題が発生している可能性があります。</p>
+<p>このような場合、まずは以下の例のようなコマンドでシンボルロード時にどのような問題が発生しているのかを特定します。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-comment)"># nt シンボルロード時の詳細な情報を出力</span>
+<span style="color:var(--astro-code-token-keyword)">!</span>sym noisy; .reload <span style="color:var(--astro-code-token-keyword)">/</span>f nt
+</code></pre>
+<p>参考：<a href="https://stackoverflow.com/questions/66540126/process-0-0-nt-symbols-are-incorrect-please-fix-symbols">windows 10 - !process 0 0 - NT symbols are incorrect, please fix symbols - Stack Overflow</a></p>
+<p>僕の環境の場合、誤ったシンボルパス設定を解消することで、この問題も解消しました。</p>
+<h2 id="その他の-tips">その他の Tips</h2>
+<h3 id="windbgx86-と-windbgx64-どちらを使用すべきですか">WinDbg(X86) と WinDbg(X64) どちらを使用すべきですか？</h3>
+<p>基本的には、64bit アプリケーションのデバッグやダンプ解析を行う場合には WinDbg(X64) を使用し、32 bit アプリケーションの場合は WinDbg(X86) を使用します。</p>
+<p>WinDbg(X64) は 64bit と 32bit どちらのアプリケーションも解析することができますが、WinDbg(X64) で 32bit アプリケーションを解析する場合には WOW64 レイヤーが追加される影響で、とくにダンプの解析を行う場合に解析を困難にする問題を引き起こす可能性があります。</p>
+<p>なお、<code>.effmach x86</code>コマンドを使用することで問題を回避できる場合もありますが、WinDbg(X86) を使用する場合とイコールではないため、可能な限り WinDbg(X86) を使用する方が良いです。</p>
+<p>参考：<a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/-effmach--effective-machine-">.effmach (Effective Machine) - Windows drivers | Microsoft Learn</a></p>
+<h3 id="windbgclassic-でダークテーマを使用する">WinDbg(Classic) でダークテーマを使用する</h3>
+<p>僕が普段使用しているテーマは以下から取得できます。</p>
+<p>参考：<a href="https://github.com/kash1064/WinDbg-Classic-Dark">kash1064/WinDbg-Classic-Dark: The Dark theme of WinDbg Classic</a></p>
+<p>見た目としては以下のような感じで、できるだけ色の種類を減らしてシンプルにしつつ、使い慣れた VSCode のダークテーマに近い配色を目指してカスタマイズしています。</p>
+<p><img src="/media/2023-03-31-windbg-basics-001/main-windows.jpg" alt="img"></p>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="windbg-basics-001" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

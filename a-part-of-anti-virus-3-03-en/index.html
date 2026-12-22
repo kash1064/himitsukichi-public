@@ -1,0 +1,479 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A PART OF ANTI-VIRUS 3 - Learning Windows Filtering Platform (WFP) from Public Sample Code - (WEB Edition) [Chapter 3: A Sample That Uses a Callout Driver for Access Control] | かえるのひみつきち</title><meta name="description" content="This is the web edition of A PART OF ANTI-VIRUS 3 distributed at Technical Book Fest 20."><link rel="canonical" href="https://kashiwaba-yuki.com/a-part-of-anti-virus-3-03-en/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/a-part-of-anti-virus-3-03-en/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="A PART OF ANTI-VIRUS 3 - Learning Windows Filtering Platform (WFP) from Public Sample Code - (WEB Edition) [Chapter 3: A Sample That Uses a Callout Driver for Access Control] | かえるのひみつきち"><meta property="og:description" content="This is the web edition of A PART OF ANTI-VIRUS 3 distributed at Technical Book Fest 20."><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/a-part-of-anti-virus-3-03-en/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/a-part-of-anti-virus-3.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="Main"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="Search articles" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Search articles</span><kbd>/</kbd></button><a class="language" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>日本語</a><button class="icon-button theme" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> All articles</a><header><h1>A PART OF ANTI-VIRUS 3 - Learning Windows Filtering Platform (WFP) from Public Sample Code - (WEB Edition) [Chapter 3: A Sample That Uses a Callout Driver for Access Control]</h1><time datetime="2026-04-11T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2026.04.11</time><div class="chips"><a href="/tag/a-part-of-anti-virus-3-en/">A PART OF ANTI-VIRUS 3 (en)</a><a href="/tag/windows-en/">Windows (en)</a><a href="/tag/win-dbg-en/">WinDbg (en)</a><a href="/tag/anti-virus-en/">AntiVirus (en)</a><a href="/tag/english/">English</a></div></header><details class="toc" open><summary>Contents</summary><a href="#table-of-contents">Table of Contents</a><a href="#overview-of-the-sample-program">Overview of the Sample Program</a><a class="nested" href="#running-the-sample-program">Running the Sample Program</a><a href="#about-the-sample-program-implementation">About the Sample Program Implementation</a><a class="nested" href="#registering-the-driver">Registering the Driver</a><a class="nested" href="#registering-callout-functions">Registering Callout Functions</a><a class="nested" href="#the-classification-callout-function-registered-in-classifyfn">The Classification Callout Function Registered in classifyFn</a><a class="nested" href="#the-event-notification-callout-function-registered-in-notifyfn">The Event Notification Callout Function Registered in notifyFn</a><a href="#controlling-traffic-by-coordinating-the-callout-driver-with-a-user-mode-program">Controlling Traffic by Coordinating the Callout Driver with a User-Mode Program</a><a class="nested" href="#coordination-between-the-callout-driver-and-the-user-mode-program">Coordination Between the Callout Driver and the User-Mode Program</a><a class="nested" href="#suspending-classification-in-the-sample-program">Suspending Classification in the Sample Program</a><a class="nested" href="#processing-ioctls">Processing IOCTLs</a><a class="nested" href="#performing-traffic-classification">Performing Traffic Classification</a><a href="#summary">Summary</a><a href="#afterword">Afterword</a><a href="#table-of-contents-for-this-book">Table of Contents for This Book</a><a href="#footnote-label">Footnotes</a></details><div class="prose"><blockquote>
+<p>This page has been machine-translated from the <a href="/a-part-of-anti-virus-3-03">original page</a>.</p>
+</blockquote>
+<p>In the previous chapter, I explained a simple user-mode program that registers WFP filters and blocks or permits communication.</p>
+<p>Next, I will explain WFP Callout drivers, which are also widely used in software such as antivirus products and EDR.</p>
+<p>Several sample programs for WFP Callout drivers are published in the official Windows-driver-samples repository under <code>./network/trans/</code>.</p>
+<p>In particular, the inspect sample published in that repository implements the basic functionality of traffic inspection with a WFP Callout driver, and can be regarded as one sample that is close to how antivirus products and EDR use WFP.</p>
+<p>However, that sample program is implemented in roughly 3,000 lines of code, and it is a bit too complex to explain step by step starting from an overview of WFP Callout drivers.</p>
+<p>So, in this chapter, I will use a simple kernel-driver sample, created with reference to the official sample code above, that has the minimum functionality needed to understand basic traffic processing with a Callout driver.</p>
+<p>The sample program explained in this chapter can also be downloaded from the following repository.</p>
+<p>URL: <a href="https://github.com/kash1064/book06-wfp-samples">https://github.com/kash1064/book06-wfp-samples</a></p>
+<!-- omit in toc -->
+<h2 id="table-of-contents">Table of Contents</h2>
+<ul>
+<li><a href="#overview-of-the-sample-program">Overview of the Sample Program</a>
+<ul>
+<li><a href="#running-the-sample-program">Running the Sample Program</a></li>
+</ul>
+</li>
+<li><a href="#about-the-sample-program-implementation">About the Sample Program Implementation</a>
+<ul>
+<li><a href="#registering-the-driver">Registering the Driver</a></li>
+<li><a href="#registering-callout-functions">Registering Callout Functions</a></li>
+<li><a href="#the-classification-callout-function-registered-in-classifyfn">The Classification Callout Function Registered in classifyFn</a></li>
+<li><a href="#the-event-notification-callout-function-registered-in-notifyfn">The Event Notification Callout Function Registered in notifyFn</a></li>
+</ul>
+</li>
+<li><a href="#controlling-traffic-by-coordinating-the-callout-driver-with-a-user-mode-program">Controlling Traffic by Coordinating the Callout Driver with a User-Mode Program</a>
+<ul>
+<li><a href="#coordination-between-the-callout-driver-and-the-user-mode-program">Coordination Between the Callout Driver and the User-Mode Program</a></li>
+<li><a href="#suspending-classification-in-the-sample-program">Suspending Classification in the Sample Program</a></li>
+<li><a href="#processing-ioctls">Processing IOCTLs</a></li>
+<li><a href="#performing-traffic-classification">Performing Traffic Classification</a></li>
+</ul>
+</li>
+<li><a href="#summary">Summary</a></li>
+<li><a href="#afterword">Afterword</a></li>
+<li><a href="#table-of-contents-for-this-book">Table of Contents for This Book</a></li>
+</ul>
+<h2 id="overview-of-the-sample-program">Overview of the Sample Program</h2>
+<p>The sample program explained in this chapter is a relatively simple Callout driver created to understand WFP Callouts.</p>
+<p>This kernel driver implements the following functions, and in particular it implements important WFP Callout functionality for antivirus products and EDR in a simple form.</p>
+<ol>
+<li>Registering Callout functions with the kernel-mode WFP engine and adding filters at the ALE layer to invoke those Callouts</li>
+<li>Blocking traffic based on decisions made by a resident user-mode program</li>
+<li>Excluding traffic related to specific applications from blocking</li>
+</ol>
+<p>Of the operations in item 1, registering Callout functions must be performed by the kernel driver, but adding filters to invoke the Callout can be done from either kernel mode or user mode.<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref="" aria-describedby="footnote-label">1</a></sup></p>
+<p>Because of that, filters are often registered from the user-mode program side in general, but in this sample program the driver running in kernel mode also implements filter addition.</p>
+<h3 id="running-the-sample-program">Running the Sample Program</h3>
+<p>Building this sample program generates the following files, so first copy all of them to a virtual machine with test-signing mode enabled.</p>
+<ul>
+<li>KernelWFPCalloutDriver.sys</li>
+<li>KernelWFPCalloutDriver.cer</li>
+<li>UserModeCalloutSample.exe</li>
+</ul>
+<p>Next, register the copied KernelWFPCalloutDriver.sys in the system as KernelWFPCalloutDriver.</p>
+<p>A kernel driver can be installed with the <code>sc</code> command and similar tools, but this time I will use OSR Driver Loader to register and start the service as shown below.</p>
+<p><img src="/media/A-Part-of-AntiVirus-3/03-wfp-001.png" alt="Registering the kernel driver with OSR Driver Loader"></p>
+<p>After KernelWFPCalloutDriver has been registered and started, run the user-mode program UserModeCalloutSample.exe.</p>
+<p>At that time, you can specify whether to permit or block the traffic filtered by the Callout by using either <code>permit</code> or <code>block</code> as the command-line argument.</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-function)">UserModeCalloutSample.exe</span> [<span style="color:var(--astro-code-token-keyword)">permit|block</span>]
+</code></pre>
+<p>If you actually run this sample program, you can confirm how UserModeCalloutSample.exe instructed the Callout driver to handle traffic.</p>
+<p><img src="/media/A-Part-of-AntiVirus-3/03-wfp-002.png" alt="Checking the traffic handling result with UserModeCalloutSample.exe"></p>
+<p>Also, within this sample program, some processes required for name resolution and similar tasks, as well as traffic from the Brave browser, are defined as permitted.
+For that reason, when UserModeCalloutSample.exe is run with <code>block</code>, communication by applications subject to blocking, such as Microsoft Edge, is blocked, while communication by permitted applications such as Brave succeeds.</p>
+<p><img src="/media/A-Part-of-AntiVirus-3/03-wfp-003.png" alt="Traffic from non-permitted applications is blocked"></p>
+<h2 id="about-the-sample-program-implementation">About the Sample Program Implementation</h2>
+<h3 id="registering-the-driver">Registering the Driver</h3>
+<p>First, this kernel driver is implemented as a WDM driver, and the <code>DriverEntry</code> function that performs initialization mainly carries out the following operations.</p>
+<ul>
+<li>Initializing objects used in the driver, such as the device name (<code>SampleWfpCallout</code>), a spin lock, a semaphore, and lists</li>
+<li>Initializing several required IRP handlers</li>
+<li>Initializing the device object and registering the symbolic link</li>
+<li>Registering WFP Callout filters</li>
+</ul>
+<p>In this sample program, the traffic-blocking decision made by the Callout is delegated to a resident user-mode program.</p>
+<p>For that reason, inside <code>DriverEntry</code>, <code>DispatchDeviceControl</code> is registered as the IRP handler corresponding to <code>IRP_MJ_DEVICE_CONTROL</code>, so that information can be exchanged between the user-mode program and the kernel driver.</p>
+<p>In addition, the <code>RegisterCalloutAndFilter</code> function called from there registers the Callout functions and WFP filters.</p>
+<p>Most of the processing performed in <code>RegisterCalloutAndFilter</code> is almost the same as the filter-registration operation in the sample program used in Chapter 2: it opens a session to the engine, starts a transaction, registers the WFP sublayer and filters, and then commits the transaction.</p>
+<p>However, because this driver registers Callout filters, unlike the sample program used in Chapter 2 it also registers Callouts by using <code>FwpsCalloutRegister3</code> and <code>FwpmCalloutAdd</code>.</p>
+<p>The details of those operations are explained in the next section.</p>
+<h3 id="registering-callout-functions">Registering Callout Functions</h3>
+<p>In the <code>RegisterCalloutAndFilter</code> function implemented on the sample-driver side, the Callout function is first registered by using <code>FwpsCalloutRegister3</code>.<sup><a href="#user-content-fn-2" id="user-content-fnref-2" data-footnote-ref="" aria-describedby="footnote-label">2</a></sup></p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">FWPS_CALLOUT3 callout <span style="color:var(--astro-code-token-keyword)">=</span> {};
+callout.calloutKey <span style="color:var(--astro-code-token-keyword)">=</span> CALLOUT_KEY;
+callout.classifyFn <span style="color:var(--astro-code-token-keyword)">=</span> (FWPS_CALLOUT_CLASSIFY_FN3)SampleClassify;
+callout.notifyFn <span style="color:var(--astro-code-token-keyword)">=</span> (FWPS_CALLOUT_NOTIFY_FN3)SampleNotify;
+callout.flowDeleteFn <span style="color:var(--astro-code-token-keyword)">=</span> SampleFlowDelete;
+
+status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">FwpsCalloutRegister3</span>(
+            deviceObject<span style="color:var(--astro-code-token-punctuation)">,</span> 
+            <span style="color:var(--astro-code-token-keyword)">&amp;</span>callout<span style="color:var(--astro-code-token-punctuation)">,</span> 
+            <span style="color:var(--astro-code-token-keyword)">&amp;</span>gCalloutId
+        );
+</code></pre>
+<p>The <code>FwpsCalloutRegister3</code> function registers the function pointers in the <code>FWPS_CALLOUT3</code> structure as Callout functions.<sup><a href="#user-content-fn-3" id="user-content-fnref-3" data-footnote-ref="" aria-describedby="footnote-label">3</a></sup></p>
+<p>The <code>FWPS_CALLOUT3</code> structure defines the information required for a Callout driver to register function pointers.</p>
+<p>That structure is defined as follows.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">typedef</span> <span style="color:var(--astro-code-token-keyword)">struct</span> FWPS_CALLOUT3_ {
+  GUID                                calloutKey;
+  UINT32                              flags;
+  FWPS_CALLOUT_CLASSIFY_FN3           classifyFn;
+  FWPS_CALLOUT_NOTIFY_FN3             notifyFn;
+  FWPS_CALLOUT_FLOW_DELETE_NOTIFY_FN0 flowDeleteFn;
+} FWPS_CALLOUT3;
+</code></pre>
+<p>Among these parameters, <code>classifyFn</code> and <code>notifyFn</code> correspond to pointers to the functions to register, and are passed as pointers to the <code>FWPS_CALLOUT_CLASSIFY_FN3</code> callback type<sup><a href="#user-content-fn-4" id="user-content-fnref-4" data-footnote-ref="" aria-describedby="footnote-label">4</a></sup> and the <code>FWPS_CALLOUT_NOTIFY_FN3</code> callback type<sup><a href="#user-content-fn-5" id="user-content-fnref-5" data-footnote-ref="" aria-describedby="footnote-label">5</a></sup>, respectively.</p>
+<p>In this code, <code>SampleClassify</code>, a function defined in this driver's code, is set in <code>classifyFn</code>, and <code>SampleNotify</code> is set in <code>notifyFn</code>.</p>
+<p>The <code>FWPS_CALLOUT3</code> structure, which defines information about the function pointers registered by <code>FwpsCalloutRegister3</code>, includes two kinds of function pointers: <code>classifyFn</code> (<code>FWPS_CALLOUT_CLASSIFY_FN3</code>), which is a Callout function invoked when there is network data to be processed by the Callout, and <code>notifyFn</code> (<code>FWPS_CALLOUT_NOTIFY_FN3</code>), which is invoked to notify events related to the Callout.</p>
+<h3 id="the-classification-callout-function-registered-in-classifyfn">The Classification Callout Function Registered in classifyFn</h3>
+<p>In this sample program, <code>SampleClassify</code> is implemented as the Callout function for classification processing.</p>
+<p>A classification Callout function is the function that processes network data through the Callout, and it is called by the filter engine together with several pieces of data.<sup><a href="#user-content-fn-6" id="user-content-fnref-6" data-footnote-ref="" aria-describedby="footnote-label">6</a></sup></p>
+<p>When this classification Callout function is invoked, information such as the <code>FWPS_INCOMING_VALUES0</code> structure and the <code>FWPS_INCOMING_METADATA_VALUES0</code> structure is provided as parameters.</p>
+<p>First, the <code>FWPS_INCOMING_VALUES0</code> structure<sup><a href="#user-content-fn-7" id="user-content-fnref-7" data-footnote-ref="" aria-describedby="footnote-label">7</a></sup> passed to the classification Callout function is defined as follows, in a form that contains the <code>FWPS_INCOMING_VALUE0</code> structure<sup><a href="#user-content-fn-8" id="user-content-fnref-8" data-footnote-ref="" aria-describedby="footnote-label">8</a></sup>, which holds the actual data.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">typedef</span> <span style="color:var(--astro-code-token-keyword)">struct</span> FWPS_INCOMING_VALUE0_ {
+  FWP_VALUE0 value;
+} FWPS_INCOMING_VALUE0;
+
+<span style="color:var(--astro-code-token-keyword)">typedef</span> <span style="color:var(--astro-code-token-keyword)">struct</span> FWPS_INCOMING_VALUES0_ {
+  UINT16               layerId;
+  UINT32               valueCount;
+  FWPS_INCOMING_VALUE0 <span style="color:var(--astro-code-token-keyword)">*</span>incomingValue;
+} FWPS_INCOMING_VALUES0;
+</code></pre>
+<p>The <code>incomingValue</code> field of <code>FWPS_INCOMING_VALUES0</code> is a pointer to an array of <code>FWPS_INCOMING_VALUE0</code> structures that contain the actual data (<code>FWP_VALUE0</code>), and <code>valueCount</code> is the number of elements in the array passed as <code>incomingValue</code>.</p>
+<p>Likewise, the <code>FWPS_INCOMING_METADATA_VALUES0</code> structure passed as a parameter to the classification Callout function contains various kinds of metadata given to the Callout function by the filter engine.</p>
+<p>In this sample program, a filter is registered on the <code>FWPM_LAYER_ALE_AUTH_CONNECT_V4</code> layer, and the runtime filtering layer<sup><a href="#user-content-fn-9" id="user-content-fnref-9" data-footnote-ref="" aria-describedby="footnote-label">9</a></sup> used by the Callout function is <code>FWPS_LAYER_ALE_AUTH_CONNECT_V4</code>.<sup><a href="#user-content-fn-10" id="user-content-fnref-10" data-footnote-ref="" aria-describedby="footnote-label">10</a></sup></p>
+<p>Therefore, the data in the <code>FWPS_INCOMING_VALUES0</code> structure (<code>incomingValue</code>) passed as a parameter to the classification Callout function can be accessed by using values from the <code>FWPS_FIELDS_ALE_AUTH_CONNECT_V4</code> enumeration<sup><a href="#user-content-fn-11" id="user-content-fnref-11" data-footnote-ref="" aria-describedby="footnote-label">11</a></sup> as data-field identifiers, as shown below.<sup><a href="#user-content-fn-12" id="user-content-fnref-12" data-footnote-ref="" aria-describedby="footnote-label">12</a></sup></p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">remoteAddressV4 <span style="color:var(--astro-code-token-keyword)">=</span> inFixedValues<span style="color:var(--astro-code-token-keyword)">-&gt;</span>incomingValue[FWPS_FIELD_ALE_AUTH_CONNECT_V4_IP_REMOTE_ADDRESS].value.uint32;
+
+remotePort <span style="color:var(--astro-code-token-keyword)">=</span> inFixedValues<span style="color:var(--astro-code-token-keyword)">-&gt;</span>incomingValue[FWPS_FIELD_ALE_AUTH_CONNECT_V4_IP_REMOTE_PORT].value.uint16;
+
+localPort <span style="color:var(--astro-code-token-keyword)">=</span> inFixedValues<span style="color:var(--astro-code-token-keyword)">-&gt;</span>incomingValue[FWPS_FIELD_ALE_AUTH_CONNECT_V4_IP_LOCAL_PORT].value.uint16;
+
+ipProtocol <span style="color:var(--astro-code-token-keyword)">=</span> inFixedValues<span style="color:var(--astro-code-token-keyword)">-&gt;</span>incomingValue[FWPS_FIELD_ALE_AUTH_CONNECT_V4_IP_PROTOCOL].value.uint8;
+
+aleFlags <span style="color:var(--astro-code-token-keyword)">=</span> inFixedValues<span style="color:var(--astro-code-token-keyword)">-&gt;</span>incomingValue[FWPS_FIELD_ALE_AUTH_CONNECT_V4_FLAGS].value.uint32;
+</code></pre>
+<p>In the <code>SampleClassify</code> function called for classification processing, several pieces of metadata included in the <code>FWPS_INCOMING_METADATA_VALUES0</code> structure (<code>inMetaValues</code>) received as a parameter are also evaluated.</p>
+<p>For example, the code below refers to the metadata-field identifiers (<code>currentMetadataValues</code>), which indicate the metadata values set in the structure, checks whether process ID information can be obtained from the presence or absence of the <code>FWPS_METADATA_FIELD_PROCESS_ID</code> bit, and, when it can be obtained, stores that process ID information in <code>processId</code>.<sup><a href="#user-content-fn-13" id="user-content-fnref-13" data-footnote-ref="" aria-describedby="footnote-label">13</a></sup></p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">if</span> ((inMetaValues<span style="color:var(--astro-code-token-keyword)">-&gt;</span>currentMetadataValues <span style="color:var(--astro-code-token-keyword)">&amp;</span> FWPS_METADATA_FIELD_PROCESS_ID) <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">0</span>)
+{
+    processId <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">inMetaValues</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>processId;
+}
+</code></pre>
+<p>After that, in the classification Callout function <code>SampleClassify</code>, the driver evaluates whether the network traffic notified to the Callout function is traffic for which "ALE flow reauthorization" has been requested, and if it is not a reauthorization request, it suspends traffic processing by using <code>FwpsPendOperation0</code>.</p>
+<p>On the other hand, if the notified network traffic is a reauthorization request, the traffic is blocked or permitted based on the decision result from the user-mode program.</p>
+<p>This coordination between the Callout function and the user-mode program is explained later.</p>
+<h3 id="the-event-notification-callout-function-registered-in-notifyfn">The Event Notification Callout Function Registered in notifyFn</h3>
+<p>In this sample program, <code>SampleNotify</code> is implemented as the event-notification Callout function.</p>
+<p>Unlike the classification Callout function explained in the previous section, the event-notification Callout function is called when events such as filter addition or deletion occur.<sup><a href="#user-content-fn-14" id="user-content-fnref-14" data-footnote-ref="" aria-describedby="footnote-label">14</a></sup></p>
+<p>In this sample program, the event-notification Callout <code>SampleNotify</code> is implemented very simply as follows: it receives, as a parameter, a value of the <code>FWPS_CALLOUT_NOTIFY_TYPE</code> enumeration (<code>notifyType</code>) that contains information about the kind of event that occurred, and outputs the occurrence of the event as a debug message based on that result.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">switch</span> (notifyType)
+{
+    <span style="color:var(--astro-code-token-keyword)">case</span> FWPS_CALLOUT_NOTIFY_ADD_FILTER<span style="color:var(--astro-code-token-punctuation)">:</span>
+        <span style="color:var(--astro-code-token-function)">DbgPrintEx</span>(
+            DPFLTR_IHVDRIVER_ID<span style="color:var(--astro-code-token-punctuation)">,</span> 
+            DPFLTR_INFO_LEVEL<span style="color:var(--astro-code-token-punctuation)">,</span> 
+            <span style="color:var(--astro-code-token-string-expression)">"Sample callout: filter added\n"</span>
+        );
+        <span style="color:var(--astro-code-token-keyword)">break</span>;
+
+    <span style="color:var(--astro-code-token-keyword)">case</span> FWPS_CALLOUT_NOTIFY_DELETE_FILTER<span style="color:var(--astro-code-token-punctuation)">:</span>
+        <span style="color:var(--astro-code-token-function)">DbgPrintEx</span>(
+            DPFLTR_IHVDRIVER_ID<span style="color:var(--astro-code-token-punctuation)">,</span> 
+            DPFLTR_INFO_LEVEL<span style="color:var(--astro-code-token-punctuation)">,</span> 
+            <span style="color:var(--astro-code-token-string-expression)">"Sample callout: filter deleted\n"</span>
+        );
+        <span style="color:var(--astro-code-token-keyword)">break</span>;
+
+    <span style="color:var(--astro-code-token-keyword)">default</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+        <span style="color:var(--astro-code-token-keyword)">break</span>;
+}
+<span style="color:var(--astro-code-token-keyword)">return</span> STATUS_SUCCESS;
+</code></pre>
+<h2 id="controlling-traffic-by-coordinating-the-callout-driver-with-a-user-mode-program">Controlling Traffic by Coordinating the Callout Driver with a User-Mode Program</h2>
+<p>In the sample program explained in this chapter, the decision result from the user-mode program is used to block traffic through the Callout driver.</p>
+<p>In this section, I will explain in detail the coordination between the Callout driver and the user-mode program, which is the core function of this sample program.</p>
+<h3 id="coordination-between-the-callout-driver-and-the-user-mode-program">Coordination Between the Callout Driver and the User-Mode Program</h3>
+<p>A WFP Callout driver can use the classification Callout function registered in <code>classifyFn</code> to transfer the information contained in each parameter received by the Callout function to a user-mode program, and can block or permit network traffic based on the decision result from that user-mode program.</p>
+<p>Such operations are often performed asynchronously, but the way they are implemented differs depending on the layer that is used.</p>
+<p>In this sample program, processing is performed at the ALE Connect layer, so the operation is first suspended by calling <code>FwpsPendOperation0</code> from the function registered as <code>classifyFn</code>, and then, when processing on the user-mode-program side becomes possible, <code>FwpsCompleteOperation0</code> is called to complete the classification processing.<sup><a href="#user-content-fn-15" id="user-content-fnref-15" data-footnote-ref="" aria-describedby="footnote-label">15</a></sup></p>
+<p>The <code>FwpsPendOperation0</code> function<sup><a href="#user-content-fn-16" id="user-content-fnref-16" data-footnote-ref="" aria-describedby="footnote-label">16</a></sup> is called by a Callout function to temporarily suspend classification processing that needs to wait for the completion of another operation by a user-mode program or similar component.</p>
+<p>This function is defined as follows, and it is called by passing the <code>completionHandle</code> included in the <code>FWPS_INCOMING_METADATA_VALUES0</code> structure, which is provided as a parameter when the classification Callout function is invoked, and by storing the handle corresponding to the suspended operation as <code>completionContext</code>.</p>
+<p>The handle kept in <code>completionContext</code> is used when <code>FwpsCompleteOperation0</code> is called.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">NTSTATUS <span style="color:var(--astro-code-token-function)">FwpsPendOperation0</span>(
+  [in]  HANDLE completionHandle<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [out] HANDLE <span style="color:var(--astro-code-token-keyword)">*</span>completionContext
+);
+</code></pre>
+<p>The <code>FwpsCompleteOperation0</code> function<sup><a href="#user-content-fn-17" id="user-content-fnref-17" data-footnote-ref="" aria-describedby="footnote-label">17</a></sup> is called to resume a suspended operation, and it receives the <code>completionContext</code> that was saved when classification processing was suspended as a parameter.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">FwpsCompleteOperation0</span>(
+[in]           HANDLE           completionContext<span style="color:var(--astro-code-token-punctuation)">,</span>
+[in<span style="color:var(--astro-code-token-punctuation)">,</span> optional] PNET_BUFFER_LIST netBufferList
+);
+</code></pre>
+<h3 id="suspending-classification-in-the-sample-program">Suspending Classification in the Sample Program</h3>
+<p>On the kernel-driver side of this sample program, classification is suspended inside the <code>SampleClassify</code> function, which is registered as the classification Callout function, as follows.</p>
+<ol>
+<li>Refer to the filtering condition flags<sup><a href="#user-content-fn-18" id="user-content-fnref-18" data-footnote-ref="" aria-describedby="footnote-label">18</a></sup> included in the <code>FWPS_INCOMING_VALUES0</code> structure (<code>inFixedValues</code>) and check whether the <code>FWP_CONDITION_FLAG_IS_REAUTHORIZE</code> flag is present (that is, determine whether this is a new connection)</li>
+<li>If the target is a new connection, call <code>FwpsPendOperation0</code> to suspend processing</li>
+<li>Temporarily save information about the connection request in <code>pending</code>, a memory region allocated from the nonpaged pool, for coordination with the user-mode program</li>
+</ol>
+<p>Specifically, the call to <code>FwpsPendOperation0</code> and the saving of information into <code>pending</code> are implemented with the following code.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">FwpsPendOperation0</span>(
+            (HANDLE)inMetaValues<span style="color:var(--astro-code-token-keyword)">-&gt;</span>completionHandle<span style="color:var(--astro-code-token-punctuation)">,</span>
+            <span style="color:var(--astro-code-token-keyword)">&amp;</span>completionContext
+         );
+
+<span style="color:var(--astro-code-token-comment)">/* 省略 */</span>
+
+PENDING_CLASSIFY<span style="color:var(--astro-code-token-keyword)">*</span> pending <span style="color:var(--astro-code-token-keyword)">=</span> \
+    (PENDING_CLASSIFY<span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-function)">ExAllocatePool2</span>(
+        POOL_FLAG_NON_PAGED<span style="color:var(--astro-code-token-punctuation)">,</span> 
+        <span style="color:var(--astro-code-token-keyword)">sizeof</span>(PENDING_CLASSIFY)<span style="color:var(--astro-code-token-punctuation)">,</span> 
+        <span style="color:var(--astro-code-token-string-expression)">'pfCW'</span>
+    );
+
+<span style="color:var(--astro-code-token-comment)">/* 省略 */</span>
+
+<span style="color:var(--astro-code-token-function)">RtlZeroMemory</span>(pending<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">sizeof</span>(<span style="color:var(--astro-code-token-keyword)">*</span>pending));
+pending<span style="color:var(--astro-code-token-keyword)">-&gt;</span>RequestId <span style="color:var(--astro-code-token-keyword)">=</span> (UINT64)<span style="color:var(--astro-code-token-function)">InterlockedIncrement64</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>gNextRequestId);
+pending<span style="color:var(--astro-code-token-keyword)">-&gt;</span>CompletionContext <span style="color:var(--astro-code-token-keyword)">=</span> completionContext;
+pending<span style="color:var(--astro-code-token-keyword)">-&gt;</span>ProcessId <span style="color:var(--astro-code-token-keyword)">=</span> processId;
+pending<span style="color:var(--astro-code-token-keyword)">-&gt;</span>RemoteAddressV4 <span style="color:var(--astro-code-token-keyword)">=</span> remoteAddressV4;
+pending<span style="color:var(--astro-code-token-keyword)">-&gt;</span>RemotePort <span style="color:var(--astro-code-token-keyword)">=</span> remotePort;
+pending<span style="color:var(--astro-code-token-keyword)">-&gt;</span>LocalPort <span style="color:var(--astro-code-token-keyword)">=</span> localPort;
+pending<span style="color:var(--astro-code-token-keyword)">-&gt;</span>IpProtocol <span style="color:var(--astro-code-token-keyword)">=</span> ipProtocol;
+pending<span style="color:var(--astro-code-token-keyword)">-&gt;</span>Queued <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">TRUE</span>;
+</code></pre>
+<p>After acquiring a spin lock for safe operation, the information saved by the code above is added to the relevant lists by using <code>InsertTailList</code>.</p>
+<p>The semaphore count is also incremented by <code>KeReleaseSemaphore</code>.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">KIRQL oldIrql;
+<span style="color:var(--astro-code-token-function)">KeAcquireSpinLock</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>gPendingLock<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>oldIrql);
+<span style="color:var(--astro-code-token-function)">InsertTailList</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>gOutstandingList<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>pending<span style="color:var(--astro-code-token-keyword)">-&gt;</span>OutstandingEntry);
+<span style="color:var(--astro-code-token-function)">InsertTailList</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>gPendingQueue<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>pending<span style="color:var(--astro-code-token-keyword)">-&gt;</span>QueueEntry);
+<span style="color:var(--astro-code-token-function)">KeReleaseSpinLock</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>gPendingLock<span style="color:var(--astro-code-token-punctuation)">,</span> oldIrql);
+<span style="color:var(--astro-code-token-function)">KeReleaseSemaphore</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>gPendingSemaphore<span style="color:var(--astro-code-token-punctuation)">,</span> IO_NO_INCREMENT<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">1</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">FALSE</span>);
+</code></pre>
+<p>This information is used when coordinating with the user-mode program.</p>
+<p>After <code>SampleClassify</code> performs the suspension processing above for a first-time connection, it finally returns <code>FWP_ACTION_BLOCK</code> with the <code>FWPS_CLASSIFY_OUT_FLAG_ABSORB</code> flag, which silently discards blocked data without recording it in the event log or auditing it.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">classifyOut<span style="color:var(--astro-code-token-keyword)">-&gt;</span>actionType <span style="color:var(--astro-code-token-keyword)">=</span> FWP_ACTION_BLOCK;
+classifyOut<span style="color:var(--astro-code-token-keyword)">-&gt;</span>flags <span style="color:var(--astro-code-token-keyword)">|=</span> FWPS_CLASSIFY_OUT_FLAG_ABSORB;
+classifyOut<span style="color:var(--astro-code-token-keyword)">-&gt;</span>rights <span style="color:var(--astro-code-token-keyword)">&amp;=</span> <span style="color:var(--astro-code-token-keyword)">~</span>FWPS_RIGHT_ACTION_WRITE;
+</code></pre>
+<p>This completes the suspension of the connection by the Callout function.</p>
+<h3 id="processing-ioctls">Processing IOCTLs</h3>
+<p>In this sample program, coordination with the user-mode program is performed by using <code>IRP_MJ_DEVICE_CONTROL</code> and the corresponding IRP handler function <code>DispatchDeviceControl</code>.</p>
+<p>Here, one of the following custom-defined IOCTLs sent from the user-mode program by <code>DeviceIoControl</code> is handled.</p>
+<ul>
+<li><code>IOCTL_WFP_GET_NEXT_REQUEST</code></li>
+<li><code>IOCTL_WFP_SUBMIT_DECISION</code></li>
+</ul>
+<p><code>IOCTL_WFP_GET_NEXT_REQUEST</code> is used by the user-mode program to obtain, from the kernel-driver side, information about connection requests that were suspended by the Callout function.</p>
+<p>On the other hand, <code>IOCTL_WFP_SUBMIT_DECISION</code> is used by the user-mode program to notify the decision result for a request obtained from the kernel-driver side.</p>
+<p>Requests for <code>IOCTL_WFP_GET_NEXT_REQUEST</code> are issued from the user-mode-program side with the following code.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">BOOL ok <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">DeviceIoControl</span>(
+    device<span style="color:var(--astro-code-token-punctuation)">,</span>
+    IOCTL_WFP_GET_NEXT_REQUEST<span style="color:var(--astro-code-token-punctuation)">,</span>
+    nullptr<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">&amp;</span>request<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">sizeof</span>(request)<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">&amp;</span>bytesReturned<span style="color:var(--astro-code-token-punctuation)">,</span>
+    nullptr);
+</code></pre>
+<p>The <code>request</code> passed as a parameter is an object of the <code>USER_CLASSIFY_REQUEST</code> structure, and it is used to receive information about traffic to be classified from the kernel-driver side.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">typedef</span> <span style="color:var(--astro-code-token-keyword)">struct</span> _USER_CLASSIFY_REQUEST
+{
+    <span style="color:var(--astro-code-token-keyword)">unsigned</span> <span style="color:var(--astro-code-token-keyword)">long</span> <span style="color:var(--astro-code-token-keyword)">long</span> RequestId;
+    <span style="color:var(--astro-code-token-keyword)">unsigned</span> <span style="color:var(--astro-code-token-keyword)">long</span> <span style="color:var(--astro-code-token-keyword)">long</span> ProcessId;
+    <span style="color:var(--astro-code-token-keyword)">unsigned</span> <span style="color:var(--astro-code-token-keyword)">long</span> RemoteAddressV4;
+    <span style="color:var(--astro-code-token-keyword)">unsigned</span> <span style="color:var(--astro-code-token-keyword)">short</span> RemotePort;
+    <span style="color:var(--astro-code-token-keyword)">unsigned</span> <span style="color:var(--astro-code-token-keyword)">short</span> Reserved;
+} USER_CLASSIFY_REQUEST;
+</code></pre>
+<p>On the kernel-driver side, when an IOCTL request for <code>IOCTL_WFP_GET_NEXT_REQUEST</code> is received, the following operations are mainly performed.</p>
+<ul>
+<li>Confirm that the driver is not stopping, and use the <code>KeWaitForSingleObject</code> function<sup><a href="#user-content-fn-20" id="user-content-fnref-20" data-footnote-ref="" aria-describedby="footnote-label">19</a></sup> to ensure that <code>gPendingSemaphore</code> is in the signaled state and that at least one pending event exists</li>
+<li>If a pending event exists, take one event from <code>gPendingQueue</code>, which is used as the queue, and store its information as a <code>PENDING_CLASSIFY</code> structure</li>
+<li>Finally, store the <code>USER_CLASSIFY_REQUEST</code> structure and the corresponding information in the output buffer specified by the user-mode program when calling <code>DeviceIoControl</code></li>
+</ul>
+<p>Of the operations above, the processing that passes information obtained from the queue to the user-mode program is implemented mainly by the following code.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">KIRQL oldIrql;
+PENDING_CLASSIFY<span style="color:var(--astro-code-token-keyword)">*</span> pending <span style="color:var(--astro-code-token-keyword)">=</span> nullptr;
+USER_CLASSIFY_REQUEST<span style="color:var(--astro-code-token-keyword)">*</span> request <span style="color:var(--astro-code-token-keyword)">=</span> (USER_CLASSIFY_REQUEST<span style="color:var(--astro-code-token-keyword)">*</span>)irp<span style="color:var(--astro-code-token-keyword)">-&gt;</span>AssociatedIrp.SystemBuffer;
+
+<span style="color:var(--astro-code-token-function)">KeAcquireSpinLock</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>gPendingLock<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>oldIrql);
+<span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">IsListEmpty</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>gPendingQueue))
+{
+    PLIST_ENTRY queueEntry <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">RemoveHeadList(</span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">gPendingQueue)</span>;
+    pending <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">CONTAINING_RECORD(queueEntry</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> PENDING_CLASSIFY</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> QueueEntry)</span>;
+    <span style="color:var(--astro-code-token-constant)">pending</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>Queued <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">FALSE</span>;
+}
+<span style="color:var(--astro-code-token-function)">KeReleaseSpinLock</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>gPendingLock<span style="color:var(--astro-code-token-punctuation)">,</span> oldIrql);
+
+
+<span style="color:var(--astro-code-token-keyword)">if</span> (pending <span style="color:var(--astro-code-token-keyword)">==</span> nullptr)
+{
+    status <span style="color:var(--astro-code-token-keyword)">=</span> STATUS_RETRY;
+}
+<span style="color:var(--astro-code-token-keyword)">else</span>
+{
+    <span style="color:var(--astro-code-token-function)">DbgPrintEx(DPFLTR_IHVDRIVER_ID</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> DPFLTR_INFO_LEVEL</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">        </span><span style="color:var(--astro-code-token-string-expression)">"Sample callout: dispatch request id=</span><span style="color:var(--astro-code-token-constant)">%llu</span><span style="color:var(--astro-code-token-string-expression)"> pid=</span><span style="color:var(--astro-code-token-constant)">%llu</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">        </span><span style="color:var(--astro-code-token-constant)">pending</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">RequestId</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">        </span><span style="color:var(--astro-code-token-constant)">pending</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">ProcessId)</span>;
+    <span style="color:var(--astro-code-token-constant)">request</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>RequestId <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">pending</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>RequestId;
+    <span style="color:var(--astro-code-token-constant)">request</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>ProcessId <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">pending</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>ProcessId;
+    <span style="color:var(--astro-code-token-constant)">request</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>RemoteAddressV4 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">pending</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>RemoteAddressV4;
+    <span style="color:var(--astro-code-token-constant)">request</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>RemotePort <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">pending</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>RemotePort;
+    <span style="color:var(--astro-code-token-constant)">request</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>Reserved <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+    information <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">sizeof</span>(USER_CLASSIFY_REQUEST);
+    status <span style="color:var(--astro-code-token-keyword)">=</span> STATUS_SUCCESS;
+}
+</code></pre>
+<p>On the other hand, when an IOCTL request corresponding to <code>IOCTL_WFP_SUBMIT_DECISION</code> is received, the kernel-driver side mainly performs the following operations.</p>
+<ul>
+<li>Save the decision result for the traffic sent from the user-mode program</li>
+<li>Retrieve, from the list, information about the traffic whose <code>RequestId</code> matches the <code>RequestId</code> contained in the information received from the user-mode program</li>
+<li>Allocate, in the nonpaged pool, an entry that contains the traffic information and its decision result, and add it to the list that is consulted when an ALE flow reauthorization request causes the <code>FWP_CONDITION_FLAG_IS_REAUTHORIZE</code> flag to be set</li>
+<li>Pass parameters related to the pending target traffic to <code>FwpsCompleteOperation0</code> and execute it</li>
+</ul>
+<p>These operations are implemented mainly as follows.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">DECISION_ENTRY<span style="color:var(--astro-code-token-keyword)">*</span> decisionEntry <span style="color:var(--astro-code-token-keyword)">=</span> \
+    (DECISION_ENTRY<span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-function)">ExAllocatePool2</span>(
+        POOL_FLAG_NON_PAGED<span style="color:var(--astro-code-token-punctuation)">,</span> 
+        <span style="color:var(--astro-code-token-keyword)">sizeof</span>(DECISION_ENTRY)<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-string-expression)">'dfCW'</span>
+    );
+
+<span style="color:var(--astro-code-token-comment)">/* 省略 */</span>
+
+<span style="color:var(--astro-code-token-function)">RtlZeroMemory</span>(decisionEntry<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">sizeof</span>(<span style="color:var(--astro-code-token-keyword)">*</span>decisionEntry));
+decisionEntry<span style="color:var(--astro-code-token-keyword)">-&gt;</span>ProcessId <span style="color:var(--astro-code-token-keyword)">=</span> pending<span style="color:var(--astro-code-token-keyword)">-&gt;</span>ProcessId;
+decisionEntry<span style="color:var(--astro-code-token-keyword)">-&gt;</span>RemoteAddressV4 <span style="color:var(--astro-code-token-keyword)">=</span> pending<span style="color:var(--astro-code-token-keyword)">-&gt;</span>RemoteAddressV4;
+decisionEntry<span style="color:var(--astro-code-token-keyword)">-&gt;</span>RemotePort <span style="color:var(--astro-code-token-keyword)">=</span> pending<span style="color:var(--astro-code-token-keyword)">-&gt;</span>RemotePort;
+decisionEntry<span style="color:var(--astro-code-token-keyword)">-&gt;</span>LocalPort <span style="color:var(--astro-code-token-keyword)">=</span> pending<span style="color:var(--astro-code-token-keyword)">-&gt;</span>LocalPort;
+decisionEntry<span style="color:var(--astro-code-token-keyword)">-&gt;</span>IpProtocol <span style="color:var(--astro-code-token-keyword)">=</span> pending<span style="color:var(--astro-code-token-keyword)">-&gt;</span>IpProtocol;
+decisionEntry<span style="color:var(--astro-code-token-keyword)">-&gt;</span>Block <span style="color:var(--astro-code-token-keyword)">=</span> (decision<span style="color:var(--astro-code-token-keyword)">-&gt;</span>Block <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">0</span>) <span style="color:var(--astro-code-token-keyword)">?</span> <span style="color:var(--astro-code-token-constant)">TRUE</span> <span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-constant)">FALSE</span>;
+
+
+<span style="color:var(--astro-code-token-function)">KeAcquireSpinLock</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>gPendingLock<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>oldIrql);
+<span style="color:var(--astro-code-token-function)">InsertTailList</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>gDecisionList<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>decisionEntry<span style="color:var(--astro-code-token-keyword)">-&gt;</span>ListEntry);
+<span style="color:var(--astro-code-token-function)">KeReleaseSpinLock</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>gPendingLock<span style="color:var(--astro-code-token-punctuation)">,</span> oldIrql);
+
+<span style="color:var(--astro-code-token-function)">DbgPrintEx</span>(DPFLTR_IHVDRIVER_ID<span style="color:var(--astro-code-token-punctuation)">,</span> DPFLTR_INFO_LEVEL<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-string-expression)">"Sample callout: submit decision id=</span><span style="color:var(--astro-code-token-constant)">%llu</span><span style="color:var(--astro-code-token-string-expression)"> block=</span><span style="color:var(--astro-code-token-constant)">%lu</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    decision<span style="color:var(--astro-code-token-keyword)">-&gt;</span>RequestId<span style="color:var(--astro-code-token-punctuation)">,</span>
+    decision<span style="color:var(--astro-code-token-keyword)">-&gt;</span>Block);
+
+<span style="color:var(--astro-code-token-function)">CompleteAndFreePending</span>(pending);
+status <span style="color:var(--astro-code-token-keyword)">=</span> STATUS_SUCCESS;
+information <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">sizeof</span>(USER_CLASSIFY_DECISION);
+</code></pre>
+<p>At this point, information exchange with the user-mode program has taken place, and the information including the final decision result has been added to <code>gDecisionList</code>, the list consulted when an ALE flow reauthorization request causes the <code>FWP_CONDITION_FLAG_IS_REAUTHORIZE</code> flag to be set.</p>
+<p>Finally, that decision result is used so that the Callout function can block or permit traffic.</p>
+<h3 id="performing-traffic-classification">Performing Traffic Classification</h3>
+<p>As described above, inside <code>SampleClassify</code>, which is registered as the classification Callout function, the first connection request was suspended by <code>FwpsPendOperation0</code>, and the function waited to receive the decision result from the user-mode program side.</p>
+<p>After that, when the kernel driver receives the IOCTL request corresponding to <code>IOCTL_WFP_SUBMIT_DECISION</code> from the user-mode program side, it calls <code>FwpsCompleteOperation0</code> for the suspended traffic.</p>
+<p>When <code>FwpsCompleteOperation0</code> is called for pending traffic, it triggers an ALE flow reauthorization request.<sup><a href="#user-content-fn-21" id="user-content-fnref-21" data-footnote-ref="" aria-describedby="footnote-label">20</a></sup></p>
+<p>After that, the classification Callout function is invoked again for that ALE flow reauthorization request, and this time the following section of code is executed.</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">if</span> ((aleFlags <span style="color:var(--astro-code-token-keyword)">&amp;</span> FWP_CONDITION_FLAG_IS_REAUTHORIZE) <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">0</span>)
+{
+    KIRQL oldIrql;
+    DECISION_ENTRY<span style="color:var(--astro-code-token-keyword)">*</span> decision <span style="color:var(--astro-code-token-keyword)">=</span> nullptr;
+    BOOLEAN block <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">TRUE</span>;
+
+    <span style="color:var(--astro-code-token-function)">KeAcquireSpinLock(</span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">gPendingLock</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">oldIrql)</span>;
+    decision <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">TakeDecisionLocked(processId</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> remoteAddressV4</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> remotePort</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> localPort</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> ipProtocol)</span>;
+    <span style="color:var(--astro-code-token-function)">KeReleaseSpinLock(</span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">gPendingLock</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> oldIrql)</span>;
+
+    <span style="color:var(--astro-code-token-keyword)">if</span> (decision <span style="color:var(--astro-code-token-keyword)">!=</span> nullptr)
+    {
+        block <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">decision</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>Block;
+        <span style="color:var(--astro-code-token-function)">ExFreePoolWithTag(decision</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-string-expression)">'dfCW'</span><span style="color:var(--astro-code-token-function)">)</span>;
+    }
+
+    <span style="color:var(--astro-code-token-constant)">classifyOut</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>actionType <span style="color:var(--astro-code-token-keyword)">=</span> block <span style="color:var(--astro-code-token-keyword)">?</span> FWP_ACTION_BLOCK <span style="color:var(--astro-code-token-keyword)">:</span> FWP_ACTION_PERMIT;
+    <span style="color:var(--astro-code-token-keyword)">if</span> (block)
+    {
+        <span style="color:var(--astro-code-token-constant)">classifyOut</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>rights <span style="color:var(--astro-code-token-keyword)">&amp;=</span> <span style="color:var(--astro-code-token-keyword)">~</span>FWPS_RIGHT_ACTION_WRITE;
+    }
+    <span style="color:var(--astro-code-token-function)">DbgPrintEx(DPFLTR_IHVDRIVER_ID</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> DPFLTR_INFO_LEVEL</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">        </span><span style="color:var(--astro-code-token-string-expression)">"Sample callout: reauth decision pid=</span><span style="color:var(--astro-code-token-constant)">%llu</span><span style="color:var(--astro-code-token-string-expression)"> action=</span><span style="color:var(--astro-code-token-constant)">%s</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">        processId</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">        block </span><span style="color:var(--astro-code-token-keyword)">?</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-string-expression)">"BLOCK"</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-string-expression)">"PERMIT"</span><span style="color:var(--astro-code-token-function)">)</span>;
+    <span style="color:var(--astro-code-token-keyword)">return</span>;
+}
+</code></pre>
+<p>In this code, the information containing the final decision result received from the user-mode program is retrieved from the list, and based on that result, <code>actionType</code> is set to <code>FWP_ACTION_BLOCK</code> or <code>FWP_ACTION_PERMIT</code>, thereby blocking or permitting traffic through the Callout.</p>
+<h2 id="summary">Summary</h2>
+<p>In this chapter, I explained a basic implementation for controlling traffic at the ALE layer by using a WFP Callout driver.</p>
+<p>Traffic analysis and similar operations performed in coordination with a user-mode program, as explained in this chapter, form the foundation of how antivirus products and EDR make use of WFP.</p>
+<p>WFP Callouts can implement many operations beyond what was covered in this chapter, including stream inspection and re-injection, but I think the sample program explained in this chapter serves as the minimum foundation for understanding them.</p>
+<h2 id="afterword">Afterword</h2>
+<p>Thank you very much for reading to the end.</p>
+<p>In this book, I have explained things step by step, from the basic architecture of Windows Filtering Platform (WFP), to filter registration in user mode, and then to traffic control with a Callout driver.</p>
+<p>In particular, from the perspective of implementations that become important in antivirus products and EDR, I tried to structure it so that readers could understand, in as practical a form as possible, the questions of which layer to use, what information to use, and how to make decisions.</p>
+<p>At the same time, there are many topics in WFP that this book could not fully cover.</p>
+<p>For example, more complex stream inspection and re-injection behavior are topics that I think are worth exploring further when discussing WFP in the context of antivirus products and EDR.</p>
+<p>I hope this book will serve as a foothold when you begin to understand or implement security features using WFP.</p>
+<h2 id="table-of-contents-for-this-book">Table of Contents for This Book</h2>
+<ul>
+<li><a href="/a-part-of-anti-virus-3-00-en">Preface</a></li>
+<li><a href="/a-part-of-anti-virus-3-01-en">Chapter 1: Overview and Architecture of WFP</a></li>
+<li><a href="/a-part-of-anti-virus-3-02-en">Chapter 2: Sample for Access Control with WFP</a></li>
+<li><a href="/a-part-of-anti-virus-3-03-en">Chapter 3: Sample for Access Control with a Callout Driver</a></li>
+</ul>
+<section data-footnotes="" class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2>
+<ol>
+<li id="user-content-fn-1">
+<p>Windows Kernel Programming, Second Edition p.493 (by Pavel Yosifovich / Independently published / 2023) <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-2">
+<p>FwpsCalloutRegister3 function (fwpsk.h) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fwpsk/nf-fwpsk-fwpscalloutregister3">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fwpsk/nf-fwpsk-fwpscalloutregister3</a> <a href="#user-content-fnref-2" data-footnote-backref="" aria-label="Back to reference 2" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-3">
+<p><code>FWPS_CALLOUT3</code> structure (fwpsk.h) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fwpsk/ns-fwpsk-fwps_callout3">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fwpsk/ns-fwpsk-fwps_callout3</a> <a href="#user-content-fnref-3" data-footnote-backref="" aria-label="Back to reference 3" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-4">
+<p><code>FWPS_CALLOUT_CLASSIFY_FN3</code> callback function (fwpsk.h) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fwpsk/nc-fwpsk-fwps_callout_classify_fn3">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fwpsk/nc-fwpsk-fwps_callout_classify_fn3</a> <a href="#user-content-fnref-4" data-footnote-backref="" aria-label="Back to reference 4" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-5">
+<p><code>FWPS_CALLOUT_NOTIFY_FN3</code> callback function (fwpsk.h) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fwpsk/nc-fwpsk-fwps_callout_notify_fn3">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fwpsk/nc-fwpsk-fwps_callout_notify_fn3</a> <a href="#user-content-fnref-5" data-footnote-backref="" aria-label="Back to reference 5" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-6">
+<p>Processing Classify Callouts <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/network/processing-classify-callouts">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/network/processing-classify-callouts</a> <a href="#user-content-fnref-6" data-footnote-backref="" aria-label="Back to reference 6" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-7">
+<p><code>FWPS_INCOMING_VALUES0</code> structure (fwpstypes.h) <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/fwpstypes/ns-fwpstypes-fwps_incoming_values0">https://learn.microsoft.com/ja-jp/windows/win32/api/fwpstypes/ns-fwpstypes-fwps_incoming_values0</a> <a href="#user-content-fnref-7" data-footnote-backref="" aria-label="Back to reference 7" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-8">
+<p><code>FWPS_INCOMING_VALUE0</code> structure (fwpstypes.h) <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/fwpstypes/ns-fwpstypes-fwps_incoming_value0">https://learn.microsoft.com/ja-jp/windows/win32/api/fwpstypes/ns-fwpstypes-fwps_incoming_value0</a> <a href="#user-content-fnref-8" data-footnote-backref="" aria-label="Back to reference 8" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-9">
+<p>Run-time filtering layer identifiers <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/network/run-time-filtering-layer-identifiers">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/network/run-time-filtering-layer-identifiers</a> <a href="#user-content-fnref-9" data-footnote-backref="" aria-label="Back to reference 9" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-10">
+<p>Filtering layer identifiers <a href="https://learn.microsoft.com/ja-jp/windows/win32/fwp/management-filtering-layer-identifiers-#remarks">https://learn.microsoft.com/ja-jp/windows/win32/fwp/management-filtering-layer-identifiers-#remarks</a> <a href="#user-content-fnref-10" data-footnote-backref="" aria-label="Back to reference 10" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-11">
+<p><code>FWPS_FIELDS_ALE_AUTH_CONNECT_V4</code> enumeration (fwpsk.h) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fwpsk/ne-fwpsk-fwps_fields_ale_auth_connect_v4_">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fwpsk/ne-fwpsk-fwps_fields_ale_auth_connect_v4_</a> <a href="#user-content-fnref-11" data-footnote-backref="" aria-label="Back to reference 11" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-12">
+<p>Data field identifiers <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/network/data-field-identifiers">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/network/data-field-identifiers</a> <a href="#user-content-fnref-12" data-footnote-backref="" aria-label="Back to reference 12" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-13">
+<p>Metadata field identifiers <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/network/metadata-field-identifiers">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/network/metadata-field-identifiers</a> <a href="#user-content-fnref-13" data-footnote-backref="" aria-label="Back to reference 13" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-14">
+<p>Processing Notify Callouts <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/network/processing-notify-callouts">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/network/processing-notify-callouts</a> <a href="#user-content-fnref-14" data-footnote-backref="" aria-label="Back to reference 14" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-15">
+<p>Processing Classify Callouts Asynchronously <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/network/processing-classify-callouts-asynchronously">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/network/processing-classify-callouts-asynchronously</a> <a href="#user-content-fnref-15" data-footnote-backref="" aria-label="Back to reference 15" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-16">
+<p>FwpsPendOperation0 function (fwpsk.h) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fwpsk/nf-fwpsk-fwpspendoperation0">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fwpsk/nf-fwpsk-fwpspendoperation0</a> <a href="#user-content-fnref-16" data-footnote-backref="" aria-label="Back to reference 16" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-17">
+<p>FwpsCompleteOperation0 function (fwpsk.h) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fwpsk/nf-fwpsk-fwpscompleteoperation0">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fwpsk/nf-fwpsk-fwpscompleteoperation0</a> <a href="#user-content-fnref-17" data-footnote-backref="" aria-label="Back to reference 17" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-18">
+<p>Filtering condition flags <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/network/filtering-condition-flags">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/network/filtering-condition-flags</a> <a href="#user-content-fnref-18" data-footnote-backref="" aria-label="Back to reference 18" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-20">
+<p>KeWaitForSingleObject function (wdm.h) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/wdm/nf-wdm-kewaitforsingleobject">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/wdm/nf-wdm-kewaitforsingleobject</a> <a href="#user-content-fnref-20" data-footnote-backref="" aria-label="Back to reference 19" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-21">
+<p>Pending Connection Reauthorization <a href="https://learn.microsoft.com/ja-jp/windows/win32/fwp/ale-re-authorization#pending-connection-reauthorization">https://learn.microsoft.com/ja-jp/windows/win32/fwp/ale-re-authorization#pending-connection-reauthorization</a> <a href="#user-content-fnref-21" data-footnote-backref="" aria-label="Back to reference 20" class="data-footnote-backref">↩</a></p>
+</li>
+</ol>
+</section>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>Comments</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>Sign in with GitHub to comment.</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="a-part-of-anti-virus-3-03-en" data-strict="1" data-lang="en" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="About the author" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>I used to work in reverse engineering. Now I’m exploring local LLMs. I’m a fan of WinDbg and antivirus software.</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="Search articles" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="Keyword" placeholder="Title, description or tag"><form method="dialog"><button class="icon-button" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

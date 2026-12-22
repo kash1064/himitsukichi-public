@@ -1,0 +1,389 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Rust で NTAPI を使用する | かえるのひみつきち</title><meta name="description" content="Rust で NTAPI を使用する方法"><link rel="canonical" href="https://kashiwaba-yuki.com/rust-winapi-use-ntapi/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/rust-winapi-use-ntapi/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Rust で NTAPI を使用する | かえるのひみつきち"><meta property="og:description" content="Rust で NTAPI を使用する方法"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/rust-winapi-use-ntapi/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/rust-winapi-use-ntapi.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>Rust で NTAPI を使用する</h1><time datetime="2025-04-13T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2025.04.13</time><div class="chips"><a href="/tag/rust/">Rust</a><a href="/tag/windows/">Windows</a><a href="/tag/rust-win-api/">Rust-WinAPI</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#もくじ">もくじ</a><a href="#作成したコード">作成したコード</a><a href="#使用したモジュール">使用したモジュール</a><a href="#getmodulehandlew-の使用">GetModuleHandleW の使用</a><a href="#ntquerysysteminformation-のアドレス取得">NtQuerySystemInformation のアドレス取得</a><a href="#ntquerysysteminformation-関数を使用する">NtQuerySystemInformation 関数を使用する</a><a class="nested" href="#取得する配列サイズの確認">取得する配列サイズの確認</a><a class="nested" href="#プロセスの情報を含む構造体配列の取得">プロセスの情報を含む構造体配列の取得</a><a href="#構造体の解析を行う">構造体の解析を行う</a><a href="#まとめ">まとめ</a></details><div class="prose"><p>今回は <a href="/tag/rust-win-api">前回までの記事</a> に引き続き、Rust で Windows Crate を使用して GetModuleHandleW などの API を使用して DLL をロードし、NtQuerySystemInformation のような公式の Windows Crate に含まれていない NTAPI を使用するプログラムを作成してみました。</p>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows/win32/api/winternl/nf-winternl-ntquerysysteminformation">NtQuerySystemInformation 関数 (winternl.h) - Win32 apps | Microsoft Learn</a></p>
+<!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#%E4%BD%9C%E6%88%90%E3%81%97%E3%81%9F%E3%82%B3%E3%83%BC%E3%83%89">作成したコード</a></li>
+<li><a href="#%E4%BD%BF%E7%94%A8%E3%81%97%E3%81%9F%E3%83%A2%E3%82%B8%E3%83%A5%E3%83%BC%E3%83%AB">使用したモジュール</a></li>
+<li><a href="#getmodulehandlew-%E3%81%AE%E4%BD%BF%E7%94%A8">GetModuleHandleW の使用</a></li>
+<li><a href="#ntquerysysteminformation-%E3%81%AE%E3%82%A2%E3%83%89%E3%83%AC%E3%82%B9%E5%8F%96%E5%BE%97">NtQuerySystemInformation のアドレス取得</a></li>
+<li><a href="#ntquerysysteminformation-%E9%96%A2%E6%95%B0%E3%82%92%E4%BD%BF%E7%94%A8%E3%81%99%E3%82%8B">NtQuerySystemInformation 関数を使用する</a>
+<ul>
+<li><a href="#%E5%8F%96%E5%BE%97%E3%81%99%E3%82%8B%E9%85%8D%E5%88%97%E3%82%B5%E3%82%A4%E3%82%BA%E3%81%AE%E7%A2%BA%E8%AA%8D">取得する配列サイズの確認</a></li>
+<li><a href="#%E3%83%97%E3%83%AD%E3%82%BB%E3%82%B9%E3%81%AE%E6%83%85%E5%A0%B1%E3%82%92%E5%90%AB%E3%82%80%E6%A7%8B%E9%80%A0%E4%BD%93%E9%85%8D%E5%88%97%E3%81%AE%E5%8F%96%E5%BE%97">プロセスの情報を含む構造体配列の取得</a></li>
+</ul>
+</li>
+<li><a href="#%E6%A7%8B%E9%80%A0%E4%BD%93%E3%81%AE%E8%A7%A3%E6%9E%90%E3%82%92%E8%A1%8C%E3%81%86">構造体の解析を行う</a></li>
+<li><a href="#%E3%81%BE%E3%81%A8%E3%82%81">まとめ</a></li>
+</ul>
+<h2 id="作成したコード">作成したコード</h2>
+<p>今回作成したコードは以下の通りです。</p>
+<p>このコードを実行すると NtQuerySystemInformation API を使用して取得した情報から、システム内で稼働するプロセスやハンドルの情報などを列挙することができます。</p>
+<p><img src="/media/2025-04-12-rust-winapi-use-ntapi/image-20250413192404220.png" alt="image-20250413192404220"></p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-comment)">// cargo run --bin CallNtApi</span>
+
+<span style="color:var(--astro-code-token-keyword)">use</span> windows<span style="color:var(--astro-code-token-keyword)">::</span>{
+    <span style="color:var(--astro-code-token-comment)">// core::{ HSTRING, PCSTR },</span>
+    core<span style="color:var(--astro-code-token-keyword)">::</span> { s, w },
+    Wdk<span style="color:var(--astro-code-token-keyword)">::</span>System<span style="color:var(--astro-code-token-keyword)">::</span>SystemServices<span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">VM_COUNTERS</span>,
+    Win32<span style="color:var(--astro-code-token-keyword)">::</span>{Foundation<span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">CloseHandle</span>, System<span style="color:var(--astro-code-token-keyword)">::</span>{
+        LibraryLoader<span style="color:var(--astro-code-token-keyword)">::</span>{ <span style="color:var(--astro-code-token-function)">GetModuleHandleW</span>, <span style="color:var(--astro-code-token-function)">GetProcAddress</span> },
+        Threading<span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">IO_COUNTERS</span>
+    }}
+};
+
+<span style="color:var(--astro-code-token-keyword)">use</span> std<span style="color:var(--astro-code-token-keyword)">::</span>{
+    <span style="color:var(--astro-code-token-comment)">// ffi::CString,</span>
+    io<span style="color:var(--astro-code-token-keyword)">::</span>stdin,
+    mem<span style="color:var(--astro-code-token-keyword)">::</span>transmute,
+    os<span style="color:var(--astro-code-token-keyword)">::</span>raw<span style="color:var(--astro-code-token-keyword)">::</span>{ c_void, c_ulong, c_ushort },
+    ptr<span style="color:var(--astro-code-token-keyword)">::</span>null_mut,
+    slice<span style="color:var(--astro-code-token-keyword)">::</span>from_raw_parts
+};
+
+<span style="color:var(--astro-code-token-keyword)">type</span> <span style="color:var(--astro-code-token-function)">HANDLE</span> <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">*mut</span> c_void;
+<span style="color:var(--astro-code-token-keyword)">type</span> <span style="color:var(--astro-code-token-function)">ULONG</span> <span style="color:var(--astro-code-token-keyword)">=</span> c_ulong;
+<span style="color:var(--astro-code-token-keyword)">type</span> <span style="color:var(--astro-code-token-function)">USHORT</span> <span style="color:var(--astro-code-token-keyword)">=</span> c_ushort;
+<span style="color:var(--astro-code-token-keyword)">type</span> <span style="color:var(--astro-code-token-function)">WCHAR</span> <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">u16</span>;
+
+#[repr(<span style="color:var(--astro-code-token-function)">C</span>)]
+<span style="color:var(--astro-code-token-keyword)">struct</span> <span style="color:var(--astro-code-token-function)">UNICODE_STRING</span> {
+    <span style="color:var(--astro-code-token-function)">Length</span><span style="color:var(--astro-code-token-keyword)">:</span> USHORT,
+    <span style="color:var(--astro-code-token-function)">MaximumLength</span><span style="color:var(--astro-code-token-keyword)">:</span> USHORT,
+    <span style="color:var(--astro-code-token-function)">Buffer</span><span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-keyword)">*const</span> WCHAR,
+}
+
+#[repr(<span style="color:var(--astro-code-token-function)">C</span>)]
+<span style="color:var(--astro-code-token-keyword)">struct</span> <span style="color:var(--astro-code-token-function)">SYSTEM_PROCESS_INFORMATION</span> {
+    <span style="color:var(--astro-code-token-function)">NextEntryOffset</span><span style="color:var(--astro-code-token-keyword)">:</span> ULONG,
+    <span style="color:var(--astro-code-token-function)">NumberOfThreads</span><span style="color:var(--astro-code-token-keyword)">:</span> ULONG,
+    <span style="color:var(--astro-code-token-function)">Reserved</span><span style="color:var(--astro-code-token-keyword)">:</span> [<span style="color:var(--astro-code-token-function)">u8</span>; <span style="color:var(--astro-code-token-constant)">48</span>],
+    <span style="color:var(--astro-code-token-function)">ImageName</span><span style="color:var(--astro-code-token-keyword)">:</span> UNICODE_STRING,
+    <span style="color:var(--astro-code-token-function)">BasePriority</span><span style="color:var(--astro-code-token-keyword)">:</span> ULONG,
+    <span style="color:var(--astro-code-token-function)">UniqueProcessId</span><span style="color:var(--astro-code-token-keyword)">:</span> HANDLE,
+    <span style="color:var(--astro-code-token-function)">InheritedFromUniqueProcessId</span><span style="color:var(--astro-code-token-keyword)">:</span> HANDLE,
+    <span style="color:var(--astro-code-token-function)">HandleCount</span><span style="color:var(--astro-code-token-keyword)">:</span> ULONG,
+    <span style="color:var(--astro-code-token-function)">Reserved2</span><span style="color:var(--astro-code-token-keyword)">:</span> ULONG,
+    <span style="color:var(--astro-code-token-function)">PrivatePageCount</span><span style="color:var(--astro-code-token-keyword)">:</span> ULONG,
+    <span style="color:var(--astro-code-token-function)">VirtualMemoryCounters</span><span style="color:var(--astro-code-token-keyword)">:</span> VM_COUNTERS,
+    <span style="color:var(--astro-code-token-function)">IoCounters</span><span style="color:var(--astro-code-token-keyword)">:</span> IO_COUNTERS
+    <span style="color:var(--astro-code-token-comment)">// 省略 Threads: SYSTEM_THREAD</span>
+}
+
+<span style="color:var(--astro-code-token-keyword)">type</span> <span style="color:var(--astro-code-token-function)">NtQuerySystemInformationFn</span> <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">unsafe</span> <span style="color:var(--astro-code-token-keyword)">extern</span> <span style="color:var(--astro-code-token-string-expression)">"system"</span> <span style="color:var(--astro-code-token-function)">fn</span>(
+    <span style="color:var(--astro-code-token-function)">SystemInformationClass</span><span style="color:var(--astro-code-token-keyword)">:</span> ULONG,
+    <span style="color:var(--astro-code-token-function)">SystemInformation</span><span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-keyword)">*mut</span> c_void,
+    <span style="color:var(--astro-code-token-function)">SystemInformationLength</span><span style="color:var(--astro-code-token-keyword)">:</span> ULONG,
+    <span style="color:var(--astro-code-token-function)">ReturnLength</span><span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-keyword)">*mut</span> ULONG,
+) <span style="color:var(--astro-code-token-keyword)">-&gt;</span> <span style="color:var(--astro-code-token-function)">i32</span>;
+
+
+<span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">get_input</span>(input_string<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">str</span>) {
+    <span style="color:var(--astro-code-token-function)">println!</span>(<span style="color:var(--astro-code-token-string-expression)">"{}"</span>, input_string);
+    <span style="color:var(--astro-code-token-keyword)">let</span> <span style="color:var(--astro-code-token-keyword)">mut</span> input <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">String</span><span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">new</span>();
+    <span style="color:var(--astro-code-token-function)">stdin</span>()<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">read_line</span>(<span style="color:var(--astro-code-token-keyword)">&amp;mut</span> input)<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">expect</span>(<span style="color:var(--astro-code-token-string-expression)">"Failed to read input."</span>);
+    <span style="color:var(--astro-code-token-keyword)">return</span>;
+}
+
+
+<span style="color:var(--astro-code-token-keyword)">fn</span> <span style="color:var(--astro-code-token-function)">main</span>() {
+    <span style="color:var(--astro-code-token-keyword)">unsafe</span> {
+
+        <span style="color:var(--astro-code-token-comment)">// Load ntdll</span>
+        <span style="color:var(--astro-code-token-comment)">// let ntdll = &amp;HSTRING::from("ntdll.dll");</span>
+        <span style="color:var(--astro-code-token-keyword)">let</span> ntdll <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">w!</span>(<span style="color:var(--astro-code-token-string-expression)">"ntdll.dll"</span>);
+        <span style="color:var(--astro-code-token-keyword)">let</span> h_ntdll_module <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">GetModuleHandleW</span>(ntdll)<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">unwrap</span>();
+        <span style="color:var(--astro-code-token-keyword)">if</span> h_ntdll_module<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">is_invalid</span>() {
+            <span style="color:var(--astro-code-token-function)">eprintln!</span>(<span style="color:var(--astro-code-token-string-expression)">"Failed to get handle to ntdll.dll"</span>);
+            <span style="color:var(--astro-code-token-keyword)">return</span>;
+        } <span style="color:var(--astro-code-token-keyword)">else</span> {
+            <span style="color:var(--astro-code-token-function)">println!</span>(<span style="color:var(--astro-code-token-string-expression)">"Created h_ntdll: {:?}"</span>, h_ntdll_module);
+        }
+
+        <span style="color:var(--astro-code-token-comment)">// Get proc address</span>
+        <span style="color:var(--astro-code-token-comment)">// let s_func_name = CString::new("NtQuerySystemInformation").unwrap();</span>
+        <span style="color:var(--astro-code-token-keyword)">let</span> s_func_name <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">s!</span>(<span style="color:var(--astro-code-token-string-expression)">"NtQuerySystemInformation"</span>);
+        <span style="color:var(--astro-code-token-keyword)">let</span> func_addr <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">GetProcAddress</span>(h_ntdll_module, s_func_name);
+        <span style="color:var(--astro-code-token-keyword)">if</span> func_addr<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">is_none</span>() {
+            <span style="color:var(--astro-code-token-function)">eprintln!</span>(<span style="color:var(--astro-code-token-string-expression)">"Failed to get proc address."</span>);
+            <span style="color:var(--astro-code-token-keyword)">return</span>;
+        } <span style="color:var(--astro-code-token-keyword)">else</span> {
+            <span style="color:var(--astro-code-token-function)">println!</span>(<span style="color:var(--astro-code-token-string-expression)">"Get proc address: {:?}"</span>, func_addr);
+        }
+        <span style="color:var(--astro-code-token-keyword)">let</span> nt_query_system_information<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-function)">NtQuerySystemInformationFn</span> <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">transmute</span>(func_addr);
+
+        <span style="color:var(--astro-code-token-comment)">// First call func</span>
+        <span style="color:var(--astro-code-token-keyword)">let</span> system_process_information <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">5</span>; <span style="color:var(--astro-code-token-comment)">// SystemProcessInformation</span>
+        <span style="color:var(--astro-code-token-keyword)">let</span> <span style="color:var(--astro-code-token-keyword)">mut</span> u_return_length<span style="color:var(--astro-code-token-keyword)">:</span> ULONG <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+        <span style="color:var(--astro-code-token-keyword)">let</span> status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">nt_query_system_information</span>(
+            system_process_information,
+            <span style="color:var(--astro-code-token-function)">null_mut</span>(),
+            <span style="color:var(--astro-code-token-constant)">0</span>,
+            <span style="color:var(--astro-code-token-keyword)">&amp;mut</span> u_return_length,
+        );
+        <span style="color:var(--astro-code-token-comment)">// println!("First NtQuerySystemInformation call status: {:#x}", status);</span>
+        <span style="color:var(--astro-code-token-function)">assert!</span>(status <span style="color:var(--astro-code-token-keyword)">as</span> <span style="color:var(--astro-code-token-function)">u32</span> <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0xc0000004</span>);
+        <span style="color:var(--astro-code-token-function)">println!</span>(<span style="color:var(--astro-code-token-string-expression)">"NtQuerySystemInformation return length: {:?}"</span>, u_return_length);
+
+        <span style="color:var(--astro-code-token-comment)">// Second call func</span>
+        <span style="color:var(--astro-code-token-keyword)">let</span> buffer <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">vec!</span>[<span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-function)">u8</span>; u_return_length <span style="color:var(--astro-code-token-keyword)">as</span> <span style="color:var(--astro-code-token-function)">usize</span>];
+        <span style="color:var(--astro-code-token-keyword)">let</span> status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">nt_query_system_information</span>(
+            system_process_information,
+            buffer<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">as_ptr</span>() <span style="color:var(--astro-code-token-keyword)">as</span> <span style="color:var(--astro-code-token-keyword)">*mut</span> c_void,
+            u_return_length,
+            <span style="color:var(--astro-code-token-keyword)">&amp;mut</span> u_return_length,
+        );
+        <span style="color:var(--astro-code-token-keyword)">if</span> status <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">0</span> {
+            <span style="color:var(--astro-code-token-function)">eprintln!</span>(<span style="color:var(--astro-code-token-string-expression)">"NtQuerySystemInformation failed: {:?}"</span>, status);
+            <span style="color:var(--astro-code-token-keyword)">return</span>;
+        }
+
+        <span style="color:var(--astro-code-token-comment)">// Analyze buffer</span>
+        <span style="color:var(--astro-code-token-keyword)">let</span> <span style="color:var(--astro-code-token-keyword)">mut</span> offset <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+        <span style="color:var(--astro-code-token-keyword)">while</span> offset <span style="color:var(--astro-code-token-keyword)">&lt;</span> u_return_length {
+            <span style="color:var(--astro-code-token-keyword)">let</span> spi <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">&amp;*</span>(buffer<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">as_ptr</span>()<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">add</span>(offset <span style="color:var(--astro-code-token-keyword)">as</span> <span style="color:var(--astro-code-token-function)">usize</span>) <span style="color:var(--astro-code-token-keyword)">as</span> <span style="color:var(--astro-code-token-keyword)">*const</span> SYSTEM_PROCESS_INFORMATION);
+
+            <span style="color:var(--astro-code-token-keyword)">let</span> name <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">if</span> <span style="color:var(--astro-code-token-keyword)">!</span>spi<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">ImageName</span><span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">Buffer</span><span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">is_null</span>() <span style="color:var(--astro-code-token-keyword)">&amp;&amp;</span> spi<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">ImageName</span><span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">Length</span> <span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-constant)">0</span> {
+                <span style="color:var(--astro-code-token-keyword)">let</span> slice <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">from_raw_parts</span>(spi<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">ImageName</span><span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">Buffer</span>, (spi<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">ImageName</span><span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">Length</span> <span style="color:var(--astro-code-token-keyword)">/</span> <span style="color:var(--astro-code-token-constant)">2</span>) <span style="color:var(--astro-code-token-keyword)">as</span> <span style="color:var(--astro-code-token-function)">usize</span>);
+                <span style="color:var(--astro-code-token-function)">String</span><span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">from_utf16_lossy</span>(slice)
+            } <span style="color:var(--astro-code-token-keyword)">else</span> {
+                <span style="color:var(--astro-code-token-function)">String</span><span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">from</span>(<span style="color:var(--astro-code-token-string-expression)">"System Idle Process"</span>)
+            };
+
+            <span style="color:var(--astro-code-token-function)">println!</span>(
+                <span style="color:var(--astro-code-token-string-expression)">"Name: {},\tPID: {:?},\tPPID: {:?},\tThreads: {:?},\tHandles: {:?}"</span>,
+                name,
+                spi<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">UniqueProcessId</span>,
+                spi<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">InheritedFromUniqueProcessId</span>,
+                spi<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">NumberOfThreads</span>,
+                spi<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">HandleCount</span>
+            );
+
+            <span style="color:var(--astro-code-token-keyword)">if</span> spi<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">NextEntryOffset</span> <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0</span> {
+                <span style="color:var(--astro-code-token-keyword)">break</span>;
+            }
+
+            offset <span style="color:var(--astro-code-token-keyword)">+=</span> spi<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">NextEntryOffset</span>;
+
+        }
+
+    }
+
+    <span style="color:var(--astro-code-token-function)">get_input</span>(<span style="color:var(--astro-code-token-string-expression)">"Finish program."</span>);
+    <span style="color:var(--astro-code-token-keyword)">return</span>;
+}
+</code></pre>
+<h2 id="使用したモジュール">使用したモジュール</h2>
+<p>今回は以下のモジュールをロードしています。</p>
+<p>コメントアウトしているモジュールは Windows API の引数として使用する <code>Param&lt;PCWSTR&gt;</code> や <code>Param&lt;PCSTR&gt;</code> を用意するために使用していたものですが、<code>windows::core</code> の <code>s!</code> や <code>w!</code> といった便利なマクロを使用する方が便利なため使用をやめたものです。</p>
+<p>参考：<a href="https://docs.rs/windows-sys/latest/windows_sys/core/macro.w.html">w in windows_sys::core - Rust</a></p>
+<p>参考：<a href="https://docs.rs/windows-sys/latest/windows_sys/core/macro.s.html">s in windows_sys::core - Rust</a></p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-keyword)">use</span> windows<span style="color:var(--astro-code-token-keyword)">::</span>{
+    <span style="color:var(--astro-code-token-comment)">// core::{ HSTRING, PCSTR },</span>
+    core<span style="color:var(--astro-code-token-keyword)">::</span> { s, w },
+    Wdk<span style="color:var(--astro-code-token-keyword)">::</span>System<span style="color:var(--astro-code-token-keyword)">::</span>SystemServices<span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">VM_COUNTERS</span>,
+    Win32<span style="color:var(--astro-code-token-keyword)">::</span>{Foundation<span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">CloseHandle</span>, System<span style="color:var(--astro-code-token-keyword)">::</span>{
+        LibraryLoader<span style="color:var(--astro-code-token-keyword)">::</span>{ <span style="color:var(--astro-code-token-function)">GetModuleHandleW</span>, <span style="color:var(--astro-code-token-function)">GetProcAddress</span> },
+        Threading<span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">IO_COUNTERS</span>
+    }}
+};
+
+<span style="color:var(--astro-code-token-keyword)">use</span> std<span style="color:var(--astro-code-token-keyword)">::</span>{
+    <span style="color:var(--astro-code-token-comment)">// ffi::CString,</span>
+    io<span style="color:var(--astro-code-token-keyword)">::</span>stdin,
+    mem<span style="color:var(--astro-code-token-keyword)">::</span>transmute,
+    os<span style="color:var(--astro-code-token-keyword)">::</span>raw<span style="color:var(--astro-code-token-keyword)">::</span>{ c_void, c_ulong, c_ushort },
+    ptr<span style="color:var(--astro-code-token-keyword)">::</span>null_mut,
+    slice<span style="color:var(--astro-code-token-keyword)">::</span>from_raw_parts
+};
+</code></pre>
+<h2 id="getmodulehandlew-の使用">GetModuleHandleW の使用</h2>
+<p>今回はまず始めに GetModuleHandleW API により NtQuerySystemInformation がエクスポートされている ntdll.dll のモジュールハンドルを取得します。</p>
+<p>GetModuleHandleW は呼び出し元プロセスにロードされているモジュールのモジュールハンドルを取得できる API です。</p>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows/win32/api/libloaderapi/nf-libloaderapi-getmodulehandlew">GetModuleHandleW 関数 (libloaderapi.h) - Win32 apps | Microsoft Learn</a></p>
+<p>GetModuleHandleW は引数として <code>Param&lt;PCWSTR&gt;</code> を要求するので <code>w!("ntdll.dll")</code> を使用して文字列リテラルの変換を行っています。</p>
+<p>参考：<a href="https://microsoft.github.io/windows-docs-rs/doc/windows/Win32/System/LibraryLoader/fn.GetModuleHandleW.html">GetModuleHandleW in windows::Win32::System::LibraryLoader - Rust</a></p>
+<p>参考：<a href="https://microsoft.github.io/windows-docs-rs/doc/windows/Win32/Foundation/struct.HMODULE.html">HMODULE in windows::Win32::Foundation - Rust</a></p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-comment)">// Load ntdll</span>
+<span style="color:var(--astro-code-token-comment)">// let ntdll = &amp;HSTRING::from("ntdll.dll");</span>
+<span style="color:var(--astro-code-token-keyword)">let</span> ntdll <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">w!</span>(<span style="color:var(--astro-code-token-string-expression)">"ntdll.dll"</span>);
+<span style="color:var(--astro-code-token-keyword)">let</span> h_ntdll_module <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">GetModuleHandleW</span>(ntdll)<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">unwrap</span>();
+<span style="color:var(--astro-code-token-keyword)">if</span> h_ntdll_module<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">is_invalid</span>() {
+    <span style="color:var(--astro-code-token-function)">eprintln!</span>(<span style="color:var(--astro-code-token-string-expression)">"Failed to get handle to ntdll.dll"</span>);
+    <span style="color:var(--astro-code-token-keyword)">return</span>;
+} <span style="color:var(--astro-code-token-keyword)">else</span> {
+    <span style="color:var(--astro-code-token-function)">println!</span>(<span style="color:var(--astro-code-token-string-expression)">"Created h_ntdll: {:?}"</span>, h_ntdll_module);
+}
+</code></pre>
+<p>また、Windows Crate の GetModuleHandleW は <code>Result&lt;HMODULE&gt;</code> を返すため unwrap で HMODULE を取り出しています。</p>
+<h2 id="ntquerysysteminformation-のアドレス取得">NtQuerySystemInformation のアドレス取得</h2>
+<p>続いて、取得したモジュールハンドルを引数として GetProcAddress により NtQuerySystemInformation の関数アドレスを取得します。</p>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows/win32/api/libloaderapi/nf-libloaderapi-getprocaddress">GetProcAddress 関数 (libloaderapi.h) - Win32 apps | Microsoft Learn</a></p>
+<p>こちらは引数として <code>Param&lt;PCWSTR&gt;</code> ではなく <code>Param&lt;PCSTR&gt;</code> を要求するので、<code>s!("NtQuerySystemInformation")</code> で文字列リテラルを変換したものを引数としています。</p>
+<p>参考：<a href="https://microsoft.github.io/windows-docs-rs/doc/windows/Win32/System/LibraryLoader/fn.GetProcAddress.html">GetProcAddress in windows::Win32::System::LibraryLoader - Rust</a></p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-comment)">// Get proc address</span>
+<span style="color:var(--astro-code-token-comment)">// let s_func_name = CString::new("NtQuerySystemInformation").unwrap();</span>
+<span style="color:var(--astro-code-token-keyword)">let</span> s_func_name <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">s!</span>(<span style="color:var(--astro-code-token-string-expression)">"NtQuerySystemInformation"</span>);
+<span style="color:var(--astro-code-token-keyword)">let</span> func_addr <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">GetProcAddress</span>(h_ntdll_module, s_func_name);
+<span style="color:var(--astro-code-token-keyword)">if</span> func_addr<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">is_none</span>() {
+    <span style="color:var(--astro-code-token-function)">eprintln!</span>(<span style="color:var(--astro-code-token-string-expression)">"Failed to get proc address."</span>);
+    <span style="color:var(--astro-code-token-keyword)">return</span>;
+} <span style="color:var(--astro-code-token-keyword)">else</span> {
+    <span style="color:var(--astro-code-token-function)">println!</span>(<span style="color:var(--astro-code-token-string-expression)">"Get proc address: {:?}"</span>, func_addr);
+}
+<span style="color:var(--astro-code-token-keyword)">let</span> nt_query_system_information<span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-function)">NtQuerySystemInformationFn</span> <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">transmute</span>(func_addr);
+</code></pre>
+<h2 id="ntquerysysteminformation-関数を使用する">NtQuerySystemInformation 関数を使用する</h2>
+<p>続いて、取得した関数アドレスを使用して NtQuerySystemInformation によるプロセス情報の列挙を行っていきます。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-comment)">// First call func</span>
+<span style="color:var(--astro-code-token-keyword)">let</span> system_process_information <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">5</span>; <span style="color:var(--astro-code-token-comment)">// SystemProcessInformation</span>
+<span style="color:var(--astro-code-token-keyword)">let</span> <span style="color:var(--astro-code-token-keyword)">mut</span> u_return_length<span style="color:var(--astro-code-token-keyword)">:</span> ULONG <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+<span style="color:var(--astro-code-token-keyword)">let</span> status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">nt_query_system_information</span>(
+    system_process_information,
+    <span style="color:var(--astro-code-token-function)">null_mut</span>(),
+    <span style="color:var(--astro-code-token-constant)">0</span>,
+    <span style="color:var(--astro-code-token-keyword)">&amp;mut</span> u_return_length,
+);
+<span style="color:var(--astro-code-token-comment)">// println!("First NtQuerySystemInformation call status: {:#x}", status);</span>
+<span style="color:var(--astro-code-token-function)">assert!</span>(status <span style="color:var(--astro-code-token-keyword)">as</span> <span style="color:var(--astro-code-token-function)">u32</span> <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0xc0000004</span>);
+<span style="color:var(--astro-code-token-function)">println!</span>(<span style="color:var(--astro-code-token-string-expression)">"NtQuerySystemInformation return length: {:?}"</span>, u_return_length);
+
+<span style="color:var(--astro-code-token-comment)">// Second call func</span>
+<span style="color:var(--astro-code-token-keyword)">let</span> buffer <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">vec!</span>[<span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-function)">u8</span>; u_return_length <span style="color:var(--astro-code-token-keyword)">as</span> <span style="color:var(--astro-code-token-function)">usize</span>];
+<span style="color:var(--astro-code-token-keyword)">let</span> status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">nt_query_system_information</span>(
+    system_process_information,
+    buffer<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">as_ptr</span>() <span style="color:var(--astro-code-token-keyword)">as</span> <span style="color:var(--astro-code-token-keyword)">*mut</span> c_void,
+    u_return_length,
+    <span style="color:var(--astro-code-token-keyword)">&amp;mut</span> u_return_length,
+);
+<span style="color:var(--astro-code-token-keyword)">if</span> status <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">0</span> {
+    <span style="color:var(--astro-code-token-function)">eprintln!</span>(<span style="color:var(--astro-code-token-string-expression)">"NtQuerySystemInformation failed: {:?}"</span>, status);
+    <span style="color:var(--astro-code-token-keyword)">return</span>;
+}
+</code></pre>
+<h3 id="取得する配列サイズの確認">取得する配列サイズの確認</h3>
+<p>今回の目的はプロセスの列挙であるため、SystemProcessInformation フラグを引数として NtQuerySystemInformation 関数を呼び出します。</p>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows/win32/api/winternl/nf-winternl-ntquerysysteminformation#systemprocessinformation">SystemProcessInformation</a></p>
+<p>その際、返却される SYSTEM_PROCESS_INFORMATION 構造体の配列のサイズが不明であるため、まず 1 回目の NtQuerySystemInformation 関数の呼び出しでサイズを取得します。</p>
+<p>この呼び出しは第 2 引数と第 3 引数に不適切な値を設定しているため 0xc0000004 のエラーで失敗しますが、<code>u_return_length</code> には返却される構造体配列のサイズが書き込まれます。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-comment)">// First call func</span>
+<span style="color:var(--astro-code-token-keyword)">let</span> system_process_information <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">5</span>; <span style="color:var(--astro-code-token-comment)">// SystemProcessInformation</span>
+<span style="color:var(--astro-code-token-keyword)">let</span> <span style="color:var(--astro-code-token-keyword)">mut</span> u_return_length<span style="color:var(--astro-code-token-keyword)">:</span> ULONG <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+<span style="color:var(--astro-code-token-keyword)">let</span> status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">nt_query_system_information</span>(
+    system_process_information,
+    <span style="color:var(--astro-code-token-function)">null_mut</span>(),
+    <span style="color:var(--astro-code-token-constant)">0</span>,
+    <span style="color:var(--astro-code-token-keyword)">&amp;mut</span> u_return_length,
+);
+<span style="color:var(--astro-code-token-comment)">// println!("First NtQuerySystemInformation call status: {:#x}", status);</span>
+<span style="color:var(--astro-code-token-function)">assert!</span>(status <span style="color:var(--astro-code-token-keyword)">as</span> <span style="color:var(--astro-code-token-function)">u32</span> <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0xc0000004</span>);
+<span style="color:var(--astro-code-token-function)">println!</span>(<span style="color:var(--astro-code-token-string-expression)">"NtQuerySystemInformation return length: {:?}"</span>, u_return_length);
+</code></pre>
+<h3 id="プロセスの情報を含む構造体配列の取得">プロセスの情報を含む構造体配列の取得</h3>
+<p>1 回目の関数呼び出しで返される構造体配列のサイズを取得できたら、次にそのサイズを第 3 引数の SystemInformationLength として使用して再度 NtQuerySystemInformation 関数を呼び出します。</p>
+<p>返却される構造体配列は <code>vec!</code> マクロによって確保した <code>u_return_length</code> のサイズのベクタに保存されます。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-comment)">// Second call func</span>
+<span style="color:var(--astro-code-token-keyword)">let</span> buffer <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">vec!</span>[<span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-function)">u8</span>; u_return_length <span style="color:var(--astro-code-token-keyword)">as</span> <span style="color:var(--astro-code-token-function)">usize</span>];
+<span style="color:var(--astro-code-token-keyword)">let</span> status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">nt_query_system_information</span>(
+    system_process_information,
+    buffer<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">as_ptr</span>() <span style="color:var(--astro-code-token-keyword)">as</span> <span style="color:var(--astro-code-token-keyword)">*mut</span> c_void,
+    u_return_length,
+    <span style="color:var(--astro-code-token-keyword)">&amp;mut</span> u_return_length,
+);
+<span style="color:var(--astro-code-token-keyword)">if</span> status <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">0</span> {
+    <span style="color:var(--astro-code-token-function)">eprintln!</span>(<span style="color:var(--astro-code-token-string-expression)">"NtQuerySystemInformation failed: {:?}"</span>, status);
+    <span style="color:var(--astro-code-token-keyword)">return</span>;
+}
+</code></pre>
+<p>これでプロセスの情報を含む SYSTEM_PROCESS_INFORMATION 構造体の情報を取得することができました。</p>
+<h2 id="構造体の解析を行う">構造体の解析を行う</h2>
+<p>最後に、取得した SYSTEM_PROCESS_INFORMATION 構造体の配列から各プロセスの情報を解析します。</p>
+<p>Rust から SYSTEM_PROCESS_INFORMATION 構造体のような C で定義されている構造体を扱うのは少々面倒でしたが、C のヘッダファイルで実装されているような構造体情報を独自に定義すれば OK でした。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-keyword)">type</span> <span style="color:var(--astro-code-token-function)">HANDLE</span> <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">*mut</span> c_void;
+<span style="color:var(--astro-code-token-keyword)">type</span> <span style="color:var(--astro-code-token-function)">ULONG</span> <span style="color:var(--astro-code-token-keyword)">=</span> c_ulong;
+<span style="color:var(--astro-code-token-keyword)">type</span> <span style="color:var(--astro-code-token-function)">USHORT</span> <span style="color:var(--astro-code-token-keyword)">=</span> c_ushort;
+<span style="color:var(--astro-code-token-keyword)">type</span> <span style="color:var(--astro-code-token-function)">WCHAR</span> <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">u16</span>;
+
+#[repr(<span style="color:var(--astro-code-token-function)">C</span>)]
+<span style="color:var(--astro-code-token-keyword)">struct</span> <span style="color:var(--astro-code-token-function)">UNICODE_STRING</span> {
+    <span style="color:var(--astro-code-token-function)">Length</span><span style="color:var(--astro-code-token-keyword)">:</span> USHORT,
+    <span style="color:var(--astro-code-token-function)">MaximumLength</span><span style="color:var(--astro-code-token-keyword)">:</span> USHORT,
+    <span style="color:var(--astro-code-token-function)">Buffer</span><span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-keyword)">*const</span> WCHAR,
+}
+
+#[repr(<span style="color:var(--astro-code-token-function)">C</span>)]
+<span style="color:var(--astro-code-token-keyword)">struct</span> <span style="color:var(--astro-code-token-function)">SYSTEM_PROCESS_INFORMATION</span> {
+    <span style="color:var(--astro-code-token-function)">NextEntryOffset</span><span style="color:var(--astro-code-token-keyword)">:</span> ULONG,
+    <span style="color:var(--astro-code-token-function)">NumberOfThreads</span><span style="color:var(--astro-code-token-keyword)">:</span> ULONG,
+    <span style="color:var(--astro-code-token-function)">Reserved</span><span style="color:var(--astro-code-token-keyword)">:</span> [<span style="color:var(--astro-code-token-function)">u8</span>; <span style="color:var(--astro-code-token-constant)">48</span>],
+    <span style="color:var(--astro-code-token-function)">ImageName</span><span style="color:var(--astro-code-token-keyword)">:</span> UNICODE_STRING,
+    <span style="color:var(--astro-code-token-function)">BasePriority</span><span style="color:var(--astro-code-token-keyword)">:</span> ULONG,
+    <span style="color:var(--astro-code-token-function)">UniqueProcessId</span><span style="color:var(--astro-code-token-keyword)">:</span> HANDLE,
+    <span style="color:var(--astro-code-token-function)">InheritedFromUniqueProcessId</span><span style="color:var(--astro-code-token-keyword)">:</span> HANDLE,
+    <span style="color:var(--astro-code-token-function)">HandleCount</span><span style="color:var(--astro-code-token-keyword)">:</span> ULONG,
+    <span style="color:var(--astro-code-token-function)">Reserved2</span><span style="color:var(--astro-code-token-keyword)">:</span> ULONG,
+    <span style="color:var(--astro-code-token-function)">PrivatePageCount</span><span style="color:var(--astro-code-token-keyword)">:</span> ULONG,
+    <span style="color:var(--astro-code-token-function)">VirtualMemoryCounters</span><span style="color:var(--astro-code-token-keyword)">:</span> VM_COUNTERS,
+    <span style="color:var(--astro-code-token-function)">IoCounters</span><span style="color:var(--astro-code-token-keyword)">:</span> IO_COUNTERS
+    <span style="color:var(--astro-code-token-comment)">// 省略 Threads: SYSTEM_THREAD</span>
+}
+</code></pre>
+<p>構造体情報を定義するため、Rust の <code>#[repr(C)]</code> を使用します。</p>
+<p>これは C 言語のデータレイアウトを使用することを指示する記法で、構造体のメモリレイアウトの最適化を制御して C 構造体と同じメモリレイアウトの構造体を定義することができるようになるようです。</p>
+<p>参考：<a href="https://ryochack.hatenablog.com/entry/2018/03/23/184943">Rustの構造体メモリレイアウト - ryochack.blog</a></p>
+<p>参考：<a href="https://doc.rust-lang.org/nomicon/other-reprs.html">Other reprs - The Rustonomicon</a></p>
+<p>今回は <code>UNICODE_STRING</code> と <code>SYSTEM_PROCESS_INFORMATION</code> の 2 つの構造体情報を定義しました。</p>
+<p>ただし、<code>SYSTEM_THREAD</code> 構造体については定義が見つからなかったのと特に必要がなかったので今回は実装を省略しています。</p>
+<p>参考：<a href="http://undocumented.ntinternals.net/index.html?page=UserMode%2FUndocumented%20Functions%2FSystem%20Information%2FStructures%2FSYSTEM_PROCESS_INFORMATION.html">NTAPI Undocumented Functions</a></p>
+<p>参考：<a href="https://learn.microsoft.com/ja-jp/windows/win32/api/ntdef/ns-ntdef-_unicode_string">_UNICODE_STRING (ntdef.h) - Win32 apps | Microsoft Learn</a></p>
+<p>構造体の定義ができたので、最後に NtQuerySystemInformation 関数で取得した SYSTEM_PROCESS_INFORMATION 構造体配列の解析を行います。</p>
+<p>SYSTEM_PROCESS_INFORMATION 構造体には便利なことに NextEntryOffset という次の配列の要素までのオフセットを含むメンバが存在するため、これをループ処理内で加算していく方法で次の要素にアクセスしています。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-comment)">// Analyze buffer</span>
+<span style="color:var(--astro-code-token-keyword)">let</span> <span style="color:var(--astro-code-token-keyword)">mut</span> offset <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+<span style="color:var(--astro-code-token-keyword)">while</span> offset <span style="color:var(--astro-code-token-keyword)">&lt;</span> u_return_length {
+    <span style="color:var(--astro-code-token-keyword)">let</span> spi <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">&amp;*</span>(buffer<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">as_ptr</span>()<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">add</span>(offset <span style="color:var(--astro-code-token-keyword)">as</span> <span style="color:var(--astro-code-token-function)">usize</span>) <span style="color:var(--astro-code-token-keyword)">as</span> <span style="color:var(--astro-code-token-keyword)">*const</span> SYSTEM_PROCESS_INFORMATION);
+
+    <span style="color:var(--astro-code-token-keyword)">let</span> name <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">if</span> <span style="color:var(--astro-code-token-keyword)">!</span>spi<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">ImageName</span><span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">Buffer</span><span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">is_null</span>() <span style="color:var(--astro-code-token-keyword)">&amp;&amp;</span> spi<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">ImageName</span><span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">Length</span> <span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-constant)">0</span> {
+        <span style="color:var(--astro-code-token-keyword)">let</span> slice <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">from_raw_parts</span>(spi<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">ImageName</span><span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">Buffer</span>, (spi<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">ImageName</span><span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">Length</span> <span style="color:var(--astro-code-token-keyword)">/</span> <span style="color:var(--astro-code-token-constant)">2</span>) <span style="color:var(--astro-code-token-keyword)">as</span> <span style="color:var(--astro-code-token-function)">usize</span>);
+        <span style="color:var(--astro-code-token-function)">String</span><span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">from_utf16_lossy</span>(slice)
+    } <span style="color:var(--astro-code-token-keyword)">else</span> {
+        <span style="color:var(--astro-code-token-function)">String</span><span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">from</span>(<span style="color:var(--astro-code-token-string-expression)">"System Idle Process"</span>)
+    };
+
+    <span style="color:var(--astro-code-token-function)">println!</span>(
+        <span style="color:var(--astro-code-token-string-expression)">"Name: {},\tPID: {:?},\tPPID: {:?},\tThreads: {:?},\tHandles: {:?}"</span>,
+        name,
+        spi<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">UniqueProcessId</span>,
+        spi<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">InheritedFromUniqueProcessId</span>,
+        spi<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">NumberOfThreads</span>,
+        spi<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">HandleCount</span>
+    );
+
+    <span style="color:var(--astro-code-token-keyword)">if</span> spi<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">NextEntryOffset</span> <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0</span> {
+        <span style="color:var(--astro-code-token-keyword)">break</span>;
+    }
+
+    offset <span style="color:var(--astro-code-token-keyword)">+=</span> spi<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">NextEntryOffset</span>;
+
+}
+</code></pre>
+<p>また、<code>&amp;*(buffer.as_ptr().add(offset as usize) as *const SYSTEM_PROCESS_INFORMATION);</code> では <code>buffer.as_ptr().add(offset as usize)</code> で配列のポインタアドレスに解析対象の構造体までのオフセットを加算したアドレスを <code>SYSTEM_PROCESS_INFORMATION</code> 構造体として解釈した変数を宣言しています。</p>
+<p>さらに、UNICODE_STRING 構造体で保持されている ImageName からプロセス名を取り出すために、from_raw_parts によってマルチバイトごとに区切られたスライスを作成し、from_utf16_lossy でデコードしています。</p>
+<pre class="astro-code" data-language="rust" tabindex="0"><code class="language-rust"><span style="color:var(--astro-code-token-keyword)">let</span> name <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">if</span> <span style="color:var(--astro-code-token-keyword)">!</span>spi<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">ImageName</span><span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">Buffer</span><span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">is_null</span>() <span style="color:var(--astro-code-token-keyword)">&amp;&amp;</span> spi<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">ImageName</span><span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">Length</span> <span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-constant)">0</span> {
+    <span style="color:var(--astro-code-token-keyword)">let</span> slice <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">from_raw_parts</span>(spi<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">ImageName</span><span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">Buffer</span>, (spi<span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">ImageName</span><span style="color:var(--astro-code-token-keyword)">.</span><span style="color:var(--astro-code-token-function)">Length</span> <span style="color:var(--astro-code-token-keyword)">/</span> <span style="color:var(--astro-code-token-constant)">2</span>) <span style="color:var(--astro-code-token-keyword)">as</span> <span style="color:var(--astro-code-token-function)">usize</span>);
+    <span style="color:var(--astro-code-token-function)">String</span><span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">from_utf16_lossy</span>(slice)
+} <span style="color:var(--astro-code-token-keyword)">else</span> {
+    <span style="color:var(--astro-code-token-function)">String</span><span style="color:var(--astro-code-token-keyword)">::</span><span style="color:var(--astro-code-token-function)">from</span>(<span style="color:var(--astro-code-token-string-expression)">"System Idle Process"</span>)
+};
+</code></pre>
+<p>参考：<a href="https://doc.rust-lang.org/std/slice/fn.from_raw_parts.html">from_raw_parts in std::slice - Rust</a></p>
+<p>参考：<a href="https://doc.rust-lang.org/std/string/struct.String.html#method.from_utf16_lossy">String in std::string - Rust</a></p>
+<p>これで、プロセス名を含む各種プロセスの情報を取得できました。</p>
+<h2 id="まとめ">まとめ</h2>
+<p>これで NTAPI についても Rust から使用することができるようになりました。</p>
+<p>ただ、あえて Rust から使用するメリットがあるのかについてはいまいちよくわかっていません。</p>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="rust-winapi-use-ntapi" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

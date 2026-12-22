@@ -1,0 +1,521 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A PART OF ANTI-VIRUS 3 - 公開サンプルコードで学ぶ Windows Filtering Platform (WFP) - (WEB 版)【2 章 WFP によるアクセス制御を行うサンプル】 | かえるのひみつきち</title><meta name="description" content="技術書典 20 で頒布した A PART OF ANTI-VIRUS 3 の WEB 版です。"><link rel="canonical" href="https://kashiwaba-yuki.com/a-part-of-anti-virus-3-02/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/a-part-of-anti-virus-3-02/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="A PART OF ANTI-VIRUS 3 - 公開サンプルコードで学ぶ Windows Filtering Platform (WFP) - (WEB 版)【2 章 WFP によるアクセス制御を行うサンプル】 | かえるのひみつきち"><meta property="og:description" content="技術書典 20 で頒布した A PART OF ANTI-VIRUS 3 の WEB 版です。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/a-part-of-anti-virus-3-02/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/a-part-of-anti-virus-3.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>A PART OF ANTI-VIRUS 3 - 公開サンプルコードで学ぶ Windows Filtering Platform (WFP) - (WEB 版)【2 章 WFP によるアクセス制御を行うサンプル】</h1><time datetime="2026-04-11T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2026.04.11</time><div class="chips"><a href="/tag/a-part-of-anti-virus-3/">A PART OF ANTI-VIRUS 3</a><a href="/tag/windows/">Windows</a><a href="/tag/win-dbg/">WinDbg</a><a href="/tag/anti-virus/">AntiVirus</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#もくじ">もくじ</a><a href="#サンプルプログラムの概要">サンプルプログラムの概要</a><a class="nested" href="#プログラムが追加するフィルターを定義する">プログラムが追加するフィルターを定義する</a><a href="#bfe-を使用してフィルターを登録する">BFE を使用してフィルターを登録する</a><a class="nested" href="#フィルターエンジンへのセッションを開く">フィルターエンジンへのセッションを開く</a><a class="nested" href="#トランザクションを開始する">トランザクションを開始する</a><a class="nested" href="#カスタムプロバイダーを登録する">カスタムプロバイダーを登録する</a><a class="nested" href="#フィルターを登録する">フィルターを登録する</a><a class="nested" href="#トランザクションをコミットする">トランザクションをコミットする</a><a href="#フィルター調停の動作を確認する">フィルター調停の動作を確認する</a><a class="nested" href="#特定のポート番号への接続をブロックする">特定のポート番号への接続をブロックする</a><a class="nested" href="#同じサブレイヤー内でのフィルターの-weight-の影響を確認する">同じサブレイヤー内でのフィルターの Weight の影響を確認する</a><a class="nested" href="#異なるサブレイヤーの-weight-の影響を確認する">異なるサブレイヤーの Weight の影響を確認する</a><a href="#まとめ">まとめ</a><a href="#本書のもくじ">本書のもくじ</a><a href="#footnote-label">Footnotes</a></details><div class="prose"><p>本章では、前の章で解説した WFP を使用した通信のフィルタリング機能の動作を実際に確認します。</p>
+<p>動作の確認には、指定したレイヤーに様々なフィルターを追加できるユーザーモードプログラムを使用します。</p>
+<p>このサンプルのユーザーモードプログラムのソースコードは以下のリポジトリで公開しています。</p>
+<p>URL: <a href="https://github.com/kash1064/book06-wfp-samples">https://github.com/kash1064/book06-wfp-samples</a></p>
+<!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#%E3%82%B5%E3%83%B3%E3%83%97%E3%83%AB%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%A0%E3%81%AE%E6%A6%82%E8%A6%81">サンプルプログラムの概要</a>
+<ul>
+<li><a href="#%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%A0%E3%81%8C%E8%BF%BD%E5%8A%A0%E3%81%99%E3%82%8B%E3%83%95%E3%82%A3%E3%83%AB%E3%82%BF%E3%83%BC%E3%82%92%E5%AE%9A%E7%BE%A9%E3%81%99%E3%82%8B">プログラムが追加するフィルターを定義する</a></li>
+</ul>
+</li>
+<li><a href="#bfe-%E3%82%92%E4%BD%BF%E7%94%A8%E3%81%97%E3%81%A6%E3%83%95%E3%82%A3%E3%83%AB%E3%82%BF%E3%83%BC%E3%82%92%E7%99%BB%E9%8C%B2%E3%81%99%E3%82%8B">BFE を使用してフィルターを登録する</a>
+<ul>
+<li><a href="#%E3%83%95%E3%82%A3%E3%83%AB%E3%82%BF%E3%83%BC%E3%82%A8%E3%83%B3%E3%82%B8%E3%83%B3%E3%81%B8%E3%81%AE%E3%82%BB%E3%83%83%E3%82%B7%E3%83%A7%E3%83%B3%E3%82%92%E9%96%8B%E3%81%8F">フィルターエンジンへのセッションを開く</a></li>
+<li><a href="#%E3%83%88%E3%83%A9%E3%83%B3%E3%82%B6%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B3%E3%82%92%E9%96%8B%E5%A7%8B%E3%81%99%E3%82%8B">トランザクションを開始する</a></li>
+<li><a href="#%E3%82%AB%E3%82%B9%E3%82%BF%E3%83%A0%E3%83%97%E3%83%AD%E3%83%90%E3%82%A4%E3%83%80%E3%83%BC%E3%82%92%E7%99%BB%E9%8C%B2%E3%81%99%E3%82%8B">カスタムプロバイダーを登録する</a></li>
+<li><a href="#%E3%83%95%E3%82%A3%E3%83%AB%E3%82%BF%E3%83%BC%E3%82%92%E7%99%BB%E9%8C%B2%E3%81%99%E3%82%8B">フィルターを登録する</a></li>
+<li><a href="#%E3%83%88%E3%83%A9%E3%83%B3%E3%82%B6%E3%82%AF%E3%82%B7%E3%83%A7%E3%83%B3%E3%82%92%E3%82%B3%E3%83%9F%E3%83%83%E3%83%88%E3%81%99%E3%82%8B">トランザクションをコミットする</a></li>
+</ul>
+</li>
+<li><a href="#%E3%83%95%E3%82%A3%E3%83%AB%E3%82%BF%E3%83%BC%E8%AA%BF%E5%81%9C%E3%81%AE%E5%8B%95%E4%BD%9C%E3%82%92%E7%A2%BA%E8%AA%8D%E3%81%99%E3%82%8B">フィルター調停の動作を確認する</a>
+<ul>
+<li><a href="#%E7%89%B9%E5%AE%9A%E3%81%AE%E3%83%9D%E3%83%BC%E3%83%88%E7%95%AA%E5%8F%B7%E3%81%B8%E3%81%AE%E6%8E%A5%E7%B6%9A%E3%82%92%E3%83%96%E3%83%AD%E3%83%83%E3%82%AF%E3%81%99%E3%82%8B">特定のポート番号への接続をブロックする</a></li>
+<li><a href="#%E5%90%8C%E3%81%98%E3%82%B5%E3%83%96%E3%83%AC%E3%82%A4%E3%83%A4%E3%83%BC%E5%86%85%E3%81%A7%E3%81%AE%E3%83%95%E3%82%A3%E3%83%AB%E3%82%BF%E3%83%BC%E3%81%AE-weight-%E3%81%AE%E5%BD%B1%E9%9F%BF%E3%82%92%E7%A2%BA%E8%AA%8D%E3%81%99%E3%82%8B">同じサブレイヤー内でのフィルターの Weight の影響を確認する</a></li>
+<li><a href="#%E7%95%B0%E3%81%AA%E3%82%8B%E3%82%B5%E3%83%96%E3%83%AC%E3%82%A4%E3%83%A4%E3%83%BC%E3%81%AE-weight-%E3%81%AE%E5%BD%B1%E9%9F%BF%E3%82%92%E7%A2%BA%E8%AA%8D%E3%81%99%E3%82%8B">異なるサブレイヤーの Weight の影響を確認する</a></li>
+</ul>
+</li>
+<li><a href="#%E3%81%BE%E3%81%A8%E3%82%81">まとめ</a></li>
+<li><a href="#%E6%9C%AC%E6%9B%B8%E3%81%AE%E3%82%82%E3%81%8F%E3%81%98">本書のもくじ</a></li>
+</ul>
+<h2 id="サンプルプログラムの概要">サンプルプログラムの概要</h2>
+<p>上記のリポジトリからダウンロードしたサンプルプログラム (UserModeWFPFilter) のコードは、Visual Studio 2022 を使用してビルドできます。</p>
+<p>このプログラムは、以下の 2 つの機能を持ちます。</p>
+<ol>
+<li>プログラムにハードコードされた設定に従い、特定のレイヤーにフィルターを追加する機能</li>
+<li>プログラムで登録したフィルターをすべて削除する機能</li>
+</ol>
+<p>このプログラムで登録されるフィルターはすべて独自の WFP プロバイダーである「Simple WFP User-Mode Provider」に紐づけられます。
+また、このプロバイダーと紐づくすべてのフィルターを削除することで、設定の復元を行います。</p>
+<p>以下は、このサンプルプログラムを使用してフィルターの追加と削除を実施した際の画面キャプチャです。</p>
+<p><img src="/media/A-Part-of-AntiVirus-3/02-wfp-001.png" alt="サンプルプログラムによるフィルターの追加と削除"></p>
+<h3 id="プログラムが追加するフィルターを定義する">プログラムが追加するフィルターを定義する</h3>
+<p>このサンプルプログラムでは、グローバル変数として定義されている <code>FILTER_RULES</code> 構造体の配列 rules に要素を追加する形でフィルターを追加することができます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">struct</span> FILTER_RULES
+{
+	<span style="color:var(--astro-code-token-keyword)">const</span> GUID filterKey;
+	<span style="color:var(--astro-code-token-keyword)">const</span> GUID layerKey;
+	<span style="color:var(--astro-code-token-keyword)">const</span> GUID subLayerKey;
+	<span style="color:var(--astro-code-token-keyword)">const</span> <span style="color:var(--astro-code-token-constant)">wchar_t</span><span style="color:var(--astro-code-token-keyword)">*</span> name;
+	<span style="color:var(--astro-code-token-keyword)">const</span> <span style="color:var(--astro-code-token-constant)">wchar_t</span><span style="color:var(--astro-code-token-keyword)">*</span> description;
+	UINT16 port;
+	<span style="color:var(--astro-code-token-keyword)">const</span> <span style="color:var(--astro-code-token-constant)">wchar_t</span><span style="color:var(--astro-code-token-keyword)">*</span> appPath;
+	FWP_ACTION_TYPE action;
+	UINT64 weight;
+};
+
+<span style="color:var(--astro-code-token-keyword)">const</span> FILTER_RULES rules<span style="color:var(--astro-code-token-keyword)">[]</span> <span style="color:var(--astro-code-token-keyword)">=</span> {
+	{ FILTER_KEY_1<span style="color:var(--astro-code-token-punctuation)">,</span> FWPM_LAYER_ALE_AUTH_CONNECT_V4<span style="color:var(--astro-code-token-punctuation)">,</span> FWPM_SUBLAYER_UNIVERSAL<span style="color:var(--astro-code-token-punctuation)">,</span> L<span style="color:var(--astro-code-token-string-expression)">"Block HTTPS(443)"</span><span style="color:var(--astro-code-token-punctuation)">,</span> L<span style="color:var(--astro-code-token-string-expression)">"Block HTTPS(443)"</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">443</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-punctuation)">,</span> FWP_ACTION_BLOCK<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">FFFFFFFFFFFFFFF1</span> }<span style="color:var(--astro-code-token-punctuation)">,</span>
+
+	{ FILTER_KEY_2<span style="color:var(--astro-code-token-punctuation)">,</span> FWPM_LAYER_ALE_AUTH_CONNECT_V4<span style="color:var(--astro-code-token-punctuation)">,</span> FWPM_SUBLAYER_UNIVERSAL<span style="color:var(--astro-code-token-punctuation)">,</span> L<span style="color:var(--astro-code-token-string-expression)">"Allow HTTPS(443)"</span><span style="color:var(--astro-code-token-punctuation)">,</span> L<span style="color:var(--astro-code-token-string-expression)">"Allow HTTPS(443)"</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">443</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-punctuation)">,</span> FWP_ACTION_PERMIT<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">FFFFFFFFFFFFFFF2</span> }<span style="color:var(--astro-code-token-punctuation)">,</span>
+};
+</code></pre>
+<p><code>FILTER_RULES</code> のメンバーである filterKey や layerKey、subLayerKey などは、
+WFP フィルターに関連づけされる情報である <code>FWPM_FILTER0</code> 構造体のメンバーと対応しております。<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref="" aria-describedby="footnote-label">1</a></sup></p>
+<p><code>FWPM_FILTER0</code> 構造体は以下の通り定義されており、フィルターの登録に必要な情報が含まれます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">typedef</span> <span style="color:var(--astro-code-token-keyword)">struct</span> FWPM_FILTER0_ {
+  GUID                   filterKey;
+  FWPM_DISPLAY_DATA0     displayData;
+  UINT32                 flags;
+  GUID                   <span style="color:var(--astro-code-token-keyword)">*</span>providerKey;
+  FWP_BYTE_BLOB          providerData;
+  GUID                   layerKey;
+  GUID                   subLayerKey;
+  FWP_VALUE0             weight;
+  UINT32                 numFilterConditions;
+  FWPM_FILTER_CONDITION0 <span style="color:var(--astro-code-token-keyword)">*</span>filterCondition;
+  FWPM_ACTION0           action;
+  <span style="color:var(--astro-code-token-keyword)">union</span> {
+    UINT64 rawContext;
+    GUID   providerContextKey;
+  };
+  GUID                   <span style="color:var(--astro-code-token-keyword)">*</span>reserved;
+  UINT64                 filterId;
+  FWP_VALUE0             effectiveWeight;
+} FWPM_FILTER0;
+</code></pre>
+<p>上記の例では、プログラムにハードコードされている GUID である <code>FILTER_KEY_1</code> を filterKey として使用します。
+この filterKey は、フィルターを一意に識別するために使用されます。</p>
+<p>続くメンバーである layerKey と subLayerKey は、それぞれフィルターを追加するレイヤーとサブレイヤーの GUID を指しています。</p>
+<p>WFP でフィルターを追加できるレイヤーと識別子については公開ドキュメント<sup><a href="#user-content-fn-2" id="user-content-fnref-2" data-footnote-ref="" aria-describedby="footnote-label">2</a></sup>で整理されており、
+上記の例で使用している <code>FWPM_LAYER_ALE_AUTH_CONNECT_V4</code> は、IPv4 を使用する送信側の TCP 接続要求を監査可能な ALE レイヤーを指定しています。</p>
+<p>また、<code>FWPM_SUBLAYER_UNIVERSAL</code> は既定のサブレイヤーの識別子であり、他のどのサブレイヤーにも割り当てられていないすべてのフィルターをホストするサブレイヤーを指定しています。<sup><a href="#user-content-fn-3" id="user-content-fnref-3" data-footnote-ref="" aria-describedby="footnote-label">3</a></sup></p>
+<p>name と description メンバーは、どちらもフィルターの displayData に使用する情報です。これは、<code>FWPM_DISPLAY_DATA0</code> 構造体として定義されています。<sup><a href="#user-content-fn-4" id="user-content-fnref-4" data-footnote-ref="" aria-describedby="footnote-label">4</a></sup></p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">typedef</span> <span style="color:var(--astro-code-token-keyword)">struct</span> FWPM_DISPLAY_DATA0_ {
+  <span style="color:var(--astro-code-token-constant)">wchar_t</span> <span style="color:var(--astro-code-token-keyword)">*</span>name;
+  <span style="color:var(--astro-code-token-constant)">wchar_t</span> <span style="color:var(--astro-code-token-keyword)">*</span>description;
+} FWPM_DISPLAY_DATA0;
+</code></pre>
+<p>ここで指定した「Block HTTPS(443)」などの名前はフィルター名として登録され、
+WFP Explorer などのツールを用いてフィルターの一覧を参照することで確認できます。</p>
+<p><img src="/media/A-Part-of-AntiVirus-3/02-wfp-002.png" alt="登録したフィルター名の参照"></p>
+<p>port と appPath メンバーは、それぞれフィルターの条件に使用するポート番号やアプリケーションのパス名を指定するために使用します。</p>
+<p>前述の例では、ポート番号 443 のみをフィルターの条件として使用しており、アプリケーションパスについては条件に含まないため appPath には NULL を指定しています。</p>
+<p>最後のメンバーである action と weight は、それぞれフィルターの条件に合致した場合のアクションとフィルターの重みを指定するための値です。</p>
+<p>action はフィルターの条件に合致した場合のアクションを定義した <code>FWPM_ACTION0</code> に含まれる <code>FWP_ACTION_TYPE</code> 列挙型の値を指定するものであり、<code>FWP_ACTION_BLOCK</code> はトラフィックのブロック、<code>FWP_ACTION_PERMIT</code> はトラフィックの許可を意味します。<sup><a href="#user-content-fn-5" id="user-content-fnref-5" data-footnote-ref="" aria-describedby="footnote-label">5</a></sup></p>
+<p>また、本章で使用するサンプルプログラムでは扱いませんが、Callout ドライバーを使用する場合は <code>FWP_ACTION_CALLOUT_TERMINATING</code> や <code>FWP_ACTION_CALLOUT_INSPECTION</code>、または <code>FWP_ACTION_CALLOUT_UNKNOWN</code> などを type として使用する場合があります。</p>
+<p>weight メンバーは <code>FWPM_FILTER0</code> 構造体の weight として使用する値であり、サブレイヤー内でのフィルターの優先度 (重み) を指定します。
+weight には <code>FWP_UINT64</code> や <code>FWP_UINT8</code> などの型を使用できますが、今回のサンプルプログラムでは <code>FWP_UINT64</code> を使用しています。</p>
+<p>本章で使用するサンプルプログラムにおける <code>FILTER_RULES</code> 構造体の定義は以上の通りです。</p>
+<p>本章では、WFP によるネットワークトラフィックのフィルタリングの動作確認のために、
+<code>FILTER_RULES</code> 構造体の配列 rules にルールの追加や削除を行った後にプログラムを再ビルドすることで様々なフィルターをシステムに登録します。</p>
+<p>例えば、<code>FWPM_LAYER_ALE_AUTH_CONNECT_V4</code> レイヤーのサブレイヤー <code>FWPM_SUBLAYER_UNIVERSAL</code> に対して、
+Microsoft Edge によるアウトバウンドアクセスをすべてブロックするようなフィルターを追加したい場合は、rules 配列に以下の要素を追加します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">{ FILTER_KEY_3<span style="color:var(--astro-code-token-punctuation)">,</span> FWPM_LAYER_ALE_AUTH_CONNECT_V4<span style="color:var(--astro-code-token-punctuation)">,</span> FWPM_SUBLAYER_UNIVERSAL<span style="color:var(--astro-code-token-punctuation)">,</span> L<span style="color:var(--astro-code-token-string-expression)">"Block Edge"</span><span style="color:var(--astro-code-token-punctuation)">,</span> L<span style="color:var(--astro-code-token-string-expression)">"Block Edge"</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span> L<span style="color:var(--astro-code-token-string-expression)">"C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"</span><span style="color:var(--astro-code-token-punctuation)">,</span> FWP_ACTION_BLOCK<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">FFFFFFFFFFFFFFF1</span> }
+</code></pre>
+<h2 id="bfe-を使用してフィルターを登録する">BFE を使用してフィルターを登録する</h2>
+<p>WFP で使用するフィルターの追加や削除は、主にユーザーモードサービスである Base Filtering Engine (BFE) により行われます。</p>
+<p>アプリケーションは、プラットフォームが提供している管理機能をインターフェースとして BFE と通信し、
+フィルターの追加や削除などの様々な操作を行うことができます。<sup><a href="#user-content-fn-6" id="user-content-fnref-6" data-footnote-ref="" aria-describedby="footnote-label">6</a></sup></p>
+<p>以下は、本章で使用するサンプルプログラムがフィルターの追加や削除を行う際の一連の操作をまとめたものです。</p>
+<ol>
+<li>FwpmEngineOpen0 関数を使用してフィルターエンジンへのセッションを開きます。</li>
+<li>セッションでトランザクションを開始します。</li>
+<li>カスタムプロバイダーを登録します。</li>
+<li>登録したカスタムプロバイダーと紐づけてフィルターの登録を行います。</li>
+<li>すべてのフィルターを登録したら、トランザクションをコミットして変更を反映します。</li>
+</ol>
+<p>以下に、各ステップの詳細を解説します。</p>
+<h3 id="フィルターエンジンへのセッションを開く">フィルターエンジンへのセッションを開く</h3>
+<p>WFP で通信をフィルタリングするためのフィルターを登録するためにはまず、フィルターエンジンへのセッションを開く必要があります。</p>
+<p>WFP のほとんどの関数呼び出しはセッションのコンテキストの中で実行されます。
+セッションはクライアントが FwpmEngineClose0 関数を呼び出すか、クライアントのプロセスが終了した際に破棄されます。<sup><a href="#user-content-fn-7" id="user-content-fnref-7" data-footnote-ref="" aria-describedby="footnote-label">7</a></sup></p>
+<p>フィルターエンジンへのセッションを開く操作は、サンプルプログラム内では OpenFilterEngine 関数として実装しており、
+FwpmEngineOpen0 関数を使用して開いたセッションへのハンドルを engineHandle に保存しています。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">DWORD <span style="color:var(--astro-code-token-function)">OpenFilterEngine</span>(
+    HANDLE<span style="color:var(--astro-code-token-keyword)">*</span> engineHandle
+)
+{
+	<span style="color:var(--astro-code-token-keyword)">if</span> (engineHandle <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">NULL</span>) {
+		<span style="color:var(--astro-code-token-keyword)">return</span> ERROR_INVALID_PARAMETER;
+	}
+
+	<span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-function)">FwpmEngineOpen0(</span>
+<span style="color:var(--astro-code-token-function)">		</span><span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">		RPC_C_AUTHN_WINNT</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">		</span><span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">		</span><span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">		engineHandle)</span>;
+}
+</code></pre>
+<p>FwpmEngineOpen0 関数は、フィルターエンジンへのセッションを開くために使用する関数で、以下の通り定義されています。<sup><a href="#user-content-fn-8" id="user-content-fnref-8" data-footnote-ref="" aria-describedby="footnote-label">8</a></sup></p>
+<p>開かれたフィルターエンジンへのセッションのハンドルは engineHandle に返されます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">DWORD <span style="color:var(--astro-code-token-function)">FwpmEngineOpen0</span>(
+  [in<span style="color:var(--astro-code-token-punctuation)">,</span> optional] <span style="color:var(--astro-code-token-keyword)">const</span> <span style="color:var(--astro-code-token-constant)">wchar_t</span>             <span style="color:var(--astro-code-token-keyword)">*</span>serverName<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in]           UINT32                    authnService<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in<span style="color:var(--astro-code-token-punctuation)">,</span> optional] SEC_WINNT_AUTH_IDENTITY_W <span style="color:var(--astro-code-token-keyword)">*</span>authIdentity<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in<span style="color:var(--astro-code-token-punctuation)">,</span> optional] <span style="color:var(--astro-code-token-keyword)">const</span> FWPM_SESSION0       <span style="color:var(--astro-code-token-keyword)">*</span>session<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [out]          HANDLE                    <span style="color:var(--astro-code-token-keyword)">*</span>engineHandle
+);
+</code></pre>
+<p>2 番目のパラメーターの authnService は、使用する認証サービスを指定するものです。</p>
+<p>また、authIdentity はフィルターエンジンへのアクセスに使用する認証および認可の資格情報を指定可能なパラメーターですが、
+NULL を指定することが可能であり、NULL を指定した場合は呼び出し元のスレッドの資格情報が使用されます。</p>
+<h3 id="トランザクションを開始する">トランザクションを開始する</h3>
+<p>フィルターエンジンへのセッションを開いたら、FwpmTransactionBegin0 関数を使用して現在のセッション内で明示的にトランザクションを開始します。</p>
+<p>このトランザクションは厳格な ACID 特性（原子性、一貫性、独立性、永続性）を強制するものであり、
+もしトランザクションの実行中にセッションが終了した場合には、そのトランザクションは自動的に中止されます。<sup><a href="#user-content-fn-9" id="user-content-fnref-9" data-footnote-ref="" aria-describedby="footnote-label">9</a></sup></p>
+<p>トランザクションを開始する FwpmTransactionBegin0 関数は以下の通り定義されており、
+FwpmEngineOpen0 関数で取得した engineHandle をパラメーターとして受け取って実行します。<sup><a href="#user-content-fn-10" id="user-content-fnref-10" data-footnote-ref="" aria-describedby="footnote-label">10</a></sup></p>
+<p>また、第 2 パラメーターの flags は、トランザクションが「読み取り/書き込みトランザクション」か、「読み取り専用トランザクション」かを指定する値です。</p>
+<p>サンプルプログラムでは「読み取り/書き込みトランザクション」を開始するため、flags には 0 を使用しています。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">DWORD <span style="color:var(--astro-code-token-function)">FwpmTransactionBegin0</span>(
+  [in] HANDLE engineHandle<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in] UINT32 flags
+);
+</code></pre>
+<h3 id="カスタムプロバイダーを登録する">カスタムプロバイダーを登録する</h3>
+<p>このサンプルプログラムでは、「Simple WFP User-Mode Provider」という名前のカスタムプロバイダーを登録します。</p>
+<p>プロバイダーの登録には FwpmProviderAdd0 関数を使用します。<sup><a href="#user-content-fn-11" id="user-content-fnref-11" data-footnote-ref="" aria-describedby="footnote-label">11</a></sup>
+この関数は、<code>FWPM_PROVIDER0</code> 構造体で定義されたプロバイダー情報を引数として受け取ります。<sup><a href="#user-content-fn-12" id="user-content-fnref-12" data-footnote-ref="" aria-describedby="footnote-label">12</a></sup></p>
+<p>また、3 つ目のパラメーターである sd では、追加するプロバイダーオブジェクトに対するセキュリティディスクリプタを指定できますが、
+今回のサンプルプログラムでは既定のセキュリティディスクリプタを使用する NULL を指定しています。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">typedef</span> <span style="color:var(--astro-code-token-keyword)">struct</span> FWPM_PROVIDER0_ {
+  GUID               providerKey;
+  FWPM_DISPLAY_DATA0 displayData;
+  UINT32             flags;
+  FWP_BYTE_BLOB      providerData;
+  <span style="color:var(--astro-code-token-constant)">wchar_t</span>            <span style="color:var(--astro-code-token-keyword)">*</span>serviceName;
+} FWPM_PROVIDER0;
+
+DWORD <span style="color:var(--astro-code-token-function)">FwpmProviderAdd0</span>(
+  [in]           HANDLE               engineHandle<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in]           <span style="color:var(--astro-code-token-keyword)">const</span> FWPM_PROVIDER0 <span style="color:var(--astro-code-token-keyword)">*</span>provider<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in<span style="color:var(--astro-code-token-punctuation)">,</span> optional] PSECURITY_DESCRIPTOR sd
+);
+</code></pre>
+<p>以下が、サンプルプログラムにおけるカスタムプロバイダーの登録部分の抜粋箇所です。</p>
+<p>DefineProvider 関数にて、<code>FWPM_PROVIDER0</code> 構造体のオブジェクト provider に <code>PROVIDER_KEY</code> として定義した GUID やプロバイダー名などの情報を与えています。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">DefineProvider</span>(FWPM_PROVIDER0<span style="color:var(--astro-code-token-keyword)">*</span> provider)
+{
+	<span style="color:var(--astro-code-token-keyword)">if</span> (provider <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">NULL</span>) {
+		<span style="color:var(--astro-code-token-keyword)">return</span>;
+	}
+
+	<span style="color:var(--astro-code-token-constant)">provider</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>providerKey <span style="color:var(--astro-code-token-keyword)">=</span> PROVIDER_KEY;
+	<span style="color:var(--astro-code-token-constant)">provider</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-constant)">displayData</span><span style="color:var(--astro-code-token-punctuation)">.</span>name <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-constant)">wchar_t</span><span style="color:var(--astro-code-token-keyword)">*</span>)L<span style="color:var(--astro-code-token-string-expression)">"Simple WFP User-Mode Provider"</span>;
+	<span style="color:var(--astro-code-token-constant)">provider</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-constant)">displayData</span><span style="color:var(--astro-code-token-punctuation)">.</span>description <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-constant)">wchar_t</span><span style="color:var(--astro-code-token-keyword)">*</span>)L<span style="color:var(--astro-code-token-string-expression)">"Provider for simple WFP user-mode filter example."</span>;
+	<span style="color:var(--astro-code-token-constant)">provider</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>flags <span style="color:var(--astro-code-token-keyword)">=</span> FWPM_PROVIDER_FLAG_PERSISTENT;
+}
+
+<span style="color:var(--astro-code-token-comment)">/* 省略 */</span>
+
+<span style="color:var(--astro-code-token-function)">DefineProvider</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>provider);
+result <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">FwpmProviderAdd0</span>(engineHandle<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>provider<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">NULL</span>);
+<span style="color:var(--astro-code-token-keyword)">if</span> (result <span style="color:var(--astro-code-token-keyword)">==</span> FWP_E_ALREADY_EXISTS) {
+	<span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-string-expression)">"Provider already exists. Continuing...\n"</span><span style="color:var(--astro-code-token-function)">)</span>;
+	result <span style="color:var(--astro-code-token-keyword)">=</span> ERROR_SUCCESS;
+}
+<span style="color:var(--astro-code-token-keyword)">else</span> <span style="color:var(--astro-code-token-keyword)">if</span> (result <span style="color:var(--astro-code-token-keyword)">!=</span> ERROR_SUCCESS) {
+	<span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-string-expression)">"Error: ProviderAdd failed (0x</span><span style="color:var(--astro-code-token-constant)">%x</span><span style="color:var(--astro-code-token-string-expression)">)\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> result)</span>;
+	<span style="color:var(--astro-code-token-function)">CleanupWfp(</span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">engineHandle)</span>;
+	<span style="color:var(--astro-code-token-keyword)">return</span> result;
+}
+</code></pre>
+<h3 id="フィルターを登録する">フィルターを登録する</h3>
+<p>カスタムプロバイダーの登録が完了したら、前述した <code>FILTER_RULES</code> 構造体の配列 rules の情報を元にフィルターを登録します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">for</span> (<span style="color:var(--astro-code-token-keyword)">const</span> auto<span style="color:var(--astro-code-token-keyword)">&amp;</span> rule : rules) {
+
+   FWPM_FILTER0 filter <span style="color:var(--astro-code-token-keyword)">=</span> { <span style="color:var(--astro-code-token-constant)">0</span> };
+   FWPM_FILTER_CONDITION0 condition[<span style="color:var(--astro-code-token-constant)">9</span>] <span style="color:var(--astro-code-token-keyword)">=</span> { <span style="color:var(--astro-code-token-constant)">0</span> };
+   UINT32 conditionCount <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+
+   <span style="color:var(--astro-code-token-function)">DefineFilterConditions(</span>
+<span style="color:var(--astro-code-token-function)">      condition</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span>
+<span style="color:var(--astro-code-token-function)">      </span><span style="color:var(--astro-code-token-constant)">rule</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">port</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span>
+<span style="color:var(--astro-code-token-function)">      </span><span style="color:var(--astro-code-token-constant)">rule</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">appPath</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span>
+<span style="color:var(--astro-code-token-function)">      </span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">conditionCount</span>
+<span style="color:var(--astro-code-token-function)">   )</span>;
+
+   <span style="color:var(--astro-code-token-function)">BuildFilter(</span>
+<span style="color:var(--astro-code-token-function)">      </span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">filter</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span>
+<span style="color:var(--astro-code-token-function)">      condition</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span>
+<span style="color:var(--astro-code-token-function)">      conditionCount</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span>
+<span style="color:var(--astro-code-token-function)">      rule</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span>
+<span style="color:var(--astro-code-token-function)">      PROVIDER_KEY</span>
+<span style="color:var(--astro-code-token-function)">   )</span>;
+
+   UINT64 filterId <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+   result <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">AddFilterObject(</span>
+<span style="color:var(--astro-code-token-function)">      engineHandle</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span>
+<span style="color:var(--astro-code-token-function)">      </span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">filter</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span>
+<span style="color:var(--astro-code-token-function)">      </span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">filterId</span>
+<span style="color:var(--astro-code-token-function)">   )</span>;
+
+   <span style="color:var(--astro-code-token-keyword)">if</span> (result <span style="color:var(--astro-code-token-keyword)">!=</span> ERROR_SUCCESS) {
+   <span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-string-expression)">"Error: FwpmFilterAdd0 failed. Code: 0x</span><span style="color:var(--astro-code-token-constant)">%x</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> result)</span>;
+   <span style="color:var(--astro-code-token-function)">FwpmTransactionAbort0(engineHandle)</span>;
+   <span style="color:var(--astro-code-token-function)">CleanupWfp(</span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">engineHandle)</span>;
+   <span style="color:var(--astro-code-token-keyword)">return</span> result;
+   }
+
+   <span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-string-expression)">"Added filter '</span><span style="color:var(--astro-code-token-constant)">%S</span><span style="color:var(--astro-code-token-string-expression)">' (ID: </span><span style="color:var(--astro-code-token-constant)">%llu</span><span style="color:var(--astro-code-token-string-expression)">)\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">rule</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">name</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> filterId)</span>;
+
+}
+</code></pre>
+<p>ループ処理の中で初めに呼び出される DefineFilterConditions 関数では、
+フィルターの条件を定義する <code>FWPM_FILTER_CONDITION0</code> 構造体のオブジェクトを作成しています。<sup><a href="#user-content-fn-13" id="user-content-fnref-13" data-footnote-ref="" aria-describedby="footnote-label">13</a></sup></p>
+<p>この構造体は以下の通り定義されており、<code>FWP_MATCH_TYPE</code> 列挙型<sup><a href="#user-content-fn-14" id="user-content-fnref-14" data-footnote-ref="" aria-describedby="footnote-label">14</a></sup>と <code>FWP_CONDITION_VALUE0</code> 構造体<sup><a href="#user-content-fn-15" id="user-content-fnref-15" data-footnote-ref="" aria-describedby="footnote-label">15</a></sup>をメンバーに含みます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">typedef</span> <span style="color:var(--astro-code-token-keyword)">struct</span> FWPM_FILTER_CONDITION0_ {
+  GUID                 fieldKey;
+  FWP_MATCH_TYPE       matchType;
+  FWP_CONDITION_VALUE0 conditionValue;
+} FWPM_FILTER_CONDITION0;
+</code></pre>
+<p><code>FWPM_FILTER_CONDITION0</code> 構造体の 1 つ目のメンバーである fieldKey には、
+登録するフィルターの条件として使用する GUID を指定します。</p>
+<p>ここで使用可能なキーはフィルター条件識別子として定義されています。<sup><a href="#user-content-fn-16" id="user-content-fnref-16" data-footnote-ref="" aria-describedby="footnote-label">16</a></sup></p>
+<p>例えば、宛先のポート番号をフィルター条件に使用する場合は <code>FWPM_CONDITION_IP_REMOTE_PORT</code> を、
+通信元のアプリケーションのパスを条件に使用する場合は <code>FWPM_CONDITION_ALE_APP_ID</code> を使用できます。</p>
+<p><code>FWP_MATCH_TYPE</code> 列挙型はフィルターの条件に使用される様々なマッチングの種類を定義します。</p>
+<p>サンプルプログラムで追加するフィルターでは基本的に <code>FWP_MATCH_EQUAL</code> を使用しており、
+シンプルに設定された値が条件と合致するかどうかを判断するフィルターとして機能します。</p>
+<p>フィルター条件に使用する <code>FWP_MATCH_TYPE</code> 列挙型によっては、
+値が条件として設定されたものより大きい場合や小さい場合を判断するフィルターなどを柔軟に作成できます。</p>
+<p>一方で <code>FWP_CONDITION_VALUE0</code> 構造体には、フィルター条件を照合する際に使用される値の情報が含まれます。</p>
+<p>もし fieldKey に <code>FWPM_CONDITION_IP_REMOTE_PORT</code> を使用している場合は、
+以下のように条件に使用する宛先ポート番号の整数値を登録します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">conditionValue.type <span style="color:var(--astro-code-token-keyword)">=</span> FWP_UINT16;
+conditionValue.uint16 <span style="color:var(--astro-code-token-keyword)">=</span> remotePort;
+</code></pre>
+<p>フィルターの条件を定義する <code>FWPM_FILTER_CONDITION0</code> 構造体のオブジェクトを作成したら、
+続いて <code>FWPM_FILTER0</code> 構造体のオブジェクトを作成します。</p>
+<p>この構造体は、フィルターの状態を含むものであり、以下のように定義されています。<sup><a href="#user-content-fn-17" id="user-content-fnref-17" data-footnote-ref="" aria-describedby="footnote-label">17</a></sup></p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">typedef</span> <span style="color:var(--astro-code-token-keyword)">struct</span> FWPM_FILTER0_ {
+  GUID                   filterKey;
+  FWPM_DISPLAY_DATA0     displayData;
+  UINT32                 flags;
+  GUID                   <span style="color:var(--astro-code-token-keyword)">*</span>providerKey;
+  FWP_BYTE_BLOB          providerData;
+  GUID                   layerKey;
+  GUID                   subLayerKey;
+  FWP_VALUE0             weight;
+  UINT32                 numFilterConditions;
+  FWPM_FILTER_CONDITION0 <span style="color:var(--astro-code-token-keyword)">*</span>filterCondition;
+  FWPM_ACTION0           action;
+  <span style="color:var(--astro-code-token-keyword)">union</span> {
+    UINT64 rawContext;
+    GUID   providerContextKey;
+  };
+  GUID                   <span style="color:var(--astro-code-token-keyword)">*</span>reserved;
+  UINT64                 filterId;
+  FWP_VALUE0             effectiveWeight;
+} FWPM_FILTER0;
+</code></pre>
+<p>サンプルプログラムでは、BuildFilter 関数を用いて <code>FWPM_FILTER0</code> 構造体のオブジェクト filter を作成しています。</p>
+<p>ここで登録している値は、フィルターの名前や説明、レイヤーやサブレイヤーの GUID やフィルターのアクションなど、
+ほとんどが <code>FILTER_RULES</code> のメンバーとしてグローバル変数で定義した値です。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">BuildFilter</span>(
+	FWPM_FILTER0<span style="color:var(--astro-code-token-keyword)">*</span> filter<span style="color:var(--astro-code-token-punctuation)">,</span>
+	FWPM_FILTER_CONDITION0<span style="color:var(--astro-code-token-keyword)">*</span> condition<span style="color:var(--astro-code-token-punctuation)">,</span>
+	UINT32 conditionCount<span style="color:var(--astro-code-token-punctuation)">,</span>
+	<span style="color:var(--astro-code-token-keyword)">const</span> FILTER_RULES<span style="color:var(--astro-code-token-keyword)">&amp;</span> rule<span style="color:var(--astro-code-token-punctuation)">,</span>
+	<span style="color:var(--astro-code-token-keyword)">const</span> GUID<span style="color:var(--astro-code-token-keyword)">&amp;</span> providerKey)
+{
+	<span style="color:var(--astro-code-token-keyword)">if</span> (filter <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">NULL</span> <span style="color:var(--astro-code-token-keyword)">||</span> condition <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">NULL</span> <span style="color:var(--astro-code-token-keyword)">||</span> conditionCount <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0</span>) {
+		<span style="color:var(--astro-code-token-keyword)">return</span>;
+	}
+
+	<span style="color:var(--astro-code-token-constant)">filter</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-constant)">displayData</span><span style="color:var(--astro-code-token-punctuation)">.</span>name <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-constant)">wchar_t</span><span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-constant)">rule</span><span style="color:var(--astro-code-token-punctuation)">.</span>name;
+	<span style="color:var(--astro-code-token-constant)">filter</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-constant)">displayData</span><span style="color:var(--astro-code-token-punctuation)">.</span>description <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-constant)">wchar_t</span><span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-constant)">rule</span><span style="color:var(--astro-code-token-punctuation)">.</span>description;
+	<span style="color:var(--astro-code-token-constant)">filter</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>filterKey <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">rule</span><span style="color:var(--astro-code-token-punctuation)">.</span>filterKey;
+	<span style="color:var(--astro-code-token-constant)">filter</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>providerKey <span style="color:var(--astro-code-token-keyword)">=</span> const_cast<span style="color:var(--astro-code-token-keyword)">&lt;</span>GUID<span style="color:var(--astro-code-token-keyword)">*&gt;</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>providerKey);
+	<span style="color:var(--astro-code-token-constant)">filter</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>layerKey <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">rule</span><span style="color:var(--astro-code-token-punctuation)">.</span>layerKey;
+	<span style="color:var(--astro-code-token-constant)">filter</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>subLayerKey <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">rule</span><span style="color:var(--astro-code-token-punctuation)">.</span>subLayerKey;
+	<span style="color:var(--astro-code-token-constant)">filter</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-constant)">action</span><span style="color:var(--astro-code-token-punctuation)">.</span>type <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">rule</span><span style="color:var(--astro-code-token-punctuation)">.</span>action;
+	<span style="color:var(--astro-code-token-constant)">filter</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-constant)">weight</span><span style="color:var(--astro-code-token-punctuation)">.</span>type <span style="color:var(--astro-code-token-keyword)">=</span> FWP_UINT64;
+	<span style="color:var(--astro-code-token-constant)">filter</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-constant)">weight</span><span style="color:var(--astro-code-token-punctuation)">.</span>uint64 <span style="color:var(--astro-code-token-keyword)">=</span> const_cast<span style="color:var(--astro-code-token-keyword)">&lt;</span>UINT64<span style="color:var(--astro-code-token-keyword)">*&gt;</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-constant)">rule</span><span style="color:var(--astro-code-token-punctuation)">.</span>weight);
+	<span style="color:var(--astro-code-token-constant)">filter</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>numFilterConditions <span style="color:var(--astro-code-token-keyword)">=</span> conditionCount;
+	<span style="color:var(--astro-code-token-constant)">filter</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>filterCondition <span style="color:var(--astro-code-token-keyword)">=</span> condition;
+	<span style="color:var(--astro-code-token-constant)">filter</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>flags <span style="color:var(--astro-code-token-keyword)">=</span> FWPM_FILTER_FLAG_PERSISTENT;
+}
+</code></pre>
+<p><code>FWPM_FILTER0</code> 構造体のオブジェクトを作成したら、最後に FwpmFilterAdd0 関数を使用してフィルターの登録を行います。</p>
+<p>FwpmFilterAdd0 関数は新しいフィルターをシステムに登録するために用意された関数であり、
+セッションへのハンドルと <code>FWPM_FILTER0</code> 構造体オブジェクトをパラメーターとして呼び出されます。<sup><a href="#user-content-fn-18" id="user-content-fnref-18" data-footnote-ref="" aria-describedby="footnote-label">18</a></sup></p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">DWORD <span style="color:var(--astro-code-token-function)">FwpmFilterAdd0</span>(
+  [in]            HANDLE               engineHandle<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in]            <span style="color:var(--astro-code-token-keyword)">const</span> FWPM_FILTER0   <span style="color:var(--astro-code-token-keyword)">*</span>filter<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [in<span style="color:var(--astro-code-token-punctuation)">,</span> optional]  PSECURITY_DESCRIPTOR sd<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [out<span style="color:var(--astro-code-token-punctuation)">,</span> optional] UINT64               <span style="color:var(--astro-code-token-keyword)">*</span>id
+);
+</code></pre>
+<h3 id="トランザクションをコミットする">トランザクションをコミットする</h3>
+<p>すべてのフィルター登録が完了したら、FwpmTransactionCommit0 関数を呼び出して開始したトランザクションをコミットします。<sup><a href="#user-content-fn-19" id="user-content-fnref-19" data-footnote-ref="" aria-describedby="footnote-label">19</a></sup></p>
+<p>これで、ユーザーモードプログラムによるフィルターの登録が完了します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">result <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">FwpmTransactionCommit0</span>(engineHandle);
+<span style="color:var(--astro-code-token-keyword)">if</span> (result <span style="color:var(--astro-code-token-keyword)">!=</span> ERROR_SUCCESS) {
+	<span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-string-expression)">"Error: Commit failed (0x</span><span style="color:var(--astro-code-token-constant)">%x</span><span style="color:var(--astro-code-token-string-expression)">)\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> result)</span>;
+	<span style="color:var(--astro-code-token-function)">FwpmTransactionAbort0(engineHandle)</span>;
+}
+<span style="color:var(--astro-code-token-keyword)">else</span> {
+	<span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-string-expression)">"SUCCESS: Persistent filters added.\n"</span><span style="color:var(--astro-code-token-function)">)</span>;
+}
+</code></pre>
+<h2 id="フィルター調停の動作を確認する">フィルター調停の動作を確認する</h2>
+<p>ユーザーモードで動作するサンプルプログラムによりフィルターを追加する挙動を確認したので、
+ここからは実際にこのサンプルプログラムを使用して様々なフィルタリング動作を確認していきます。</p>
+<h3 id="特定のポート番号への接続をブロックする">特定のポート番号への接続をブロックする</h3>
+<p>まずはサンプルプログラムで定義している <code>FILTER_RULES</code> にて以下の条件を指定したフィルターを追加します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">{ 
+  FILTER_KEY_1<span style="color:var(--astro-code-token-punctuation)">,</span> 
+  FWPM_LAYER_ALE_AUTH_CONNECT_V4<span style="color:var(--astro-code-token-punctuation)">,</span> 
+  FWPM_SUBLAYER_UNIVERSAL<span style="color:var(--astro-code-token-punctuation)">,</span> 
+  L<span style="color:var(--astro-code-token-string-expression)">"Block HTTPS(443)"</span><span style="color:var(--astro-code-token-punctuation)">,</span> 
+  L<span style="color:var(--astro-code-token-string-expression)">"Block HTTPS(443)"</span><span style="color:var(--astro-code-token-punctuation)">,</span> 
+  <span style="color:var(--astro-code-token-constant)">443</span><span style="color:var(--astro-code-token-punctuation)">,</span> 
+  <span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-punctuation)">,</span> 
+  FWP_ACTION_BLOCK<span style="color:var(--astro-code-token-punctuation)">,</span> 
+  <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">FFFFFFFFFFFFFFF1</span> 
+}
+</code></pre>
+<p>このフィルターを登録した際のイベントを wfpdiag で確認してみると、
+以下のようにリモートポート番号 443 への通信をすべてブロックする条件を持つフィルターが
+<code>FWPM_LAYER_ALE_AUTH_CONNECT_V4</code> レイヤーに追加されたことを確認できます。</p>
+<p><img src="/media/A-Part-of-AntiVirus-3/02-wfp-003.png" alt="フィルターの追加イベント"></p>
+<p>さらに、このフィルターの filterId である 71431 で処理されたイベントを確認すると、
+様々なアプリケーションによる 443 ポート宛ての通信がこのフィルターでドロップされたことを確認できます。</p>
+<p><img src="/media/A-Part-of-AntiVirus-3/02-wfp-004.png" alt="ネットワークトラフィックのドロップイベント"></p>
+<h3 id="同じサブレイヤー内でのフィルターの-weight-の影響を確認する">同じサブレイヤー内でのフィルターの Weight の影響を確認する</h3>
+<p>次に、すべての 443 番ポート宛ての通信をブロックする <code>Block HTTPS(443)</code> のフィルター設定はそのまま、
+同じ <code>FWPM_LAYER_ALE_AUTH_CONNECT_V4</code> レイヤーのサブレイヤー <code>FWPM_SUBLAYER_UNIVERSAL</code> に、
+msedge.exe の通信をすべて許可するフィルターを追加します。</p>
+<p>この時、<code>Allow Edge</code> フィルターの Weight は <code>Block HTTPS(443)</code> フィルターの Weight よりも 1 小さい値を指定しています。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">{ 
+  FILTER_KEY_2<span style="color:var(--astro-code-token-punctuation)">,</span> 
+  FWPM_LAYER_ALE_AUTH_CONNECT_V4<span style="color:var(--astro-code-token-punctuation)">,</span> 
+  FWPM_SUBLAYER_UNIVERSAL<span style="color:var(--astro-code-token-punctuation)">,</span> 
+  L<span style="color:var(--astro-code-token-string-expression)">"Allow Edge"</span><span style="color:var(--astro-code-token-punctuation)">,</span> 
+  L<span style="color:var(--astro-code-token-string-expression)">"Allow Edge"</span><span style="color:var(--astro-code-token-punctuation)">,</span> 
+  <span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span> 
+  L<span style="color:var(--astro-code-token-string-expression)">"C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"</span><span style="color:var(--astro-code-token-punctuation)">,</span> 
+  FWP_ACTION_PERMIT<span style="color:var(--astro-code-token-punctuation)">,</span> 
+  <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">FFFFFFFFFFFFFFF0</span> 
+}
+</code></pre>
+<p>この 2 つのフィルターを登録した場合、<code>Allow Edge</code> フィルターは機能せず、
+msedge.exe による 443 番ポート宛ての通信はすべてブロックされます。</p>
+<p>また、この通信をドロップしたことを示す netEvents 内の terminatingFiltersInfo についてもカウントは増えず、
+サブレイヤー <code>FWPM_SUBLAYER_UNIVERSAL</code> 内での評価結果は最も Weight の大きいフィルターである <code>FWP_ACTION_BLOCK</code> が適用されたことがわかります。</p>
+<p><img src="/media/A-Part-of-AntiVirus-3/02-wfp-005.png" alt="ネットワークトラフィックのドロップイベント 2"></p>
+<p>続いて、<code>Allow Edge</code> フィルターの Weight を 0xFFFFFFFFFFFFFFFF に変更後、再度フィルターの登録を行います。</p>
+<p>すると、今度は msedge.exe を使用する場合のみ、443 番ポート宛ての通信が可能になります。</p>
+<p>この動作により、同じサブレイヤー内に競合するフィルターが登録された場合は、
+最も Weight の大きいフィルターのアクションが判定に使用されることがわかります。</p>
+<h3 id="異なるサブレイヤーの-weight-の影響を確認する">異なるサブレイヤーの Weight の影響を確認する</h3>
+<p>次は、同じレイヤーの異なるサブレイヤーに競合するフィルターを登録した場合の動作を確認します。</p>
+<p>まず、サブレイヤーにはフィルターと同様に優先度を表す Weight の値が設定されており、
+特定のレイヤーで検査されるネットワークトラフィックは、そのレイヤーのすべてのサブレイヤーをサブレイヤーの Weight の順に通過します。</p>
+<p><img src="/media/A-Part-of-AntiVirus-3/02-wfp-006.png" alt="サブレイヤーの一覧"></p>
+<p>この時行われる評価は、前項で確認したフィルターの評価と比較して、優先度の高い Weight を持つサブレイヤーの中で条件に合致するフィルターが見つかった場合でも、優先度の小さいサブレイヤーまですべての評価を行う点に大きな違いがあります。</p>
+<p>実際に、サンプルプログラム内の <code>FILTER_RULES</code> の設定を以下のように変更してこの動作を確認してみます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">const</span> FILTER_RULES rules<span style="color:var(--astro-code-token-keyword)">[]</span> <span style="color:var(--astro-code-token-keyword)">=</span> {
+	{ FILTER_KEY_1<span style="color:var(--astro-code-token-punctuation)">,</span> FWPM_LAYER_ALE_AUTH_CONNECT_V4<span style="color:var(--astro-code-token-punctuation)">,</span> FWPM_SUBLAYER_MPSSVC_QUARANTINE<span style="color:var(--astro-code-token-punctuation)">,</span> L<span style="color:var(--astro-code-token-string-expression)">"Block HTTPS(443)"</span><span style="color:var(--astro-code-token-punctuation)">,</span> L<span style="color:var(--astro-code-token-string-expression)">"Block HTTPS(443)"</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">443</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-punctuation)">,</span> FWP_ACTION_BLOCK<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">FFFFFFFFFFFFFFF1</span> }<span style="color:var(--astro-code-token-punctuation)">,</span>
+	{ FILTER_KEY_2<span style="color:var(--astro-code-token-punctuation)">,</span> FWPM_LAYER_ALE_AUTH_CONNECT_V4<span style="color:var(--astro-code-token-punctuation)">,</span> FWPM_SUBLAYER_UNIVERSAL<span style="color:var(--astro-code-token-punctuation)">,</span> L<span style="color:var(--astro-code-token-string-expression)">"Allow Edge"</span><span style="color:var(--astro-code-token-punctuation)">,</span> L<span style="color:var(--astro-code-token-string-expression)">"Allow Edge"</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span> L<span style="color:var(--astro-code-token-string-expression)">"C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe"</span><span style="color:var(--astro-code-token-punctuation)">,</span> FWP_ACTION_PERMIT<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">FFFFFFFFFFFFFFFF</span> }<span style="color:var(--astro-code-token-punctuation)">,</span>
+};
+</code></pre>
+<p>ここでは、すべての 443 ポート宛ての通信をブロックする <code>Block HTTPS(443)</code> と、
+msedge.exe による通信を許可する <code>Allow Edge</code> のフィルターをそれぞれ同じレイヤーの異なるサブレイヤーに割り当てています。</p>
+<p><code>Block HTTPS(443)</code> のフィルターが割り当てられている <code>FWPM_SUBLAYER_MPSSVC_QUARANTINE</code> の Weight は 4 です。
+そして、<code>Allow Edge</code> のフィルターが割り当てられている <code>FWPM_SUBLAYER_UNIVERSAL</code> の Weight は 32768 ですので、
+登録されているサブレイヤーの優先度としては <code>Allow Edge</code> のフィルターが割り当てられている <code>FWPM_SUBLAYER_UNIVERSAL</code> の方が高いです。</p>
+<p>しかし、この設定でフィルターを登録した場合には、msedge.exe による通信は許可されず、すべての 443 ポート宛ての通信がブロックされます。</p>
+<p>1 章で解説した通り、サブレイヤーの場合は Weight の大きいサブレイヤー内に条件に合致するフィルターが登録されている場合でも、
+レイヤー内のすべてのサブレイヤーの評価を行い最終的なアクションを決定します。</p>
+<p>また、最終的なアクションは WFP のポリシー規則に基づいて判定されるものであり、基本的には「ブロック」は「許可」のアクションをオーバライドします。</p>
+<p>そのため、このテスト結果のように、より Weight の大きいサブレイヤーでトラフィックが「許可」されている場合でも、他のサブレイヤーで「ブロック」された場合には、例外的な状況を除いて最終的な判定は「ブロック」になります。</p>
+<p>実際に、netevents の結果からも、terminatingFiltersInfo 内の評価されたフィルターのカウントが 3 つに増加しており、
+<code>Allow Edge</code> のフィルター (filterId:71441) と <code>Block HTTPS(443)</code> のフィルター (filterId:71440) の両方のフィルターが評価された結果、
+最終的な判定がトラフィックのドロップとなったことを確認できます。</p>
+<p><img src="/media/A-Part-of-AntiVirus-3/02-wfp-007.png" alt="FWPM_SUBLAYER_MPSSVC_QUARANTINE のブロック判定が適用されたイベント"></p>
+<h2 id="まとめ">まとめ</h2>
+<p>本章では、ユーザーモードプログラムから BFE を介して WFP フィルターを登録・削除する基本的な操作を確認しました。</p>
+<p>また、<code>FWPM_LAYER_ALE_AUTH_CONNECT_V4</code> レイヤーを例に、
+同一サブレイヤー内のフィルターや異なるサブレイヤー内のフィルターによる評価結果の違いを検証し、
+WFP フィルタリングの実際の挙動を確認しました。</p>
+<p>次章では、Callout ドライバーを用いて分類処理を拡張し、
+ユーザーモード連携による動的な許可/ブロック制御を扱います。</p>
+<h2 id="本書のもくじ">本書のもくじ</h2>
+<ul>
+<li><a href="/a-part-of-anti-virus-3-00">まえがき</a></li>
+<li><a href="/a-part-of-anti-virus-3-01">1 章 WFP の概要とアーキテクチャ</a></li>
+<li><a href="/a-part-of-anti-virus-3-02">2 章 WFP によるアクセス制御を行うサンプル</a></li>
+<li><a href="/a-part-of-anti-virus-3-03">3 章 Callout ドライバーによるアクセス制御を行うサンプル</a></li>
+</ul>
+<section data-footnotes="" class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2>
+<ol>
+<li id="user-content-fn-1">
+<p><code>FWPM_FILTER0</code> structure (fwpmtypes.h) <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/fwpmtypes/ns-fwpmtypes-fwpm_filter0">https://learn.microsoft.com/ja-jp/windows/win32/api/fwpmtypes/ns-fwpmtypes-fwpm_filter0</a> <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-2">
+<p>Management filtering layer identifiers <a href="https://learn.microsoft.com/windows-hardware/drivers/network/management-filtering-layer-identifiers">https://learn.microsoft.com/windows-hardware/drivers/network/management-filtering-layer-identifiers</a> <a href="#user-content-fnref-2" data-footnote-backref="" aria-label="Back to reference 2" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-3">
+<p>Filtering sublayer identifiers <a href="https://learn.microsoft.com/ja-jp/windows/win32/fwp/management-filtering-sublayer-identifiers">https://learn.microsoft.com/ja-jp/windows/win32/fwp/management-filtering-sublayer-identifiers</a> <a href="#user-content-fnref-3" data-footnote-backref="" aria-label="Back to reference 3" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-4">
+<p><code>FWPM_DISPLAY_DATA0</code> structure (fwptypes.h) <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/fwptypes/ns-fwptypes-fwpm_display_data0">https://learn.microsoft.com/ja-jp/windows/win32/api/fwptypes/ns-fwptypes-fwpm_display_data0</a> <a href="#user-content-fnref-4" data-footnote-backref="" aria-label="Back to reference 4" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-5">
+<p><code>FWPM_ACTION0</code> structure (fwpmtypes.h) <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/fwpmtypes/ns-fwpmtypes-fwpm_action0">https://learn.microsoft.com/ja-jp/windows/win32/api/fwpmtypes/ns-fwpmtypes-fwpm_action0</a> <a href="#user-content-fnref-5" data-footnote-backref="" aria-label="Back to reference 5" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-6">
+<p>Management Functions <a href="https://learn.microsoft.com/ja-jp/windows/win32/fwp/fwp-mgmt-functions">https://learn.microsoft.com/ja-jp/windows/win32/fwp/fwp-mgmt-functions</a> <a href="#user-content-fnref-6" data-footnote-backref="" aria-label="Back to reference 6" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-7">
+<p>Sessions <a href="https://learn.microsoft.com/ja-jp/windows/win32/fwp/object-management#sessions">https://learn.microsoft.com/ja-jp/windows/win32/fwp/object-management#sessions</a> <a href="#user-content-fnref-7" data-footnote-backref="" aria-label="Back to reference 7" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-8">
+<p>FwpmEngineOpen0 function (fwpmu.h) <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/fwpmu/nf-fwpmu-fwpmengineopen0">https://learn.microsoft.com/ja-jp/windows/win32/api/fwpmu/nf-fwpmu-fwpmengineopen0</a> <a href="#user-content-fnref-8" data-footnote-backref="" aria-label="Back to reference 8" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-9">
+<p>Transactions <a href="https://learn.microsoft.com/ja-jp/windows/win32/fwp/object-management#transactions">https://learn.microsoft.com/ja-jp/windows/win32/fwp/object-management#transactions</a> <a href="#user-content-fnref-9" data-footnote-backref="" aria-label="Back to reference 9" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-10">
+<p>FwpmTransactionBegin0 function (fwpmu.h) <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/fwpmu/nf-fwpmu-fwpmtransactionbegin0">https://learn.microsoft.com/ja-jp/windows/win32/api/fwpmu/nf-fwpmu-fwpmtransactionbegin0</a> <a href="#user-content-fnref-10" data-footnote-backref="" aria-label="Back to reference 10" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-11">
+<p>FwpmProviderAdd0 function (fwpmu.h) <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/fwpmu/nf-fwpmu-fwpmprovideradd0">https://learn.microsoft.com/ja-jp/windows/win32/api/fwpmu/nf-fwpmu-fwpmprovideradd0</a> <a href="#user-content-fnref-11" data-footnote-backref="" aria-label="Back to reference 11" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-12">
+<p>FwpmProviderAdd0 function (fwpmu.h) <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/fwpmu/nf-fwpmu-fwpmprovideradd0">https://learn.microsoft.com/ja-jp/windows/win32/api/fwpmu/nf-fwpmu-fwpmprovideradd0</a> <a href="#user-content-fnref-12" data-footnote-backref="" aria-label="Back to reference 12" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-13">
+<p><code>FWPM_FILTER_CONDITION0</code> structure (fwpmtypes.h) <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/fwpmtypes/ns-fwpmtypes-fwpm_filter_condition0">https://learn.microsoft.com/ja-jp/windows/win32/api/fwpmtypes/ns-fwpmtypes-fwpm_filter_condition0</a> <a href="#user-content-fnref-13" data-footnote-backref="" aria-label="Back to reference 13" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-14">
+<p><code>FWP_MATCH_TYPE</code> enumeration (fwptypes.h) <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/fwptypes/ne-fwptypes-fwp_match_type">https://learn.microsoft.com/ja-jp/windows/win32/api/fwptypes/ne-fwptypes-fwp_match_type</a> <a href="#user-content-fnref-14" data-footnote-backref="" aria-label="Back to reference 14" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-15">
+<p><code>FWP_CONDITION_VALUE0</code> structure (fwptypes.h) <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/fwptypes/ns-fwptypes-fwp_condition_value0">https://learn.microsoft.com/ja-jp/windows/win32/api/fwptypes/ns-fwptypes-fwp_condition_value0</a> <a href="#user-content-fnref-15" data-footnote-backref="" aria-label="Back to reference 15" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-16">
+<p>Filtering condition identifiers <a href="https://learn.microsoft.com/ja-jp/windows/win32/fwp/filtering-condition-identifiers-">https://learn.microsoft.com/ja-jp/windows/win32/fwp/filtering-condition-identifiers-</a> <a href="#user-content-fnref-16" data-footnote-backref="" aria-label="Back to reference 16" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-17">
+<p><code>FWPM_FILTER0</code> structure (fwpmtypes.h) <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/fwpmtypes/ns-fwpmtypes-fwpm_filter0">https://learn.microsoft.com/ja-jp/windows/win32/api/fwpmtypes/ns-fwpmtypes-fwpm_filter0</a> <a href="#user-content-fnref-17" data-footnote-backref="" aria-label="Back to reference 17" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-18">
+<p>FwpmFilterAdd0 function (fwpmu.h) <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/fwpmu/nf-fwpmu-fwpmfilteradd0">https://learn.microsoft.com/ja-jp/windows/win32/api/fwpmu/nf-fwpmu-fwpmfilteradd0</a> <a href="#user-content-fnref-18" data-footnote-backref="" aria-label="Back to reference 18" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-19">
+<p>FwpmFilterAdd0 function (fwpmu.h) <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/fwpmu/nf-fwpmu-fwpmfilteradd0">https://learn.microsoft.com/ja-jp/windows/win32/api/fwpmu/nf-fwpmu-fwpmfilteradd0</a> <a href="#user-content-fnref-19" data-footnote-backref="" aria-label="Back to reference 19" class="data-footnote-backref">↩</a></p>
+</li>
+</ol>
+</section>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="a-part-of-anti-virus-3-02" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

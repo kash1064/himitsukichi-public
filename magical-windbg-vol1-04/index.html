@@ -1,0 +1,553 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Magical WinDbg VOL.1【4 章 アプリケーションのクラッシュダンプを解析する】 | かえるのひみつきち</title><meta name="description" content="技術書典 15 で頒布した Magical WinDbg -雰囲気で楽しむ Windows ダンプ解析とトラブルシューティング- VOL.1 の WEB 版です。"><link rel="canonical" href="https://kashiwaba-yuki.com/magical-windbg-vol1-04/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/magical-windbg-vol1-04/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Magical WinDbg VOL.1【4 章 アプリケーションのクラッシュダンプを解析する】 | かえるのひみつきち"><meta property="og:description" content="技術書典 15 で頒布した Magical WinDbg -雰囲気で楽しむ Windows ダンプ解析とトラブルシューティング- VOL.1 の WEB 版です。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/magical-windbg-vol1-04/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/magical-windbg-vol1.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>Magical WinDbg VOL.1【4 章 アプリケーションのクラッシュダンプを解析する】</h1><time datetime="2023-11-15T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2023.11.15</time><div class="chips"><a href="/tag/magical-win-dbg/">Magical WinDbg</a><a href="/tag/windows/">Windows</a><a href="/tag/win-dbg/">WinDbg</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#もくじ">もくじ</a><a href="#解析用のアプリケーションクラッシュダンプを作成する">解析用のアプリケーションクラッシュダンプを作成する</a><a href="#アプリケーションクラッシュダンプを-windbg-でロードする">アプリケーションクラッシュダンプを WinDbg でロードする</a><a href="#analyze-拡張機能でクラッシュダンプを分析する">!analyze 拡張機能でクラッシュダンプを分析する</a><a href="#クラッシュが発生した前後の命令を読む">クラッシュが発生した前後の命令を読む</a><a href="#appendixghidra-でバイナリ解析を行う">Appendix：Ghidra でバイナリ解析を行う</a><a href="#4-章のまとめ">4 章のまとめ</a><a href="#各章へのリンク">各章へのリンク</a><a href="#footnote-label">Footnotes</a></details><div class="prose"><p>本章では、シンプルなアプリケーションクラッシュダンプを WinDbg で解析していきます。</p>
+<!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#%E8%A7%A3%E6%9E%90%E7%94%A8%E3%81%AE%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E3%82%AF%E3%83%A9%E3%83%83%E3%82%B7%E3%83%A5%E3%83%80%E3%83%B3%E3%83%97%E3%82%92%E4%BD%9C%E6%88%90%E3%81%99%E3%82%8B">解析用のアプリケーションクラッシュダンプを作成する</a></li>
+<li><a href="#%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E3%82%AF%E3%83%A9%E3%83%83%E3%82%B7%E3%83%A5%E3%83%80%E3%83%B3%E3%83%97%E3%82%92-windbg-%E3%81%A7%E3%83%AD%E3%83%BC%E3%83%89%E3%81%99%E3%82%8B">アプリケーションクラッシュダンプを WinDbg でロードする</a></li>
+<li><a href="#analyze-%E6%8B%A1%E5%BC%B5%E6%A9%9F%E8%83%BD%E3%81%A7%E3%82%AF%E3%83%A9%E3%83%83%E3%82%B7%E3%83%A5%E3%83%80%E3%83%B3%E3%83%97%E3%82%92%E5%88%86%E6%9E%90%E3%81%99%E3%82%8B">!analyze 拡張機能でクラッシュダンプを分析する</a></li>
+<li><a href="#%E3%82%AF%E3%83%A9%E3%83%83%E3%82%B7%E3%83%A5%E3%81%8C%E7%99%BA%E7%94%9F%E3%81%97%E3%81%9F%E5%89%8D%E5%BE%8C%E3%81%AE%E5%91%BD%E4%BB%A4%E3%82%92%E8%AA%AD%E3%82%80">クラッシュが発生した前後の命令を読む</a></li>
+<li><a href="#appendixghidra-%E3%81%A7%E3%83%90%E3%82%A4%E3%83%8A%E3%83%AA%E8%A7%A3%E6%9E%90%E3%82%92%E8%A1%8C%E3%81%86">Appendix：Ghidra でバイナリ解析を行う</a></li>
+<li><a href="#4-%E7%AB%A0%E3%81%AE%E3%81%BE%E3%81%A8%E3%82%81">4 章のまとめ</a></li>
+<li><a href="#%E5%90%84%E7%AB%A0%E3%81%B8%E3%81%AE%E3%83%AA%E3%83%B3%E3%82%AF">各章へのリンク</a></li>
+</ul>
+<h2 id="解析用のアプリケーションクラッシュダンプを作成する">解析用のアプリケーションクラッシュダンプを作成する</h2>
+<p>まずは、解析用のアプリケーションクラッシュダンプを作成します。</p>
+<p>1 章でダウンロードした D4C.exe を起動して、1 番のメニューを指定 Enter キーを押下すると、D4C.exe がクラッシュしてユーザモードクラッシュダンプが生成されます。</p>
+<p><img src="/media/MagicalWinDbgv1/app-crash-001.png" alt="D4C.exe でアプリケーションクラッシュを作成する"></p>
+<p>Windows 10 などの最新の OS では、ユーザーモードアプリケーションがクラッシュすると、WER サービスが起動されてクラッシュレポートの作成が行われますが、この過程でアプリケーションのユーザモードクラッシュダンプが生成されます。<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref="" aria-describedby="footnote-label">1</a></sup></p>
+<p>生成されたユーザモードクラッシュダンプは、既定では <code>C:\Users\&lt;ユーザ名&gt;\AppData\Local\CrashDumps</code> に保存されます。</p>
+<p>また、既定値ではアプリケーションのクラッシュ時に生成されるダンプファイルの種類はミニダンプです。</p>
+<p>ミニダンプとは、アプリケーションのクラッシュが発生した時点のスレッドのレジスタとスタックの情報を、レジスタが参照しているメモリのページとともにキャプチャしたものです。<sup><a href="#user-content-fn-2" id="user-content-fnref-2" data-footnote-ref="" aria-describedby="footnote-label">2</a></sup></p>
+<p>クラッシュ事象の調査に必要な最小限の情報はミニダンプからも確認が可能ですが、より詳細なトラブルシューティングを行う場合には、ターゲットプロセスのユーザーモードのメモリ領域をすべてキャプチャしたフルダンプを取得することが望ましいです。
+(ただし、1 章に記載した通り、指定するオプションによってはプロセスのミニダンプにはフルダンプよりも多くの情報が含まれる場合があります)</p>
+<p>アプリケーションクラッシュが発生した場合に生成されるダンプの種類を変更する場合、 レジストリキー <code>HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\Windows Error Reporting\LocalDumps</code> 内の DWORD 値 DumpType を 2 に変更します。</p>
+<p>なお、D4C.exe によるフルメモリダンプの取得設定を実施している環境の場合、生成されるアプリケーションのクラッシュダンプの種類はすでにフルダンプに変更されているため、D4C.exe のクラッシュ時にもフルダンプが生成されます。</p>
+<br>
+<p>ユーザーモードダンプの収集:</p>
+<p><a href="https://learn.microsoft.com/ja-jp/windows/win32/wer/collecting-user-mode-dumps">https://learn.microsoft.com/ja-jp/windows/win32/wer/collecting-user-mode-dumps</a></p>
+<br>
+<h2 id="アプリケーションクラッシュダンプを-windbg-でロードする">アプリケーションクラッシュダンプを WinDbg でロードする</h2>
+<p>D4C.exe のクラッシュ時に生成されたアプリケーションクラッシュダンプは既定では <code>C:\Users\&lt;ユーザ名&gt;\AppData\Local\CrashDumps</code> に保存されます。</p>
+<p>解析を行うために、管理者権限で起動した 64 bit 用の WinDbg でショートカットキー [Ctrl + D] を使用して、このフォルダの中から取得したダンプファイルをロードします。</p>
+<p><img src="/media/MagicalWinDbgv1/app-crash-002.png" alt="WinDbg でユーザーモードフルダンプをロード"></p>
+<p>WinDbg の起動直後の Command ウインドウには、<code>Path validation summary</code> の情報が表示されています。</p>
+<p><code>Path validation summary</code> には解析に有用な情報が記載されているので、いくつか内容を確認してみましょう。</p>
+<p>まずは以下の前半部分ですが、こちらには現在設定している .sympath の情報や OS バージョンなどが記載されています。</p>
+<pre><code>Response                         Time (ms)     Location
+Deferred                                       srv*https://msdl.microsoft.com/download/symbols
+Symbol search path is: srv*https://msdl.microsoft.com/download/symbols
+Executable search path is: 
+Windows 10 Version 19045 MP (8 procs) Free x64
+Product: WinNt, suite: SingleUserTS
+Edition build lab: 19041.1.amd64fre.vb_release.191206-1406
+</code></pre>
+<p>続いて以下の行ですが、<code>Debug session time</code> にはプロセスクラッシュが発生した時刻が、また、<code>System Uptime</code> と <code>Process Uptime</code> には、アプリケーションがクラッシュするまでのシステムの稼働時間とプロセスの稼働時間がそれぞれ記載されています。</p>
+<pre><code>Debug session time: Wed Sep 13 20:36:00.000 2023 (UTC + 9:00)
+System Uptime: 1 days 20:35:58.000
+Process Uptime: 0 days 0:00:56.000
+</code></pre>
+<p>また、以下の行には、アプリケーションのクラッシュを直接的に引き起こした例外コードが表示されています。</p>
+<pre><code>This dump file has an exception of interest stored in it.
+The stored exception information can be accessed via .ecxr.
+(2f10.598): Access violation - code c0000005 (first/second chance not available)
+For analysis of this file, run !analyze -v
+ntdll!NtWaitForMultipleObjects+0x14:
+00007fff`35fcd9a4 c3              ret
+</code></pre>
+<p>ここに記載されている <code>Access violation - code c0000005 (first/second chance not available)</code> という情報から、アプリケーションクラッシュの直接の原因がメモリアクセス違反 (Access violation) であるということを容易に特定できました。</p>
+<br>
+<p>アクセス違反 C0000005:</p>
+<p><a href="https://learn.microsoft.com/ja-jp/shows/inside/c0000005">https://learn.microsoft.com/ja-jp/shows/inside/c0000005</a></p>
+<br>
+<p>ここから、さらに具体的に問題が発生した処理を特定していきます。</p>
+<h2 id="analyze-拡張機能でクラッシュダンプを分析する">!analyze 拡張機能でクラッシュダンプを分析する</h2>
+<p>WinDbg でクラッシュダンプを解析する上で最もよく使うコマンドの一つは <code>!analyze -v</code> かと思います。</p>
+<p>このコマンドでは、<code>!analyze</code> 拡張機能を使用してクラッシュダンプで収集した例外に関する詳細情報を表示できます。</p>
+<br>
+<p>!analyze (WinDbg):</p>
+<p><a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-analyze">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-analyze</a></p>
+<br>
+<p>なお、エクスクラメーション(<code>!</code>) から始まるコマンドは通常、デバッガの拡張機能を呼び出すコマンドを意味します。</p>
+<p>デバッガの拡張機能は、デバッガとは別のモジュールとして用意した DLL を WinDbg にロードすることで使用できます。</p>
+<p>WinDbg には、既定でロードされている拡張機能がいくつか存在しますが、ユーザが独自に拡張機能を作成してデバッガにロードすることもできます。</p>
+<p>WinDbg に現在ロードされている拡張機能の一覧は、<code>.chain</code> コマンドで取得できます。</p>
+<p>私の手元の環境で実際に<code>.chain</code> コマンドを実行すると、以下の結果を取得することができました。</p>
+<pre><code>Extension DLL chain:
+
+ext: image 10.0.22621.1778, API 1.0.0, 
+  [path: C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\winext\ext.dll]
+
+ELFBinComposition: image 10.0.22621.1778, API 0.0.0, 
+  [path: C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\winext\ELFBinComposition.dll]
+
+dbghelp: image 10.0.22621.1778, API 10.0.6, 
+  [path: C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\dbghelp.dll]
+
+exts: image 10.0.22621.1778, API 1.0.0, 
+  [path: C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\WINXP\exts.dll]
+
+uext: image 10.0.22621.1778, API 1.0.0, 
+  [path: C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\winext\uext.dll]
+
+ntsdexts: image 10.0.22621.1778, API 1.0.0, 
+  [path: C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\WINXP\ntsdexts.dll]
+</code></pre>
+<p>しかし、この一覧を見ると、analyze という拡張機能は一覧に存在していないことがわかります。</p>
+<p>これは、<code>!analyze</code> 拡張機能は、厳密には WinDbg に既定でロードされている ext 拡張機能に含まれる機能の一つであるからです。</p>
+<p>WinDbg では、拡張機能のモジュールについては <code>!&lt;拡張モジュールのエイリアス名&gt;</code> または <code>!&lt;拡張機能名&gt;.&lt;拡張モジュールのモジュール名&gt;</code> コマンドのどちらかを実行することで呼び出すことが可能です。</p>
+<p>つまり、<code>!ext.analyze</code> コマンドを実行することでも、<code>!analyze</code> コマンドを実行した場合と同等の出力を得ることができます。</p>
+<p>なお、余談ですが、ext 拡張機能に含まれるモジュールの一覧は <code>!help</code> もしくは <code>!ext.help</code> コマンドで一覧参照できます。</p>
+<p>以下のように、analyze 以外にも使用頻度の多い address などが含まれていることを確認できます。</p>
+<pre><code>0:000&gt; !ext.help
+analyze [-v][level]        - Analyzes current exception or bugcheck (levels are 0..9)
+owner [symbol!module]      - Displays the Owner for current exception or bugcheck
+comment                    - Displays the Dump's Comment(s)
+
+error [errorcode]          - Displays Win32 or NTSTATUS error string
+gle [-all]                 - Displays the Last Error &amp; Last Status of the current thread
+
+address [address]          - Displays the address space layout
+        [-UsageType]       - Displays the address space regions of the given type
+
+cpuid [processor]          - Displays the CPU information for a specific or all CPUs
+
+exchain                    - Displays exception chain for the current thread
+
+for_each_process &lt;cmd&gt;     - Executes command for each process
+for_each_thread &lt;cmd&gt;      - Executes command for each thread
+for_each_frame &lt;cmd&gt;       - Executes command for each frame in the current thread
+for_each_local &lt;cmd&gt; $$&lt;n&gt; - Executes command for each local variable in the current frame,
+                             substituting the fixed-name alias $u&lt;n&gt; for each occurrence of $$&lt;n&gt;
+
+imggp &lt;imagebase&gt;          - Displays GP directory entry for 64-bit image
+imgreloc &lt;imagebase&gt;       - Relocates modules for an image
+
+str &lt;address&gt;              - Displays ANSI_STRING or OEM_STRING
+ustr &lt;address&gt;             - Displays UNICODE_STRING
+
+list [-? | parameters]     - Displays lists
+
+cppexr &lt;exraddress&gt;        - Displays a C++ EXCEPTION_RECORD
+obja &lt;address&gt;             - Displays OBJECT_ATTRIBUTES[32|64]
+rtlavl &lt;address&gt;           - Displays RTL_AVL_TABLE
+std_map &lt;address&gt;          - Displays a std::map&lt;&gt;
+</code></pre>
+<p>拡張機能について確認できたところで、実際に <code>!analyze -v</code> コマンドを実行してダンプファイルの解析を行ってみましょう。</p>
+<p><code>!analyze -v</code> コマンドの出力は少々多いので、分割して確認していきます。</p>
+<p>最初のセクションは、環境情報やダンプファイルに関する情報が表示されています。</p>
+<pre><code>KEY_VALUES_STRING: 1
+
+  Key  : AV.Dereference
+  Value: NullPtr
+
+  Key  : AV.Fault
+  Value: Write
+
+  Key  : Analysis.CPU.mSec
+  Value: 561
+
+  Key  : Analysis.DebugAnalysisManager
+  Value: Create
+
+  Key  : Analysis.Elapsed.mSec
+  Value: 577
+
+  Key  : Analysis.Init.CPU.mSec
+  Value: 12827
+
+  Key  : Analysis.Init.Elapsed.mSec
+  Value: 85744066
+
+  Key  : Analysis.Memory.CommitPeak.Mb
+  Value: 84
+
+  Key  : Timeline.OS.Boot.DeltaSec
+  Value: 44
+
+  Key  : Timeline.Process.Start.DeltaSec
+  Value: 7
+
+  Key  : WER.OS.Branch
+  Value: vb_release
+
+  Key  : WER.OS.Timestamp
+  Value: 2019-12-06T14:06:00Z
+
+  Key  : WER.OS.Version
+  Value: 10.0.19041.1
+
+FILE_IN_CAB:  D4C.exe.9608.dmp
+
+NTGLOBALFLAG:  0
+
+PROCESS_BAM_CURRENT_THROTTLED: 0
+
+PROCESS_BAM_PREVIOUS_THROTTLED: 0
+
+APPLICATION_VERIFIER_FLAGS:  0
+</code></pre>
+<p>次のセクションでは、発生した例外と紐づく Register Context<sup><a href="#user-content-fn-3" id="user-content-fnref-3" data-footnote-ref="" aria-describedby="footnote-label">3</a></sup> を表示する <code>.ecxr</code> コマンドの出力結果が表示されます。</p>
+<p>この情報は、メモリリーク事象などの調査のために手動で取得したダンプファイルの場合は参照する必要はありませんが、今回のようなクラッシュダンプの調査を行う場合には非常に重要になります。</p>
+<pre><code>CONTEXT:  (.ecxr)
+rax=0000000000000017 rbx=0000021b6cad2460 rcx=00007ff6abb95300
+rdx=000000bfc50ff948 rsi=00007ff6abb953f8 rdi=0000021b6cad7490
+rip=00007ff6abb91412 rsp=000000bfc50ff910 rbp=0000000000000000
+ r8=000000bfc50fdd28  r9=0000021b6cad9477 r10=0000000000000000
+r11=000000bfc50ff810 r12=0000000000000000 r13=0000000000000000
+r14=0000000000000000 r15=0000000000000000
+iopl=0         nv up ei pl nz na po nc
+cs=0033  ss=002b  ds=002b  es=002b  fs=0053  gs=002b             efl=00010206
+D4C+0x1412:
+00007ff6`abb91412 41c706e8030000  mov     dword ptr [r14],3E8h ds:00000000`00000000=????????
+Resetting default scope
+</code></pre>
+<p>実際に上記の <code>.ecxr</code> コマンドの出力結果を見てみると、アプリケーションのクラッシュがオフセット 0x1412 の命令で発生していることがわかります。</p>
+<p>また、クラッシュを引き起こした命令は <code>mov   dword ptr [r14],3E8h</code> であることがわかります。</p>
+<pre><code>D4C+0x1412:
+00007ff6`abb91412 41c706e8030000  mov     dword ptr [r14],3E8h ds:00000000`00000000=????????
+</code></pre>
+<p>この命令は、r14 レジスタが保持するポインタアドレスが指す DWORD(32bit) の領域に 0x3E8(1000) という値を保存する命令です。</p>
+<p>しかし、<code>r14=0000000000000000</code> と表示されている通り、r14 レジスタには有効なポインタアドレスが格納されていません。</p>
+<p>つまり、存在しないメモリアドレスに対して値を格納しようとした結果、メモリアクセス違反 (Access violation) によりアプリケーションがクラッシュしたと判断できます。</p>
+<p>ここまでの情報ですでにアプリケーションがクラッシュした詳細な原因は特定できましたが、今回はこのままダンプファイルの解析を継続します。</p>
+<p>次のセクションには <code>.exr -1</code> コマンドの実行結果と同等の出力が表示されています。</p>
+<p>このコマンドは、システムで発生した例外に関連する情報を出力します。</p>
+<p>引数に <code>-1</code> を指定した場合には最新の例外の情報が表示されます。<sup><a href="#user-content-fn-4" id="user-content-fnref-4" data-footnote-ref="" aria-describedby="footnote-label">4</a></sup></p>
+<pre><code>EXCEPTION_RECORD:  (.exr -1)
+ExceptionAddress: 00007ff7f7481412 (D4C+0x0000000000001412)
+   ExceptionCode: c0000005 (Access violation)
+  ExceptionFlags: 00000000
+NumberParameters: 2
+   Parameter[0]: 0000000000000001
+   Parameter[1]: 0000000000000000
+Attempt to write to address 0000000000000000
+</code></pre>
+<p>上記の結果の ExceptionAddress から、発生した例外が <code>c0000005 (Access violation)</code> であり、例外の発生箇所が D4C.exe のオフセット 0x1412 であることがわかります。</p>
+<p>また、例外が <code>c0000005 (Access violation)</code> の場合、<code>.exr -1</code> コマンドで表示される 2 つのパラメータは、それぞれ以下の意味を持ちます。<sup><a href="#user-content-fn-5" id="user-content-fnref-5" data-footnote-ref="" aria-describedby="footnote-label">5</a></sup></p>
+<ul>
+<li><code>Parameter[0]</code>: メモリアクセスの種類(読み取り:0 / 書き込み:1 / 実行: 8)</li>
+<li><code>Parameter[1]</code>: 対象のメモリアドレス</li>
+</ul>
+<p>つまり、上記の結果から、発生したメモリアクセス違反は、アドレス 0x0 に対する書き込みアクセスに起因していることがわかります。</p>
+<p>さらに次のセクションを見ていきます。</p>
+<pre><code>PROCESS_NAME:  D4C.exe
+
+WRITE_ADDRESS:  0000000000000000 
+
+ERROR_CODE: (NTSTATUS) 0xc0000005 - 0x%p ???? 0x%p ???????????????? %s ???????????????
+
+EXCEPTION_CODE_STR:  c0000005
+
+EXCEPTION_PARAMETER1:  0000000000000001
+
+EXCEPTION_PARAMETER2:  0000000000000000
+
+STACK_TEXT:  
+00000065`1e9cf580 00007ff7`f7481a40 : {省略} : D4C+0x1412
+00000065`1e9cf840 00007fff`35e17344 : {省略} : D4C+0x1a40
+00000065`1e9cf880 00007fff`35f826b1 : {省略} : kernel32!BaseThreadInitThunk+0x14
+00000065`1e9cf8b0 00000000`00000000 : {省略} : ntdll!RtlUserThreadStart+0x21
+
+STACK_COMMAND:  ~0s; .ecxr ; kb
+</code></pre>
+<p>前半の情報は、<code>.exr -1</code> の出力結果と同じく、直前の例外の種類と例外発生時のパラメータを示しています。</p>
+<p>また、後半の STACK_TEXT には、例外が発生するまでのスタックバックトレースが表示されています。</p>
+<p>このスタックバックトレースの情報は、<code>~0s; .ecxr ; kb</code> コマンドによって取得できる情報と同等です。</p>
+<p>このコマンドを分解すると、<code>~0s</code> と <code>.ecxr</code> コマンドによって 1 番目のスレッドの Register Context を取得した後に <code>kb</code> コマンドで引数付きのスタックバックトレースの情報を出力しています。</p>
+<p>つまり、今回のクラッシュダンプの場合、この出力は <code>kb</code> コマンドによって出力される引数付きのスタックバックトレースの情報から、例外ディスパッチャ(<code>KiUserExceptionDispatch</code>)<sup><a href="#user-content-fn-6" id="user-content-fnref-6" data-footnote-ref="" aria-describedby="footnote-label">6</a></sup>が呼び出される前までの情報を抜き出したものと同等であると言えます。</p>
+<p>実際に WinDbg で <code>kb</code> コマンドを実行すると以下の情報を得ることができます。</p>
+<pre><code>0:000&gt; kb
+# RetAddr               : Args to Child  : Call Site
+00 00007fff`33701be0    : {省略} : ntdll!NtWaitForMultipleObjects+0x14
+01 00007fff`33701ade    : {省略} : KERNELBASE!WaitForMultipleObjectsEx+0xf0
+02 00007fff`35e6f93a    : {省略} : KERNELBASE!WaitForMultipleObjects+0xe
+03 00007fff`35e6f376    : {省略} : kernel32!WerpReportFaultInternal+0x58a
+04 00007fff`337de099    : {省略} : kernel32!WerpReportFault+0xbe
+05 00007fff`35fd5330    : {省略} : KERNELBASE!UnhandledExceptionFilter+0x3d9
+06 00007fff`35fbc876    : {省略} : ntdll!RtlUserThreadStart$filt$0+0xa2
+07 00007fff`35fd221f    : {省略} : ntdll!_C_specific_handler+0x96
+08 00007fff`35f814b4    : {省略} : ntdll!RtlpExecuteHandlerForException+0xf
+09 00007fff`35fd0d2e    : {省略} : ntdll!RtlDispatchException+0x244
+0a 00007ff7`f7481412    : {省略} : ntdll!KiUserExceptionDispatcher+0x2e
+0b 00007ff7`f7481a40    : {省略} : D4C+0x1412
+0c 00007fff`35e17344    : {省略} : D4C+0x1a40
+0d 00007fff`35f826b1    : {省略} : kernel32!BaseThreadInitThunk+0x14
+0e 00000000`00000000    : {省略} : ntdll!RtlUserThreadStart+0x21
+</code></pre>
+<p>上記のスタックバックトレースを順を追って読んでいくと、Windows においてユーザモードスレッドを開始する RtlUserThreadStart 関数の実行から始まり、オフセット 0x1412 をスタックにプッシュした後、例外ディスパッチャと WER サービスに接続する WerpReportFault 関数の呼び出しという、クラッシュダンプを作成するまでの一連の流れを追うことができます。<sup><a href="#user-content-fn-7" id="user-content-fnref-7" data-footnote-ref="" aria-describedby="footnote-label">7</a></sup></p>
+<p>続いて、<code>!analyze -v</code> の最後のセクションを確認します。</p>
+<pre><code>SYMBOL_NAME:  D4C+1412
+
+MODULE_NAME: D4C
+
+IMAGE_NAME:  D4C.exe
+
+FAILURE_BUCKET_ID:  NULL_POINTER_WRITE_c0000005_D4C.exe!Unknown
+
+OS_VERSION:  10.0.19041.1
+
+BUILDLAB_STR:  vb_release
+
+OSPLATFORM_TYPE:  x64
+
+OSNAME:  Windows 10
+
+FAILURE_ID_HASH:  {3a8ea6b5-fbef-8da5-2baa-142fae4fc055}
+
+Followup:     MachineOwner
+</code></pre>
+<p><code>FAILURE_BUCKET_ID</code> は、ダンプファイルの解析において非常に重要な情報の 1 つです。</p>
+<p>クラッシュダンプファイルをデバッガにロードすると、BUCKET ID というクラッシュの種類を識別するシグネチャが生成されます。<sup><a href="#user-content-fn-8" id="user-content-fnref-8" data-footnote-ref="" aria-describedby="footnote-label">8</a></sup> <sup><a href="#user-content-fn-9" id="user-content-fnref-9" data-footnote-ref="" aria-describedby="footnote-label">9</a></sup></p>
+<p>今回のダンプファイルでは、<code>FAILURE_BUCKET_ID</code> に <code>NULL_POINTER_WRITE_c0000005_D4C.exe!Unknown</code> と表示されています。</p>
+<p>この点からも、アプリケーションのクラッシュが発生した原因が NULL ポインタに対する書き込み時のメモリアクセス違反であると判断できます。</p>
+<p>以上で、<code>!analyze -v</code> コマンドのすべての出力結果を確認できました。</p>
+<p>今回のようにシンプルなクラッシュダンプであれば、<code>!analyze -v</code> コマンドの出力結果を参照するだけで、アプリケーションクラッシュが発生した原因を容易に特定できます。</p>
+<h2 id="クラッシュが発生した前後の命令を読む">クラッシュが発生した前後の命令を読む</h2>
+<p>すでに <code>!analyze -v</code> コマンドの出力結果からアプリケーションクラッシュの原因は特定できましたが、より詳細な情報を得るために、さらにダンプファイルの解析を進めていきます。</p>
+<p><code>!analyze -v</code> コマンドの出力結果から、アプリケーションのクラッシュが発生した命令はオフセット 0x1412 の <code>mov   dword ptr [r14],3E8h</code> であることを確認しました。</p>
+<p>このセクションでは、クラッシュが発生する直前の処理を追跡します。</p>
+<p>まずは、ext 拡張機能に含まれる threads を呼び出してアプリケーションのスレッドを一覧参照しましょう。</p>
+<p>以下の出力結果から、このアプリケーションではメインスレッド 1 つのみが実行されていることがわかります。</p>
+<pre><code>0:000&gt; !threads
+Index	TID	TEB	StackBase	StackLimit DeAlloc StackSize ThreadProc
+0	0000000000000000 0x000000651eac0000 0x000000651e9d0000 0x000000651e9cc000	0x000000651e8d0000 0x0000000000004000	0x0
+Total VM consumed by thread stacks 0x00004000
+</code></pre>
+<p>上記の結果から解析対象はメインスレッドで問題ないことがわかるので、<code>~0s; .ecxr ; k</code> コマンドで例外が発生した Register Context を指定した状態でスタックバックトレースを表示します。</p>
+<p>なお、<code>kb</code> コマンドで取得できる Args to Child の情報は、x64 バイナリの場合は呼び出し規約の関係でほとんど参考にならないので、以下の例では <code>k</code> コマンドだけで情報を表示しています。</p>
+<pre><code>0:000&gt; ~0s; .ecxr ; k
+{省略}
+D4C+0x1412:
+00007ff7`f7481412 41c706e8030000  mov     dword ptr [r14],3E8h ds:00000000`00000000=????????
+  *** Stack trace for last set context - .thread/.cxr resets it
+ # Child-SP          RetAddr               Call Site
+00 00000065`1e9cf580 00007ff7`f7481a40     D4C+0x1412
+01 00000065`1e9cf840 00007fff`35e17344     D4C+0x1a40
+02 00000065`1e9cf880 00007fff`35f826b1     kernel32!BaseThreadInitThunk+0x14
+03 00000065`1e9cf8b0 00000000`00000000     ntdll!RtlUserThreadStart+0x21
+</code></pre>
+<p>今回のようなアプリケーションクラッシュダンプの場合、最上位の Call Site は通常、例外を発生させた命令のオフセットになります。</p>
+<p>今回のダンプファイルの出力結果においては、例外ディスパッチャが呼び出される直前の呼び出しが <code>D4C+0x1412</code> ですので、クラッシュが発生した命令は D4C.exe のオフセット 0x1412 であることがわかります。</p>
+<p>すでに <code>.ecxr</code> コマンドの出力結果にてこのアプリケーションクラッシュはオフセット 0x1412 の命令でアクセス違反が発生したことを原因として発生したことは確認済みですが、このオフセットの前後の命令も念のため参照してみましょう。</p>
+<p>[Alt + 7] キーで起動した Disassembly ウインドウを使用することでも特定のオフセットの前後の命令を参照することが可能です。</p>
+<p>Disassembly ウインドウを使用する場合、ウインドウ上部の Offset 欄に <code>!&lt;モジュール名&gt;+オフセット</code> を入力します。</p>
+<p>つまり、D4C.exe のオフセット 0x1412 に存在する命令を参照したい場合は、ウインドウ上部の Offset 欄に <code>!D4C+0x1412</code> と入力してみてください。</p>
+<p><img src="/media/MagicalWinDbgv1/app-crash-004.png" alt="Disassembly ウインドウで命令コードを参照する"></p>
+<p>また、WinDbg で特定のオフセットの命令を参照するために、<code>u / ub / uu</code> コマンド<sup><a href="#user-content-fn-10" id="user-content-fnref-10" data-footnote-ref="" aria-describedby="footnote-label">10</a></sup>を使用することも可能です。</p>
+<p>コマンドを使用する場合も、Disassembly ウインドウと同じフォーマットでオフセットを指定できます。</p>
+<p>オフセット 0x1412 の命令を取得する場合は、<code>u !D4C+0x1412</code> コマンドを実行します。</p>
+<p><code>u</code> コマンドのオプションを指定しない場合は、指定したオフセット以降の 8 つの命令が表示されます。(指定したオフセットの命令を含みます)</p>
+<p>一方で、指定オフセットの直前の命令を参照したい場合には <code>ub</code> コマンドを利用できます。</p>
+<p><code>ub !D4C+0x1412</code> コマンドを実行すると、指定のオフセットより前の 8 つもしくは 9 つの命令が表示されます。(指定したオフセットの命令は含まれません)</p>
+<p>実際に各コマンドの出力結果を確認してみると、以下の通り指定のオフセットの前後の命令を正しく取得できていることがわかります。</p>
+<pre><code># u コマンドで指定のオフセット以降の 8 つの命令を取得(一部省略)
+0:000&gt; u !D4C+0x1412
+D4C+0x1412:
+mov     dword ptr [r14],3E8h
+call    D4C+0x14e0 (00007ff7`f74814e0)
+jmp     D4C+0x1431 (00007ff7`f7481431)
+lea     rcx,[D4C+0x3538 (00007ff7`f7483538)]
+call    D4C+0x1010 (00007ff7`f7481010)
+call    D4C+0x1740 (00007ff7`f7481740)
+lea     rcx,[D4C+0x3310 (00007ff7`f7483310)]
+call    D4C+0x1010 (00007ff7`f7481010)
+
+
+# ub コマンドで指定のオフセットより前の 8 つ(または 9 つ)の命令を取得(一部省略)
+0:000&gt; ub !D4C+0x1412
+D4C+0x13e7:
+jmp     D4C+0x1431 (00007ff7`f7481431)
+lea     rcx,[D4C+0x3560 (00007ff7`f7483560)]
+call    D4C+0x1010 (00007ff7`f7481010)
+lea     rcx,[D4C+0x52e8 (00007ff7`f74852e8)]
+call    D4C+0x14e0 (00007ff7`f74814e0)
+mov     qword ptr [rsp+38h],r14
+lea     rdx,[rsp+38h]
+lea     rcx,[D4C+0x5300 (00007ff7`f7485300)]
+
+
+# ub コマンドで特定したオフセットから 16 (0x10) 個の命令を取得(一部省略)
+0:000&gt; u !D4C+0x13e7 L10
+D4C+0x13e7:
+jmp     D4C+0x1431 (00007ff7`f7481431)
+lea     rcx,[D4C+0x3560 (00007ff7`f7483560)]
+call    D4C+0x1010 (00007ff7`f7481010)
+lea     rcx,[D4C+0x52e8 (00007ff7`f74852e8)]
+call    D4C+0x14e0 (00007ff7`f74814e0)
+mov     qword ptr [rsp+38h],r14
+lea     rdx,[rsp+38h]
+lea     rcx,[D4C+0x5300 (00007ff7`f7485300)]
+mov     dword ptr [r14],3E8h
+call    D4C+0x14e0 (00007ff7`f74814e0)
+jmp     D4C+0x1431 (00007ff7`f7481431)
+lea     rcx,[D4C+0x3538 (00007ff7`f7483538)]
+call    D4C+0x1010 (00007ff7`f7481010)
+call    D4C+0x1740 (00007ff7`f7481740)
+lea     rcx,[D4C+0x3310 (00007ff7`f7483310)]
+call    D4C+0x1010 (00007ff7`f7481010)
+</code></pre>
+<p>これで、アプリケーションクラッシュが発生した前後の命令を WinDbg で参照することができました。</p>
+<h2 id="appendixghidra-でバイナリ解析を行う">Appendix：Ghidra でバイナリ解析を行う</h2>
+<p>一般的に、クラッシュダンプの解析はトラブルシューティングのために行う一連の活動の中の一部です。</p>
+<p>今回のように、ダンプファイルの解析結果からアプリケーションクラッシュの具体的な原因とエラーが発生したコードのオフセットが特定できている場合、より詳細な原因や回避方法を特定するためには、ソースコードの確認やライブデバッグ、問題の再現環境での設定変更などによる切り分けなどのアプローチの方がダンプファイルの解析より効果的な可能性があります。</p>
+<p>しかし、ダンプファイルの解析者が解析対象のプログラムのソースコードやシンボルを入手できず、上記のアプローチによるトラブルシューティングが困難である場面はしばしば発生します。</p>
+<p>そのような場合の選択肢の一つとして、デコンパイラと呼ばれるツールを用いて、アプリケーションをアセンブリや疑似コードに復元するテクニックを覚えておくとよいと思います。</p>
+<p>本書では、オープンソースの高機能なデコンパイラである Ghidra のバージョン 2.3 を使用してアプリケーションのデコンパイルを行います。</p>
+<p>Ghidra はアメリカ国家安全保障局 (NSA) によって開発されたツールで、アプリケーションの実行ファイルのディスアセンブルやデコンパイルを手軽に行うことができます。</p>
+<p>ただし、解析対象のプログラムが .Net や Java などのプログラム言語で作成されている場合には、ILSpy<sup><a href="#user-content-fn-11" id="user-content-fnref-11" data-footnote-ref="" aria-describedby="footnote-label">11</a></sup> や jadx<sup><a href="#user-content-fn-12" id="user-content-fnref-12" data-footnote-ref="" aria-describedby="footnote-label">12</a></sup> などの専用のデコンパイラを使用する方が効率的です。</p>
+<p>解析を行う場合には、対象のプログラムの種類や開発に使用しているプログラム言語、フレームワークなどに合わせて最適なツールや複数のツールを組み合わせて使用するとよいと思います。</p>
+<p>なお、D4C.exe のような C 言語で作成されたコマンドラインアプリケーションを Ghidra でデコンパイルして解析を行うことは非常に簡単です。</p>
+<p>まずは、1 章でセットアップした Ghidra を起動して、プロジェクト画面に実行ファイル D4C.exe をドラッグ &amp; ドロップします。</p>
+<p>この時、ファイルの種類が Ghidra によって自動的に分析されて x64 プラットフォーム用の PE バイナリ(Windows 用の実行プログラム)であることが表示されたら、[OK] をクリックしてファイルをロードします。</p>
+<p><img src="/media/MagicalWinDbgv1/ghidra-appcrash-001.png" alt="プロジェクトに実行ファイルをロードする"></p>
+<p>次に、ロードしたファイルをダブルクリックして解析ウインドウを起動します。</p>
+<p>以下のような確認プロンプトがいくつか表示されたら [Yes] を選択します。</p>
+<p><img src="/media/MagicalWinDbgv1/ghidra-appcrash-002.png" alt="Ghidra の確認プロンプト"></p>
+<p>続けて表示される解析オプションの選択はデフォルト設定のままで問題ないので、[Analyze] をクリックしてプログラムの解析を開始します。</p>
+<p><img src="/media/MagicalWinDbgv1/ghidra-appcrash-003.png" alt="Ghidra の解析オプションの選択"></p>
+<p>自動解析を開始して数十秒から数分程度経過すると、Ghidra を使用してアプリケーションのデコンパイル結果を参照できるようになります。</p>
+<p>Ghidra の解析ウインドウは、既定では以下のような配置になっています。</p>
+<p><img src="/media/MagicalWinDbgv1/ghidra-appcrash-004.png" alt="Ghidra の解析ウインドウ"></p>
+<p>まず、右側の Decompiler ウインドウには、アプリケーションの関数を C 言語に近い疑似コードでデコンパイルした結果が表示されます。</p>
+<p>中央の Listing ウインドウにはアプリケーションのディスアセンブル結果が表示されます。</p>
+<p>Listing ウインドウに表示されるコードは、WinDbg の Disassembly ウインドウで参照できるディスアセンブル結果と基本的には同じですが、Ghidra は IAT などの情報を自動的に解析した結果を表示してくれるので、WinDbg で参照するディスアセンブル結果よりも比較的読みやすいコードが表示されることが多いです。</p>
+<p>ウインドウの左側には、プログラムのセクション、シンボルツリー、データタイプを参照できるウインドウが並べられています。</p>
+<p>プログラムの解析を行うために、まずはプログラムで最初に実行される main 関数を特定しましょう。</p>
+<p>Windows が PE ファイル(exe)<sup><a href="#user-content-fn-13" id="user-content-fnref-13" data-footnote-ref="" aria-describedby="footnote-label">13</a></sup>を実行する場合、PE ファイルのファイルヘッダに埋め込まれた AddressOfEntryPoint の値が実行の開始位置になります。</p>
+<p>Windows は AddressOfEntryPoint で指定されたアドレスからプログラムの実行を開始し、いくつかの初期化処理を経た後で main 関数が実行されます。</p>
+<p>この AddressOfEntryPoint で指定されたエントリポイントは、Ghidra の解析ウインドウ左側の Symbol Tree ウインドウから [Functions] のツリーを展開して entry 関数を見つけることで特定できます。</p>
+<p><img src="/media/MagicalWinDbgv1/ghidra-appcrash-005.png" alt="entry 関数の特定"></p>
+<p>続けて、Listing ウインドウや Decompiler ウインドウに表示されている <code>FUN_140001934()</code> という関数をクリックして、その関数のオフセットにジャンプします。(関数オフセットはバイナリによって変わります)</p>
+<p>この関数 <code>FUN_140001934()</code> のデコンパイル結果は以下のようになっています。(一部省略)</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">uint</span> <span style="color:var(--astro-code-token-function)">FUN_140001934</span>(<span style="color:var(--astro-code-token-keyword)">void</span>)
+{
+  {{ 省略 }}
+  uVar4 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">__scrt_initialize_crt(</span><span style="color:var(--astro-code-token-constant)">1</span><span style="color:var(--astro-code-token-function)">)</span>;
+  <span style="color:var(--astro-code-token-keyword)">if</span> ((<span style="color:var(--astro-code-token-keyword)">char</span>)uVar4 <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-string-expression)">'\0'</span>) {
+    <span style="color:var(--astro-code-token-function)">FUN_140001fa8(</span><span style="color:var(--astro-code-token-constant)">7</span><span style="color:var(--astro-code-token-function)">)</span>;
+  }
+  <span style="color:var(--astro-code-token-keyword)">else</span> {
+      {{ 省略 }}
+
+      puVar7 <span style="color:var(--astro-code-token-keyword)">=</span> (undefined <span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-function)">_get_initial_narrow_environment()</span>;
+      puVar8 <span style="color:var(--astro-code-token-keyword)">=</span> (undefined8 <span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-function)">__p___argv()</span>;
+      uVar1 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">*</span>puVar8;
+      puVar9 <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">uint</span> <span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-function)">__p___argc()</span>;
+      uVar10 <span style="color:var(--astro-code-token-keyword)">=</span> (ulonglong)<span style="color:var(--astro-code-token-keyword)">*</span>puVar9;
+      unaff_EBX <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">FUN_140001070(uVar10</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">uVar1</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">puVar7</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">in_R9)</span>;
+
+      {{ 省略 }}
+    }
+  }
+  <span style="color:var(--astro-code-token-function)">FUN_140001fa8</span>(<span style="color:var(--astro-code-token-constant)">7</span>);
+  LAB_140001aa0:
+
+  <span style="color:var(--astro-code-token-function)">exit</span>(unaff_EBX);
+}
+</code></pre>
+<p>コードの詳細については本書の範囲外となるので詳しく解説はしませんが、関数 <code>FUN_140001934()</code> はアプリケーションを実行する際の初期化処理にあたります。<sup><a href="#user-content-fn-14" id="user-content-fnref-14" data-footnote-ref="" aria-describedby="footnote-label">14</a></sup></p>
+<p>特に、Ghidra 2.3 のデフォルト設定で特定されているシンボル名である <code>_get_initial_narrow_environment</code>、<code>__p___argv</code>、<code>__p___argc</code> を引数としている <code>unaff_EBX = FUN_140001070(uVar10,uVar1,puVar7,in_R9);</code> の行に着目します。</p>
+<p>公式のドキュメント上では情報が見つかりませんでしたが、Stack Overflow などのインターネット上の Web サイトでこれらの 3 つの値を引数について検索を行うと、Windows で CRT が main 関数を実行するための以下の処理に該当する可能性が高いことを特定できます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">static</span> <span style="color:var(--astro-code-token-keyword)">int</span> __cdecl <span style="color:var(--astro-code-token-function)">invoke_main</span>()
+{
+    <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-function)">main(__argc</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> __argv</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> _get_initial_narrow_environment())</span>;
+}
+</code></pre>
+<p>つまり、関数 <code>FUN_140001934()</code> 内の <code>unaff_EBX = FUN_140001070(uVar10,uVar1,puVar7,in_R9);</code> 行で呼び出される 関数 <code>FUN_140001070()</code> が、このプログラムに置ける main 関数に該当すると判断できます。</p>
+<p>実際に Ghidra で関数 <code>FUN_140001070()</code> にジャンプして Decompiler ウインドウを確認すると、プログラムの起動時にコンソールに表示される <code>Welcome.</code> などの文字列を含むコードが呼び出されており、この関数 <code>FUN_140001070()</code> が D4C.exe の main 関数であることを確認できます。</p>
+<p><img src="/media/MagicalWinDbgv1/ghidra-appcrash-006.png" alt="FUN_140001070() が main 関数であることを確認"></p>
+<p>Ghidra では、関数名を右クリックして [Rename Function] を選択することで関数名を任意に変更できます。</p>
+<p>解析をスムーズに進めるためにも、<code>FUN_140001070()</code> を main にリネームしておきます。</p>
+<p>また、<code>FUN_1400014e0("Welcome.\n",param_2,param_3,param_4);</code> と <code>FUN_140001010(L"\n0. Setting: Full memory dump(You need reboot OS.)\n",param_2,param_3,param_4);</code> についても、それぞれ ASCII 文字列とワイド文字列をコンソールに出力する関数であると推測できます。</p>
+<p>そのため、<code>FUN_1400014e0()</code> を printf に、<code>FUN_140001010()</code> を wprintf にそれぞれリネームします。</p>
+<p>これでかなりデコンパイル結果を読みやすくなりました。</p>
+<p>最後に、アプリケーションクラッシュが発生したより詳細な原因を Ghidra を使用して特定します。</p>
+<p>すでに確認している通り、このアプリケーションクラッシュは最初のメニューで 1 を選択した後に、不正なアドレスに対して書き込みアクセスが行われようとしたことで発生しました。</p>
+<p>そこで、main 関数のデコンパイル結果からアプリケーションクラッシュが発生した箇所のコードを調査してみます。</p>
+<p>Decompiler ウインドウの情報を参照すると、アプリケーションクラッシュが発生したのは以下の箇所であることがわかります。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">else</span> <span style="color:var(--astro-code-token-keyword)">if</span> (local_38 <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">1</span>) {
+  <span style="color:var(--astro-code-token-function)">wprintf(L</span><span style="color:var(--astro-code-token-string-expression)">"User Mode Trouble: Simple process crash.\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">pwVar9</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">NewState</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">param_4)</span>;
+  <span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-string-expression)">"OK, Start application.\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">pwVar9</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">NewState</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">param_4)</span>;
+
+  local_280 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+  pwVar9 <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-constant)">wchar_t</span> <span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-keyword)">&amp;</span>local_280;
+  uRam0000000000000000 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">1000</span>;
+
+  <span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">DAT_140005300</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">pwVar9</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">NewState</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)">param_4)</span>;
+}
+</code></pre>
+<p>実際に書き込みアクセスを行っている <code>uRam0000000000000000 = 1000;</code> を選択してみると、Listing ウインドウの表示から対応するコードのオフセットが 0x1412 であることを確認できます。</p>
+<p><img src="/media/MagicalWinDbgv1/ghidra-appcrash-007.png" alt="オフセット 0x1412 のデコンパイル結果を確認"></p>
+<p>このオフセット 0x1412 は、WinDbg でダンプファイルの解析を行った際に特定したオフセットと一致しています。</p>
+<p>さらに、Ghidra のデコンパイル結果を参照してみると、書き込み先のアドレスはハードコードされた 0 という値を参照していることがわかりました。</p>
+<p><img src="/media/MagicalWinDbgv1/ghidra-appcrash-008.png" alt="NULL ポインタ参照の発生箇所"></p>
+<p>これで、今回調査したアプリケーションクラッシュの発生原因はメモリアクセス違反であり、開発者が 1000 という値を書き込む先を 0 に固定してしまったことで発生したということを特定できました。</p>
+<h2 id="4-章のまとめ">4 章のまとめ</h2>
+<p>以上で、シンプルなアプリケーションクラッシュダンプの解析は終了です。</p>
+<p>現実のトラブルシューティングでここまで単純なクラッシュ事象の調査を行うことはまずありませんが、基本的な解析のステップは大きくは変わりません。</p>
+<p>アプリケーションクラッシュダンプが正常に出力されている状況であれば、根本的な原因が何であれ、クラッシュを直接的に引き起こした例外の種類と、クラッシュが発生した命令コードのオフセットについてはダンプファイルから調査することが可能です。</p>
+<p>本章を通して、一見複雑そうに見えるダンプファイルの解析も、最低限の確認ポイントを押さえるだけで実は簡単に原因特定ができる場合があるということを感じてもらえたら良いと思っています。</p>
+<h2 id="各章へのリンク">各章へのリンク</h2>
+<ul>
+<li><a href="/magical-windbg-vol1-00">まえがき</a></li>
+<li><a href="/magical-windbg-vol1-01">1 章 環境構築</a></li>
+<li><a href="/magical-windbg-vol1-02">2 章 WinDbg の基本操作</a></li>
+<li><a href="/magical-windbg-vol1-03">3 章 解析に必要な前提知識</a></li>
+<li><a href="/magical-windbg-vol1-04">4 章 アプリケーションのクラッシュダンプを解析する</a></li>
+<li><a href="/magical-windbg-vol1-05">5 章 システムクラッシュ時のフルメモリダンプを解析する</a></li>
+<li><a href="/magical-windbg-vol1-06">6 章 プロセスダンプからユーザモードアプリケーションのメモリリーク事象を調査する</a></li>
+<li><a href="/magical-windbg-vol1-07">7 章 フルメモリダンプからユーザモードメモリリーク事象を調査する</a></li>
+<li><a href="/magical-windbg-vol1-50">付録 A WinDbg の Tips</a></li>
+<li><a href="/magical-windbg-vol1-51">付録 B Volatility 3 でクラッシュダンプを解析する</a></li>
+</ul>
+<section data-footnotes="" class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2>
+<ol>
+<li id="user-content-fn-1">
+<p>インサイド Windows 第 7 版 下 P.564 (Andrea Allievi, Mark E.Russinovich, Alex Ionescu, David A.Solomon 著 / 山内和朗 訳 / 日系 BP 社 / 2022 年) <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-2">
+<p>インサイド Windows 第 7 版 上 P.534 (Pavel Yosifovich, Alex Ionescu, Mark E. Russinovich, David A. Solomon 著 / 山内 和朗 訳 / 日系 BP 社 / 2018 年) <a href="#user-content-fnref-2" data-footnote-backref="" aria-label="Back to reference 2" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-3">
+<p>Register Context <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/changing-contexts#register-context">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/changing-contexts#register-context</a> <a href="#user-content-fnref-3" data-footnote-backref="" aria-label="Back to reference 3" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-4">
+<p>.exr 例外レコードの表示 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-exr--display-exception-record-">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-exr--display-exception-record-</a> <a href="#user-content-fnref-4" data-footnote-backref="" aria-label="Back to reference 4" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-5">
+<p>アクセス違反 C0000005 <a href="https://learn.microsoft.com/ja-jp/shows/inside/c0000005">https://learn.microsoft.com/ja-jp/shows/inside/c0000005</a> <a href="#user-content-fnref-5" data-footnote-backref="" aria-label="Back to reference 5" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-6">
+<p>インサイド Windows 第 7 版 下 P.91 (Andrea Allievi, Mark E.Russinovich, Alex Ionescu, David A.Solomon 著 / 山内和朗 訳 / 日系 BP 社 / 2022 年) <a href="#user-content-fnref-6" data-footnote-backref="" aria-label="Back to reference 6" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-7">
+<p>インサイド Windows 第 7 版 下 P.565 (Andrea Allievi, Mark E.Russinovich, Alex Ionescu, David A.Solomon 著 / 山内和朗 訳 / 日系 BP 社 / 2022 年) <a href="#user-content-fnref-7" data-footnote-backref="" aria-label="Back to reference 7" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-8">
+<p>インサイド Windows 第 6 版 下 P.624 (Mark E. Russinovich・David A. Solomon・Alex Ionescu 著 / 株式会社クイープ 訳 / 日系 BP 社 / 2013 年) <a href="#user-content-fnref-8" data-footnote-backref="" aria-label="Back to reference 8" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-9">
+<p>!analyze 拡張機能の使用 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/using-the--analyze-extension">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/using-the--analyze-extension</a> <a href="#user-content-fnref-9" data-footnote-backref="" aria-label="Back to reference 9" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-10">
+<p>u、ub、uu Unassemble <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/u--unassemble-">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/u--unassemble-</a> <a href="#user-content-fnref-10" data-footnote-backref="" aria-label="Back to reference 10" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-11">
+<p>ILSpy <a href="https://github.com/icsharpcode/ILSpy">https://github.com/icsharpcode/ILSpy</a> <a href="#user-content-fnref-11" data-footnote-backref="" aria-label="Back to reference 11" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-12">
+<p>jadx <a href="https://github.com/skylot/jadx">https://github.com/skylot/jadx</a> <a href="#user-content-fnref-12" data-footnote-backref="" aria-label="Back to reference 12" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-13">
+<p>PE format <a href="https://learn.microsoft.com/ja-jp/windows/win32/debug/pe-format">https://learn.microsoft.com/ja-jp/windows/win32/debug/pe-format</a> <a href="#user-content-fnref-13" data-footnote-backref="" aria-label="Back to reference 13" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-14">
+<p>CRT の初期化 <a href="https://learn.microsoft.com/ja-jp/cpp/c-runtime-library/crt-initialization?view=msvc-170">https://learn.microsoft.com/ja-jp/cpp/c-runtime-library/crt-initialization?view=msvc-170</a> <a href="#user-content-fnref-14" data-footnote-backref="" aria-label="Back to reference 14" class="data-footnote-backref">↩</a></p>
+</li>
+</ol>
+</section>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="magical-windbg-vol1-04" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

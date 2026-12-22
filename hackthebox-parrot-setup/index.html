@@ -1,0 +1,744 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>ParrotOSで作る、ぼくのかんがえた最強のハッキングマシン【CTF/HackTheBox】 | かえるのひみつきち</title><meta name="description" content="Hack The BoxやCTFで使っているParrotOSの環境を立て直すことにしたので、備忘録代わりにセットアップ方法についてまとめておこうと思い、この記事を書きました。"><link rel="canonical" href="https://kashiwaba-yuki.com/hackthebox-parrot-setup/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/hackthebox-parrot-setup/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="ParrotOSで作る、ぼくのかんがえた最強のハッキングマシン【CTF/HackTheBox】 | かえるのひみつきち"><meta property="og:description" content="Hack The BoxやCTFで使っているParrotOSの環境を立て直すことにしたので、備忘録代わりにセットアップ方法についてまとめておこうと思い、この記事を書きました。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/hackthebox-parrot-setup/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/no-image.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>ParrotOSで作る、ぼくのかんがえた最強のハッキングマシン【CTF/HackTheBox】</h1><time datetime="2021-10-04T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2021.10.04</time><div class="chips"><a href="/tag/hack-the-box/">HackTheBox</a><a href="/tag/linux/">Linux</a><a href="/tag/parrot-os/">ParrotOS</a><a href="/tag/備忘録/">備忘録</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#本記事について">本記事について</a><a href="#もくじ">もくじ</a><a href="#parrotosとは">ParrotOSとは？</a><a href="#なぜparrotにしたのか">なぜParrotにしたのか</a><a href="#parrotosの初期設定">ParrotOSの初期設定</a><a class="nested" href="#パッケージをアップグレードする">パッケージをアップグレードする</a><a class="nested" href="#ネットワークipを設定する">ネットワークIPを設定する</a><a class="nested" href="#rdpを設定する">RDPを設定する</a><a class="nested" href="#追加パッケージをインストールする">追加パッケージをインストールする</a><a class="nested" href="#日本語入力に対応させる">日本語入力に対応させる</a><a class="nested" href="#aliasを設定する">ALIASを設定する</a><a class="nested" href="#メニューバーの位置を変更する">メニューバーの位置を変更する</a><a class="nested" href="#自動アップデートウィンドウを無効にする">自動アップデートウィンドウを無効にする</a><a class="nested" href="#タイムゾーンを変更する">タイムゾーンを変更する</a><a class="nested" href="#ターミナルの設定を変更する">ターミナルの設定を変更する</a><a class="nested" href="#osのショートカットキーを変更する">OSのショートカットキーを変更する</a><a class="nested" href="#githubにsshキーを登録する">GithubにSSHキーを登録する</a><a class="nested" href="#自動スリープを無効にする">自動スリープを無効にする</a><a href="#各種ツールをインストールする">各種ツールをインストールする</a><a class="nested" href="#google-chrome">Google Chrome</a><a class="nested" href="#vscode">VSCode</a><a class="nested" href="#docker">Docker</a><a class="nested" href="#jdk">JDK</a><a class="nested" href="#ghidra">Ghidra</a><a class="nested" href="#universal-radio-hacker-urh">Universal Radio Hacker (URH)</a><a class="nested" href="#angr">angr</a><a class="nested" href="#pwntools">pwntools</a><a class="nested" href="#pycryptodome">PyCryptodome</a><a class="nested" href="#ciphey">Ciphey</a><a class="nested" href="#rsactftool">RSACTFTool</a><a class="nested" href="#postman">PostMan</a><a class="nested" href="#gimp">GIMP</a><a class="nested" href="#copyq">CopyQ</a><a class="nested" href="#eclips">Eclips</a><a class="nested" href="#wine">Wine</a><a class="nested" href="#gdb-peda">GDB-PEDA</a><a class="nested" href="#pwndbg">Pwndbg</a><a class="nested" href="#rustscan">RustScan</a><a class="nested" href="#fzf">FZF</a><a class="nested" href="#gobusterferoxbuster">Gobuster/Feroxbuster</a><a class="nested" href="#crackmapexec">CrackMapExec</a><a class="nested" href="#evil-winrm">Evil-WinRM</a><a class="nested" href="#windows-exploit-suggester">Windows-Exploit-Suggester</a><a class="nested" href="#burpsuite">BurpSuite</a><a class="nested" href="#sourcetrail">SourceTrail</a><a class="nested" href="#yara">YARA</a><a class="nested" href="#qemuとクロスコンパイル環境">Qemuとクロスコンパイル環境</a><a class="nested" href="#aws-cli">AWS CLI</a><a class="nested" href="#impackets">impackets</a><a class="nested" href="#tweak">Tweak</a><a class="nested" href="#pngcheck">pngcheck</a><a class="nested" href="#png-parser">png-parser</a><a class="nested" href="#creddump">creddump</a><a class="nested" href="#usb-keybord-parser">USB keybord parser</a><a class="nested" href="#pince">PINCE</a><a class="nested" href="#wabt">wabt</a><a class="nested" href="#imhex">ImHex</a><a class="nested" href="#keepassx">KeePassX</a><a href="#docker環境を構築する">Docker環境を構築する</a><a href="#ghidraのデバッガブランチをビルドする">Ghidraのデバッガブランチをビルドする</a><a href="#セットアップが終わったら">セットアップが終わったら・・・</a><a class="nested" href="#ゴミを片づける">ゴミを片づける</a><a class="nested" href="#スナップショットをとる">スナップショットをとる</a><a class="nested" href="#イメージをエクスポートする">イメージをエクスポートする</a><a href="#まとめ">まとめ</a></details><div class="prose"><p>趣味でプログラミングとかセキュリティを勉強してます。</p>
+<p>最近は、"Hack The Box"や"Try Hack Me"のようなペネトレーションテストの学習プラットフォームや、CTFでよく遊んでいます。</p>
+<p>今回は、普段"Hack The Box"やCTFで使っているParrotOSの環境を立て直すことにしたので、備忘録代わりにセットアップ方法についてまとめておこうと思い、この記事を書きました。</p>
+<p>この記事では以下についてまとめました。</p>
+<ul>
+<li><strong>ParrotOSをインストールした後に行う設定</strong></li>
+<li><strong>HackTheBoxとCTFのためにインストールするアプリケーション</strong></li>
+<li><strong>GhidraのDebuggerビルドのセットアップ</strong></li>
+<li><strong>セットアップ後のあれこれ</strong></li>
+</ul>
+<!-- omit in toc -->
+<h2 id="本記事について">本記事について</h2>
+<p><strong>本記事の内容は社会秩序に反する行為を推奨することを目的としたものではございません。</strong></p>
+<p>自身の所有する環境、もしくは許可された環境以外への攻撃の試行は、「不正アクセス行為の禁止等に関する法律（不正アクセス禁止法）」に違反する可能性があること、予めご留意ください。</p>
+<p>またすべての発言は所属団体ではなく個人に帰属します。</p>
+<!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#parrotos%E3%81%A8%E3%81%AF">ParrotOSとは？</a></li>
+<li><a href="#%E3%81%AA%E3%81%9Cparrot%E3%81%AB%E3%81%97%E3%81%9F%E3%81%AE%E3%81%8B">なぜParrotにしたのか</a></li>
+<li><a href="#parrotos%E3%81%AE%E5%88%9D%E6%9C%9F%E8%A8%AD%E5%AE%9A">ParrotOSの初期設定</a>
+<ul>
+<li><a href="#%E3%83%91%E3%83%83%E3%82%B1%E3%83%BC%E3%82%B8%E3%82%92%E3%82%A2%E3%83%83%E3%83%97%E3%82%B0%E3%83%AC%E3%83%BC%E3%83%89%E3%81%99%E3%82%8B">パッケージをアップグレードする</a></li>
+<li><a href="#%E3%83%8D%E3%83%83%E3%83%88%E3%83%AF%E3%83%BC%E3%82%AFip%E3%82%92%E8%A8%AD%E5%AE%9A%E3%81%99%E3%82%8B">ネットワークIPを設定する</a></li>
+<li><a href="#rdp%E3%82%92%E8%A8%AD%E5%AE%9A%E3%81%99%E3%82%8B">RDPを設定する</a></li>
+<li><a href="#%E8%BF%BD%E5%8A%A0%E3%83%91%E3%83%83%E3%82%B1%E3%83%BC%E3%82%B8%E3%82%92%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB%E3%81%99%E3%82%8B">追加パッケージをインストールする</a></li>
+<li><a href="#%E6%97%A5%E6%9C%AC%E8%AA%9E%E5%85%A5%E5%8A%9B%E3%81%AB%E5%AF%BE%E5%BF%9C%E3%81%95%E3%81%9B%E3%82%8B">日本語入力に対応させる</a>
+<ul>
+<li><a href="#os%E8%B5%B7%E5%8B%95%E6%99%82%E3%81%AE%E5%85%A5%E5%8A%9B%E8%A8%AD%E5%AE%9A%E3%82%92%E8%8B%B1%E5%AD%97%E3%81%AB%E3%81%99%E3%82%8B">OS起動時の入力設定を英字にする</a></li>
+</ul>
+</li>
+<li><a href="#alias%E3%82%92%E8%A8%AD%E5%AE%9A%E3%81%99%E3%82%8B">ALIASを設定する</a></li>
+<li><a href="#%E3%83%A1%E3%83%8B%E3%83%A5%E3%83%BC%E3%83%90%E3%83%BC%E3%81%AE%E4%BD%8D%E7%BD%AE%E3%82%92%E5%A4%89%E6%9B%B4%E3%81%99%E3%82%8B">メニューバーの位置を変更する</a></li>
+<li><a href="#%E8%87%AA%E5%8B%95%E3%82%A2%E3%83%83%E3%83%97%E3%83%87%E3%83%BC%E3%83%88%E3%82%A6%E3%82%A3%E3%83%B3%E3%83%89%E3%82%A6%E3%82%92%E7%84%A1%E5%8A%B9%E3%81%AB%E3%81%99%E3%82%8B">自動アップデートウィンドウを無効にする</a></li>
+<li><a href="#%E3%82%BF%E3%82%A4%E3%83%A0%E3%82%BE%E3%83%BC%E3%83%B3%E3%82%92%E5%A4%89%E6%9B%B4%E3%81%99%E3%82%8B">タイムゾーンを変更する</a></li>
+<li><a href="#%E3%82%BF%E3%83%BC%E3%83%9F%E3%83%8A%E3%83%AB%E3%81%AE%E8%A8%AD%E5%AE%9A%E3%82%92%E5%A4%89%E6%9B%B4%E3%81%99%E3%82%8B">ターミナルの設定を変更する</a></li>
+<li><a href="#os%E3%81%AE%E3%82%B7%E3%83%A7%E3%83%BC%E3%83%88%E3%82%AB%E3%83%83%E3%83%88%E3%82%AD%E3%83%BC%E3%82%92%E5%A4%89%E6%9B%B4%E3%81%99%E3%82%8B">OSのショートカットキーを変更する</a></li>
+<li><a href="#github%E3%81%ABssh%E3%82%AD%E3%83%BC%E3%82%92%E7%99%BB%E9%8C%B2%E3%81%99%E3%82%8B">GithubにSSHキーを登録する</a></li>
+<li><a href="#%E8%87%AA%E5%8B%95%E3%82%B9%E3%83%AA%E3%83%BC%E3%83%97%E3%82%92%E7%84%A1%E5%8A%B9%E3%81%AB%E3%81%99%E3%82%8B">自動スリープを無効にする</a></li>
+</ul>
+</li>
+<li><a href="#%E5%90%84%E7%A8%AE%E3%83%84%E3%83%BC%E3%83%AB%E3%82%92%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB%E3%81%99%E3%82%8B">各種ツールをインストールする</a>
+<ul>
+<li><a href="#google-chrome">Google Chrome</a></li>
+<li><a href="#vscode">VSCode</a></li>
+<li><a href="#docker">Docker</a></li>
+<li><a href="#jdk">JDK</a></li>
+<li><a href="#ghidra">Ghidra</a></li>
+<li><a href="#universal-radio-hacker-urh">Universal Radio Hacker (URH)</a></li>
+<li><a href="#angr">angr</a></li>
+<li><a href="#pwntools">pwntools</a></li>
+<li><a href="#pycryptodome">PyCryptodome</a></li>
+<li><a href="#ciphey">Ciphey</a></li>
+<li><a href="#rsactftool">RSACTFTool</a></li>
+<li><a href="#postman">PostMan</a></li>
+<li><a href="#gimp">GIMP</a></li>
+<li><a href="#copyq">CopyQ</a></li>
+<li><a href="#eclips">Eclips</a></li>
+<li><a href="#wine">Wine</a></li>
+<li><a href="#gdb-peda">GDB-PEDA</a></li>
+<li><a href="#pwndbg">Pwndbg</a></li>
+<li><a href="#rustscan">RustScan</a></li>
+<li><a href="#fzf">FZF</a></li>
+<li><a href="#gobusterferoxbuster">Gobuster/Feroxbuster</a></li>
+<li><a href="#crackmapexec">CrackMapExec</a></li>
+<li><a href="#evil-winrm">Evil-WinRM</a></li>
+<li><a href="#windows-exploit-suggester">Windows-Exploit-Suggester</a></li>
+<li><a href="#burpsuite">BurpSuite</a></li>
+<li><a href="#sourcetrail">SourceTrail</a></li>
+<li><a href="#yara">YARA</a></li>
+<li><a href="#qemu%E3%81%A8%E3%82%AF%E3%83%AD%E3%82%B9%E3%82%B3%E3%83%B3%E3%83%91%E3%82%A4%E3%83%AB%E7%92%B0%E5%A2%83">Qemuとクロスコンパイル環境</a></li>
+<li><a href="#aws-cli">AWS CLI</a></li>
+<li><a href="#impackets">impackets</a></li>
+<li><a href="#tweak">Tweak</a></li>
+<li><a href="#pngcheck">pngcheck</a></li>
+<li><a href="#png-parser">png-parser</a></li>
+<li><a href="#creddump">creddump</a></li>
+<li><a href="#usb-keybord-parser">USB keybord parser</a></li>
+<li><a href="#pince">PINCE</a></li>
+<li><a href="#wabt">wabt</a></li>
+<li><a href="#imhex">ImHex</a></li>
+<li><a href="#keepassx">KeePassX</a></li>
+</ul>
+</li>
+<li><a href="#docker%E7%92%B0%E5%A2%83%E3%82%92%E6%A7%8B%E7%AF%89%E3%81%99%E3%82%8B">Docker環境を構築する</a></li>
+<li><a href="#ghidra%E3%81%AE%E3%83%87%E3%83%90%E3%83%83%E3%82%AC%E3%83%96%E3%83%A9%E3%83%B3%E3%83%81%E3%82%92%E3%83%93%E3%83%AB%E3%83%89%E3%81%99%E3%82%8B">Ghidraのデバッガブランチをビルドする</a></li>
+<li><a href="#%E3%82%BB%E3%83%83%E3%83%88%E3%82%A2%E3%83%83%E3%83%97%E3%81%8C%E7%B5%82%E3%82%8F%E3%81%A3%E3%81%9F%E3%82%89">セットアップが終わったら・・・</a>
+<ul>
+<li><a href="#%E3%82%B4%E3%83%9F%E3%82%92%E7%89%87%E3%81%A5%E3%81%91%E3%82%8B">ゴミを片づける</a></li>
+<li><a href="#%E3%82%B9%E3%83%8A%E3%83%83%E3%83%97%E3%82%B7%E3%83%A7%E3%83%83%E3%83%88%E3%82%92%E3%81%A8%E3%82%8B">スナップショットをとる</a></li>
+<li><a href="#%E3%82%A4%E3%83%A1%E3%83%BC%E3%82%B8%E3%82%92%E3%82%A8%E3%82%AF%E3%82%B9%E3%83%9D%E3%83%BC%E3%83%88%E3%81%99%E3%82%8B">イメージをエクスポートする</a></li>
+</ul>
+</li>
+<li><a href="#%E3%81%BE%E3%81%A8%E3%82%81">まとめ</a></li>
+</ul>
+<h2 id="parrotosとは">ParrotOSとは？</h2>
+<p><a href="https://www.parrotsec.org/">Parrot Security</a>の開発しているDebianベースのLinuxディストリビューションです。</p>
+<p>ペンテストやリバースエンジニアリング向けのディストリビューションで、Kali Linuxとよく似たディストリビューションです。</p>
+<p>様々なペネトレーションテスト向けのツールがデフォルトで入っています。</p>
+<p>ParrotOSはHackTheBoxとも連携して開発されています。</p>
+<p>参考：<a href="https://www.hackthebox.eu/newsroom/supporting-parrot-os">HTB News | Hack The Box + Parrot OS</a></p>
+<h2 id="なぜparrotにしたのか">なぜParrotにしたのか</h2>
+<p>Parrotは1年弱使ってますが、<strong>アップグレード時の手間が体感的にKaliの100倍少ない</strong>です。
+（OSが起動しなくなったりしないので）</p>
+<p>このアップグレードの手間とトラブルが少ないという1点だけでParrotを使っていると言ってもいいかもしれません。</p>
+<p>あとはUIが綺麗で使っていて楽しいOSかなと思います。</p>
+<p>ウィンドウの操作ボタンが左上についているので、Macユーザの人はParrotの方が使いやすく感じるかもしれません。</p>
+<p>僕はゴリゴリのWindow派ですが、Parrotの操作感は結構快適なのでおすすめです。</p>
+<p><img src="/media/2021-10-04-hackthebox-parrot-setup/22605632-054a-e967-684a-bb4018086d17.png" alt="f92d52d7-2a95-0e25-b46b-41b28bc3296c.png"></p>
+<h2 id="parrotosの初期設定">ParrotOSの初期設定</h2>
+<h3 id="パッケージをアップグレードする">パッケージをアップグレードする</h3>
+<p>とりあえず最初にパッケージのアップグレードをしておきます。</p>
+<p>※初回は結構時間かかります（環境によっては1時間以上）</p>
+<p>ちなみに、ParrotOSは公式が<code>apt upgrade</code>を使用することを推奨していません。</p>
+<p>そのため、以下のような<code>full-upgrade</code>か<code>parrot-upgrade</code>を使ってパッケージを更新します。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">clean</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">update</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">full-upgrade</span> <span style="color:var(--astro-code-token-string)">--fix-missing</span> <span style="color:var(--astro-code-token-string)">-y</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">autoremove</span> <span style="color:var(--astro-code-token-string)">-y</span>
+</code></pre>
+<p>しばらく待った結果、依存関係とかでたまに失敗することが結構ありますが、そんなに嫌がらなくて大丈夫です。</p>
+<p>大抵はアップグレードにこけたパッケージを先にアップグレードしてあげれば解消されます。</p>
+<p>今回は特に何の問題もなくパッケージがアップグレードされました。</p>
+<p>ちなみに、途中で出てくるWireSharkのポップアップは[Yes]を選んでます。</p>
+<p><img src="/media/2021-10-04-hackthebox-parrot-setup/9d3e97ae-fd2e-5b01-9bed-6bd2e0314da4.png" alt="image-20210522113455941.png"></p>
+<p>他にもいくつかポップアップが出てきますが、自分の環境に合わせて適当に選んでください。</p>
+<h3 id="ネットワークipを設定する">ネットワークIPを設定する</h3>
+<p>次にネットワークの設定をします。</p>
+<p>僕の環境では、Parrotに外部接続用と内部環境用の2つのNICを設定しています。</p>
+<p>外部接続ネットワークのIPは固定せずDHCPにしておいて、ホストからRDPをするための内部ネットワークのIPを固定すると、ホストのネットワーク環境が変わっても同じように使用できるので便利です。</p>
+<p>各NICの設定は、[Advanced Network Configration]を使うと簡単に設定できます。</p>
+<p><img src="/media/2021-10-04-hackthebox-parrot-setup/c71318fc-a81a-830f-fb54-880d8e2cec84.png" alt="5b766783-a60d-f460-e39f-e5153589ec5b.png"></p>
+<h3 id="rdpを設定する">RDPを設定する</h3>
+<p>ネットワークIPを固定したところで、Windows環境から快適に仮想マシンを操作するためにRDPを設定します。</p>
+<p>まずは必要なパッケージをインストールします。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">-y</span> <span style="color:var(--astro-code-token-string)">xrdp</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">systemctl</span> <span style="color:var(--astro-code-token-string)">enable</span> <span style="color:var(--astro-code-token-string)">xrdp</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">systemctl</span> <span style="color:var(--astro-code-token-string)">start</span> <span style="color:var(--astro-code-token-string)">xrdp</span>
+</code></pre>
+<p>XRDPを使うときは、仮想マシンに誰もログインしていない必要があります。</p>
+<p>そのため、一旦仮想マシンを再起動、もしくはログオフしてから、RDP接続を行ってください。</p>
+<h3 id="追加パッケージをインストールする">追加パッケージをインストールする</h3>
+<p>個人的によく使うパッケージを先にインストールしておきます。</p>
+<p>特にパッケージの詳細については解説しません。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">install</span> \
+                 <span style="color:var(--astro-code-token-string)">vim</span> \
+                 <span style="color:var(--astro-code-token-string)">make</span> \
+                 <span style="color:var(--astro-code-token-string)">git</span> \
+                 <span style="color:var(--astro-code-token-string)">python3.9</span> \
+                 <span style="color:var(--astro-code-token-string)">python3-pip</span> \
+                 <span style="color:var(--astro-code-token-string)">python3.9-dev</span> \
+                 <span style="color:var(--astro-code-token-string)">unzip</span> \
+                 <span style="color:var(--astro-code-token-string)">zip</span> \
+                 <span style="color:var(--astro-code-token-string)">build-essential</span> \
+                 <span style="color:var(--astro-code-token-string)">gdb</span> \
+                 <span style="color:var(--astro-code-token-string)">radare2</span> \
+                 <span style="color:var(--astro-code-token-string)">ltrace</span> \
+                 <span style="color:var(--astro-code-token-string)">strace</span> \
+                 <span style="color:var(--astro-code-token-string)">xdotool</span> \
+                 <span style="color:var(--astro-code-token-string)">pngcheck</span> \
+                 <span style="color:var(--astro-code-token-string)">xdotool</span> \
+                 <span style="color:var(--astro-code-token-string)">fcitx-mozc</span> \
+                 <span style="color:var(--astro-code-token-string)">tweak</span> \
+                 <span style="color:var(--astro-code-token-string)">feroxbuster</span> \
+                 <span style="color:var(--astro-code-token-string)">openvpn</span> \
+                 <span style="color:var(--astro-code-token-string)">bloodhound</span>  \
+                 <span style="color:var(--astro-code-token-string)">neo4j</span> \
+                 <span style="color:var(--astro-code-token-string)">cmake</span> \
+                 <span style="color:var(--astro-code-token-string)">-y</span>
+</code></pre>
+<h3 id="日本語入力に対応させる">日本語入力に対応させる</h3>
+<p>次に、Parrotを日本語入力に対応させます。</p>
+<p>まずはこちらをインストール。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">fcitx-mozc</span>
+</code></pre>
+<p>次に、[System]&gt;[Preferences]&gt;[Other]から、[Fcitx Configration]を開きます。</p>
+<p><img src="/media/2021-10-04-hackthebox-parrot-setup/96435fe6-90d5-9751-ed6d-a0b9c9efe021.png" alt="c2fe6eeb-554e-2232-f6f5-6eb02b094eaf.png"></p>
+<p>ここで、[Input Method]にMozcを追加した後、[Global Config]タブで[Trigger Input Method]を[Zenkakuhankaku]に設定します。</p>
+<p><img src="/media/2021-10-04-hackthebox-parrot-setup/c2d90a39-e5fa-1b58-56b7-771dc5be771e.png" alt="23925996-421b-fb0f-b47c-f2b689c8faba.png"></p>
+<p>これで、Parrotで日本語入力ができるようになりました。</p>
+<p>ちなみに、Mozcの設定がデフォルトのままだと日本語入力の時にスペースが全角になって鬱陶しいので、こちらの設定も変えてあげると幸せになれるかもしれません。</p>
+<p>Mozcの設定は、[System]&gt;[Preferences]&gt;[Other]から、[Mozc Settings]を開きます。</p>
+<p>ここで[Space input style]を半角に設定します。</p>
+<p><img src="/media/2021-10-04-hackthebox-parrot-setup/d1d6da01-4dab-f564-6959-64d83aaa2fc4.png" alt="17a76c6a-f900-b263-906a-fb2e79aca864.png"></p>
+<h4 id="os起動時の入力設定を英字にする">OS起動時の入力設定を英字にする</h4>
+<p>現在aptでインストールされるfcitx-mozcのバージョンでは、OSの起動時に必ずかな入力で始まり、これは仕様上変更ができないようです。</p>
+<p>このためだけに自分でパッチを当てるのも面倒なのでコマンドで対応しました。</p>
+<p>以下のコマンドをスタートアップアプリケーションに設定するだけです。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">xdotool</span> <span style="color:var(--astro-code-token-string)">key</span> <span style="color:var(--astro-code-token-string)">ctrl+alt+t</span> <span style="color:var(--astro-code-token-punctuation)">&amp;&amp;</span> <span style="color:var(--astro-code-token-function)">xdotool</span> <span style="color:var(--astro-code-token-string)">key</span> <span style="color:var(--astro-code-token-string)">Zenkaku_Hankaku</span>
+</code></pre>
+<p>これでOS起動時に英字モードで開始することができます。
+(ターミナルの起動ショートカットをCtrl+Alt+Tに割り当てておく必要があります。)</p>
+<h3 id="aliasを設定する">ALIASを設定する</h3>
+<p>.bashrcなどに、以下を追記します。</p>
+<p>以下の例は、よく使っているアーカイブ解凍コマンドのエイリアスです。
+あと、よく使うPython2とWineのコンテナ起動コマンド、アプリケーションの起動スクリプトなどもエイリアス化してます。</p>
+<p>好みに合わせて色々設定しておくといいと思います。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-keyword)">alias</span> tarbz2<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)">'tar -jxvf'</span>
+<span style="color:var(--astro-code-token-keyword)">alias</span> targz<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)">'tar -zxvf'</span>
+<span style="color:var(--astro-code-token-keyword)">alias</span> tarxz<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)">'tar -Jxvf'</span>
+
+<span style="color:var(--astro-code-token-keyword)">alias</span> run_ftp_on_downloads<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)">'python3 /home/kali/Hacking/Tools/localftp.py'</span>
+
+<span style="color:var(--astro-code-token-keyword)">alias</span> run_python2<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)">'docker run --net host --rm -it -v $PWD:/app python2 bash'</span>
+<span style="color:var(--astro-code-token-keyword)">alias</span> run_wine<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)">'docker run --rm -it --user ubuntu -v $PWD:/usr/app wine32 bash'</span>
+<span style="color:var(--astro-code-token-keyword)">alias</span> run_php<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)">'docker run --net host --rm -it -v $PWD:/root php bash'</span>
+
+<span style="color:var(--astro-code-token-keyword)">alias</span> rsactftool<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)">'docker run --rm -it -v $PWD:/data kashiwabayuki/rsactftool:1.0'</span>
+<span style="color:var(--astro-code-token-keyword)">alias</span> crackmapexec<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)">'docker run --net host --rm -it -v $PWD:/usr/src/crackmapexec kashiwabayuki/crackmapexec:1.0'</span>
+<span style="color:var(--astro-code-token-keyword)">alias</span> evil-winrm<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)">'docker run --rm -it -v $PWD:/data kashiwabayuki/evil-winrm:1.0'</span>
+<span style="color:var(--astro-code-token-keyword)">alias</span> pwndocker<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)">"docker run --rm -it -v $PWD:/ctf/work --cap-add=SYS_PTRACE -it kashiwabayuki/pwndocker:1.0"</span>
+<span style="color:var(--astro-code-token-keyword)">alias</span> windows-exploit-suggester<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)">'docker run --rm -it -v $PWD:/exploit-suggester kashiwabayuki/windows-exploit-suggester:1.0'</span>
+<span style="color:var(--astro-code-token-keyword)">alias</span> hackthebox<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)">'sudo openvpn ~/kash1064.ovpn &gt; /dev/null 2&gt;&amp;1 &amp;'</span>
+<span style="color:var(--astro-code-token-keyword)">alias</span> pince<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)">'cd /home/parrot/Tools/PINCE &amp;&amp; sh PINCE.sh'</span>
+</code></pre>
+<h3 id="メニューバーの位置を変更する">メニューバーの位置を変更する</h3>
+<p>デフォルトだと下部にあるメニューバーを右クリックして[Properties]をクリックすると、設定ウィンドウが開きます。</p>
+<p>ここで[Orientation]の項目を変更するとメニューバーの位置が変更できます。</p>
+<p>僕は大体左に設定しています。</p>
+<p><img src="/media/2021-10-04-hackthebox-parrot-setup/9b6cace8-94e0-5261-0824-1435140788ed.png" alt="1b802911-76aa-4fef-63b0-386913a7ada2.png"></p>
+<h3 id="自動アップデートウィンドウを無効にする">自動アップデートウィンドウを無効にする</h3>
+<p>起動時に毎回アップデートの確認ウィンドウが表示されるのが煩わしいので、自動アップデートを無効に設定します。</p>
+<p>上部の[System]から、[Synapic Package Manager]を開きます。</p>
+<p><img src="/media/2021-10-04-hackthebox-parrot-setup/be0be7be-96ca-2fbc-2d94-a38caf6ae8ee.png" alt="7c182d4a-4f62-423e-5e7d-9b1dde60c8a8.png"></p>
+<p>初回起動時のウィンドウのチェックを外したままにして先に進めば、以降の起動時にアップデートの確認ウィンドウがポップアップされなくなります。</p>
+<p><img src="/media/2021-10-04-hackthebox-parrot-setup/b7c20667-8215-e2dd-583e-a780d020ec60.png" alt="58a81f40-c281-473b-117b-98e46e00401f.png"></p>
+<p>あとは、[Startup Application]から、[System Updater]を無効化します。</p>
+<p><img src="/media/2021-10-04-hackthebox-parrot-setup/acc20978-9bc4-5dce-eaa9-7225a5a01f86.png" alt="image-20210522152103031.png"></p>
+<p>これで起動時にポップアップがでることがなくなります。</p>
+<h3 id="タイムゾーンを変更する">タイムゾーンを変更する</h3>
+<p>右上の時刻をクリックして[Location]を開き、[Edit]をクリックします。</p>
+<p>ここで[Locations]にJapanを追加します。</p>
+<p><img src="/media/2021-10-04-hackthebox-parrot-setup/bcb53fde-1b03-8cde-e4f8-3fe1bed93fc0.png" alt="image-20210521193540448.png"></p>
+<p>次に[Tokyo]の隣の[Set ...]ボタンをクリックしてタイムゾーンを変更します。</p>
+<p>これで時刻設定が反映されます。</p>
+<h3 id="ターミナルの設定を変更する">ターミナルの設定を変更する</h3>
+<p>Parrotでは、デフォルトのターミナルがMATEになってます。</p>
+<p>これは好みの問題ですが、この設定を少しいじります。</p>
+<p>ターミナルの[Edit]&gt;[Profiles]から設定一覧を開き、編集していきます。</p>
+<p>とりあえず配色をSystem themeにして、背景の透明度も調整しました。</p>
+<p><img src="/media/2021-10-04-hackthebox-parrot-setup/62940079-5071-60ba-3061-679d42ee7ae5.png" alt="7da80db2-bd8e-5fc8-fd45-0c4833ce0476.png"></p>
+<p>[Keyboard Shortcuts]からショートカットの割り当ても変更できます。</p>
+<p>好みに合わせて編集してます。</p>
+<h3 id="osのショートカットキーを変更する">OSのショートカットキーを変更する</h3>
+<p>初期設定では、ターミナルを起動するショートカットがUbuntuと異なり使いづらいので、[Keyboard Shortcuts]を開いて[terminal]のショートカットを追加してます。</p>
+<p><img src="/media/2021-10-04-hackthebox-parrot-setup/416856a6-f6ff-c7f1-0050-3e9f87421090.png" alt="image.png"></p>
+<h3 id="githubにsshキーを登録する">GithubにSSHキーを登録する</h3>
+<p><code>ssh-keygen</code>で作成した公開鍵をGithubに登録します。</p>
+<p>詳しくは<a href="https://docs.github.com/en/github/authenticating-to-github/connecting-to-github-with-ssh">Connecting to GitHub with SSH - GitHub Docs</a>まで。</p>
+<h3 id="自動スリープを無効にする">自動スリープを無効にする</h3>
+<p>[Power Management Preferences]を開いて、Displayの自動スリープを無効にします。</p>
+<p>初期設定だと30分に設定されています。</p>
+<p><img src="/media/2021-10-04-hackthebox-parrot-setup/33facbea-b0be-cd76-1b8e-c5d0ea7c9ef1.png" alt="3c912975-aaa2-4be4-03c3-a9c52f0fd83c.png"></p>
+<h2 id="各種ツールをインストールする">各種ツールをインストールする</h2>
+<p>僕が個人的にセットアップしているツールについてまとめます。</p>
+<p>入れなくても特に問題はありません。</p>
+<p>※ツールの記載については必要に応じて編集していきます。</p>
+<h3 id="google-chrome">Google Chrome</h3>
+<p><a href="https://www.google.com/chrome/">Google Chrome - Download the Fast, Secure Browser from Google</a> から、debパッケージをダウンロードします。</p>
+<p><code>sudo dpkg -i xxx.deb</code>コマンドでChromeをインストールできます。</p>
+<h3 id="vscode">VSCode</h3>
+<p><a href="https://azure.microsoft.com/ja-jp/products/visual-studio-code/">Visual Studio Code – コード エディター | Microsoft Azure</a>から、debパッケージをダウンロードします。</p>
+<p><code>sudo dpkg -i xxx.deb</code>コマンドでインストールできます。</p>
+<p>拡張機能はお好みに合わせてインストール。</p>
+<p>Symlinksの設定は無効化しておくと、変なタイミングでCPUリソース消費しなくなるのでいいかと思います。</p>
+<p><img src="/media/2021-10-04-hackthebox-parrot-setup/6320dcdd-3136-795b-4f00-b61fdb9590f9.png" alt="image-20210522151845462.png"></p>
+<p>他にも、files.watcherExcludeやメモリ上限など、コンピュータリソースの負荷につながる設定項目がいくつかあるので、必要に応じてチューニングします。</p>
+<h3 id="docker">Docker</h3>
+<p>Ubuntuのインストール方法とほぼ同じ手順でインストールできます。</p>
+<p><a href="https://docs.docker.com/engine/install/ubuntu/">Install Docker Engine on Ubuntu | Docker Documentation</a>を参照。</p>
+<p>ただし、リリースバージョンを取得するコマンドはParrotではうまく動作しないので、今回は'focal'を明示的に指定します。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">echo</span> <span style="color:var(--astro-code-token-string-expression)">"deb [arch=amd64 signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] https://download.docker.com/linux/ubuntu focal stable"</span> <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">tee</span> <span style="color:var(--astro-code-token-string)">/etc/apt/sources.list.d/docker.list</span> <span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-string)">/dev/null</span>
+</code></pre>
+<p>Dockerのインストールが終わったら、以下のコマンドでsudo権限なしでも使えるようにします。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">gpasswd</span> <span style="color:var(--astro-code-token-string)">-a</span> $USER <span style="color:var(--astro-code-token-string)">docker</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">service</span> <span style="color:var(--astro-code-token-string)">docker</span> <span style="color:var(--astro-code-token-string)">start</span> <span style="color:var(--astro-code-token-string)">--enable</span>
+</code></pre>
+<p>これで構築は完了です。</p>
+<p>Dockerのよく使うイメージやコマンドについては後述します。</p>
+<h3 id="jdk">JDK</h3>
+<p>解凍したファイルを適当なディレクトリに配置します。</p>
+<p>次に、PATHを追加しておきます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">mv</span> <span style="color:var(--astro-code-token-string)">jdk-11.0.11+9</span> <span style="color:var(--astro-code-token-string)">/usr/local/lib/jdk-11.0.11+9</span>
+<span style="color:var(--astro-code-token-function)">echo</span> <span style="color:var(--astro-code-token-string-expression)">"PATH=$PATH:/usr/local/lib/jdk-11.0.11+9/bin"</span> <span style="color:var(--astro-code-token-keyword)">&gt;&gt;</span> <span style="color:var(--astro-code-token-string)">~/.bashrc</span>
+</code></pre>
+<h3 id="ghidra">Ghidra</h3>
+<p>お馴染み最強ツールです。</p>
+<p>最近のRevのWriteUpとかだとみんなGhidra使ってますね。</p>
+<p><a href="https://ghidra-sre.org/">Ghidra</a>からGhidraをダウンロードして解凍します。</p>
+<p>解凍したファイルは適当なフォルダに配置します。</p>
+<p>どこからでも呼び出せるように、ghidraRunの配置されたフォルダをPATHに追加してあげるといいと思います。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">echo</span> <span style="color:var(--astro-code-token-string-expression)">"PATH=$PATH:/home/parrot/Tools/Ghidra/"</span> <span style="color:var(--astro-code-token-keyword)">&gt;&gt;</span> <span style="color:var(--astro-code-token-string)">~/.bashrc</span>
+</code></pre>
+<p>ちなみにGhidraですが、現在はまだメジャーリリース版には実装されていないデバッガ機能を使っていきたいニーズがあると思います。</p>
+<p>その場合は、GhidraリポジトリのDebuggerブランチのソースコードから自分でビルドします。</p>
+<p>ビルド方法は後述するので、やりたい方は参考にしてください。</p>
+<h3 id="universal-radio-hacker-urh">Universal Radio Hacker (URH)</h3>
+<p>MiscとかRevやるときにたまに使うやつです。</p>
+<p>適当なディレクトリで仮想環境を切ります。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">pipenv</span> <span style="color:var(--astro-code-token-string)">install</span>
+<span style="color:var(--astro-code-token-function)">pipenv</span> <span style="color:var(--astro-code-token-string)">shell</span>
+<span style="color:var(--astro-code-token-function)">pip</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">urh</span>
+</code></pre>
+<h3 id="angr">angr</h3>
+<p>Rev問やるときの神ツールです。</p>
+<p>使い方は<a href="https://qiita.com/kash1064/items/f942a5d1af1579808622">angrによるシンボリック実行でRev問を解いてみたまとめ【WaniCTF2021】</a>で結構詳しく書きました。</p>
+<p>適当なディレクトリで仮想環境を切ります。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">pipenv</span> <span style="color:var(--astro-code-token-string)">install</span>
+<span style="color:var(--astro-code-token-function)">pipenv</span> <span style="color:var(--astro-code-token-string)">shell</span>
+<span style="color:var(--astro-code-token-function)">pip</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">angr</span>
+</code></pre>
+<h3 id="pwntools">pwntools</h3>
+<p>CTFで使うツール全部のせみたいなライブラリです。</p>
+<p>あんま競合しないのでグローバルにつっこみます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">pip</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">pwntools</span>
+</code></pre>
+<h3 id="pycryptodome">PyCryptodome</h3>
+<p>暗号化機能が使えるようになるPythonのライブラリです。</p>
+<p>これは他のパッケージと競合せずに使えるので、普通にグローバルにインストールします。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">pip</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">pycryptodome</span>
+</code></pre>
+<h3 id="ciphey">Ciphey</h3>
+<p>暗号化をいい感じに解除できます。</p>
+<p>適当なディレクトリで仮想環境を切ります。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">pipenv</span> <span style="color:var(--astro-code-token-string)">install</span>
+<span style="color:var(--astro-code-token-function)">pipenv</span> <span style="color:var(--astro-code-token-string)">shell</span>
+<span style="color:var(--astro-code-token-function)">python3</span> <span style="color:var(--astro-code-token-string)">-m</span> <span style="color:var(--astro-code-token-string)">pip</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">ciphey</span> <span style="color:var(--astro-code-token-string)">--upgrade</span>
+</code></pre>
+<h3 id="rsactftool">RSACTFTool</h3>
+<p>脆弱なRSA関連の問題が出たときに役立つツールです。</p>
+<p>参考：<a href="https://github.com/Ganapati/RsaCtfTool">Ganapati/RsaCtfTool: RSA attack tool (mainly for ctf) - retreive private key from weak public key and/or uncipher data</a></p>
+<p>依存関係がややこしいので基本的にDockerで構築してます。</p>
+<pre class="astro-code" data-language="dockerfile" tabindex="0"><code class="language-dockerfile"><span style="color:var(--astro-code-token-keyword)">FROM</span> alpine:3.13
+<span style="color:var(--astro-code-token-keyword)">RUN</span> apk update &amp;&amp; \
+    apk add --no-cache \ 
+    gmp-dev mpfr-dev mpc1-dev python3 python3-dev py3-pip gcc musl-dev openssl-dev libffi-dev py3-wheel git gcc g++ make cmake git
+<span style="color:var(--astro-code-token-keyword)">WORKDIR</span> /opt
+<span style="color:var(--astro-code-token-keyword)">RUN</span> git clone https://github.com/Ganapati/RsaCtfTool.git
+<span style="color:var(--astro-code-token-keyword)">WORKDIR</span> /opt/RsaCtfTool
+<span style="color:var(--astro-code-token-keyword)">RUN</span> pip install -r <span style="color:var(--astro-code-token-string-expression)">"requirements.txt"</span>
+<span style="color:var(--astro-code-token-keyword)">WORKDIR</span> /data
+<span style="color:var(--astro-code-token-keyword)">ENTRYPOINT</span> [<span style="color:var(--astro-code-token-string-expression)">"/opt/RsaCtfTool/RsaCtfTool.py"</span>]
+</code></pre>
+<p>コンテナイメージのビルドには結構時間がかかります。</p>
+<p>環境構築の度にビルドするのは面倒なので、自分のDockerイメージとしてDockerhubに上げておきました。</p>
+<p>これでPullできます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">docker</span> <span style="color:var(--astro-code-token-string)">pull</span> <span style="color:var(--astro-code-token-string)">kashiwabayuki/rsactftool:1.0</span>
+</code></pre>
+<p>ついでに毎回コマンドを呼び出すのは面倒なので、エイリアスを登録しておきます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-keyword)">alias</span> rsactftool<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)">'docker run --rm -it -v $PWD:/data kashiwabayuki/rsactftool:1.0'</span>
+</code></pre>
+<h3 id="postman">PostMan</h3>
+<p>最近知ったのであまり使ってないですが、API叩くときの神ツールです。</p>
+<p><a href="https://www.postman.com/downloads/">Download Postman | Try Postman for Free</a>からダウンロードしたファイルを解凍します。</p>
+<p>解凍したら使えます。</p>
+<p>PATHも追加しておきます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">echo</span> <span style="color:var(--astro-code-token-string-expression)">"PATH=$PATH:/home/parrot/Tools/Postman"</span> <span style="color:var(--astro-code-token-keyword)">&gt;&gt;</span> <span style="color:var(--astro-code-token-string)">~/.bashrc</span>
+</code></pre>
+<h3 id="gimp">GIMP</h3>
+<p>ステガノやるときにたまに使います。</p>
+<p>デフォルトで入ってます。</p>
+<h3 id="copyq">CopyQ</h3>
+<p>コピペ用ツールです。</p>
+<p><code>Ctrl + ;</code>とかで直近のクリップボードを呼び出せたりして意外とよく使います。</p>
+<p>インストールはaptで。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">copyq</span> <span style="color:var(--astro-code-token-string)">-y</span>
+</code></pre>
+<p>ちなみに再起動時にはcopyqを毎回呼び出さないと動きません。</p>
+<p>自動起動する設定がありそうですが、探すのが面倒なのでprofileで毎回起動するように設定してます。</p>
+<h3 id="eclips">Eclips</h3>
+<p><a href="https://www.eclipse.org/downloads/download.php?file=/oomph/epp/2021-03/R/eclipse-inst-jre-linux64.tar.gz">Eclipse downloads - Select a mirror | The Eclipse Foundation</a>からLinux向けパッケージをダウンロードします。</p>
+<p>解凍したら使えます。</p>
+<p>PATHも追加しておきます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">echo</span> <span style="color:var(--astro-code-token-string-expression)">"PATH=$PATH:/home/parrot/Tools/eclipse"</span> <span style="color:var(--astro-code-token-keyword)">&gt;&gt;</span> <span style="color:var(--astro-code-token-string)">~/.bashrc</span>
+</code></pre>
+<h3 id="wine">Wine</h3>
+<p>WineとMingwをインストールします。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">wine</span> <span style="color:var(--astro-code-token-string)">mingw-w64</span> <span style="color:var(--astro-code-token-string)">mingw-w64-common</span> <span style="color:var(--astro-code-token-string)">mingw-w64-i686-dev</span> <span style="color:var(--astro-code-token-string)">mingw-w64-tools</span> <span style="color:var(--astro-code-token-string)">mingw-w64-x86-64-dev</span> <span style="color:var(--astro-code-token-string)">-y</span>
+</code></pre>
+<p>Wineはあまり使いたくないので、あくまでちょっとした検証用です。</p>
+<p>PEバイナリの解析などは別にWindowsマシンを用意してます。</p>
+<h3 id="gdb-peda">GDB-PEDA</h3>
+<p>Toolsディレクトリの直下に、GDB-PEDAをクローンして設定します。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">git</span> <span style="color:var(--astro-code-token-string)">clone</span> <span style="color:var(--astro-code-token-string)">https://github.com/longld/peda.git</span> <span style="color:var(--astro-code-token-string)">~/Tools/peda</span>
+<span style="color:var(--astro-code-token-function)">echo</span> <span style="color:var(--astro-code-token-string-expression)">"source ~/Tools/peda/peda.py"</span> <span style="color:var(--astro-code-token-keyword)">&gt;&gt;</span> <span style="color:var(--astro-code-token-string)">~/.gdbinit</span>
+</code></pre>
+<h3 id="pwndbg">Pwndbg</h3>
+<p>Heap問やるときに便利。</p>
+<p>参考：<a href="https://github.com/pwndbg/pwndbg">GitHub - pwndbg/pwndbg: Exploit Development and Reverse Engineering with GDB Made Easy</a></p>
+<h3 id="rustscan">RustScan</h3>
+<p><a href="https://github.com/RustScan/RustScan/releases">Releases · RustScan/RustScan · GitHub</a>からdebパッケージをダウンロードします。</p>
+<p><code>sudo dpkg -i xxx.deb</code>コマンドでインストールできます。</p>
+<h3 id="fzf">FZF</h3>
+<p>なんかファイル検索が楽になるやつです。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">git</span> <span style="color:var(--astro-code-token-string)">clone</span> <span style="color:var(--astro-code-token-string)">--depth</span> <span style="color:var(--astro-code-token-constant)">1</span> <span style="color:var(--astro-code-token-string)">https://github.com/junegunn/fzf.git</span> <span style="color:var(--astro-code-token-string)">~/Tools/.fzf</span>
+<span style="color:var(--astro-code-token-keyword)">~</span>/Tools/.fzf/install
+</code></pre>
+<h3 id="gobusterferoxbuster">Gobuster/Feroxbuster</h3>
+<p>Gobusterはデフォルトで使えます。</p>
+<p>Feroxbusterは使いたければ入れるといいと思います。</p>
+<p>これでdebパッケージをダウンロードできます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">wget</span> <span style="color:var(--astro-code-token-string)">https://github.com/epi052/feroxbuster/releases/latest/download/feroxbuster_amd64.deb.zip</span>
+<span style="color:var(--astro-code-token-function)">unzip</span> <span style="color:var(--astro-code-token-string)">feroxbuster_amd64.deb.zip</span>
+</code></pre>
+<p><code>sudo dpkg -i xxx.deb</code>コマンドでインストール。</p>
+<p>ついでにrockyou.txtも先に解凍しておきます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">gunzip</span> <span style="color:var(--astro-code-token-string)">/usr/share/wordlists/rockyou.txt.gz</span>
+</code></pre>
+<h3 id="crackmapexec">CrackMapExec</h3>
+<p>Windowsマシンのハッキングに使います。</p>
+<p>参考：<a href="https://github.com/byt3bl33d3r/CrackMapExec">byt3bl33d3r/CrackMapExec: A swiss army knife for pentesting networks</a></p>
+<p>依存関係が多いので、環境はDockerイメージで作成します。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">git</span> <span style="color:var(--astro-code-token-string)">clone</span> <span style="color:var(--astro-code-token-string)">https://github.com/byt3bl33d3r/CrackMapExec.git</span>
+<span style="color:var(--astro-code-token-function)">cd</span> <span style="color:var(--astro-code-token-string)">CrackMapExec/</span>
+<span style="color:var(--astro-code-token-function)">docker</span> <span style="color:var(--astro-code-token-string)">build</span> <span style="color:var(--astro-code-token-string)">-t</span> <span style="color:var(--astro-code-token-string)">crackmapexec</span> <span style="color:var(--astro-code-token-string)">.</span>
+</code></pre>
+<p>環境構築の度にビルドするのは面倒なので、自分のDockerイメージとしてDockerhubに上げておきました。</p>
+<p>これでPullできます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">docker</span> <span style="color:var(--astro-code-token-string)">pull</span> <span style="color:var(--astro-code-token-string)">kashiwabayuki/crackmapexec:1.0</span>
+</code></pre>
+<p>使いやすいように、エイリアスも追加します。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-keyword)">alias</span> crackmapexec<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)">'docker run --rm -it -v $PWD:/usr/src/crackmapexec kashiwabayuki/crackmapexec:1.0'</span>
+</code></pre>
+<h3 id="evil-winrm">Evil-WinRM</h3>
+<p>Windowsマシンにリモート接続するときに便利なシェル。</p>
+<p>参考：<a href="https://github.com/Hackplayers/evil-winrm">Hackplayers/evil-winrm: The ultimate WinRM shell for hacking/pentesting</a></p>
+<p>安心と安全のDockerfileからビルド。</p>
+<pre class="astro-code" data-language="dockerfile" tabindex="0"><code class="language-dockerfile"><span style="color:var(--astro-code-token-comment)"># Evil-WinRM Dockerfile</span>
+
+<span style="color:var(--astro-code-token-comment)"># Base image</span>
+<span style="color:var(--astro-code-token-keyword)">FROM</span> ruby:latest
+
+<span style="color:var(--astro-code-token-comment)"># Credits &amp; Data</span>
+<span style="color:var(--astro-code-token-keyword)">LABEL</span> \
+    name=<span style="color:var(--astro-code-token-string-expression)">"Evil-WinRM"</span> \
+    author=<span style="color:var(--astro-code-token-string-expression)">"CyberVaca &lt;cybervaca@gmail.com&gt;"</span> \
+    maintainer=<span style="color:var(--astro-code-token-string-expression)">"OscarAkaElvis &lt;oscar.alfonso.diaz@gmail.com&gt;"</span> \
+    description=<span style="color:var(--astro-code-token-string-expression)">"The ultimate WinRM shell for hacking/pentesting"</span>
+
+<span style="color:var(--astro-code-token-comment)">#Env vars</span>
+<span style="color:var(--astro-code-token-keyword)">ENV</span> EVILWINRM_URL=<span style="color:var(--astro-code-token-string-expression)">"https://github.com/Hackplayers/evil-winrm.git"</span>
+
+<span style="color:var(--astro-code-token-comment)"># Install dependencies</span>
+<span style="color:var(--astro-code-token-keyword)">RUN</span> gem install \
+    winrm \
+    winrm-fs \
+    stringio \
+    logger \
+    fileutils
+
+<span style="color:var(--astro-code-token-comment)"># Create volume for powershell scripts</span>
+<span style="color:var(--astro-code-token-keyword)">RUN</span> mkdir /ps1_scripts
+<span style="color:var(--astro-code-token-keyword)">VOLUME</span> /ps1_scripts
+
+<span style="color:var(--astro-code-token-comment)"># Create volume for executable files</span>
+<span style="color:var(--astro-code-token-keyword)">RUN</span> mkdir /exe_files
+<span style="color:var(--astro-code-token-keyword)">VOLUME</span> /exe_files
+
+<span style="color:var(--astro-code-token-comment)"># Create volume for data (upload/download)</span>
+<span style="color:var(--astro-code-token-keyword)">RUN</span> mkdir /data
+<span style="color:var(--astro-code-token-keyword)">VOLUME</span> /data
+
+<span style="color:var(--astro-code-token-comment)"># Set workdir</span>
+<span style="color:var(--astro-code-token-keyword)">WORKDIR</span> /opt/
+
+<span style="color:var(--astro-code-token-comment)">#Evil-WinRM install method 1 (only one method can be used, other must be commented)</span>
+<span style="color:var(--astro-code-token-comment)">#Install Evil-WinRM (Docker Hub automated build process)</span>
+<span style="color:var(--astro-code-token-keyword)">RUN</span> mkdir evil-winrm
+<span style="color:var(--astro-code-token-keyword)">COPY</span> . /opt/evil-winrm
+
+<span style="color:var(--astro-code-token-comment)">#Evil-WinRM install method 2 (only one method can be used, other must be commented)</span>
+<span style="color:var(--astro-code-token-comment)">#Install Evil-WinRM (manual image build)</span>
+<span style="color:var(--astro-code-token-comment)">#Uncomment git clone line and one of the ENV vars to select branch (master-&gt;latest, dev-&gt;beta)</span>
+<span style="color:var(--astro-code-token-comment)">#ENV BRANCH="master"</span>
+<span style="color:var(--astro-code-token-comment)">#ENV BRANCH="dev"</span>
+<span style="color:var(--astro-code-token-comment)">#RUN git clone -b ${BRANCH} ${EVILWINRM_URL}</span>
+
+<span style="color:var(--astro-code-token-comment)"># Make script file executable</span>
+<span style="color:var(--astro-code-token-keyword)">RUN</span> chmod +x evil-winrm/*.rb
+
+<span style="color:var(--astro-code-token-comment)"># Clean and remove useless files</span>
+<span style="color:var(--astro-code-token-keyword)">RUN</span> rm -rf /opt/evil-winrm/resources &gt; /dev/null 2&gt;&amp;1 &amp;&amp; \
+    rm -rf /opt/evil-winrm/.github &gt; /dev/null 2&gt;&amp;1 &amp;&amp; \
+    rm -rf /opt/evil-winrm/CONTRIBUTING.md &gt; /dev/null 2&gt;&amp;1 &amp;&amp; \
+    rm -rf /opt/evil-winrm/CODE_OF_CONDUCT.md &gt; /dev/null 2&gt;&amp;1 &amp;&amp; \
+    rm -rf /opt/evil-winrm/Dockerfile &gt; /dev/null 2&gt;&amp;1 &amp;&amp; \
+    rm -rf /opt/evil-winrm/Gemfile* &gt; /dev/null 2&gt;&amp;1 &amp;&amp; \
+    rm -rf /tmp/* &gt; /dev/null 2&gt;&amp;1
+
+<span style="color:var(--astro-code-token-comment)"># Start command (launching Evil-WinRM)</span>
+<span style="color:var(--astro-code-token-keyword)">ENTRYPOINT</span> [<span style="color:var(--astro-code-token-string-expression)">"/opt/evil-winrm/evil-winrm.rb"</span>]
+</code></pre>
+<p>これでPullできます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">docker</span> <span style="color:var(--astro-code-token-string)">pull</span> <span style="color:var(--astro-code-token-string)">kashiwabayuki/evil-winrm:1.0</span>
+</code></pre>
+<p>使いやすいように、エイリアスも追加します。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-keyword)">alias</span> evil-winrm<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)">'docker run --rm -it -v $PWD:/data kashiwabayuki/evil-winrm:1.0'</span>
+</code></pre>
+<h3 id="windows-exploit-suggester">Windows-Exploit-Suggester</h3>
+<p><a href="https://github.com/AonCyberLabs/Windows-Exploit-Suggester">Windows-Exploit-Suggester.</a>はWindowsの脆弱性を探索するのに便利なツールです。</p>
+<p>以下のリポジトリを参考に作成したコンテナイメージを使います。</p>
+<p>参考：<a href="https://github.com/gr33nm0nk2802/Windows-Exploit-Suggester">gr33nm0nk2802/Windows-Exploit-Suggester</a></p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">kashiwabayuki/windows-exploit-suggester:1.0</span>
+</code></pre>
+<p>エイリアスも設定しておきます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-keyword)">alias</span> windows-exploit-suggester<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-string-expression)">'docker run --rm -it -v $PWD:/exploit-suggester kashiwabayuki/windows-exploit-suggester:1.0'</span>
+</code></pre>
+<h3 id="burpsuite">BurpSuite</h3>
+<p>BurpSuiteはデフォルトで無料版がインストールされてます。</p>
+<p>Chromeをインストールした後ならFirefoxはほとんど使わないので、Burp専用ブラウザとしてプロキシ設定を行っておくと、いちいち設定を変えなくて済むので楽です。</p>
+<p><img src="/media/2021-10-04-hackthebox-parrot-setup/1d4f0ba0-b58d-f7c0-f779-1df12099c196.png" alt="image-20210522152341267.png"></p>
+<h3 id="sourcetrail">SourceTrail</h3>
+<p>最近OSS化された、ソースコードを可視化できるツールです。</p>
+<p><a href="https://github.com/CoatiSoftware/Sourcetrail/releases">Releases · CoatiSoftware/Sourcetrail · GitHub</a>からダウンロードします。</p>
+<p>解凍したディレクトリに移動して、<code>sudo ./install.sh</code>を実行すればインストール完了です。</p>
+<h3 id="yara">YARA</h3>
+<p>YARAです。</p>
+<p>YARAはCTFではあまり使いませんが、僕が個人的に好きで、コントリビューションもしたりしているツールなので、必ずインストールしてます。</p>
+<p>aptでインストールできるバージョンは少し古いので、ソースコードからビルドします。</p>
+<p><a href="https://github.com/VirusTotal/yara/releases">Releases · VirusTotal/yara · GitHub</a>から、最新のソースコードをダウンロードできます。</p>
+<p>前提要件のパッケージはここまでですでにインストールが完了しているので、以下のコマンドを叩けばOKです。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">./bootstrap.sh</span>
+<span style="color:var(--astro-code-token-function)">./configure</span>
+<span style="color:var(--astro-code-token-function)">make</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">make</span> <span style="color:var(--astro-code-token-string)">install</span>
+</code></pre>
+<p>このままだと、ライブラリを参照できずYARAが起動しないので、<code>/etc/ld.so.conf</code>にライブラリのPATHを追記します。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">echo</span> <span style="color:var(--astro-code-token-string-expression)">"/usr/local/lib"</span> <span style="color:var(--astro-code-token-keyword)">&gt;&gt;</span> <span style="color:var(--astro-code-token-string)">/etc/ld.so.conf</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">ldconfig</span>
+</code></pre>
+<p>これで、最新ビルドのYARAがインストールできました。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">yara</span> <span style="color:var(--astro-code-token-string)">-v</span>
+<span style="color:var(--astro-code-token-function)">4.1.0</span>
+</code></pre>
+<h3 id="qemuとクロスコンパイル環境">Qemuとクロスコンパイル環境</h3>
+<p>ARM向け実行ファイルとかをコンパイルして解析したり、実行したりしたいときありますよね。</p>
+<p>問題ファイルがARM向けバイナリのときとか。</p>
+<p>そんな環境を作ります。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">qemu-user-binfmt</span> <span style="color:var(--astro-code-token-string)">qemu-efi</span> <span style="color:var(--astro-code-token-string)">qemu-efi-aarch64</span> <span style="color:var(--astro-code-token-string)">qemu-efi-arm</span> <span style="color:var(--astro-code-token-string)">qemu-system</span> <span style="color:var(--astro-code-token-string)">qemu-system-arm</span> <span style="color:var(--astro-code-token-string)">qemu-system-common</span> <span style="color:var(--astro-code-token-string)">qemu-system-x86</span> <span style="color:var(--astro-code-token-string)">qemu-system-misc</span> <span style="color:var(--astro-code-token-string)">qemu-utils</span> <span style="color:var(--astro-code-token-string)">-y</span>
+</code></pre>
+<p>次に、クロスコンパイル用のツールをインストール。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">g++-arm-linux-gnueabihf</span>
+</code></pre>
+<p><a href="https://qiita.com/tetsu_koba/items/9bdcb59f912efbff3128">x86_64のUbuntuでC/C++のソースコードをARM/ARM64用にクロスコンパイルしてQEMUで実行する方法のまとめ - Qiita</a>を参考にしました。</p>
+<h3 id="aws-cli">AWS CLI</h3>
+<p>HackTheBoxとかでたまにAWS問題が出るときに、CLIがほしくなる時があります。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">curl</span> <span style="color:var(--astro-code-token-string-expression)">"https://awscli.amazonaws.com/awscli-exe-linux-x86_64.zip"</span> <span style="color:var(--astro-code-token-string)">-o</span> <span style="color:var(--astro-code-token-string-expression)">"awscliv2.zip"</span>
+<span style="color:var(--astro-code-token-function)">unzip</span> <span style="color:var(--astro-code-token-string)">awscliv2.zip</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">./aws/install</span>
+</code></pre>
+<h3 id="impackets">impackets</h3>
+<p>SMBパケットとかを使ってマシン攻略するときなどに使うツールです。</p>
+<p>Python2系のpipを使用する必要があり、Parrotにそのまま入れることができないのでDockerを使います。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">git</span> <span style="color:var(--astro-code-token-string)">clone</span> <span style="color:var(--astro-code-token-string)">https://github.com/SecureAuthCorp/impacket</span>
+<span style="color:var(--astro-code-token-function)">cd</span> <span style="color:var(--astro-code-token-string)">impacket</span>
+<span style="color:var(--astro-code-token-function)">docker</span> <span style="color:var(--astro-code-token-string)">build</span> <span style="color:var(--astro-code-token-string)">-t</span> <span style="color:var(--astro-code-token-string)">impacket</span> <span style="color:var(--astro-code-token-string)">.</span>
+</code></pre>
+<h3 id="tweak">Tweak</h3>
+<p>バイナリエディタです。</p>
+<p>VSCodeのバイナリエディタ拡張やhexeditorも使いますが、Tweakはバイナリデータの追加や削除ができるのが強みです。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">tweak</span>
+</code></pre>
+<p>最低限のコマンドだけよく忘れるので貼っておきます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">^X^I</span> <span style="color:var(--astro-code-token-string)">:</span> <span style="color:var(--astro-code-token-string)">Insert</span>
+<span style="color:var(--astro-code-token-function)">^X^S</span> <span style="color:var(--astro-code-token-string)">:</span> <span style="color:var(--astro-code-token-string)">Save</span>
+<span style="color:var(--astro-code-token-function)">^X^C</span> <span style="color:var(--astro-code-token-string)">:</span> <span style="color:var(--astro-code-token-string)">Exit</span>
+</code></pre>
+<h3 id="pngcheck">pngcheck</h3>
+<p>pngの確認をするのに使います。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">pngcheck</span> <span style="color:var(--astro-code-token-string)">-y</span>
+</code></pre>
+<h3 id="png-parser">png-parser</h3>
+<p>pngのChunkの情報を取得するときとかに便利です。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">pip</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">--user</span> <span style="color:var(--astro-code-token-string)">git+https://github.com/Hedroed/png-parser</span>
+</code></pre>
+<p>使いかたはReadme参照。</p>
+<p>参考：<a href="https://github.com/Hedroed/png-parser">Hedroed/png-parser: Analyse PNG file format for CTF, python API and CLI</a></p>
+<h3 id="creddump">creddump</h3>
+<p>Forensicで使います。</p>
+<p>使いかたは、<a href="https://github.com/CiscoCXSecurity/creddump7">CiscoCXSecurity/creddump7</a>を参照。</p>
+<h3 id="usb-keybord-parser">USB keybord parser</h3>
+<p>USB pcapから入力された値をパースしてくれます。</p>
+<p>ダウンロードは以下のリポジトリから。</p>
+<p><a href="https://github.com/TeamRocketIst/ctf-usb-keyboard-parser">TeamRocketIst/ctf-usb-keyboard-parser: This is the updated script from https://teamrocketist.github.io/2017/08/29/Forensics-Hackit-2017-USB-ducker/</a></p>
+<h3 id="pince">PINCE</h3>
+<p>Linuxで使えるCheatEngineみたいなツールです。</p>
+<p>ParrotやKaliでも使えます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">cd</span> <span style="color:var(--astro-code-token-string)">~/Tools</span>
+<span style="color:var(--astro-code-token-function)">git</span> <span style="color:var(--astro-code-token-string)">clone</span> <span style="color:var(--astro-code-token-string)">--recursive</span> <span style="color:var(--astro-code-token-string)">https://github.com/korcankaraokcu/PINCE</span>
+<span style="color:var(--astro-code-token-function)">cd</span> <span style="color:var(--astro-code-token-string)">PINCE</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">sh</span> <span style="color:var(--astro-code-token-string)">install_pince.sh</span>
+</code></pre>
+<p>参考：<a href="https://github.com/korcankaraokcu/PINCE">korcankaraokcu/PINCE: A reverse engineering tool that'll supply the place of Cheat Engine for linux</a></p>
+<p>実行コマンドは<code>sh PINCE.sh</code>なのですが、面倒なのでエイリアスを作成しておきます。</p>
+<h3 id="wabt">wabt</h3>
+<p>WASMのデコンパイラです。</p>
+<p>WASMのソースコードをデコンパイルできます。</p>
+<p>参考：<a href="https://github.com/WebAssembly/wabt/blob/main/docs/decompiler.md">wabt/decompiler.md at main · WebAssembly/wabt</a></p>
+<p>上記のリポジトリのREADMEの手順でビルドします。</p>
+<p>PATHを通しておくと良いと思います。</p>
+<p>ビルドができたら、以下のコマンドでWASMのデコンパイルができます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">./wasm-decompile</span> <span style="color:var(--astro-code-token-string)">file.wasm</span> <span style="color:var(--astro-code-token-string)">-o</span> <span style="color:var(--astro-code-token-string)">out.wasm</span>
+</code></pre>
+<h3 id="imhex">ImHex</h3>
+<p>高機能HexEditorです。</p>
+<p>RAM ８GBの環境でしたが、<code>make -j</code>実行時に仮想マシンがハングしました。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">git</span> <span style="color:var(--astro-code-token-string)">clone</span> <span style="color:var(--astro-code-token-string)">https://github.com/WerWolv/ImHex.git</span>
+
+<span style="color:var(--astro-code-token-function)">cd</span> <span style="color:var(--astro-code-token-string)">ImHex</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">./dist/get_deps_debian.sh</span>
+
+<span style="color:var(--astro-code-token-function)">mkdir</span> <span style="color:var(--astro-code-token-string)">build</span>
+<span style="color:var(--astro-code-token-function)">cd</span> <span style="color:var(--astro-code-token-string)">build</span>
+
+<span style="color:var(--astro-code-token-function)">cmake</span> <span style="color:var(--astro-code-token-string)">..</span>
+<span style="color:var(--astro-code-token-function)">make</span> <span style="color:var(--astro-code-token-string)">-j</span>
+</code></pre>
+<p>参考：<a href="https://github.com/WerWolv/ImHex">GitHub - WerWolv/ImHex:  A Hex Editor for Reverse Engineers, Programmers and people who value their retinas when working at 3 AM.</a></p>
+<p>参考情報：<a href="https://soji256.hatenablog.jp/entry/2021/01/25/070000">ImHex：午前3時にがんばる人のためのバイナリエディタ - setodaNote</a></p>
+<h3 id="keepassx">KeePassX</h3>
+<p>KDBXファイルを開くときなどに使います。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">apt</span> <span style="color:var(--astro-code-token-string)">install</span> <span style="color:var(--astro-code-token-string)">keepassx</span> <span style="color:var(--astro-code-token-string)">-y</span>
+</code></pre>
+<h2 id="docker環境を構築する">Docker環境を構築する</h2>
+<p>Docker環境でよく使うのは以下のイメージです。</p>
+<ul>
+<li>Python2</li>
+<li>Ubuntu16.04</li>
+<li>php</li>
+<li>node</li>
+<li>impackets</li>
+</ul>
+<p>自分の環境で使うときには、一部カスタマイズしたDockerfileからイメージを作成してます。</p>
+<pre class="astro-code" data-language="markdown" tabindex="0"><code class="language-markdown">## Python2
+​```
+docker build -t python2 .
+docker run --rm -it -v $PWD:/app python2 bash
+docker run --net host --rm -it -v $PWD:/app python2 bash
+​```
+
+## Ubuntu16
+​```
+docker build -t ubuntu16 .
+docker run --rm -it -v $PWD:/app ubuntu16 bash
+docker run --rm --cap-add=SYS_PTRACE --security-opt="seccomp=unconfined" -it -v $PWD:/app ubuntu16 bash
+​```
+
+## PHP
+​```bash
+docker build -t php .
+docker run --rm -it -v $PWD:/root php bash
+​```
+
+## node
+​```
+docker pull node
+docker run --rm -it -v $PWD:/root node bash
+​```
+
+## impackets
+​```
+git clone https://github.com/SecureAuthCorp/impacket
+cd impacket
+docker build -t impacket .
+docker run --net host --rm -it -v $PWD:/root impacket bash
+​```
+
+## RSACTFTool
+​``` bash
+docker run --rm -it -v $PWD:/data rsactftool --publickey ./key.pub
+​```
+</code></pre>
+<p>特にPython2.7のpipが動くイメージは、2系でしか動かないエクスプロイトコードを動かすのに頻繁に使います。</p>
+<p>Dockerのrunコマンドで引数に<code>--net host</code>を与えれば、ホストのネットワークをコンテナから使用できます。</p>
+<p>なので、ホストが構築したVPNコネクションを通して、コンテナからエクスプロイトコードを実行できるわけです。</p>
+<h2 id="ghidraのデバッガブランチをビルドする">Ghidraのデバッガブランチをビルドする</h2>
+<p>※ 現在はすでにGhidraのデバッガ機能はリリースバージョンに含まれているので、開発中のブランチのビルドは不要です。</p>
+<p><a href="https://github.com/NationalSecurityAgency/ghidra/tree/debugger">公式リポジトリ</a>より、Ghidraのビルドには次のアプリケーションが必要です。</p>
+<ul>
+<li>JDK 11 64-bit</li>
+<li>Gradle (minimum v6.0)</li>
+<li>make, gcc, and g++ (Linux/macOS-only)</li>
+<li>Microsoft Visual Studio (Windows-only)</li>
+</ul>
+<p>ここまでの手順でGradle以外はすべてセットアップされているので、まずはGradleをインストールします。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">unzip</span> <span style="color:var(--astro-code-token-string)">gradle-7.0.2-all.zip</span>
+<span style="color:var(--astro-code-token-function)">sudo</span> <span style="color:var(--astro-code-token-string)">mv</span> <span style="color:var(--astro-code-token-string)">gradle-7.0.2</span> <span style="color:var(--astro-code-token-string)">/opt/gradle</span>
+<span style="color:var(--astro-code-token-function)">echo</span> <span style="color:var(--astro-code-token-string-expression)">"PATH=$PATH:/opt/gradle/bin"</span> <span style="color:var(--astro-code-token-keyword)">&gt;&gt;</span> <span style="color:var(--astro-code-token-string)">~/.bashrc</span>
+</code></pre>
+<p>次に、Ghidraのdebuggerブランチをクローンして、Gradleを使ってビルドします。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">git</span> <span style="color:var(--astro-code-token-string)">clone</span> <span style="color:var(--astro-code-token-string)">-b</span> <span style="color:var(--astro-code-token-string)">debugger</span> <span style="color:var(--astro-code-token-string)">https://github.com/NationalSecurityAgency/ghidra.git</span>
+<span style="color:var(--astro-code-token-function)">cd</span> <span style="color:var(--astro-code-token-string)">ghidra</span>
+<span style="color:var(--astro-code-token-function)">gradle</span> <span style="color:var(--astro-code-token-string)">-I</span> <span style="color:var(--astro-code-token-string)">gradle/support/fetchDependencies.gradle</span> <span style="color:var(--astro-code-token-string)">init</span>
+<span style="color:var(--astro-code-token-function)">gradle</span> <span style="color:var(--astro-code-token-string)">buildGhidra</span>
+</code></pre>
+<p>初回ビルドは結構時間かかります。</p>
+<p>ちなみに、この記事を書いているときには、上記のドキュメントの手順だと以下のエラーがでてビルドに失敗しました。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-keyword)">&gt;</span> Task :Graph:ip FAILED
+<span style="color:var(--astro-code-token-function)">FAILURE:</span> <span style="color:var(--astro-code-token-string)">Build</span> <span style="color:var(--astro-code-token-string)">failed</span> <span style="color:var(--astro-code-token-string)">with</span> <span style="color:var(--astro-code-token-string)">an</span> <span style="color:var(--astro-code-token-string)">exception</span>
+</code></pre>
+<p>こういうときはあまり焦らず、Ghidraのリポジトリのissueをエラー文で検索してみてください。</p>
+<p>大抵の場合類似の事象の解決策がすでに提示されています。</p>
+<p>今回は<code>Task :GraphServices:ip</code>でビルドにこけていたので、issueのアドバイスを参考に以下のコマンドを実行したところビルドが成功しました。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">gradle</span> <span style="color:var(--astro-code-token-string)">buildGhidra</span> <span style="color:var(--astro-code-token-string)">-x</span> <span style="color:var(--astro-code-token-string)">ip</span>
+</code></pre>
+<p>ビルドに成功すると、<code>ghidra/build/dist/ghidra_10.0_DEV_20210523_linux64.zip</code>というファイルが作成されていました。</p>
+<p>あとはこれまでと同様の手順で、解凍したディレクトリを、PATH設定してあるディレクトリと置き換えれば、ghidraRunでビルドしたfutureバージョンが起動するようになります。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">mv</span> <span style="color:var(--astro-code-token-string)">ghidra_10.0_DEV</span> <span style="color:var(--astro-code-token-string)">~/Tools/Ghidra</span>
+</code></pre>
+<p>Debuggerビルドでは、いつものドラゴンのアイコンの横に虫のアイコンが追加されています。</p>
+<p><img src="/media/2021-10-04-hackthebox-parrot-setup/3184de4a-6f7b-1d5e-91db-88182b75c6bd.png" alt="6d2c1c54-1af3-2bae-9c04-8acd9ffdb572.png"></p>
+<p>起動したら、右上の[File]から解析する実行ファイルを読み込みます。</p>
+<p>適当な位置を右クリックして[Toggle Breakpoint]を選択すると、右側のBreakpointウィンドウに追加されます。</p>
+<p><img src="/media/2021-10-04-hackthebox-parrot-setup/eb93a94d-38a0-1c0e-12a2-72af4c2ce6f8.png" alt="d9274723-d00a-42dc-447b-bce773d7bf98.png"></p>
+<p>デバッガを実行するときは、[Debugger]から使用するデバッガを選択して呼び出せばOKです。</p>
+<p><img src="/media/2021-10-04-hackthebox-parrot-setup/bbd9a424-8776-951b-d204-63b3c90434c8.png" alt="a618c8f8-5136-c181-8991-335b925fb740.png"></p>
+<p>デバッガ機能のメジャーリリースが楽しみですね。</p>
+<h2 id="セットアップが終わったら">セットアップが終わったら・・・</h2>
+<h3 id="ゴミを片づける">ゴミを片づける</h3>
+<p>ゴミ掃除をしましょう。</p>
+<p>Downloads配下に大量のファイルが残っているので、ちゃんと消しておきます。</p>
+<p>また、ここまで.bashrcに追加してきたPATHも、一つにまとめて.bash_profileに入れてあげる方がスマートかと思います。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-keyword)">export</span> PATH<span style="color:var(--astro-code-token-keyword)">=</span>$PATH:xxxxxxxxxx <span style="color:var(--astro-code-token-keyword)">&gt;&gt;</span> <span style="color:var(--astro-code-token-keyword)">~</span>/.bash_profile
+</code></pre>
+<p>また、ここまでの内容では発生してないと思いますが、不要なコンテナイメージが残存している場合も考えられるので、Dockerしぐさとしてpruneを叩いておきます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">docker</span> <span style="color:var(--astro-code-token-string)">image</span> <span style="color:var(--astro-code-token-string)">prune</span>
+</code></pre>
+<h3 id="スナップショットをとる">スナップショットをとる</h3>
+<p>次にアップデートなどの更新作業を行うときは、できるだけセットアップ直後のクリーンな環境をベースにやりたいです。</p>
+<p>なので、スナップショット（Hyper-Vならチェックポイント）は必ず設定します。</p>
+<h3 id="イメージをエクスポートする">イメージをエクスポートする</h3>
+<p>バックアップと環境保全をかねて、イメージをエクスポートします。</p>
+<p>ここまでのセットアップ内容だと大体30GB弱くらいになると思います。</p>
+<p>僕は64GBのUSBメモリにCTF用のParrotとWindows10のイメージを入れてます。</p>
+<p>ギリギリ入ります。</p>
+<h2 id="まとめ">まとめ</h2>
+<p>とりあえず環境を再構築するついでに、構築手順の備忘録としてこの記事を書いてみました。</p>
+<p>ぜひ、「こんな便利なツールあるよ！」などあればコメントいただけますと幸いです。</p>
+<p>また、記載の内容についての質問事項などもあればぜひお気軽に。</p>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="hackthebox-parrot-setup" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

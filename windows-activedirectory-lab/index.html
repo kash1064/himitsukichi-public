@@ -1,0 +1,177 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Active Directoryラボ環境を構築する手順とトラブルシューティングの備忘録 | かえるのひみつきち</title><meta name="description" content="リバースエンジニアリングや CTF、日々の技術メモ。"><link rel="canonical" href="https://kashiwaba-yuki.com/windows-activedirectory-lab/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/windows-activedirectory-lab/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Active Directoryラボ環境を構築する手順とトラブルシューティングの備忘録 | かえるのひみつきち"><meta property="og:description" content="リバースエンジニアリングや CTF、日々の技術メモ。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/windows-activedirectory-lab/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/windows-activedirectory-lab.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>Active Directoryラボ環境を構築する手順とトラブルシューティングの備忘録</h1><time datetime="2021-12-05T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2021.12.05</time><div class="chips"><a href="/tag/active-directory/">ActiveDirectory</a><a href="/tag/windown-server/">WindownServer</a><a href="/tag/備忘録/">備忘録</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#もくじ">もくじ</a><a href="#adサーバの構築">ADサーバの構築</a><a class="nested" href="#adの基本">ADの基本</a><a class="nested" href="#環境情報">環境情報</a><a class="nested" href="#adを有効化する">ADを有効化する</a><a class="nested" href="#ドメインコントローラに昇格する">ドメインコントローラに昇格する</a><a class="nested" href="#ip固定">IP固定</a><a class="nested" href="#adとdnsの確認">ADとDNSの確認</a><a class="nested" href="#adユーザの追加">ADユーザの追加</a><a href="#サーバをadに参加させる">サーバをADに参加させる</a><a class="nested" href="#優先dnsサーバの宛先をドメインコントローラのipアドレスに設定する">優先DNSサーバの宛先をドメインコントローラのIPアドレスに設定する</a><a class="nested" href="#クライアントをドメインに参加させる">クライアントをドメインに参加させる</a><a href="#adへの参加に失敗した場合のトラブルシューティング">ADへの参加に失敗した場合のトラブルシューティング</a><a class="nested" href="#指定されたドメインがないかまたはアクセスできませんのエラーが出る場合">「指定されたドメインがないか、またはアクセスできません」のエラーが出る場合</a><a class="nested" href="#dnsのイベントを確認する">DNSのイベントを確認する</a><a class="nested" href="#adドメイン名にlocalを使っている">ADドメイン名に.localを使っている</a><a class="nested" href="#ipv6を無効化する">IPv6を無効化する</a><a class="nested" href="#dnsによりドメインコントローラの参照ができているのにadに参加できない">DNSによりドメインコントローラの参照ができているのにADに参加できない</a><a class="nested" href="#連携がうまくいかないときは">連携がうまくいかないときは</a><a href="#ldapsを有効にしてアプリケーションとad連携する">LDAPSを有効にしてアプリケーションとAD連携する</a><a href="#まとめ">まとめ</a></details><div class="prose"><p>ラボ環境にAD環境を構築した際の備忘録です。</p>
+<p>とりあえずドメインコントローラの設定とクライアントをADに参加させるところまでの手順とトラブルシューティングについてまとめました。</p>
+<p>また他の構成を試す場合は追記していこうと思います。</p>
+<!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#ad%E3%82%B5%E3%83%BC%E3%83%90%E3%81%AE%E6%A7%8B%E7%AF%89">ADサーバの構築</a>
+<ul>
+<li><a href="#ad%E3%81%AE%E5%9F%BA%E6%9C%AC">ADの基本</a></li>
+<li><a href="#%E7%92%B0%E5%A2%83%E6%83%85%E5%A0%B1">環境情報</a></li>
+<li><a href="#ad%E3%82%92%E6%9C%89%E5%8A%B9%E5%8C%96%E3%81%99%E3%82%8B">ADを有効化する</a></li>
+<li><a href="#%E3%83%89%E3%83%A1%E3%82%A4%E3%83%B3%E3%82%B3%E3%83%B3%E3%83%88%E3%83%AD%E3%83%BC%E3%83%A9%E3%81%AB%E6%98%87%E6%A0%BC%E3%81%99%E3%82%8B">ドメインコントローラに昇格する</a></li>
+<li><a href="#ip%E5%9B%BA%E5%AE%9A">IP固定</a></li>
+<li><a href="#ad%E3%81%A8dns%E3%81%AE%E7%A2%BA%E8%AA%8D">ADとDNSの確認</a></li>
+<li><a href="#ad%E3%83%A6%E3%83%BC%E3%82%B6%E3%81%AE%E8%BF%BD%E5%8A%A0">ADユーザの追加</a></li>
+</ul>
+</li>
+<li><a href="#%E3%82%B5%E3%83%BC%E3%83%90%E3%82%92ad%E3%81%AB%E5%8F%82%E5%8A%A0%E3%81%95%E3%81%9B%E3%82%8B">サーバをADに参加させる</a>
+<ul>
+<li><a href="#%E5%84%AA%E5%85%88dns%E3%82%B5%E3%83%BC%E3%83%90%E3%81%AE%E5%AE%9B%E5%85%88%E3%82%92%E3%83%89%E3%83%A1%E3%82%A4%E3%83%B3%E3%82%B3%E3%83%B3%E3%83%88%E3%83%AD%E3%83%BC%E3%83%A9%E3%81%AEip%E3%82%A2%E3%83%89%E3%83%AC%E3%82%B9%E3%81%AB%E8%A8%AD%E5%AE%9A%E3%81%99%E3%82%8B">優先DNSサーバの宛先をドメインコントローラのIPアドレスに設定する</a></li>
+<li><a href="#%E3%82%AF%E3%83%A9%E3%82%A4%E3%82%A2%E3%83%B3%E3%83%88%E3%82%92%E3%83%89%E3%83%A1%E3%82%A4%E3%83%B3%E3%81%AB%E5%8F%82%E5%8A%A0%E3%81%95%E3%81%9B%E3%82%8B">クライアントをドメインに参加させる</a></li>
+</ul>
+</li>
+<li><a href="#ad%E3%81%B8%E3%81%AE%E5%8F%82%E5%8A%A0%E3%81%AB%E5%A4%B1%E6%95%97%E3%81%97%E3%81%9F%E5%A0%B4%E5%90%88%E3%81%AE%E3%83%88%E3%83%A9%E3%83%96%E3%83%AB%E3%82%B7%E3%83%A5%E3%83%BC%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0">ADへの参加に失敗した場合のトラブルシューティング</a>
+<ul>
+<li><a href="#%E6%8C%87%E5%AE%9A%E3%81%95%E3%82%8C%E3%81%9F%E3%83%89%E3%83%A1%E3%82%A4%E3%83%B3%E3%81%8C%E3%81%AA%E3%81%84%E3%81%8B%E3%81%BE%E3%81%9F%E3%81%AF%E3%82%A2%E3%82%AF%E3%82%BB%E3%82%B9%E3%81%A7%E3%81%8D%E3%81%BE%E3%81%9B%E3%82%93%E3%81%AE%E3%82%A8%E3%83%A9%E3%83%BC%E3%81%8C%E5%87%BA%E3%82%8B%E5%A0%B4%E5%90%88">「指定されたドメインがないか、またはアクセスできません」のエラーが出る場合</a></li>
+<li><a href="#dns%E3%81%AE%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88%E3%82%92%E7%A2%BA%E8%AA%8D%E3%81%99%E3%82%8B">DNSのイベントを確認する</a></li>
+<li><a href="#ad%E3%83%89%E3%83%A1%E3%82%A4%E3%83%B3%E5%90%8D%E3%81%ABlocal%E3%82%92%E4%BD%BF%E3%81%A3%E3%81%A6%E3%81%84%E3%82%8B">ADドメイン名に.localを使っている</a></li>
+<li><a href="#ipv6%E3%82%92%E7%84%A1%E5%8A%B9%E5%8C%96%E3%81%99%E3%82%8B">IPv6を無効化する</a></li>
+<li><a href="#dns%E3%81%AB%E3%82%88%E3%82%8A%E3%83%89%E3%83%A1%E3%82%A4%E3%83%B3%E3%82%B3%E3%83%B3%E3%83%88%E3%83%AD%E3%83%BC%E3%83%A9%E3%81%AE%E5%8F%82%E7%85%A7%E3%81%8C%E3%81%A7%E3%81%8D%E3%81%A6%E3%81%84%E3%82%8B%E3%81%AE%E3%81%ABad%E3%81%AB%E5%8F%82%E5%8A%A0%E3%81%A7%E3%81%8D%E3%81%AA%E3%81%84">DNSによりドメインコントローラの参照ができているのにADに参加できない</a></li>
+<li><a href="#%E9%80%A3%E6%90%BA%E3%81%8C%E3%81%86%E3%81%BE%E3%81%8F%E3%81%84%E3%81%8B%E3%81%AA%E3%81%84%E3%81%A8%E3%81%8D%E3%81%AF">連携がうまくいかないときは</a></li>
+</ul>
+</li>
+<li><a href="#ldaps%E3%82%92%E6%9C%89%E5%8A%B9%E3%81%AB%E3%81%97%E3%81%A6%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E3%81%A8ad%E9%80%A3%E6%90%BA%E3%81%99%E3%82%8B">LDAPSを有効にしてアプリケーションとAD連携する</a></li>
+<li><a href="#%E3%81%BE%E3%81%A8%E3%82%81">まとめ</a></li>
+</ul>
+<h2 id="adサーバの構築">ADサーバの構築</h2>
+<h3 id="adの基本">ADの基本</h3>
+<p>AD環境において、リソースはドメインコントローラ（DC）によって管理されます。</p>
+<p>このドメインコントローラの機能を提供しているのは、AD DSです。</p>
+<p>今回構築するAD DSでは、組織単位のリソースグループ（OU）を作成して、ユーザやサーバなどのオブジェクトを管理します。</p>
+<p>また、権限や設定は、グループポリシーによって定義することができます。</p>
+<p>AD環境において、ドメインの集まりはフォレストと呼ばれます。ADを作成するときは、必ず一つのフォレストと一つのドメインが必要となります。</p>
+<h3 id="環境情報">環境情報</h3>
+<p>ADサーバ用のWindowsServerの構成情報です。</p>
+<p>※コンピュータ名を15バイト以上にしてしまっていると、NetBIOS名に変換する際に短縮されます。</p>
+<p><img src="/media/2021-12-05-windows-activedirectory-lab/image-28.png" alt="image-28.png"></p>
+<h3 id="adを有効化する">ADを有効化する</h3>
+<p>まずはサーバの役割の追加から、Active Directory ドメインサービスを有効化します。</p>
+<p><img src="/media/2021-12-05-windows-activedirectory-lab/image-13.png" alt="image-13.png"></p>
+<p>このまま次に進んでいき、[必要に応じて対象サーバーを自動的に再起動する]の設定を有効化した状態でインストールを開始し、しばらく待ちます。</p>
+<p>より詳しい手順は以下のサイトなどが参考になると思います。</p>
+<p>参考：<a href="https://ittrip.xyz/soft/windows/ad-setup-ad-easy">Active Directory サーバー（ADサーバー）の構築手順を初心者にも分かり易く徹底解説 | IT trip</a></p>
+<p>また、ドメインコントローラはデフォルトではLDAPSが利用できません。</p>
+<p>Active DirectoryとLDAPSで連携する他のアプリケーションを利用したい場合は、LDAPSを利用するための証明書が必要となります。</p>
+<p>ドメインコントローラに認証サーバを導入して自己証明書でLDAPSを利用できるようにするためには、ここでAcrtive Directory 証明書サービスも一緒に追加しておきましょう。</p>
+<h3 id="ドメインコントローラに昇格する">ドメインコントローラに昇格する</h3>
+<p>有効化が完了すると、以下の画像のような表示になります。</p>
+<p>続いて、[このサーバーをドメインコントローラーに昇格する]をクリックしてドメインコントローラを作成していきます。</p>
+<p><img src="/media/2021-12-05-windows-activedirectory-lab/image-15.png" alt="image-15.png"></p>
+<p>構成ウィザードが開いたら、[新しいフォレストを追加する]から任意のドメイン名を設定します。</p>
+<p><img src="/media/2021-12-05-windows-activedirectory-lab/image-26.png" alt="image-26.png"></p>
+<p>設定はデフォルトで問題ないので、ドメインコントローラオプションからパスワードを設定します。</p>
+<p><img src="/media/2021-12-05-windows-activedirectory-lab/image-17.png" alt="image-17.png"></p>
+<p>続くDNSオプション、追加オプションもデフォルトのまま進みます。</p>
+<p>追加オプションのNetBIOSドメイン名には先ほど設定したルートドメイン名が入ります。</p>
+<p>パス、オプションの確認もデフォルトのまま進め、最後にインストールを実行します。</p>
+<p>インストールにはしばらくかかるので、完了するまでコーヒーブレイクを楽しみましょう。</p>
+<p>インストールが完了すると再起動が実行され、ログイン画面にワークグループではなくドメイン名が表示されます。</p>
+<p><img src="/media/2021-12-05-windows-activedirectory-lab/image-27.png" alt="image-27.png"></p>
+<p>これでAD環境の構築は完了です。</p>
+<p>この後は、ラボ環境に構築した他のマシンをADに追加し、グループポリシーで管理を行っていきます。</p>
+<h3 id="ip固定">IP固定</h3>
+<p>作成したADにサーバを参加させる場合、ドメインに参加するサーバ側で優先DNSサーバの設定をドメインコントローラのIPアドレスに指定する必要があります。</p>
+<p>この作業を簡単にするため、ドメインコントローラ側のIPアドレスを固定します。</p>
+<p>ネットワークプロパティを開くと、デフォルトで優先DNSサーバがローカルホストに設定されていました。</p>
+<p>この設定のまま、IPアドレスを固定すれば完了です。</p>
+<p><img src="/media/2021-12-05-windows-activedirectory-lab/image-20.png" alt="image-20.png"></p>
+<h3 id="adとdnsの確認">ADとDNSの確認</h3>
+<p>サーバマネージャの [ツール]から[Active Directory ユーザとコンピュータ]を開き、[Domain Controllers]の欄に設定したコンピュータ名とルートドメイン名の組み合わせがDNS名に適切に設定されていることを確認します。</p>
+<p><img src="/media/2021-12-05-windows-activedirectory-lab/image-21.png" alt="image-21.png"></p>
+<p>続いて、サーバマネージャの [ツール]から[DNS]を開き、前方参照ゾーンに作成したADに関連するゾーンが設定されていることを確認します。</p>
+<p><img src="/media/2021-12-05-windows-activedirectory-lab/image-22.png" alt="image-22.png"></p>
+<p>最後に、PowerShellを起動して、作成したドメインで適切にドメインコントローラのアドレスが参照できることを確認します。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">$ nslookup hackroom.lab
+サーバー:  localhost
+Address:  ::<span style="color:var(--astro-code-token-constant)">1</span>
+名前:    hackroom.lab
+Addresses:  <span style="color:var(--astro-code-token-constant)">2001</span>:f71:81a0:3a00:<span style="color:var(--astro-code-token-constant)">3086</span>:3ad5:<span style="color:var(--astro-code-token-constant)">664d</span>:d4e0
+          <span style="color:var(--astro-code-token-constant)">192.168</span>.<span style="color:var(--astro-code-token-constant)">100.50</span>
+</code></pre>
+<p>ADサーバの優先DNSサーバは、ドメインコントローラ昇格の後にデフォルトでローカルホストが定義されています。</p>
+<p>これで<code>hacklab.local</code>という名前で自分のアドレスを参照できていることが確認できました。</p>
+<h3 id="adユーザの追加">ADユーザの追加</h3>
+<p>ADの設定直後はデフォルトのユーザしか登録されていないので、ユーザを追加していきます。</p>
+<p>サーバマネージャの [ツール]から[Active Directory 管理センター]を開きます。</p>
+<p><img src="/media/2021-12-05-windows-activedirectory-lab/image-23.png" alt="image-23.png"></p>
+<p>ここで、上記のように登録したドメインのUsersを右クリックして、ユーザの新規登録を行います。</p>
+<p>ここでは、TESTUSERというユーザを作成しました。</p>
+<p><img src="/media/2021-12-05-windows-activedirectory-lab/image-24.png" alt="image-24.png"></p>
+<p>最後に、他のサーバをこのTESTUSERを使ってADに参加させます。</p>
+<h2 id="サーバをadに参加させる">サーバをADに参加させる</h2>
+<h3 id="優先dnsサーバの宛先をドメインコントローラのipアドレスに設定する">優先DNSサーバの宛先をドメインコントローラのIPアドレスに設定する</h3>
+<p>まずはネットワーク設定を開き、優先DNSサーバの宛先をドメインコントローラのIPアドレスに変更します。</p>
+<h3 id="クライアントをドメインに参加させる">クライアントをドメインに参加させる</h3>
+<p>コントロールパネルのシステムから、コンピュータ名/ドメインの変更を選択し、<code>hackroom.lab</code>ドメインに参加させます。</p>
+<p><img src="/media/2021-12-05-windows-activedirectory-lab/image-29.png" alt="image-29.png"></p>
+<p>認証には、先ほど作成した<code>TESTUSER</code>の認証情報を利用しました。</p>
+<h2 id="adへの参加に失敗した場合のトラブルシューティング">ADへの参加に失敗した場合のトラブルシューティング</h2>
+<h3 id="指定されたドメインがないかまたはアクセスできませんのエラーが出る場合">「指定されたドメインがないか、またはアクセスできません」のエラーが出る場合</h3>
+<p>優先DNSサーバの宛先をドメインコントローラのIPアドレスに変更しているか、pingコマンドでドメインコントローラのサーバに疎通が可能かをまず確認します。</p>
+<p>次に、ドメインコントローラ側でコマンドプロンプトからDNSサーバの稼働を確認します。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">$ sc queryex dns
+SERVICE_NAME: dns
+        TYPE               : <span style="color:var(--astro-code-token-constant)">10</span>  WIN32_OWN_PROCESS
+        STATE              : <span style="color:var(--astro-code-token-constant)">4</span>  RUNNING
+                                (STOPPABLE<span style="color:var(--astro-code-token-keyword)">,</span> PAUSABLE<span style="color:var(--astro-code-token-keyword)">,</span> ACCEPTS_SHUTDOWN)
+        WIN32_EXIT_CODE    : <span style="color:var(--astro-code-token-constant)">0</span>  (<span style="color:var(--astro-code-token-constant)">0x0</span>)
+        SERVICE_EXIT_CODE  : <span style="color:var(--astro-code-token-constant)">0</span>  (<span style="color:var(--astro-code-token-constant)">0x0</span>)
+        CHECKPOINT         : <span style="color:var(--astro-code-token-constant)">0x0</span>
+        WAIT_HINT          : <span style="color:var(--astro-code-token-constant)">0x0</span>
+        PID                : <span style="color:var(--astro-code-token-constant)">2800</span>
+        FLAGS
+</code></pre>
+<p>これを確認しても問題が発生する場合は、nslookupで参加するドメインのドメインコントローラが参照できるかを確認します。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">$ nslookup hackroom.lab
+サーバー:  UnKnown
+Address:  <span style="color:var(--astro-code-token-constant)">2404</span>:1a8:7f01:b::<span style="color:var(--astro-code-token-constant)">3</span>
+<span style="color:var(--astro-code-token-keyword)">***</span> UnKnown が hackroom.lab を見つけられません: Non<span style="color:var(--astro-code-token-keyword)">-</span>existent domain
+</code></pre>
+<p>このような出力となった場合、ドメインコントローラのDNSを適切に参照できていないため、AD参加ができません。</p>
+<p>まずはドメインコントローラ側のファイアウォールを無効化してみて、DNS参照ができるかを試します。</p>
+<p>次に、クライアント側（ADに参加したいサーバ）のコマンドプロンプトにて以下のコマンドを入力し、DNSキャッシュをクリアした後にもう一度nslookupを試します。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">ipconfig<span style="color:var(--astro-code-token-keyword)">/</span>flushdns
+</code></pre>
+<p>これで失敗した場合、ドメインコントローラ側のDNSのイベントを確認します。</p>
+<h3 id="dnsのイベントを確認する">DNSのイベントを確認する</h3>
+<p>サーバマネージャのDNSタブを開くと、以下のようにイベントが確認できます。</p>
+<p><img src="/media/2021-12-05-windows-activedirectory-lab/image-25.png" alt="image-25.png"></p>
+<p>僕の環境では、DNSサーバが<code>192.168.100.50</code>でのソケットを開けなかったというエラーが出力されていました。</p>
+<h3 id="adドメイン名にlocalを使っている">ADドメイン名に.localを使っている</h3>
+<p>僕の環境ではこれをやらかしてました。</p>
+<p>AD立て直しです。</p>
+<p>参考：<a href="https://asohiroblog.net/active-directory-domain-name-local/">Active Directoryのドメイン名に「.local」を使ってはいけない件 - asohiroblog</a></p>
+<h3 id="ipv6を無効化する">IPv6を無効化する</h3>
+<p>IPv6で名前解決を使用とするとAD参加に失敗する場合があるそう。</p>
+<p>参考：<a href="https://vamdemicsystem.black/windows/%E3%80%90activedirectory%E3%80%91%E3%83%89%E3%83%A1%E3%82%A4%E3%83%B3%E5%8F%82%E5%8A%A0%E6%99%82%E3%81%AB%E3%80%8C%E3%83%89%E3%83%A1%E3%82%A4%E3%83%B3xxx%E3%81%AEactivedirectory%E3%83%89%E3%83%A1">【Active Directory】ドメイン参加時に「ドメインxxxのActiveDirectoryドメインコントローラ(AD DC)に接続できませんでした。」メッセージが出力され失敗する | 株式会社ヴァンデミックシステム</a></p>
+<h3 id="dnsによりドメインコントローラの参照ができているのにadに参加できない">DNSによりドメインコントローラの参照ができているのにADに参加できない</h3>
+<p>以下のようなエラーが発生している場合、DNSによりドメインコントローラの名前解決には成功しているにも関わらず、ドメインコントローラへの接続に失敗しているようです。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">クエリによって、次のドメイン</span> <span style="color:var(--astro-code-token-string)">コントローラが識別されました:</span>
+
+<span style="color:var(--astro-code-token-keyword)">&lt;</span>DC<span style="color:var(--astro-code-token-keyword)">&gt;</span>
+
+<span style="color:var(--astro-code-token-function)">このエラーの一般的な原因として挙げられるのは:</span>
+
+<span style="color:var(--astro-code-token-function)">-</span> <span style="color:var(--astro-code-token-string)">ドメイン</span> <span style="color:var(--astro-code-token-string)">コントローラの名前を</span> <span style="color:var(--astro-code-token-string)">IP</span> <span style="color:var(--astro-code-token-string)">アドレスに割り当てるための</span> <span style="color:var(--astro-code-token-string)">Host</span> (A) レコードが見つからないか、正しくないアドレスを含んでいる。
+<span style="color:var(--astro-code-token-function)">-</span> <span style="color:var(--astro-code-token-string)">DNS</span> <span style="color:var(--astro-code-token-string)">で登録されているドメイン</span> <span style="color:var(--astro-code-token-string)">コントローラがネットワークに接続されていないか、実行中でない。</span>
+</code></pre>
+<p>僕の環境では、複数NIC構成でADを作成した際にこの問題が発生しており、ADサーバに割り当てるNICを一つにした状態でADを再作成したら解消されました。</p>
+<h3 id="連携がうまくいかないときは">連携がうまくいかないときは</h3>
+<p>以下を確認してみる。</p>
+<p>参考：<a href="http://niyodiary.cocolog-nifty.com/blog/2009/09/pc-499b.html">ドメイン参加時にクライアントPC・サーバー設定で気をつけること: niyoな日記</a></p>
+<p>以下の記事も参考にしました。</p>
+<p>参考：<a href="https://validationmemo.blogspot.com/2019/01/active-directory.html">ValidationMemo: Active Directoryのドメイン名を検討するときに考えるべきこと</a></p>
+<h2 id="ldapsを有効にしてアプリケーションとad連携する">LDAPSを有効にしてアプリケーションとAD連携する</h2>
+<p>LDAPSを利用して他のアプリケーションとAD連携を行うには、以下の記事が参考になりました。</p>
+<p>Acrive Directory 証明書サービスをインストールして自己証明書で認証を行うだけれあれば、非常に簡単に設定できます。</p>
+<p>参考：<a href="https://kmmr.jp/post-413/">Active DirectoryのLDAPS通信を有効化する | KMMR Note</a></p>
+<p>参考：<a href="https://blog.putise.com/windows-ad%E3%81%AEldaps%E6%9C%89%E5%8A%B9%E5%8C%96%E3%81%AE%E6%A7%8B%E7%AF%89%E6%96%B9%E6%B3%95/">Windows ADサーバーのLDAPS有効化の構築方法 | puti se blog</a></p>
+<h2 id="まとめ">まとめ</h2>
+<p>中々問題が解消できず、トラブルシューティングにかなり時間がかかりました。</p>
+<p>やっぱりAD連携そのものへの理解が不足しているとトラシューにも時間がかかりますね。</p>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="windows-activedirectory-lab" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

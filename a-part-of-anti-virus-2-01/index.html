@@ -1,0 +1,322 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A PART OF ANTI-VIRUS 2【1 章 AMSI (Windows Antimalware Scan Interface) について】 | かえるのひみつきち</title><meta name="description" content="技術書典 19 で頒布した A PART OF ANTI-VIRUS 2 の WEB 版です。"><link rel="canonical" href="https://kashiwaba-yuki.com/a-part-of-anti-virus-2-01/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/a-part-of-anti-virus-2-01/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="A PART OF ANTI-VIRUS 2【1 章 AMSI (Windows Antimalware Scan Interface) について】 | かえるのひみつきち"><meta property="og:description" content="技術書典 19 で頒布した A PART OF ANTI-VIRUS 2 の WEB 版です。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/a-part-of-anti-virus-2-01/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/a-part-of-anti-virus-2.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>A PART OF ANTI-VIRUS 2【1 章 AMSI (Windows Antimalware Scan Interface) について】</h1><time datetime="2025-12-23T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2025.12.23</time><div class="chips"><a href="/tag/a-part-of-anti-virus-2/">A PART OF ANTI-VIRUS 2</a><a href="/tag/windows/">Windows</a><a href="/tag/win-dbg/">WinDbg</a><a href="/tag/anti-virus/">AntiVirus</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#もくじ">もくじ</a><a href="#amsi-の概要">AMSI の概要</a><a class="nested" href="#amsi-を利用するアプリケーション">AMSI を利用するアプリケーション</a><a href="#amsi-による端末の保護">AMSI による端末の保護</a><a class="nested" href="#スクリプトベースの脅威について">スクリプトベースの脅威について</a><a class="nested" href="#amsi-による保護の強化">AMSI による保護の強化</a><a class="nested" href="#amsi-のその他の利点">AMSI のその他の利点</a><a class="nested" href="#悪意ある攻撃者との戦い">悪意ある攻撃者との戦い</a><a href="#アプリケーションが-amsi-スキャンを利用する方法">アプリケーションが AMSI スキャンを利用する方法</a><a class="nested" href="#システムに登録されているプロバイダーを確認する">システムに登録されているプロバイダーを確認する</a><a href="#amsi-によりスクリプトの実行をブロックする">AMSI によりスクリプトの実行をブロックする</a><a class="nested" href="#事前準備">事前準備</a><a class="nested" href="#amsi-で-powershell-スクリプトの実行をブロックする">AMSI で PowerShell スクリプトの実行をブロックする</a><a class="nested" href="#amsi-で-vbscript-スクリプトの実行をブロックする">AMSI で VBScript スクリプトの実行をブロックする</a><a href="#1-章のまとめ">1 章のまとめ</a><a href="#本書のもくじ">本書のもくじ</a><a href="#footnote-label">Footnotes</a></details><div class="prose"><!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#amsi-%E3%81%AE%E6%A6%82%E8%A6%81">AMSI の概要</a>
+<ul>
+<li><a href="#amsi-%E3%82%92%E5%88%A9%E7%94%A8%E3%81%99%E3%82%8B%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3">AMSI を利用するアプリケーション</a></li>
+</ul>
+</li>
+<li><a href="#amsi-%E3%81%AB%E3%82%88%E3%82%8B%E7%AB%AF%E6%9C%AB%E3%81%AE%E4%BF%9D%E8%AD%B7">AMSI による端末の保護</a>
+<ul>
+<li><a href="#%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%E3%83%99%E3%83%BC%E3%82%B9%E3%81%AE%E8%84%85%E5%A8%81%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6">スクリプトベースの脅威について</a></li>
+<li><a href="#amsi-%E3%81%AB%E3%82%88%E3%82%8B%E4%BF%9D%E8%AD%B7%E3%81%AE%E5%BC%B7%E5%8C%96">AMSI による保護の強化</a></li>
+<li><a href="#amsi-%E3%81%AE%E3%81%9D%E3%81%AE%E4%BB%96%E3%81%AE%E5%88%A9%E7%82%B9">AMSI のその他の利点</a></li>
+<li><a href="#%E6%82%AA%E6%84%8F%E3%81%82%E3%82%8B%E6%94%BB%E6%92%83%E8%80%85%E3%81%A8%E3%81%AE%E6%88%A6%E3%81%84">悪意ある攻撃者との戦い</a></li>
+</ul>
+</li>
+<li><a href="#%E3%82%A2%E3%83%97%E3%83%AA%E3%82%B1%E3%83%BC%E3%82%B7%E3%83%A7%E3%83%B3%E3%81%8C-amsi-%E3%82%B9%E3%82%AD%E3%83%A3%E3%83%B3%E3%82%92%E5%88%A9%E7%94%A8%E3%81%99%E3%82%8B%E6%96%B9%E6%B3%95">アプリケーションが AMSI スキャンを利用する方法</a>
+<ul>
+<li><a href="#%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0%E3%81%AB%E7%99%BB%E9%8C%B2%E3%81%95%E3%82%8C%E3%81%A6%E3%81%84%E3%82%8B%E3%83%97%E3%83%AD%E3%83%90%E3%82%A4%E3%83%80%E3%83%BC%E3%82%92%E7%A2%BA%E8%AA%8D%E3%81%99%E3%82%8B">システムに登録されているプロバイダーを確認する</a></li>
+</ul>
+</li>
+<li><a href="#amsi-%E3%81%AB%E3%82%88%E3%82%8A%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%E3%81%AE%E5%AE%9F%E8%A1%8C%E3%82%92%E3%83%96%E3%83%AD%E3%83%83%E3%82%AF%E3%81%99%E3%82%8B">AMSI によりスクリプトの実行をブロックする</a>
+<ul>
+<li><a href="#%E4%BA%8B%E5%89%8D%E6%BA%96%E5%82%99">事前準備</a></li>
+<li><a href="#amsi-%E3%81%A7-powershell-%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%E3%81%AE%E5%AE%9F%E8%A1%8C%E3%82%92%E3%83%96%E3%83%AD%E3%83%83%E3%82%AF%E3%81%99%E3%82%8B">AMSI で PowerShell スクリプトの実行をブロックする</a></li>
+<li><a href="#amsi-%E3%81%A7-vbscript-%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%E3%81%AE%E5%AE%9F%E8%A1%8C%E3%82%92%E3%83%96%E3%83%AD%E3%83%83%E3%82%AF%E3%81%99%E3%82%8B">AMSI で VBScript スクリプトの実行をブロックする</a></li>
+</ul>
+</li>
+<li><a href="#1-%E7%AB%A0%E3%81%AE%E3%81%BE%E3%81%A8%E3%82%81">1 章のまとめ</a></li>
+<li><a href="#%E6%9C%AC%E6%9B%B8%E3%81%AE%E3%82%82%E3%81%8F%E3%81%98">本書のもくじ</a></li>
+</ul>
+<h2 id="amsi-の概要">AMSI の概要</h2>
+<p>Windows 10 から導入された AMSI (Windows Antimalware Scan Interface) とは、
+一言で表現すると「アプリケーションやサービスをマシン内で稼働するアンチマルウェア製品と統合するための汎用的な標準インターフェース」です。</p>
+<br>
+<p>以下は、簡略化された AMSI のイメージ図です。</p>
+<p>AMSI は、このイメージ図のように各アプリケーション側から AMSI を通して
+システム内で稼働するアンチマルウェア製品にスキャン対象のデータを連携し、そのスキャン結果を受け取ります。</p>
+<p><img src="/media/A-Part-of-AntiVirus-2/01-amsi-image.png" alt="簡略化された AMSI のイメージ図"></p>
+<p>上図のように、アプリケーションは AMSI を使用して自身が処理するデータが悪意のあるものか否かを判断するためにシステムに登録されているアンチマルウェア製品を利用することができます。</p>
+<br>
+<p>また、AMSI はアンチマルウェア製品ベンダーには依存しない標準的なインターフェースを提供しており、
+さまざまな製品ベンダーがデータをスキャンするための AMSI プロバイダーをシステムに登録することができます。<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref="" aria-describedby="footnote-label">1</a></sup></p>
+<p>システムに登録可能な AMSI プロバイダーは、Windows 標準の Microsoft Defender ウイルス対策をはじめとして、
+多くのアンチマルウェア製品ベンダーにより提供されています。</p>
+<p>AMSI プロバイダーを提供している製品ベンダーの一覧については、whoamsi リポジトリから確認することができますが、残念ながら直近数年間は情報が更新されていないため最新情報の網羅性には留意が必要です。<sup><a href="#user-content-fn-2" id="user-content-fnref-2" data-footnote-ref="" aria-describedby="footnote-label">2</a></sup></p>
+<h3 id="amsi-を利用するアプリケーション">AMSI を利用するアプリケーション</h3>
+<p>AMSI は、Windows において例えば以下のようなコンポーネントに統合されています。</p>
+<ul>
+<li>User Account Control - UAC (EXE、COM、MSI の権限昇格や ActiveX インストール)</li>
+<li>PowerShell (スクリプト、対話インターフェース、または動的なコードの評価)</li>
+<li>Windows Script Host (wscript.exe や cscript.exe)</li>
+<li>JavaScript and VBScript</li>
+<li>Office VBA macros</li>
+</ul>
+<p>また、上記以外にも例えば SharePoint Server や Exchange Server などのサービスで AMSI による保護を利用することができます。<sup><a href="#user-content-fn-3" id="user-content-fnref-3" data-footnote-ref="" aria-describedby="footnote-label">3</a></sup> <sup><a href="#user-content-fn-4" id="user-content-fnref-4" data-footnote-ref="" aria-describedby="footnote-label">4</a></sup></p>
+<p>各サービスとアプリケーションは、いずれも AMSI を利用して不正なコードの実行や
+悪意のある Web リクエストなどをブロックすることでユーザーを保護しています。</p>
+<h2 id="amsi-による端末の保護">AMSI による端末の保護</h2>
+<h3 id="スクリプトベースの脅威について">スクリプトベースの脅威について</h3>
+<p>従来のアンチマルウェア製品は、マルウェアの実行ファイルがディスク上に作成されることを前提としていました。</p>
+<br>
+<p>しかし、AMSI がリリースされた 2015 年までには、PowerShell などのシステムに導入されているツールを使用したスクリプトベースの攻撃が急速に広まっていました。<sup><a href="#user-content-fn-5" id="user-content-fnref-5" data-footnote-ref="" aria-describedby="footnote-label">5</a></sup></p>
+<p>このようなスクリプトベースの攻撃は OS 標準のツールを使用します。<sup><a href="#user-content-fn-6" id="user-content-fnref-6" data-footnote-ref="" aria-describedby="footnote-label">6</a></sup></p>
+<p>さらに、これらの攻撃は多くの場合メモリ内で悪意のあるコードの作成や実行が行われ、ディスク上にファイルを作成しません。<sup><a href="#user-content-fn-7" id="user-content-fnref-7" data-footnote-ref="" aria-describedby="footnote-label">7</a></sup></p>
+<p>また、もしマルウェアがファイルを介して配布される場合でも、
+スクリプトベースのマルウェアの場合は高度な暗号化または難読化手法を用いることで、
+従来のシグネチャマッチングによる検知を非常に困難にすることが容易でした。<sup><a href="#user-content-fn-8" id="user-content-fnref-8" data-footnote-ref="" aria-describedby="footnote-label">8</a></sup></p>
+<p><img src="/media/A-Part-of-AntiVirus-2/04-amsi-image.png" alt="難読化されたスクリプトの例(公開情報より引用)"></p>
+<p>そのため、上記のような攻撃手法はアンチマルウェア製品の検知を回避して攻撃を成功させる目的で多くの悪意のある攻撃者に用いられることとなり、非常に大きな脅威となっていました。</p>
+<h3 id="amsi-による保護の強化">AMSI による保護の強化</h3>
+<p>しかし、AMSI のリリースはこのような脅威に対する保護を大幅に強化しました。<sup><a href="#user-content-fn-9" id="user-content-fnref-9" data-footnote-ref="" aria-describedby="footnote-label">9</a></sup></p>
+<p>例えば、PowerShell を利用したファイルレスマルウェア攻撃が行われる場合でも、
+メモリ内に配置されている悪意のある実行コードを AMSI を通してスキャンすることにより、
+攻撃を未然に防ぎシステムを保護することができます。</p>
+<p>また、仮にスクリプトに難読化の手法が用いられている場合でも、
+難読化解除プロセスを経て最終的にスクリプトエンジンに与えられるプレーンな実行コードを
+AMSI によりスキャンすることができるため、攻撃者が検知を回避することは非常に困難になりました。</p>
+<h3 id="amsi-のその他の利点">AMSI のその他の利点</h3>
+<p>また、AMSI により強化された保護により対処が可能となるのは、
+前項で紹介したスクリプトベースの脅威に留まりません。</p>
+<br>
+<p>AMSI によるスキャン要求は PowerShell などのスクリプトエンジン以外にも、さまざまな種類のアプリケーションに組み込むことができます。</p>
+<p>そのため、外部から受け取った Web リクエストや、ユーザーが入力フォームから投稿したテキストなど、
+さまざまなコンテンツを AMSI を通してスキャンし、悪意のある要求やテキストの送信などをブロックすることも可能です。</p>
+<h3 id="悪意ある攻撃者との戦い">悪意ある攻撃者との戦い</h3>
+<p>ここまでに紹介してきた通り、AMSI はそのリリース以降さまざまなアプリケーションに統合され、多くの脅威からユーザーとシステムを保護してきました。</p>
+<p>しかし、他のあらゆるセキュリティ製品の例に漏れず、AMSI もより巧妙に検知を回避しようとする攻撃者とのいたちごっこを続けています。</p>
+<br>
+<p>例えば、2018 年には AMSI が Office VBA に新たに統合され、
+当時から増加していた VBA マクロを使用してアンチマルウェア製品の検知を回避する
+マルウェアを効果的に検知/ブロックできるようになりました。<sup><a href="#user-content-fn-10" id="user-content-fnref-10" data-footnote-ref="" aria-describedby="footnote-label">10</a></sup></p>
+<p>しかし、AMSI による Office VBA マクロを悪用するマルウェアに対する検知能力は向上したものの、
+Office VBA に統合された AMSI を回避するために、1993 年の VBA 導入以前にリリースされた Excel 4.0(XLM) マクロを悪用する手法が増加しました。<sup><a href="#user-content-fn-11" id="user-content-fnref-11" data-footnote-ref="" aria-describedby="footnote-label">11</a></sup></p>
+<p>このようなトレンドに対処するため、Microsoft は 2021 年に Excel 4.0(XLM) マクロにも AMSI を統合しました。</p>
+<p>※ なお、本書執筆時点では、Excel 4.0(XLM) マクロはユーザーの保護を目的に既定で無効化されています。<sup><a href="#user-content-fn-12" id="user-content-fnref-12" data-footnote-ref="" aria-describedby="footnote-label">12</a></sup></p>
+<br>
+<p>以上のように、AMSI は悪意のある攻撃者により次々と生み出される新しい攻撃手法に対抗するために、
+さまざまなアプリケーションへの統合を行うことでユーザーとシステムを保護してきました。</p>
+<p>もちろん、悪意のある攻撃者が使用する手法は日々進化を続けているため、AMSI による保護は絶対ではありません。</p>
+<p>しかし、少なくとも AMSI はスクリプトエンジンや Office マクロを悪用する脅威に対抗するための優れたソリューションの 1 つである点は間違いありません。</p>
+<p>そのため、AMSI のような重要なセキュリティ機能をリスクに対する検討が不十分なまま無効化するようなことがないよう、
+ユーザーやシステムの管理者はこれらの機能がどのような脅威からシステムを保護しているのかについて、十分に把握しておくことが重要であると考えます。</p>
+<h2 id="アプリケーションが-amsi-スキャンを利用する方法">アプリケーションが AMSI スキャンを利用する方法</h2>
+<p>では、このような利点を持つ AMSI スキャンを各アプリケーションがどのように使用するのかを見ていきます。</p>
+<br>
+<p>任意のアプリケーションは、以下の図のように AMSI を利用するためのインターフェースとして用意されている API を使用して、
+システムに登録されている AMSI プロバイダーにスキャンを要求することができます。</p>
+<p><img src="/media/A-Part-of-AntiVirus-2/02-amsi-image.png" alt="AMSI のイメージ図 (公開情報より引用)"></p>
+<p>スキャン要求を受け取った AMSI プロバイダーは通常、必要に応じてシステムにインストールされているアンチマルウェアスキャンエンジンを利用し、
+そのスキャン要求が行われたコンテンツが悪意のあるものであるか否かを確認し、その結果を返します。</p>
+<p>なお、既定では MpOav.dll が AMSI プロバイダーとして登録されており、システム内で稼働する Microsoft Defender ウイルス対策が AMSI API を使用して要求されたデータのスキャンを行います。<sup><a href="#user-content-fn-13" id="user-content-fnref-13" data-footnote-ref="" aria-describedby="footnote-label">13</a></sup></p>
+<br>
+<p>システムに登録されている AMSI プロバイダーは、要求されたスキャンに対するスキャン結果に応じて、
+通常は以下のいずれかの種類の結果を返します。<sup><a href="#user-content-fn-14" id="user-content-fnref-14" data-footnote-ref="" aria-describedby="footnote-label">14</a></sup></p>
+<ul>
+<li><code>AMSI_RESULT_CLEAN</code></li>
+<li><code>AMSI_RESULT_NOT_DETECTED</code></li>
+<li><code>AMSI_RESULT_BLOCKED_BY_ADMIN_START</code></li>
+<li><code>AMSI_RESULT_BLOCKED_BY_ADMIN_END</code></li>
+<li><code>AMSI_RESULT_DETECTED</code></li>
+</ul>
+<p>詳細については 2 章以降に記載しますが、例えばアプリケーションが行ったスキャン要求に対して <code>AMSI_RESULT_NOT_DETECTED</code> の結果が返された場合、
+スキャン要求を行ったアプリケーション側でスクリプトの実行ブロックなどの操作を行い、端末を保護することができます。</p>
+<h3 id="システムに登録されているプロバイダーを確認する">システムに登録されているプロバイダーを確認する</h3>
+<p>続けて、システムに登録されている AMSI プロバイダーの情報を確認します。</p>
+<br>
+<p>まず、システムに登録されている AMSI プロバイダーの一覧はレジストリキー <code>HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\AMSI\Providers</code> から確認できます。</p>
+<p>既定では、<code>HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\AMSI\Providers</code> 直下に AMSI プロバイダーの ID である <code>{2781761E-28E0-4109-99FE-B9D127C57AFE}</code> が登録されていることを確認できます。</p>
+<p><img src="/media/A-Part-of-AntiVirus-2/05-amsi-image.png" alt="既定で登録されている AMSI プロバイダーの CLSID"></p>
+<p>また、この ID は COM サーバーとして登録されている AMSI プロバイダーの CLSID に一致します。</p>
+<p>そのため、レジストリキー <code>HKEY_LOCAL_MACHINE\SOFTWARE\Classes\CLSID\{CLSID}</code> から一致する CLSID のレジストリキーを確認すると、
+以下のスクリーンショットのように <code>HKEY_LOCAL_MACHINE\SOFTWARE\Classes\CLSID\{2781761E-28E0-4109-99FE-B9D127C57AFE}</code> のレジストリキーが登録されていることを確認でき、ここから Microsoft Defender のコンポーネントに関する情報を参照できることがわかります。</p>
+<p><img src="/media/A-Part-of-AntiVirus-2/03-amsi-image.png" alt="既定で登録されている AMSI プロバイダー"></p>
+<p>なお、上記の例ではシステムに既定でインストールされている Microsoft Defender IOfficeAntivirus のみが AMSI プロバイダーとして登録されていますが、
+サードパーティのアンチマルウェア製品をインストールしている場合には、サードパーティ製の AMSI プロバイダーが登録されている場合があります。</p>
+<h2 id="amsi-によりスクリプトの実行をブロックする">AMSI によりスクリプトの実行をブロックする</h2>
+<p>続いて、実際に AMSI により PowerShell や VBScript のスキャンが行われ、検知される動作を確認してみます。<sup><a href="#user-content-fn-15" id="user-content-fnref-15" data-footnote-ref="" aria-describedby="footnote-label">15</a></sup></p>
+<p>また、今回は単にスクリプトの実行がブロックされることを確認するだけでなく、
+ETW プロバイダー <code>Microsoft-Antimalware-Scan-Interface</code> から出力されるイベントを確認することで、
+実際に AMSI によりスキャンされ、検知されたコンテンツを特定してみることにします。</p>
+<h3 id="事前準備">事前準備</h3>
+<p>AMSI による検知テストと、検知時の ETW トレースを取得するため、
+仮想マシンなどにインストールした Windows 端末で事前に以下の操作を実施します。</p>
+<br>
+<p><strong>1. logman を使用して ETW イベントトレースセッションを開始する。</strong></p>
+<p>まずは、管理者権限で起動したコマンドプロンプトで以下のコマンドを実行し、
+ETW プロバイダー <code>Microsoft-Antimalware-Scan-Interface</code> から出力されるイベントを取得するための
+ETW イベントトレースセッションを開始します。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">logman</span> <span style="color:var(--astro-code-token-string)">start</span> <span style="color:var(--astro-code-token-string)">AMSITrace</span> <span style="color:var(--astro-code-token-string)">-p</span> <span style="color:var(--astro-code-token-string)">Microsoft-Antimalware-Scan-Interface</span> <span style="color:var(--astro-code-token-string)">Event1</span> <span style="color:var(--astro-code-token-string)">-bs</span> <span style="color:var(--astro-code-token-constant)">64</span> <span style="color:var(--astro-code-token-string)">-nb</span> <span style="color:var(--astro-code-token-constant)">16</span> <span style="color:var(--astro-code-token-constant)">256</span> <span style="color:var(--astro-code-token-string)">-o</span> <span style="color:var(--astro-code-token-string)">%USERPROFILE%</span>\D<span style="color:var(--astro-code-token-string)">ownloads</span>\A<span style="color:var(--astro-code-token-string)">MSITrace.etl</span> <span style="color:var(--astro-code-token-string)">-ets</span>
+</code></pre>
+<p>このコマンドにより、logman ツールを使用して <code>Microsoft-Antimalware-Scan-Interface</code> という ETW プロバイダーが出力する情報をキャプチャできるようになります。<sup><a href="#user-content-fn-16" id="user-content-fnref-16" data-footnote-ref="" aria-describedby="footnote-label">16</a></sup></p>
+<p>キャプチャしたイベント情報は、上記のコマンド実行時のユーザープロファイル直下の Downloads フォルダに AMSITrace.etl ファイルとして保存されます。</p>
+<p>ファイルを特定のフォルダに配置したい場合には、<code>-o</code> オプションで指定している出力先のファイルパスを変更できます。</p>
+<br>
+<p>開始した ETW イベントトレースセッションを停止してイベントのキャプチャを停止するには、以下のコマンドを実行します。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">logman</span> <span style="color:var(--astro-code-token-string)">stop</span> <span style="color:var(--astro-code-token-string)">AMSITrace</span> <span style="color:var(--astro-code-token-string)">-ets</span>
+</code></pre>
+<br>
+<p>なお、注釈に記載している "Better know a data source: Antimalware Scan Interface" などの多くのセキュリティベンダーの公開ブログなどでは、
+以下のように <code>-bs 64 -nb 16 256</code> ETW トレースセッションのバッファサイズに関するオプションを含まないコマンド例が紹介されています。<sup><a href="#user-content-fn-17" id="user-content-fnref-17" data-footnote-ref="" aria-describedby="footnote-label">17</a></sup></p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">logman</span> <span style="color:var(--astro-code-token-string)">start</span> <span style="color:var(--astro-code-token-string)">AMSITrace</span> <span style="color:var(--astro-code-token-string)">-p</span> <span style="color:var(--astro-code-token-string)">Microsoft-Antimalware-Scan-Interface</span> <span style="color:var(--astro-code-token-string)">Event1</span> <span style="color:var(--astro-code-token-string)">-o</span> <span style="color:var(--astro-code-token-string)">AMSITrace.etl</span> <span style="color:var(--astro-code-token-string)">-ets</span>
+</code></pre>
+<p>しかし、 十分なバッファサイズを指定せずに ETW イベントトレースセッションを開始した場合には、
+サイズの大きなイベントがドロップされ、保存した ETL ファイルに含まれない場合があるので注意が必要です。<sup><a href="#user-content-fn-18" id="user-content-fnref-18" data-footnote-ref="" aria-describedby="footnote-label">18</a></sup></p>
+<br>
+<p>指定したバッファサイズより大きな ETW イベントがロストしたかどうかを確認したい場合は、
+logman ではなく Windows Performance Toolkit (WPT) に含まれる Xperf を使用します。 <sup><a href="#user-content-fn-19" id="user-content-fnref-19" data-footnote-ref="" aria-describedby="footnote-label">19</a></sup></p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># トレースセッションの開始</span>
+<span style="color:var(--astro-code-token-function)">xperf.exe</span> <span style="color:var(--astro-code-token-string)">-start</span> <span style="color:var(--astro-code-token-string)">AMSITrace</span> <span style="color:var(--astro-code-token-string)">-on</span> <span style="color:var(--astro-code-token-string)">Microsoft-Antimalware-Scan-Interface</span> <span style="color:var(--astro-code-token-string)">-BufferSize</span> <span style="color:var(--astro-code-token-constant)">64</span> <span style="color:var(--astro-code-token-string)">-MinBuffers</span> <span style="color:var(--astro-code-token-constant)">16</span> <span style="color:var(--astro-code-token-string)">-MaxBuffers</span> <span style="color:var(--astro-code-token-constant)">256</span> <span style="color:var(--astro-code-token-string)">-f</span> <span style="color:var(--astro-code-token-string)">%USERPROFILE%</span>\D<span style="color:var(--astro-code-token-string)">ownloads</span>\A<span style="color:var(--astro-code-token-string)">MSITrace.etl</span>
+
+<span style="color:var(--astro-code-token-comment)"># トレースセッションの終了</span>
+<span style="color:var(--astro-code-token-function)">xperf.exe</span> <span style="color:var(--astro-code-token-string)">-stop</span> <span style="color:var(--astro-code-token-string)">AMSITrace</span>
+</code></pre>
+<p>Xperf を使用すると、ETW イベントのロストが発生した場合は、
+<code>xperf: warning: Session "AMSITrace" lost 1 events.</code> のような警告を表示してくれます。</p>
+<p><img src="/media/A-Part-of-AntiVirus-2/06-amsi-image.png" alt="イベントのロストが発生した場合の警告"></p>
+<br>
+<p><strong>2. Get-AMSIEvent コマンドレットをインポートする</strong></p>
+<p>ETW イベントトレースを取得できるようになったら、次は取得したイベントを解析するためのツールをインストールします。</p>
+<br>
+<p>取得した ETW トレースイベントは、標準の Get-WinEvent コマンドレットで解析することができますが、
+このコマンドレットを使用する場合、取得した <code>AMSI/Debug</code> イベントの各フィールドを上手く解釈することができません。<sup><a href="#user-content-fn-20" id="user-content-fnref-20" data-footnote-ref="" aria-describedby="footnote-label">20</a></sup></p>
+<p>そのため、今回は前述の "Better know a data source: Antimalware Scan Interface" という記事の中で提供されている AMSITools.psm1 を使用することにします。</p>
+<br>
+<p>このツールを使用するため、まずは AMSITools.psm1 のソースコードをフォークされた以下のリポジトリからダウンロードし、マシンの任意のパスに配置します。</p>
+<br>
+<p><a href="https://gist.github.com/kash1064/7e752a71f6ef48ab32e1323d764b8774">https://gist.github.com/kash1064/7e752a71f6ef48ab32e1323d764b8774</a></p>
+<br>
+<p>続いて、取得した AMSITools.psm1 を以下のコマンドレットでインポートし、
+イベント解析のためのヘルパー関数 Get-AMSIEvent を使用できるようにします。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-function)">Import-Module</span> C:\Tools\AMSI\AMSITools.psm1
+</code></pre>
+<br>
+<p>ツールのインポートが完了すると、以下のコマンドで保存した ETL ファイルを解析できます。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-function)">Get-AMSIEvent</span> <span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-keyword)">$</span><span style="color:var(--astro-code-token-string-expression)">($</span><span style="color:var(--astro-code-token-constant)">env:</span><span style="color:var(--astro-code-token-string-expression)">USERPROFILE)</span><span style="color:var(--astro-code-token-string-expression)">\Downloads\AMSITrace.etl"</span>
+</code></pre>
+<h3 id="amsi-で-powershell-スクリプトの実行をブロックする">AMSI で PowerShell スクリプトの実行をブロックする</h3>
+<p><code>Microsoft-Antimalware-Scan-Interface</code> から出力されるイベントを取得するための準備ができたので、
+まずは PowerShell スクリプトの実行を AMSI でブロックする動作を確認します。</p>
+<p>AMSI のテストには、テスト用に公開ドキュメントで提供されている以下のスクリプトを使用します。<sup><a href="#user-content-fn-21" id="user-content-fnref-21" data-footnote-ref="" aria-describedby="footnote-label">21</a></sup></p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-comment)"># Save this sample AMSI powershell script as AMSI_PoSh_script.ps1</span>
+$testString <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"AMSI Test Sample: "</span> <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-string-expression)">"7e72c3ce-861b-4339-8740-0ac1484c1386"</span>
+<span style="color:var(--astro-code-token-function)">Invoke-Expression</span> $testString
+</code></pre>
+<br>
+<p>上記のスクリプトを evil.ps1 などのファイル名で端末に保存して PowerShell で実行すると、
+以下のようにスクリプトの実行がブロックされることを確認できます。</p>
+<p><img src="/media/A-Part-of-AntiVirus-2/07-amsi-image.png" alt="PowerShell スクリプトの実行ブロック"></p>
+<p>また、このテスト用スクリプトがブロックされる際に取得した ETW トレースを <code>Get-AMSIEvent "$($env:USERPROFILE)\Downloads\AMSITrace.etl"</code> コマンドで解析してみると、以下のようにスクリプト全体が評価された際には検知が発生しなかった(<code>AMSI_RESULT_NOT_DETECTED</code>)ものの、その後に <code>$testString</code> として連結された文字列 <code>AMSI Test Sample: 7e72c3ce-861b-4339-8740-0ac1484c1386</code> が評価された際には、AMSI による検知が行われた(<code>AMSI_RESULT_DETECTED</code>)ことを確認できます。</p>
+<p><img src="/media/A-Part-of-AntiVirus-2/08-amsi-image.png" alt="AMSI イベントの解析結果"></p>
+<br>
+<p>また、テスト検知用の文字列 <code>AMSI Test Sample: 7e72c3ce-861b-4339-8740-0ac1484c1386</code> を以下のように難読化したスクリプトでもテストを実施してみます。<sup><a href="#user-content-fn-21" id="user-content-fnref-21-2" data-footnote-ref="" aria-describedby="footnote-label">21</a></sup></p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">$base64 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"FHJ+YHoTZ1ZARxNgUl5DX1YJEwRWBAFQAFBWHgsFAlEeBwAACh4LBAcDHgNSUAIHCwdQAgALBRQ="</span>
+$bytes <span style="color:var(--astro-code-token-keyword)">=</span> [<span style="color:var(--astro-code-token-keyword)">Convert</span>]::FromBase64String($base64)
+$string <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">-join</span> ($bytes <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-keyword)">%</span>{ [<span style="color:var(--astro-code-token-keyword)">char</span>] (<span style="color:var(--astro-code-token-constant)">$_</span> <span style="color:var(--astro-code-token-keyword)">-bxor</span> <span style="color:var(--astro-code-token-constant)">0x33</span>) })
+iex $string
+</code></pre>
+<p>このスクリプトを実行した場合も、難読化されたデータの復号処理を行った後、
+<code>'AMSI Test Sample: 7e72c3ce-861b-4339-8740-0ac1484c1386'</code> という文字列が評価されたタイミングで AMSI による検知が行われることを確認できます。</p>
+<br>
+<p>このように、PowerShell に統合された AMSI を使用することで、
+実行コードが高度に難読化されている場合でも復号処理後の実行コードをスキャンでき、
+脅威が検知されることがわかります。</p>
+<h3 id="amsi-で-vbscript-スクリプトの実行をブロックする">AMSI で VBScript スクリプトの実行をブロックする</h3>
+<p>続いて、VBScript でもスクリプトの実行が AMSI によりブロックされることを確認してみます。</p>
+<p>VBScript についても、公開ドキュメントで提供されている以下のテストスクリプトを使用します。</p>
+<pre class="astro-code" data-language="js" tabindex="0"><code class="language-js">Dim result
+result <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">eval</span>(<span style="color:var(--astro-code-token-string-expression)">"AMSI Test Sample:"</span> <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-string-expression)">"7e72c3ce-861b-4339-8740-0ac1484c1386"</span>)
+<span style="color:var(--astro-code-token-constant)">WScript</span>.Echo result
+</code></pre>
+<p>このスクリプトを evil.vbs として保存して実行すると、以下のようなエラーウィンドウが表示され、スクリプトの実行がブロックされたことを確認できます。</p>
+<p><img src="/media/A-Part-of-AntiVirus-2/10-amsi-image.png" alt="VBScript の実行ブロック"></p>
+<p>また、この時取得した ETW イベントトレースを解析してみると、
+PowerShell の場合と同じく検知用のテスト文字列が評価されたタイミングで AMSI による検知が発生したことを確認できます。</p>
+<p><img src="/media/A-Part-of-AntiVirus-2/09-amsi-image.png" alt="AMSI イベントの解析結果"></p>
+<h2 id="1-章のまとめ">1 章のまとめ</h2>
+<p>本章では、AMSI の概要やその保護機能を使用するメリット、
+また実際に AMSI による検知が行われる場合のイベントの確認方法などを紹介しました。</p>
+<p>次章からは、サンプルコードを使用し、実際に AMSI がアプリケーションにどのように統合されているか、
+また AMSI によるスキャン要求をプロバイダーがどのように処理するかについて解説していきます。</p>
+<h2 id="本書のもくじ">本書のもくじ</h2>
+<ul>
+<li><a href="/a-part-of-anti-virus-2-00">まえがき</a></li>
+<li><a href="/a-part-of-anti-virus-2-01">1 章 AMSI (Windows Antimalware Scan Interface) について</a></li>
+<li><a href="/a-part-of-anti-virus-2-02">2 章 AMSI クライアントインターフェース</a></li>
+<li><a href="/a-part-of-anti-virus-2-03">3 章 AMSI プロバイダー</a></li>
+<li><a href="/a-part-of-anti-virus-2-04">4 章 サンプルプログラムのカスタマイズ</a></li>
+<li><a href="/a-part-of-anti-virus-2-05">5 章 PowerShell に統合された AMSI</a></li>
+</ul>
+<section data-footnotes="" class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2>
+<ol>
+<li id="user-content-fn-1">
+<p>Antimalware Scan Interface (AMSI) <a href="https://learn.microsoft.com/ja-jp/windows/win32/amsi/antimalware-scan-interface-portal">https://learn.microsoft.com/ja-jp/windows/win32/amsi/antimalware-scan-interface-portal</a> <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-2">
+<p>whoamsi <a href="https://github.com/subat0mik/whoamsi">https://github.com/subat0mik/whoamsi</a> <a href="#user-content-fnref-2" data-footnote-backref="" aria-label="Back to reference 2" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-3">
+<p>Configure AMSI integration with SharePoint Server <a href="https://learn.microsoft.com/en-us/sharepoint/security-for-sharepoint-server/configure-amsi-integration">https://learn.microsoft.com/en-us/sharepoint/security-for-sharepoint-server/configure-amsi-integration</a> <a href="#user-content-fnref-3" data-footnote-backref="" aria-label="Back to reference 3" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-4">
+<p>Exchange Server AMSI integration <a href="https://learn.microsoft.com/ja-jp/exchange/antispam-and-antimalware/amsi-integration-with-exchange">https://learn.microsoft.com/ja-jp/exchange/antispam-and-antimalware/amsi-integration-with-exchange</a> <a href="#user-content-fnref-4" data-footnote-backref="" aria-label="Back to reference 4" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-5">
+<p>INVESTIGATING POWERSHELL ATTACKS (FireEye,Inc. / 2014 年) <a href="#user-content-fnref-5" data-footnote-backref="" aria-label="Back to reference 5" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-6">
+<p>「Living off the land」と呼ばれる、システム内にインストールされている正規ツールを悪用する攻撃手法。 <a href="#user-content-fnref-6" data-footnote-backref="" aria-label="Back to reference 6" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-7">
+<p>「ファイルレスマルウェア」と呼ばれる、ファイルの作成やダウンロード/インストールを伴わず、メモリ内で動作することで攻撃を行うマルウェア。 <a href="#user-content-fnref-7" data-footnote-backref="" aria-label="Back to reference 7" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-8">
+<p>How the Antimalware Scan Interface (AMSI) helps you defend against malware <a href="https://learn.microsoft.com/ja-jp/windows/win32/amsi/how-amsi-helps">https://learn.microsoft.com/ja-jp/windows/win32/amsi/how-amsi-helps</a> <a href="#user-content-fnref-8" data-footnote-backref="" aria-label="Back to reference 8" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-9">
+<p>How the Antimalware Scan Interface (AMSI) helps you defend against malware <a href="https://learn.microsoft.com/ja-jp/windows/win32/amsi/how-amsi-helps">https://learn.microsoft.com/ja-jp/windows/win32/amsi/how-amsi-helps</a> <a href="#user-content-fnref-9" data-footnote-backref="" aria-label="Back to reference 9" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-10">
+<p>Office VBA + AMSI: Parting the veil on malicious macros <a href="https://www.microsoft.com/en-us/security/blog/2018/09/12/office-vba-amsi-parting-the-veil-on-malicious-macros/">https://www.microsoft.com/en-us/security/blog/2018/09/12/office-vba-amsi-parting-the-veil-on-malicious-macros/</a> <a href="#user-content-fnref-10" data-footnote-backref="" aria-label="Back to reference 10" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-11">
+<p>XLM + AMSI: New runtime defense against Excel 4.0 macro malware <a href="https://www.microsoft.com/en-us/security/blog/2021/03/03/xlm-amsi-new-runtime-defense-against-excel-4-0-macro-malware/">https://www.microsoft.com/en-us/security/blog/2021/03/03/xlm-amsi-new-runtime-defense-against-excel-4-0-macro-malware/</a> <a href="#user-content-fnref-11" data-footnote-backref="" aria-label="Back to reference 11" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-12">
+<p>Excel 4.0 (XLM) macros now restricted by default for customer protection <a href="https://techcommunity.microsoft.com/blog/excelblog/excel-4-0-xlm-macros-now-restricted-by-default-for-customer-protection/3057905">https://techcommunity.microsoft.com/blog/excelblog/excel-4-0-xlm-macros-now-restricted-by-default-for-customer-protection/3057905</a> <a href="#user-content-fnref-12" data-footnote-backref="" aria-label="Back to reference 12" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-13">
+<p>Evading EDR P.186 (Matt Hand 著 / No Starch Press / 2023 年) <a href="#user-content-fnref-13" data-footnote-backref="" aria-label="Back to reference 13" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-14">
+<p><code>AMSI_RESULT</code> enumeration <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/amsi/ne-amsi-amsi_result">https://learn.microsoft.com/ja-jp/windows/win32/api/amsi/ne-amsi-amsi_result</a> <a href="#user-content-fnref-14" data-footnote-backref="" aria-label="Back to reference 14" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-15">
+<p>AMSI demonstrations with Microsoft Defender for Endpoint <a href="https://learn.microsoft.com/ja-jp/defender-endpoint/mde-demonstration-amsi">https://learn.microsoft.com/ja-jp/defender-endpoint/mde-demonstration-amsi</a> <a href="#user-content-fnref-15" data-footnote-backref="" aria-label="Back to reference 15" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-16">
+<p>logman <a href="https://learn.microsoft.com/ja-jp/windows-server/administration/windows-commands/logman">https://learn.microsoft.com/ja-jp/windows-server/administration/windows-commands/logman</a> <a href="#user-content-fnref-16" data-footnote-backref="" aria-label="Back to reference 16" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-17">
+<p>Better know a data source: Antimalware Scan Interface <a href="https://redcanary.com/blog/threat-detection/better-know-a-data-source/amsi/">https://redcanary.com/blog/threat-detection/better-know-a-data-source/amsi/</a> <a href="#user-content-fnref-17" data-footnote-backref="" aria-label="Back to reference 17" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-18">
+<p>logman create trace <a href="https://learn.microsoft.com/ja-jp/windows-server/administration/windows-commands/logman-create-trace">https://learn.microsoft.com/ja-jp/windows-server/administration/windows-commands/logman-create-trace</a> <a href="#user-content-fnref-18" data-footnote-backref="" aria-label="Back to reference 18" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-19">
+<p>Windows Performance Toolkit <a href="https://learn.microsoft.com/ja-jp/windows-hardware/test/wpt/">https://learn.microsoft.com/ja-jp/windows-hardware/test/wpt/</a> <a href="#user-content-fnref-19" data-footnote-backref="" aria-label="Back to reference 19" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-20">
+<p>Microsoft.PowerShell.Diagnostics Get-WinEvent <a href="https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent">https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.diagnostics/get-winevent</a> <a href="#user-content-fnref-20" data-footnote-backref="" aria-label="Back to reference 20" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-21">
+<p>AMSI demonstrations with Microsoft Defender for Endpoint <a href="https://learn.microsoft.com/ja-jp/defender-endpoint/mde-demonstration-amsi">https://learn.microsoft.com/ja-jp/defender-endpoint/mde-demonstration-amsi</a> <a href="#user-content-fnref-21" data-footnote-backref="" aria-label="Back to reference 21" class="data-footnote-backref">↩</a> <a href="#user-content-fnref-21-2" data-footnote-backref="" aria-label="Back to reference 21-2" class="data-footnote-backref">↩<sup>2</sup></a></p>
+</li>
+</ol>
+</section>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="a-part-of-anti-virus-2-01" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

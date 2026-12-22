@@ -1,0 +1,520 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A PART OF ANTI-VIRUS 3 - 公開サンプルコードで学ぶ Windows Filtering Platform (WFP) - (WEB 版)【3 章 Callout ドライバーによるアクセス制御を行うサンプル】 | かえるのひみつきち</title><meta name="description" content="技術書典 20 で頒布した A PART OF ANTI-VIRUS 3 の WEB 版です。"><link rel="canonical" href="https://kashiwaba-yuki.com/a-part-of-anti-virus-3-03/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/a-part-of-anti-virus-3-03/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="A PART OF ANTI-VIRUS 3 - 公開サンプルコードで学ぶ Windows Filtering Platform (WFP) - (WEB 版)【3 章 Callout ドライバーによるアクセス制御を行うサンプル】 | かえるのひみつきち"><meta property="og:description" content="技術書典 20 で頒布した A PART OF ANTI-VIRUS 3 の WEB 版です。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/a-part-of-anti-virus-3-03/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/a-part-of-anti-virus-3.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>A PART OF ANTI-VIRUS 3 - 公開サンプルコードで学ぶ Windows Filtering Platform (WFP) - (WEB 版)【3 章 Callout ドライバーによるアクセス制御を行うサンプル】</h1><time datetime="2026-04-11T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2026.04.11</time><div class="chips"><a href="/tag/a-part-of-anti-virus-3/">A PART OF ANTI-VIRUS 3</a><a href="/tag/windows/">Windows</a><a href="/tag/win-dbg/">WinDbg</a><a href="/tag/anti-virus/">AntiVirus</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#もくじ">もくじ</a><a href="#サンプルプログラムの概要">サンプルプログラムの概要</a><a class="nested" href="#サンプルプログラムを実行する">サンプルプログラムを実行する</a><a href="#サンプルプログラムの実装について">サンプルプログラムの実装について</a><a class="nested" href="#ドライバーを登録する">ドライバーを登録する</a><a class="nested" href="#callout-関数の登録">Callout 関数の登録</a><a class="nested" href="#classifyfn-に登録する分類処理用の-callout-関数">classifyFn に登録する分類処理用の Callout 関数</a><a class="nested" href="#notifyfn-に登録するイベント通知処理用の-callout-関数">notifyFn に登録するイベント通知処理用の Callout 関数</a><a href="#callout-ドライバーによりユーザーモードプログラムと連携してトラフィックを制御する">Callout ドライバーによりユーザーモードプログラムと連携してトラフィックを制御する</a><a class="nested" href="#callout-ドライバーとユーザーモードプログラムの連携">Callout ドライバーとユーザーモードプログラムの連携</a><a class="nested" href="#サンプルプログラムにおける分類処理の中断処理">サンプルプログラムにおける分類処理の中断処理</a><a class="nested" href="#ioctl-の処理">IOCTL の処理</a><a class="nested" href="#トラフィックの分類処理を行う">トラフィックの分類処理を行う</a><a href="#まとめ">まとめ</a><a href="#あとがき">あとがき</a><a href="#本書のもくじ">本書のもくじ</a><a href="#footnote-label">Footnotes</a></details><div class="prose"><p>前の章では、WFP フィルターを登録して通信のブロックや許可を行うシンプルなユーザーモードプログラムを解説しました。</p>
+<p>続いて、Antivirus や EDR などのソフトウェアでも広く利用されている WFP Callout ドライバーについて解説を行います。</p>
+<p>WFP の Callout ドライバーについては、公式の Windows-driver-samples リポジトリの <code>./network/trans/</code> 配下にいくつかのサンプルプログラムが公開されています。</p>
+<p>特に、このリポジトリ内で公開されている inspect サンプルは WFP Callout ドライバーによるトラフィックインスペクションの基礎的な機能を実装しており、
+Antivirus や EDR による WFP の利用方法に近しいサンプルの 1 つと言えます。</p>
+<p>しかし、このサンプルプログラムはおよそ 3,000 行程度のコードで実装されており、
+WFP の Callout ドライバーの概要から順を追って解説するには少々複雑です。</p>
+<p>そこで、本章では上記の公式のサンプルコードを参考に作成した、
+Callout ドライバーによる基本的なトラフィックの処理を理解するための最小限の機能を持つシンプルなカーネルドライバーのサンプルを使用します。</p>
+<p>本章で解説するサンプルプログラムについても以下のリポジトリからダウンロードすることができます。</p>
+<p>URL: <a href="https://github.com/kash1064/book06-wfp-samples">https://github.com/kash1064/book06-wfp-samples</a></p>
+<!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#%E3%82%B5%E3%83%B3%E3%83%97%E3%83%AB%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%A0%E3%81%AE%E6%A6%82%E8%A6%81">サンプルプログラムの概要</a>
+<ul>
+<li><a href="#%E3%82%B5%E3%83%B3%E3%83%97%E3%83%AB%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%A0%E3%82%92%E5%AE%9F%E8%A1%8C%E3%81%99%E3%82%8B">サンプルプログラムを実行する</a></li>
+</ul>
+</li>
+<li><a href="#%E3%82%B5%E3%83%B3%E3%83%97%E3%83%AB%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%A0%E3%81%AE%E5%AE%9F%E8%A3%85%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6">サンプルプログラムの実装について</a>
+<ul>
+<li><a href="#%E3%83%89%E3%83%A9%E3%82%A4%E3%83%90%E3%83%BC%E3%82%92%E7%99%BB%E9%8C%B2%E3%81%99%E3%82%8B">ドライバーを登録する</a></li>
+<li><a href="#callout-%E9%96%A2%E6%95%B0%E3%81%AE%E7%99%BB%E9%8C%B2">Callout 関数の登録</a></li>
+<li><a href="#classifyfn-%E3%81%AB%E7%99%BB%E9%8C%B2%E3%81%99%E3%82%8B%E5%88%86%E9%A1%9E%E5%87%A6%E7%90%86%E7%94%A8%E3%81%AE-callout-%E9%96%A2%E6%95%B0">classifyFn に登録する分類処理用の Callout 関数</a></li>
+<li><a href="#notifyfn-%E3%81%AB%E7%99%BB%E9%8C%B2%E3%81%99%E3%82%8B%E3%82%A4%E3%83%99%E3%83%B3%E3%83%88%E9%80%9A%E7%9F%A5%E5%87%A6%E7%90%86%E7%94%A8%E3%81%AE-callout-%E9%96%A2%E6%95%B0">notifyFn に登録するイベント通知処理用の Callout 関数</a></li>
+</ul>
+</li>
+<li><a href="#callout-%E3%83%89%E3%83%A9%E3%82%A4%E3%83%90%E3%83%BC%E3%81%AB%E3%82%88%E3%82%8A%E3%83%A6%E3%83%BC%E3%82%B6%E3%83%BC%E3%83%A2%E3%83%BC%E3%83%89%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%A0%E3%81%A8%E9%80%A3%E6%90%BA%E3%81%97%E3%81%A6%E3%83%88%E3%83%A9%E3%83%95%E3%82%A3%E3%83%83%E3%82%AF%E3%82%92%E5%88%B6%E5%BE%A1%E3%81%99%E3%82%8B">Callout ドライバーによりユーザーモードプログラムと連携してトラフィックを制御する</a>
+<ul>
+<li><a href="#callout-%E3%83%89%E3%83%A9%E3%82%A4%E3%83%90%E3%83%BC%E3%81%A8%E3%83%A6%E3%83%BC%E3%82%B6%E3%83%BC%E3%83%A2%E3%83%BC%E3%83%89%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%A0%E3%81%AE%E9%80%A3%E6%90%BA">Callout ドライバーとユーザーモードプログラムの連携</a></li>
+<li><a href="#%E3%82%B5%E3%83%B3%E3%83%97%E3%83%AB%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%A0%E3%81%AB%E3%81%8A%E3%81%91%E3%82%8B%E5%88%86%E9%A1%9E%E5%87%A6%E7%90%86%E3%81%AE%E4%B8%AD%E6%96%AD%E5%87%A6%E7%90%86">サンプルプログラムにおける分類処理の中断処理</a></li>
+<li><a href="#ioctl-%E3%81%AE%E5%87%A6%E7%90%86">IOCTL の処理</a></li>
+<li><a href="#%E3%83%88%E3%83%A9%E3%83%95%E3%82%A3%E3%83%83%E3%82%AF%E3%81%AE%E5%88%86%E9%A1%9E%E5%87%A6%E7%90%86%E3%82%92%E8%A1%8C%E3%81%86">トラフィックの分類処理を行う</a></li>
+</ul>
+</li>
+<li><a href="#%E3%81%BE%E3%81%A8%E3%82%81">まとめ</a></li>
+<li><a href="#%E3%81%82%E3%81%A8%E3%81%8C%E3%81%8D">あとがき</a></li>
+<li><a href="#%E6%9C%AC%E6%9B%B8%E3%81%AE%E3%82%82%E3%81%8F%E3%81%98">本書のもくじ</a></li>
+</ul>
+<h2 id="サンプルプログラムの概要">サンプルプログラムの概要</h2>
+<p>本章で解説するサンプルプログラムは、WFP の Callout を理解するために作成した比較的シンプルな Callout ドライバーです。</p>
+<p>このカーネルドライバーは以下の機能を実装しており、特に Antivirus や EDR において重要な WFP Callout の機能をシンプルに実装しています。</p>
+<ol>
+<li>カーネルモードの WFP エンジンへの Callout 関数の登録と、ALE レイヤーに Callout を呼び出すためのフィルターの追加</li>
+<li>システムに常駐するユーザーモードプログラム側での判定結果によるトラフィックのブロック</li>
+<li>特定のアプリケーションに関連するトラフィックのブロック対象からの除外</li>
+</ol>
+<p>なお、1. の操作のうち Callout 関数の登録についてはカーネルドライバー側で行う必要がありますが、
+Callout を呼び出すためのフィルターの追加についてはカーネルモードとユーザーモードのどちらからでも行うことができます。<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref="" aria-describedby="footnote-label">1</a></sup></p>
+<p>そのため、一般的にはフィルターの登録はユーザーモードプログラム側で行われることが多いですが、
+今回のサンプルプログラムではカーネルモードで稼働するドライバー側でフィルターの追加も実装しています。</p>
+<h3 id="サンプルプログラムを実行する">サンプルプログラムを実行する</h3>
+<p>このサンプルプログラムをビルドすると以下のファイルが生成されるため、まずはこれらのファイルをすべてテスト署名モードを有効化した仮想マシンにコピーします。</p>
+<ul>
+<li>KernelWFPCalloutDriver.sys</li>
+<li>KernelWFPCalloutDriver.cer</li>
+<li>UserModeCalloutSample.exe</li>
+</ul>
+<p>続いて、コピーした KernelWFPCalloutDriver.sys を KernelWFPCalloutDriver としてシステムに登録します。</p>
+<p>カーネルドライバーのインストールは sc コマンドなどを使用して行うことも可能ですが、
+今回は OSR Driver Loader を使用して以下のようにサービスの登録と実行を行います。</p>
+<p><img src="/media/A-Part-of-AntiVirus-3/03-wfp-001.png" alt="OSR Driver Loader でカーネルドライバーを登録する"></p>
+<p>KernelWFPCalloutDriver の登録と実行が完了したら、続いてユーザーモードプログラムである UserModeCalloutSample.exe を実行します。</p>
+<p>この時、実行時コマンドライン引数として permit もしくは block を使用することで、Callout を使用してフィルタリングしたトラフィックを許可するかブロックするかを指定できます。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-function)">UserModeCalloutSample.exe</span> [<span style="color:var(--astro-code-token-keyword)">permit|block</span>]
+</code></pre>
+<p>実際にこのサンプルプログラムを実行してみると、UserModeCalloutSample.exe が Callout ドライバーに指示したトラフィックの処理内容を確認することができます。</p>
+<p><img src="/media/A-Part-of-AntiVirus-3/03-wfp-002.png" alt="UserModeCalloutSample.exe でトラフィックの処理結果を確認する"></p>
+<p>また、このサンプルプログラム内では名前解決などに必要な一部のプロセスや、Brave ブラウザーによる通信を許可するように定義されているため、
+block を指定して UserModeCalloutSample.exe を実行した場合には、Microsoft Edge などのブロック対象のアプリケーションの通信はブロックされるものの、
+Brave ブラウザーなどの許可されたアプリケーションの通信は成功することを確認できます。</p>
+<p><img src="/media/A-Part-of-AntiVirus-3/03-wfp-003.png" alt="許可されていないアプリケーションによる通信がブロックされる"></p>
+<h2 id="サンプルプログラムの実装について">サンプルプログラムの実装について</h2>
+<h3 id="ドライバーを登録する">ドライバーを登録する</h3>
+<p>まず、このカーネルドライバーは WDM ドライバーとして実装しており、初期化を行う DriverEntry 関数内では主に以下の操作を行います。</p>
+<ul>
+<li>デバイス名 (<code>SampleWfpCallout</code>) やスピンロック、セマフォ、リストなどのドライバー内で使用するオブジェクトの初期化</li>
+<li>いくつかの必要な IRP ハンドラの初期化</li>
+<li>デバイスオブジェクトの初期化とシンボリックリンクの登録</li>
+<li>WFP Callout フィルターの登録</li>
+</ul>
+<p>今回のサンプルプログラムでは Callout によるトラフィックのブロック判定をシステムに常駐するユーザーモードプログラムに委譲します。</p>
+<p>このため、DriverEntry 関数内では <code>IRP_MJ_DEVICE_CONTROL</code> と対応する IRP ハンドラ関数として、
+ユーザーモードプログラムとカーネルドライバー間の情報連携を行うための DispatchDeviceControl 関数を登録しています。</p>
+<p>また、この中で呼び出される RegisterCalloutAndFilter 関数内では、Callout 関数や WFP フィルターの登録を行います。</p>
+<p>RegisterCalloutAndFilter 関数内で行う処理の大部分は、2 章で使用したサンプルプログラムによるフィルターの登録操作とほぼ同じであり、
+エンジンへのセッションを開いてトランザクションを開始し、WFP のサブレイヤーやフィルターの登録を行った後にトランザクションをコミットしています。</p>
+<p>しかし、このドライバーは Callout フィルターの登録を行うため、2 章で使用したサンプルプログラムとは異なり、
+FwpsCalloutRegister3 関数や FwpmCalloutAdd 関数による Callout の登録を行います。</p>
+<p>これらの操作の詳細については次の項で解説します。</p>
+<h3 id="callout-関数の登録">Callout 関数の登録</h3>
+<p>サンプルドライバー側で実装されている RegisterCalloutAndFilter 関数では、まず初めに FwpsCalloutRegister3 関数を使用して Callout 関数の登録を行います。<sup><a href="#user-content-fn-2" id="user-content-fnref-2" data-footnote-ref="" aria-describedby="footnote-label">2</a></sup></p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">FWPS_CALLOUT3 callout <span style="color:var(--astro-code-token-keyword)">=</span> {};
+callout.calloutKey <span style="color:var(--astro-code-token-keyword)">=</span> CALLOUT_KEY;
+callout.classifyFn <span style="color:var(--astro-code-token-keyword)">=</span> (FWPS_CALLOUT_CLASSIFY_FN3)SampleClassify;
+callout.notifyFn <span style="color:var(--astro-code-token-keyword)">=</span> (FWPS_CALLOUT_NOTIFY_FN3)SampleNotify;
+callout.flowDeleteFn <span style="color:var(--astro-code-token-keyword)">=</span> SampleFlowDelete;
+
+status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">FwpsCalloutRegister3</span>(
+            deviceObject<span style="color:var(--astro-code-token-punctuation)">,</span> 
+            <span style="color:var(--astro-code-token-keyword)">&amp;</span>callout<span style="color:var(--astro-code-token-punctuation)">,</span> 
+            <span style="color:var(--astro-code-token-keyword)">&amp;</span>gCalloutId
+        );
+</code></pre>
+<p>FwpsCalloutRegister3 関数は、<code>FWPS_CALLOUT3</code> 構造体<sup><a href="#user-content-fn-3" id="user-content-fnref-3" data-footnote-ref="" aria-describedby="footnote-label">3</a></sup>の関数ポインターを Callout 関数として登録します。</p>
+<p><code>FWPS_CALLOUT3</code> 構造体には、Callout ドライバーが関数ポインターを登録するために必要な情報が定義されています。</p>
+<p>この構造体は以下のように定義されています。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">typedef</span> <span style="color:var(--astro-code-token-keyword)">struct</span> FWPS_CALLOUT3_ {
+  GUID                                calloutKey;
+  UINT32                              flags;
+  FWPS_CALLOUT_CLASSIFY_FN3           classifyFn;
+  FWPS_CALLOUT_NOTIFY_FN3             notifyFn;
+  FWPS_CALLOUT_FLOW_DELETE_NOTIFY_FN0 flowDeleteFn;
+} FWPS_CALLOUT3;
+</code></pre>
+<p>このパラメーターのうち classifyFn と notifyFn は、それぞれ登録する関数へのポインターと対応しており、<code>FWPS_CALLOUT_CLASSIFY_FN3</code> コールバック関数型<sup><a href="#user-content-fn-4" id="user-content-fnref-4" data-footnote-ref="" aria-describedby="footnote-label">4</a></sup>および <code>FWPS_CALLOUT_NOTIFY_FN3</code> コールバック関数型<sup><a href="#user-content-fn-5" id="user-content-fnref-5" data-footnote-ref="" aria-describedby="footnote-label">5</a></sup>へのポインターという形で渡されます。</p>
+<p>今回のコードの場合は、SampleClassify 関数という、このドライバーのコード内で定義している関数を classifyFn に、また SampleNotify 関数を notifyFn にセットしています。</p>
+<p>FwpsCalloutRegister3 関数が登録する関数ポインターに関する情報が定義された <code>FWPS_CALLOUT3</code> 構造体には、
+Callout で処理されるネットワークデータが存在する場合に呼び出される Callout 関数である classifyFn (<code>FWPS_CALLOUT_CLASSIFY_FN3</code>) と、
+Callout に関するイベントを通知するために呼び出される notifyFn (<code>FWPS_CALLOUT_NOTIFY_FN3</code>) の 2 種類の関数ポインターが含まれます。</p>
+<h3 id="classifyfn-に登録する分類処理用の-callout-関数">classifyFn に登録する分類処理用の Callout 関数</h3>
+<p>このサンプルプログラムでは、分類処理用の Callout 関数として SampleClassify 関数を実装しています。</p>
+<p>分類処理用の Callout 関数は、Callout によってネットワークデータの処理を行う関数で、
+フィルターエンジンからいくつかのデータとともに呼び出しが行われます。<sup><a href="#user-content-fn-6" id="user-content-fnref-6" data-footnote-ref="" aria-describedby="footnote-label">6</a></sup></p>
+<p>この分類処理用の Callout 関数の呼び出し時には、<code>FWPS_INCOMING_VALUES0</code> 構造体や <code>FWPS_INCOMING_METADATA_VALUES0</code> 構造体などの情報がパラメーターとして与えられます。</p>
+<p>まず、分類処理用の Callout 関数に渡される <code>FWPS_INCOMING_VALUES0</code> 構造体<sup><a href="#user-content-fn-7" id="user-content-fnref-7" data-footnote-ref="" aria-describedby="footnote-label">7</a></sup>は、
+実データである <code>FWPS_INCOMING_VALUE0</code> 構造体<sup><a href="#user-content-fn-8" id="user-content-fnref-8" data-footnote-ref="" aria-describedby="footnote-label">8</a></sup>を含む形で以下のように定義されています。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">typedef</span> <span style="color:var(--astro-code-token-keyword)">struct</span> FWPS_INCOMING_VALUE0_ {
+  FWP_VALUE0 value;
+} FWPS_INCOMING_VALUE0;
+
+<span style="color:var(--astro-code-token-keyword)">typedef</span> <span style="color:var(--astro-code-token-keyword)">struct</span> FWPS_INCOMING_VALUES0_ {
+  UINT16               layerId;
+  UINT32               valueCount;
+  FWPS_INCOMING_VALUE0 <span style="color:var(--astro-code-token-keyword)">*</span>incomingValue;
+} FWPS_INCOMING_VALUES0;
+</code></pre>
+<p><code>FWPS_INCOMING_VALUES0</code> 構造体の incomingValue は、実際のデータ (<code>FWP_VALUE0</code>) を含む <code>FWPS_INCOMING_VALUE0</code> 構造体の配列へのポインターであり、
+valueCount は incomingValue として与えられた配列内の要素の数です。</p>
+<p>また、同じく分類処理用の Callout 関数にパラメーターとして渡される <code>FWPS_INCOMING_METADATA_VALUES0</code> 構造体には、
+フィルターエンジンから Callout 関数に与えられた各種メタデータが含まれます。</p>
+<p>このサンプルプログラムでは <code>FWPM_LAYER_ALE_AUTH_CONNECT_V4</code> レイヤーにフィルターを登録しており、
+Callout 関数が使用するランタイムフィルターレイヤー<sup><a href="#user-content-fn-9" id="user-content-fnref-9" data-footnote-ref="" aria-describedby="footnote-label">9</a></sup>は <code>FWPS_LAYER_ALE_AUTH_CONNECT_V4</code> になります。<sup><a href="#user-content-fn-10" id="user-content-fnref-10" data-footnote-ref="" aria-describedby="footnote-label">10</a></sup></p>
+<p>そのため、分類処理用の Callout 関数にパラメーターとして渡される <code>FWPS_INCOMING_VALUES0</code> 構造体 (incomingValue) の各データには、
+以下のように <code>FWPS_FIELDS_ALE_AUTH_CONNECT_V4</code> 列挙型<sup><a href="#user-content-fn-11" id="user-content-fnref-11" data-footnote-ref="" aria-describedby="footnote-label">11</a></sup>の値をデータフィールド識別子として使用してアクセスすることができます。<sup><a href="#user-content-fn-12" id="user-content-fnref-12" data-footnote-ref="" aria-describedby="footnote-label">12</a></sup></p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">remoteAddressV4 <span style="color:var(--astro-code-token-keyword)">=</span> inFixedValues<span style="color:var(--astro-code-token-keyword)">-&gt;</span>incomingValue[FWPS_FIELD_ALE_AUTH_CONNECT_V4_IP_REMOTE_ADDRESS].value.uint32;
+
+remotePort <span style="color:var(--astro-code-token-keyword)">=</span> inFixedValues<span style="color:var(--astro-code-token-keyword)">-&gt;</span>incomingValue[FWPS_FIELD_ALE_AUTH_CONNECT_V4_IP_REMOTE_PORT].value.uint16;
+
+localPort <span style="color:var(--astro-code-token-keyword)">=</span> inFixedValues<span style="color:var(--astro-code-token-keyword)">-&gt;</span>incomingValue[FWPS_FIELD_ALE_AUTH_CONNECT_V4_IP_LOCAL_PORT].value.uint16;
+
+ipProtocol <span style="color:var(--astro-code-token-keyword)">=</span> inFixedValues<span style="color:var(--astro-code-token-keyword)">-&gt;</span>incomingValue[FWPS_FIELD_ALE_AUTH_CONNECT_V4_IP_PROTOCOL].value.uint8;
+
+aleFlags <span style="color:var(--astro-code-token-keyword)">=</span> inFixedValues<span style="color:var(--astro-code-token-keyword)">-&gt;</span>incomingValue[FWPS_FIELD_ALE_AUTH_CONNECT_V4_FLAGS].value.uint32;
+</code></pre>
+<p>分類処理のために呼び出された SampleClassify 関数では、さらにパラメーターとして受け取った <code>FWPS_INCOMING_METADATA_VALUES0</code> 構造体 (inMetaValues) に含まれるいくつかのメタデータの評価を行います。</p>
+<p>例えば以下では、構造体に設定されているメタデータ値を示すメタデータフィールド識別子 (currentMetadataValues) を参照し、
+<code>FWPS_METADATA_FIELD_PROCESS_ID</code> のビットの有無からプロセス ID の情報を取得可能であるか確認し、
+取得可能な場合はそのプロセス ID の情報を processId として保存しています。<sup><a href="#user-content-fn-13" id="user-content-fnref-13" data-footnote-ref="" aria-describedby="footnote-label">13</a></sup></p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">if</span> ((inMetaValues<span style="color:var(--astro-code-token-keyword)">-&gt;</span>currentMetadataValues <span style="color:var(--astro-code-token-keyword)">&amp;</span> FWPS_METADATA_FIELD_PROCESS_ID) <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">0</span>)
+{
+    processId <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">inMetaValues</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>processId;
+}
+</code></pre>
+<p>その後、分類処理用の Callout 関数である SampleClassify 関数では、
+Callout 関数に通知されたネットワークトラフィックが「ALE フローの再認証」が要求されたトラフィックであるかを評価し、
+再認証要求ではない場合には FwpsPendOperation0 関数によるトラフィック処理の保留を行います。</p>
+<p>一方で、通知されたネットワークトラフィックが再認証要求されたものである場合には、
+ユーザーモードプログラム側の判定結果を元にトラフィックをブロックもしくは許可します。</p>
+<p>このような Callout 関数によるユーザーモードプログラムとの連携については、後の項で解説します。</p>
+<h3 id="notifyfn-に登録するイベント通知処理用の-callout-関数">notifyFn に登録するイベント通知処理用の Callout 関数</h3>
+<p>このサンプルプログラムでは、イベント通知用の Callout 関数として SampleNotify 関数を実装しています。</p>
+<p>イベント通知用の Callout 関数は、前項で解説した分類処理用の Callout 関数とは異なり、フィルターの追加や削除などのイベントが発生した場合に呼び出されます。<sup><a href="#user-content-fn-14" id="user-content-fnref-14" data-footnote-ref="" aria-describedby="footnote-label">14</a></sup></p>
+<p>このサンプルプログラムではイベント通知用の Callout である SampleNotify 関数は以下の通り非常にシンプルに実装しており、
+発生したイベントの種類に関する情報を含む <code>FWPS_CALLOUT_NOTIFY_TYPE</code> 列挙型の値 (notifyType) をパラメーターとして受け取り、
+その結果を元にイベントの発生をデバッグメッセージとして出力します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">switch</span> (notifyType)
+{
+    <span style="color:var(--astro-code-token-keyword)">case</span> FWPS_CALLOUT_NOTIFY_ADD_FILTER<span style="color:var(--astro-code-token-punctuation)">:</span>
+        <span style="color:var(--astro-code-token-function)">DbgPrintEx</span>(
+            DPFLTR_IHVDRIVER_ID<span style="color:var(--astro-code-token-punctuation)">,</span> 
+            DPFLTR_INFO_LEVEL<span style="color:var(--astro-code-token-punctuation)">,</span> 
+            <span style="color:var(--astro-code-token-string-expression)">"Sample callout: filter added\n"</span>
+        );
+        <span style="color:var(--astro-code-token-keyword)">break</span>;
+
+    <span style="color:var(--astro-code-token-keyword)">case</span> FWPS_CALLOUT_NOTIFY_DELETE_FILTER<span style="color:var(--astro-code-token-punctuation)">:</span>
+        <span style="color:var(--astro-code-token-function)">DbgPrintEx</span>(
+            DPFLTR_IHVDRIVER_ID<span style="color:var(--astro-code-token-punctuation)">,</span> 
+            DPFLTR_INFO_LEVEL<span style="color:var(--astro-code-token-punctuation)">,</span> 
+            <span style="color:var(--astro-code-token-string-expression)">"Sample callout: filter deleted\n"</span>
+        );
+        <span style="color:var(--astro-code-token-keyword)">break</span>;
+
+    <span style="color:var(--astro-code-token-keyword)">default</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+        <span style="color:var(--astro-code-token-keyword)">break</span>;
+}
+<span style="color:var(--astro-code-token-keyword)">return</span> STATUS_SUCCESS;
+</code></pre>
+<h2 id="callout-ドライバーによりユーザーモードプログラムと連携してトラフィックを制御する">Callout ドライバーによりユーザーモードプログラムと連携してトラフィックを制御する</h2>
+<p>本章で解説するサンプルプログラムではユーザーモードプログラム側の判定結果を利用して
+Callout ドライバーによるトラフィックのブロックを行います。</p>
+<p>この項では、このサンプルプログラムのコア機能である Callout ドライバーとユーザーモードプログラムの連携について詳しく解説します。</p>
+<h3 id="callout-ドライバーとユーザーモードプログラムの連携">Callout ドライバーとユーザーモードプログラムの連携</h3>
+<p>WFP の Callout ドライバーは、classifyFn に登録された分類処理用の Callout 関数を使用し、
+Callout 関数が受け取った各パラメーター内の情報をユーザーモードプログラムに転送し、
+ユーザーモードプログラム側の判定結果を元にネットワークトラフィックのブロックや許可を行うことができます。</p>
+<p>このような操作は多くの場合非同期的な処理により行われますが、使用するレイヤーにより実現の方法が異なります。</p>
+<p>今回のサンプルプログラムでは ALE Connect レイヤーで処理を行うため、まず FwpsPendOperation0 関数を classifyFn として登録されている関数から呼び出して操作を中断し、
+その後ユーザーモードプログラム側の処理が可能になったタイミングで FwpsCompleteOperation0 関数を呼び出して分類処理を完了します。<sup><a href="#user-content-fn-15" id="user-content-fnref-15" data-footnote-ref="" aria-describedby="footnote-label">15</a></sup></p>
+<p>FwpsPendOperation0 関数<sup><a href="#user-content-fn-16" id="user-content-fnref-16" data-footnote-ref="" aria-describedby="footnote-label">16</a></sup>は、ユーザーモードプログラムなどによる別の操作の完了を待つ必要のある分類処理を一時中断するために Callout 関数により呼び出されます。</p>
+<p>この関数は以下の通り定義されており、分類処理用の Callout 関数の呼び出し時にパラメーターとして渡される
+<code>FWPS_INCOMING_METADATA_VALUES0</code> 構造体に含まれる completionHandle を引数として呼び出され、
+この中断した操作と対応するハンドルを completionContext として保存します。</p>
+<p>この completionContext に保持されたハンドルは、FwpsCompleteOperation0 関数の呼び出し時に使用します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">NTSTATUS <span style="color:var(--astro-code-token-function)">FwpsPendOperation0</span>(
+  [in]  HANDLE completionHandle<span style="color:var(--astro-code-token-punctuation)">,</span>
+  [out] HANDLE <span style="color:var(--astro-code-token-keyword)">*</span>completionContext
+);
+</code></pre>
+<p>FwpsCompleteOperation0 関数<sup><a href="#user-content-fn-17" id="user-content-fnref-17" data-footnote-ref="" aria-describedby="footnote-label">17</a></sup>は、中断されていた操作を再開するために呼び出される関数で、
+分類処理の中断時に保存した completionContext をパラメーターとして受け取ります。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">FwpsCompleteOperation0</span>(
+[in]           HANDLE           completionContext<span style="color:var(--astro-code-token-punctuation)">,</span>
+[in<span style="color:var(--astro-code-token-punctuation)">,</span> optional] PNET_BUFFER_LIST netBufferList
+);
+</code></pre>
+<h3 id="サンプルプログラムにおける分類処理の中断処理">サンプルプログラムにおける分類処理の中断処理</h3>
+<p>このサンプルプログラムのカーネルドライバー側では、分類処理用の Callout 関数として登録されている SampleClassify 関数内で以下のように分類処理の中断が行われます。</p>
+<ol>
+<li><code>FWPS_INCOMING_VALUES0</code> 構造体 (inFixedValues) に含まれるフィルタリング条件フラグ<sup><a href="#user-content-fn-18" id="user-content-fnref-18" data-footnote-ref="" aria-describedby="footnote-label">18</a></sup>を参照し、<code>FWP_CONDITION_FLAG_IS_REAUTHORIZE</code> フラグの有無を確認する (新しい接続かどうかを確認する)</li>
+<li>対象が新しい接続の場合、FwpsPendOperation0 関数を呼び出して処理を中断する</li>
+<li>接続要求に関する情報をユーザーモードプログラムとの連携のために、非ページプールに割り当てたメモリ領域 pending に一時保存する</li>
+</ol>
+<p>具体的には、FwpsPendOperation0 の呼び出しから pending への情報の保存については以下のコードで実装しています。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">FwpsPendOperation0</span>(
+            (HANDLE)inMetaValues<span style="color:var(--astro-code-token-keyword)">-&gt;</span>completionHandle<span style="color:var(--astro-code-token-punctuation)">,</span>
+            <span style="color:var(--astro-code-token-keyword)">&amp;</span>completionContext
+         );
+
+<span style="color:var(--astro-code-token-comment)">/* 省略 */</span>
+
+PENDING_CLASSIFY<span style="color:var(--astro-code-token-keyword)">*</span> pending <span style="color:var(--astro-code-token-keyword)">=</span> \
+    (PENDING_CLASSIFY<span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-function)">ExAllocatePool2</span>(
+        POOL_FLAG_NON_PAGED<span style="color:var(--astro-code-token-punctuation)">,</span> 
+        <span style="color:var(--astro-code-token-keyword)">sizeof</span>(PENDING_CLASSIFY)<span style="color:var(--astro-code-token-punctuation)">,</span> 
+        <span style="color:var(--astro-code-token-string-expression)">'pfCW'</span>
+    );
+
+<span style="color:var(--astro-code-token-comment)">/* 省略 */</span>
+
+<span style="color:var(--astro-code-token-function)">RtlZeroMemory</span>(pending<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">sizeof</span>(<span style="color:var(--astro-code-token-keyword)">*</span>pending));
+pending<span style="color:var(--astro-code-token-keyword)">-&gt;</span>RequestId <span style="color:var(--astro-code-token-keyword)">=</span> (UINT64)<span style="color:var(--astro-code-token-function)">InterlockedIncrement64</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>gNextRequestId);
+pending<span style="color:var(--astro-code-token-keyword)">-&gt;</span>CompletionContext <span style="color:var(--astro-code-token-keyword)">=</span> completionContext;
+pending<span style="color:var(--astro-code-token-keyword)">-&gt;</span>ProcessId <span style="color:var(--astro-code-token-keyword)">=</span> processId;
+pending<span style="color:var(--astro-code-token-keyword)">-&gt;</span>RemoteAddressV4 <span style="color:var(--astro-code-token-keyword)">=</span> remoteAddressV4;
+pending<span style="color:var(--astro-code-token-keyword)">-&gt;</span>RemotePort <span style="color:var(--astro-code-token-keyword)">=</span> remotePort;
+pending<span style="color:var(--astro-code-token-keyword)">-&gt;</span>LocalPort <span style="color:var(--astro-code-token-keyword)">=</span> localPort;
+pending<span style="color:var(--astro-code-token-keyword)">-&gt;</span>IpProtocol <span style="color:var(--astro-code-token-keyword)">=</span> ipProtocol;
+pending<span style="color:var(--astro-code-token-keyword)">-&gt;</span>Queued <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">TRUE</span>;
+</code></pre>
+<p>上記のコードで保存された情報は、安全な操作のためにスピンロックを確保した後、
+InsertTailList 関数により各リストにエントリを追加します。</p>
+<p>また、KeReleaseSemaphore 関数によりセマフォのカウントのインクリメントも行います。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">KIRQL oldIrql;
+<span style="color:var(--astro-code-token-function)">KeAcquireSpinLock</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>gPendingLock<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>oldIrql);
+<span style="color:var(--astro-code-token-function)">InsertTailList</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>gOutstandingList<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>pending<span style="color:var(--astro-code-token-keyword)">-&gt;</span>OutstandingEntry);
+<span style="color:var(--astro-code-token-function)">InsertTailList</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>gPendingQueue<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>pending<span style="color:var(--astro-code-token-keyword)">-&gt;</span>QueueEntry);
+<span style="color:var(--astro-code-token-function)">KeReleaseSpinLock</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>gPendingLock<span style="color:var(--astro-code-token-punctuation)">,</span> oldIrql);
+<span style="color:var(--astro-code-token-function)">KeReleaseSemaphore</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>gPendingSemaphore<span style="color:var(--astro-code-token-punctuation)">,</span> IO_NO_INCREMENT<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">1</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">FALSE</span>);
+</code></pre>
+<p>これらの情報は、ユーザーモードプログラムとの連携時に使用します。</p>
+<p>SampleClassify 関数が初めての接続に対して以上の中断処理を実施したあと、
+最後にブロックされたデータをイベントログへの記録や監査を行わずにサイレントに削除する <code>FWPS_CLASSIFY_OUT_FLAG_ABSORB</code> フラグを使用して <code>FWP_ACTION_BLOCK</code> を返します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">classifyOut<span style="color:var(--astro-code-token-keyword)">-&gt;</span>actionType <span style="color:var(--astro-code-token-keyword)">=</span> FWP_ACTION_BLOCK;
+classifyOut<span style="color:var(--astro-code-token-keyword)">-&gt;</span>flags <span style="color:var(--astro-code-token-keyword)">|=</span> FWPS_CLASSIFY_OUT_FLAG_ABSORB;
+classifyOut<span style="color:var(--astro-code-token-keyword)">-&gt;</span>rights <span style="color:var(--astro-code-token-keyword)">&amp;=</span> <span style="color:var(--astro-code-token-keyword)">~</span>FWPS_RIGHT_ACTION_WRITE;
+</code></pre>
+<p>これで、Callout 関数による接続の中断処理が完了します。</p>
+<h3 id="ioctl-の処理">IOCTL の処理</h3>
+<p>このサンプルプログラムでは、<code>IRP_MJ_DEVICE_CONTROL</code> と対応する IRP ハンドラ関数として割り当てられた DispatchDeviceControl 関数を使用して、ユーザーモードプログラムとの連携を行います。</p>
+<p>ここでは、ユーザーモードプログラムから DeviceIoControl 関数により送信された以下のいずれかの独自に定義された IOCTL を処理します。</p>
+<ul>
+<li><code>IOCTL_WFP_GET_NEXT_REQUEST</code></li>
+<li><code>IOCTL_WFP_SUBMIT_DECISION</code></li>
+</ul>
+<p><code>IOCTL_WFP_GET_NEXT_REQUEST</code> は、ユーザーモードプログラムが Callout 関数により中断された接続要求に関する情報をカーネルドライバー側から取得するために使用します。</p>
+<p>一方で、<code>IOCTL_WFP_SUBMIT_DECISION</code> は、ユーザーモードプログラムがカーネルドライバー側から取得したリクエストに対する判定結果を通知するために使用します。</p>
+<p><code>IOCTL_WFP_GET_NEXT_REQUEST</code> の要求は、ユーザーモードプログラム側から以下のコードで呼び出されます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">BOOL ok <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">DeviceIoControl</span>(
+    device<span style="color:var(--astro-code-token-punctuation)">,</span>
+    IOCTL_WFP_GET_NEXT_REQUEST<span style="color:var(--astro-code-token-punctuation)">,</span>
+    nullptr<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">&amp;</span>request<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">sizeof</span>(request)<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">&amp;</span>bytesReturned<span style="color:var(--astro-code-token-punctuation)">,</span>
+    nullptr);
+</code></pre>
+<p>パラメーターとして渡される request は <code>USER_CLASSIFY_REQUEST</code> 構造体のオブジェクトであり、カーネルドライバー側から分類対象のトラフィックに関する情報を受け取るために使用します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">typedef</span> <span style="color:var(--astro-code-token-keyword)">struct</span> _USER_CLASSIFY_REQUEST
+{
+    <span style="color:var(--astro-code-token-keyword)">unsigned</span> <span style="color:var(--astro-code-token-keyword)">long</span> <span style="color:var(--astro-code-token-keyword)">long</span> RequestId;
+    <span style="color:var(--astro-code-token-keyword)">unsigned</span> <span style="color:var(--astro-code-token-keyword)">long</span> <span style="color:var(--astro-code-token-keyword)">long</span> ProcessId;
+    <span style="color:var(--astro-code-token-keyword)">unsigned</span> <span style="color:var(--astro-code-token-keyword)">long</span> RemoteAddressV4;
+    <span style="color:var(--astro-code-token-keyword)">unsigned</span> <span style="color:var(--astro-code-token-keyword)">short</span> RemotePort;
+    <span style="color:var(--astro-code-token-keyword)">unsigned</span> <span style="color:var(--astro-code-token-keyword)">short</span> Reserved;
+} USER_CLASSIFY_REQUEST;
+</code></pre>
+<p>カーネルドライバー側では、<code>IOCTL_WFP_GET_NEXT_REQUEST</code> の IOCTL 要求を受け、主に以下の操作を行います。</p>
+<ul>
+<li>ドライバーが停止中でないことを確認し、KeWaitForSingleObject 関数<sup><a href="#user-content-fn-20" id="user-content-fnref-20" data-footnote-ref="" aria-describedby="footnote-label">19</a></sup>で gPendingSemaphore がシグナル状態となり保留中のイベントが 1 件以上存在する状態であることを確認する</li>
+<li>保留中のイベントが存在する場合、キューとして設定している gPendingQueue からイベントを 1 つ取り出し、その情報を <code>PENDING_CLASSIFY</code> 構造体として保存する</li>
+<li>最後に、ユーザーモードプログラムが DeviceIoControl 関数の呼び出し時に指定した出力バッファーに <code>USER_CLASSIFY_REQUEST</code> 構造体と対応する情報を保存する</li>
+</ul>
+<p>上記の操作の内、特にキューから取得した情報をユーザーモードプログラムに渡す処理は主に以下のコードで行われます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">KIRQL oldIrql;
+PENDING_CLASSIFY<span style="color:var(--astro-code-token-keyword)">*</span> pending <span style="color:var(--astro-code-token-keyword)">=</span> nullptr;
+USER_CLASSIFY_REQUEST<span style="color:var(--astro-code-token-keyword)">*</span> request <span style="color:var(--astro-code-token-keyword)">=</span> (USER_CLASSIFY_REQUEST<span style="color:var(--astro-code-token-keyword)">*</span>)irp<span style="color:var(--astro-code-token-keyword)">-&gt;</span>AssociatedIrp.SystemBuffer;
+
+<span style="color:var(--astro-code-token-function)">KeAcquireSpinLock</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>gPendingLock<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>oldIrql);
+<span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">IsListEmpty</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>gPendingQueue))
+{
+    PLIST_ENTRY queueEntry <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">RemoveHeadList(</span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">gPendingQueue)</span>;
+    pending <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">CONTAINING_RECORD(queueEntry</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> PENDING_CLASSIFY</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> QueueEntry)</span>;
+    <span style="color:var(--astro-code-token-constant)">pending</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>Queued <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">FALSE</span>;
+}
+<span style="color:var(--astro-code-token-function)">KeReleaseSpinLock</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>gPendingLock<span style="color:var(--astro-code-token-punctuation)">,</span> oldIrql);
+
+
+<span style="color:var(--astro-code-token-keyword)">if</span> (pending <span style="color:var(--astro-code-token-keyword)">==</span> nullptr)
+{
+    status <span style="color:var(--astro-code-token-keyword)">=</span> STATUS_RETRY;
+}
+<span style="color:var(--astro-code-token-keyword)">else</span>
+{
+    <span style="color:var(--astro-code-token-function)">DbgPrintEx(DPFLTR_IHVDRIVER_ID</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> DPFLTR_INFO_LEVEL</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">        </span><span style="color:var(--astro-code-token-string-expression)">"Sample callout: dispatch request id=</span><span style="color:var(--astro-code-token-constant)">%llu</span><span style="color:var(--astro-code-token-string-expression)"> pid=</span><span style="color:var(--astro-code-token-constant)">%llu</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">        </span><span style="color:var(--astro-code-token-constant)">pending</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">RequestId</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">        </span><span style="color:var(--astro-code-token-constant)">pending</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">ProcessId)</span>;
+    <span style="color:var(--astro-code-token-constant)">request</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>RequestId <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">pending</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>RequestId;
+    <span style="color:var(--astro-code-token-constant)">request</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>ProcessId <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">pending</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>ProcessId;
+    <span style="color:var(--astro-code-token-constant)">request</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>RemoteAddressV4 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">pending</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>RemoteAddressV4;
+    <span style="color:var(--astro-code-token-constant)">request</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>RemotePort <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">pending</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>RemotePort;
+    <span style="color:var(--astro-code-token-constant)">request</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>Reserved <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+    information <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">sizeof</span>(USER_CLASSIFY_REQUEST);
+    status <span style="color:var(--astro-code-token-keyword)">=</span> STATUS_SUCCESS;
+}
+</code></pre>
+<p>一方、<code>IOCTL_WFP_SUBMIT_DECISION</code> と対応する IOCTL 要求を受けた場合、カーネルドライバー側では主に以下の操作を行います。</p>
+<ul>
+<li>ユーザーモードプログラム側から連携されたトラフィックに対する判定結果を保存する</li>
+<li>ユーザーモードプログラムから受け取った情報に含まれる RequestId と一致するトラフィックの情報をリストから取得する</li>
+<li>非ページプール領域にトラフィックの情報やその判定結果を含むエントリを割り当て、<code>FWP_CONDITION_FLAG_IS_REAUTHORIZE</code> フラグが ALE フローの再認証要求が発生した場合に参照されるリストに追加する</li>
+<li>保留されている対象のトラフィックに関連するパラメーターを受け取り FwpsCompleteOperation0 関数を実行する</li>
+</ul>
+<p>これらの操作は、主に以下のように実装されています。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">DECISION_ENTRY<span style="color:var(--astro-code-token-keyword)">*</span> decisionEntry <span style="color:var(--astro-code-token-keyword)">=</span> \
+    (DECISION_ENTRY<span style="color:var(--astro-code-token-keyword)">*</span>)<span style="color:var(--astro-code-token-function)">ExAllocatePool2</span>(
+        POOL_FLAG_NON_PAGED<span style="color:var(--astro-code-token-punctuation)">,</span> 
+        <span style="color:var(--astro-code-token-keyword)">sizeof</span>(DECISION_ENTRY)<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-string-expression)">'dfCW'</span>
+    );
+
+<span style="color:var(--astro-code-token-comment)">/* 省略 */</span>
+
+<span style="color:var(--astro-code-token-function)">RtlZeroMemory</span>(decisionEntry<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">sizeof</span>(<span style="color:var(--astro-code-token-keyword)">*</span>decisionEntry));
+decisionEntry<span style="color:var(--astro-code-token-keyword)">-&gt;</span>ProcessId <span style="color:var(--astro-code-token-keyword)">=</span> pending<span style="color:var(--astro-code-token-keyword)">-&gt;</span>ProcessId;
+decisionEntry<span style="color:var(--astro-code-token-keyword)">-&gt;</span>RemoteAddressV4 <span style="color:var(--astro-code-token-keyword)">=</span> pending<span style="color:var(--astro-code-token-keyword)">-&gt;</span>RemoteAddressV4;
+decisionEntry<span style="color:var(--astro-code-token-keyword)">-&gt;</span>RemotePort <span style="color:var(--astro-code-token-keyword)">=</span> pending<span style="color:var(--astro-code-token-keyword)">-&gt;</span>RemotePort;
+decisionEntry<span style="color:var(--astro-code-token-keyword)">-&gt;</span>LocalPort <span style="color:var(--astro-code-token-keyword)">=</span> pending<span style="color:var(--astro-code-token-keyword)">-&gt;</span>LocalPort;
+decisionEntry<span style="color:var(--astro-code-token-keyword)">-&gt;</span>IpProtocol <span style="color:var(--astro-code-token-keyword)">=</span> pending<span style="color:var(--astro-code-token-keyword)">-&gt;</span>IpProtocol;
+decisionEntry<span style="color:var(--astro-code-token-keyword)">-&gt;</span>Block <span style="color:var(--astro-code-token-keyword)">=</span> (decision<span style="color:var(--astro-code-token-keyword)">-&gt;</span>Block <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">0</span>) <span style="color:var(--astro-code-token-keyword)">?</span> <span style="color:var(--astro-code-token-constant)">TRUE</span> <span style="color:var(--astro-code-token-keyword)">:</span> <span style="color:var(--astro-code-token-constant)">FALSE</span>;
+
+
+<span style="color:var(--astro-code-token-function)">KeAcquireSpinLock</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>gPendingLock<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>oldIrql);
+<span style="color:var(--astro-code-token-function)">InsertTailList</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>gDecisionList<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>decisionEntry<span style="color:var(--astro-code-token-keyword)">-&gt;</span>ListEntry);
+<span style="color:var(--astro-code-token-function)">KeReleaseSpinLock</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>gPendingLock<span style="color:var(--astro-code-token-punctuation)">,</span> oldIrql);
+
+<span style="color:var(--astro-code-token-function)">DbgPrintEx</span>(DPFLTR_IHVDRIVER_ID<span style="color:var(--astro-code-token-punctuation)">,</span> DPFLTR_INFO_LEVEL<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-string-expression)">"Sample callout: submit decision id=</span><span style="color:var(--astro-code-token-constant)">%llu</span><span style="color:var(--astro-code-token-string-expression)"> block=</span><span style="color:var(--astro-code-token-constant)">%lu</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    decision<span style="color:var(--astro-code-token-keyword)">-&gt;</span>RequestId<span style="color:var(--astro-code-token-punctuation)">,</span>
+    decision<span style="color:var(--astro-code-token-keyword)">-&gt;</span>Block);
+
+<span style="color:var(--astro-code-token-function)">CompleteAndFreePending</span>(pending);
+status <span style="color:var(--astro-code-token-keyword)">=</span> STATUS_SUCCESS;
+information <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">sizeof</span>(USER_CLASSIFY_DECISION);
+</code></pre>
+<p>これで、ユーザーモードプログラムとの情報連携が行われ、最終的な判定結果を含む情報が、<code>FWP_CONDITION_FLAG_IS_REAUTHORIZE</code> フラグが ALE フローの再認証要求が発生した場合に参照されるリストである gDecisionList に追加されます。</p>
+<p>最後に、この判定結果を利用し、Callout 関数にてトラフィックのブロックもしくは許可を行います。</p>
+<h3 id="トラフィックの分類処理を行う">トラフィックの分類処理を行う</h3>
+<p>前述した通り、分類処理用の Callout 関数として登録されている SampleClassify 関数内では、
+初めての接続要求を FwpsPendOperation0 関数により中断し、ユーザーモードプログラム側からの判定結果の受け取りを待機していました。</p>
+<p>その後、ユーザーモードプログラム側から <code>IOCTL_WFP_SUBMIT_DECISION</code> と対応する IOCTL 要求を受け取ることで、
+カーネルドライバーでは中断したトラフィックに対して FwpsCompleteOperation0 関数を呼び出します。</p>
+<p>保留中のトラフィックに対して FwpsCompleteOperation0 関数が呼び出されると、ALE フローの再認証要求がトリガーされます。<sup><a href="#user-content-fn-21" id="user-content-fnref-21" data-footnote-ref="" aria-describedby="footnote-label">20</a></sup></p>
+<p>その後、この ALE フローの再認証要求に対して再度分類処理用の Callout 関数が呼び出され、今度は以下のコード部分が実行されます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">if</span> ((aleFlags <span style="color:var(--astro-code-token-keyword)">&amp;</span> FWP_CONDITION_FLAG_IS_REAUTHORIZE) <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">0</span>)
+{
+    KIRQL oldIrql;
+    DECISION_ENTRY<span style="color:var(--astro-code-token-keyword)">*</span> decision <span style="color:var(--astro-code-token-keyword)">=</span> nullptr;
+    BOOLEAN block <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">TRUE</span>;
+
+    <span style="color:var(--astro-code-token-function)">KeAcquireSpinLock(</span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">gPendingLock</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">oldIrql)</span>;
+    decision <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">TakeDecisionLocked(processId</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> remoteAddressV4</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> remotePort</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> localPort</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> ipProtocol)</span>;
+    <span style="color:var(--astro-code-token-function)">KeReleaseSpinLock(</span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">gPendingLock</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> oldIrql)</span>;
+
+    <span style="color:var(--astro-code-token-keyword)">if</span> (decision <span style="color:var(--astro-code-token-keyword)">!=</span> nullptr)
+    {
+        block <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">decision</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>Block;
+        <span style="color:var(--astro-code-token-function)">ExFreePoolWithTag(decision</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-string-expression)">'dfCW'</span><span style="color:var(--astro-code-token-function)">)</span>;
+    }
+
+    <span style="color:var(--astro-code-token-constant)">classifyOut</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>actionType <span style="color:var(--astro-code-token-keyword)">=</span> block <span style="color:var(--astro-code-token-keyword)">?</span> FWP_ACTION_BLOCK <span style="color:var(--astro-code-token-keyword)">:</span> FWP_ACTION_PERMIT;
+    <span style="color:var(--astro-code-token-keyword)">if</span> (block)
+    {
+        <span style="color:var(--astro-code-token-constant)">classifyOut</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>rights <span style="color:var(--astro-code-token-keyword)">&amp;=</span> <span style="color:var(--astro-code-token-keyword)">~</span>FWPS_RIGHT_ACTION_WRITE;
+    }
+    <span style="color:var(--astro-code-token-function)">DbgPrintEx(DPFLTR_IHVDRIVER_ID</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> DPFLTR_INFO_LEVEL</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">        </span><span style="color:var(--astro-code-token-string-expression)">"Sample callout: reauth decision pid=</span><span style="color:var(--astro-code-token-constant)">%llu</span><span style="color:var(--astro-code-token-string-expression)"> action=</span><span style="color:var(--astro-code-token-constant)">%s</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">        processId</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">        block </span><span style="color:var(--astro-code-token-keyword)">?</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-string-expression)">"BLOCK"</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">:</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-string-expression)">"PERMIT"</span><span style="color:var(--astro-code-token-function)">)</span>;
+    <span style="color:var(--astro-code-token-keyword)">return</span>;
+}
+</code></pre>
+<p>このコードの中では、ユーザーモードプログラム側から受け取った最終的な判定結果を含む情報がリストから取得され、
+その結果に基づいて actionType に <code>FWP_ACTION_BLOCK</code> もしくは <code>FWP_ACTION_PERMIT</code> を設定することで、
+Callout によるトラフィックのブロックもしくは許可を行っています。</p>
+<h2 id="まとめ">まとめ</h2>
+<p>本章では、WFP Callout ドライバーを用いて、ALE レイヤーでトラフィックを制御する基本的な実装を解説しました。</p>
+<p>本章で解説したユーザーモードプログラムとの連携によるトラフィックの分析などは、
+Antivirus や EDR による WFP 活用の基礎となっています。</p>
+<p>WFP の Callout は本章で扱った内容以外にも、ストリーム検査や再注入など多くの操作を実装できますが、
+本章で解説したサンプルプログラムの実装はこれらを理解するための最小限の土台になると思います。</p>
+<h2 id="あとがき">あとがき</h2>
+<p>最後までお読みいただき、ありがとうございました。</p>
+<p>本書では、Windows Filtering Platform (WFP) の基本的なアーキテクチャから、
+ユーザーモードでのフィルター登録、そして Callout ドライバーによるトラフィック制御までを、
+段階的に解説してきました。</p>
+<p>特に、Antivirus や EDR における実装の観点で重要になる「どのレイヤーで、どの情報を使って、どのように判定するか」という点について、
+できるだけ実践的な形で理解できるように構成したつもりです。</p>
+<p>一方で、WFP には本書で扱いきれなかったトピックも多く存在します。</p>
+<p>例えば、より複雑なストリームインスペクションや再注入 (re-injection) の動作については、
+Antivirus および EDR のコンテキストで WFP を語る上で、さらに深掘りする価値があると思います。</p>
+<p>本書が、WFP を使ったセキュリティ機能の理解や実装を始める際の足がかりになれば幸いです。</p>
+<h2 id="本書のもくじ">本書のもくじ</h2>
+<ul>
+<li><a href="/a-part-of-anti-virus-3-00">まえがき</a></li>
+<li><a href="/a-part-of-anti-virus-3-01">1 章 WFP の概要とアーキテクチャ</a></li>
+<li><a href="/a-part-of-anti-virus-3-02">2 章 WFP によるアクセス制御を行うサンプル</a></li>
+<li><a href="/a-part-of-anti-virus-3-03">3 章 Callout ドライバーによるアクセス制御を行うサンプル</a></li>
+</ul>
+<section data-footnotes="" class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2>
+<ol>
+<li id="user-content-fn-1">
+<p>Windows Kernel Programming, Second Edition P.493 (Pavel Yosifovich 著 / Independently published / 2023 年) <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-2">
+<p>FwpsCalloutRegister3 function (fwpsk.h) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fwpsk/nf-fwpsk-fwpscalloutregister3">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fwpsk/nf-fwpsk-fwpscalloutregister3</a> <a href="#user-content-fnref-2" data-footnote-backref="" aria-label="Back to reference 2" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-3">
+<p><code>FWPS_CALLOUT3</code> structure (fwpsk.h) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fwpsk/ns-fwpsk-fwps_callout3">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fwpsk/ns-fwpsk-fwps_callout3</a> <a href="#user-content-fnref-3" data-footnote-backref="" aria-label="Back to reference 3" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-4">
+<p><code>FWPS_CALLOUT_CLASSIFY_FN3</code> callback function (fwpsk.h) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fwpsk/nc-fwpsk-fwps_callout_classify_fn3">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fwpsk/nc-fwpsk-fwps_callout_classify_fn3</a> <a href="#user-content-fnref-4" data-footnote-backref="" aria-label="Back to reference 4" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-5">
+<p><code>FWPS_CALLOUT_NOTIFY_FN3</code> callback function (fwpsk.h) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fwpsk/nc-fwpsk-fwps_callout_notify_fn3">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fwpsk/nc-fwpsk-fwps_callout_notify_fn3</a> <a href="#user-content-fnref-5" data-footnote-backref="" aria-label="Back to reference 5" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-6">
+<p>Processing Classify Callouts <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/network/processing-classify-callouts">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/network/processing-classify-callouts</a> <a href="#user-content-fnref-6" data-footnote-backref="" aria-label="Back to reference 6" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-7">
+<p><code>FWPS_INCOMING_VALUES0</code> structure (fwpstypes.h) <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/fwpstypes/ns-fwpstypes-fwps_incoming_values0">https://learn.microsoft.com/ja-jp/windows/win32/api/fwpstypes/ns-fwpstypes-fwps_incoming_values0</a> <a href="#user-content-fnref-7" data-footnote-backref="" aria-label="Back to reference 7" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-8">
+<p><code>FWPS_INCOMING_VALUE0</code> structure (fwpstypes.h) <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/fwpstypes/ns-fwpstypes-fwps_incoming_value0">https://learn.microsoft.com/ja-jp/windows/win32/api/fwpstypes/ns-fwpstypes-fwps_incoming_value0</a> <a href="#user-content-fnref-8" data-footnote-backref="" aria-label="Back to reference 8" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-9">
+<p>Run-time filtering layer identifiers <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/network/run-time-filtering-layer-identifiers">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/network/run-time-filtering-layer-identifiers</a> <a href="#user-content-fnref-9" data-footnote-backref="" aria-label="Back to reference 9" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-10">
+<p>Filtering layer identifiers <a href="https://learn.microsoft.com/ja-jp/windows/win32/fwp/management-filtering-layer-identifiers-#remarks">https://learn.microsoft.com/ja-jp/windows/win32/fwp/management-filtering-layer-identifiers-#remarks</a> <a href="#user-content-fnref-10" data-footnote-backref="" aria-label="Back to reference 10" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-11">
+<p><code>FWPS_FIELDS_ALE_AUTH_CONNECT_V4</code> enumeration (fwpsk.h) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fwpsk/ne-fwpsk-fwps_fields_ale_auth_connect_v4_">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fwpsk/ne-fwpsk-fwps_fields_ale_auth_connect_v4_</a> <a href="#user-content-fnref-11" data-footnote-backref="" aria-label="Back to reference 11" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-12">
+<p>Data field identifiers <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/network/data-field-identifiers">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/network/data-field-identifiers</a> <a href="#user-content-fnref-12" data-footnote-backref="" aria-label="Back to reference 12" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-13">
+<p>Metadata field identifiers <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/network/metadata-field-identifiers">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/network/metadata-field-identifiers</a> <a href="#user-content-fnref-13" data-footnote-backref="" aria-label="Back to reference 13" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-14">
+<p>Processing Notify Callouts <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/network/processing-notify-callouts">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/network/processing-notify-callouts</a> <a href="#user-content-fnref-14" data-footnote-backref="" aria-label="Back to reference 14" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-15">
+<p>Processing Classify Callouts Asynchronously <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/network/processing-classify-callouts-asynchronously">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/network/processing-classify-callouts-asynchronously</a> <a href="#user-content-fnref-15" data-footnote-backref="" aria-label="Back to reference 15" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-16">
+<p>FwpsPendOperation0 function (fwpsk.h) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fwpsk/nf-fwpsk-fwpspendoperation0">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fwpsk/nf-fwpsk-fwpspendoperation0</a> <a href="#user-content-fnref-16" data-footnote-backref="" aria-label="Back to reference 16" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-17">
+<p>FwpsCompleteOperation0 function (fwpsk.h) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fwpsk/nf-fwpsk-fwpscompleteoperation0">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fwpsk/nf-fwpsk-fwpscompleteoperation0</a> <a href="#user-content-fnref-17" data-footnote-backref="" aria-label="Back to reference 17" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-18">
+<p>Filtering condition flags <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/network/filtering-condition-flags">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/network/filtering-condition-flags</a> <a href="#user-content-fnref-18" data-footnote-backref="" aria-label="Back to reference 18" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-20">
+<p>KeWaitForSingleObject function (wdm.h) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/wdm/nf-wdm-kewaitforsingleobject">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/wdm/nf-wdm-kewaitforsingleobject</a> <a href="#user-content-fnref-20" data-footnote-backref="" aria-label="Back to reference 19" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-21">
+<p>Pending Connection Reauthorization <a href="https://learn.microsoft.com/ja-jp/windows/win32/fwp/ale-re-authorization#pending-connection-reauthorization">https://learn.microsoft.com/ja-jp/windows/win32/fwp/ale-re-authorization#pending-connection-reauthorization</a> <a href="#user-content-fnref-21" data-footnote-backref="" aria-label="Back to reference 20" class="data-footnote-backref">↩</a></p>
+</li>
+</ol>
+</section>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="a-part-of-anti-virus-3-03" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

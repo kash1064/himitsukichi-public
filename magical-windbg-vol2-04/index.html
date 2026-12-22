@@ -1,0 +1,870 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Magical WinDbg VOL.2【4 章 DoPClient を動的解析する】 | かえるのひみつきち</title><meta name="description" content="技術書典 16 で頒布した Magical WinDbg 2 - CTF で学ぶユーザモード &amp; カーネルデバッギング - の WEB 版です。"><link rel="canonical" href="https://kashiwaba-yuki.com/magical-windbg-vol2-04/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/magical-windbg-vol2-04/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Magical WinDbg VOL.2【4 章 DoPClient を動的解析する】 | かえるのひみつきち"><meta property="og:description" content="技術書典 16 で頒布した Magical WinDbg 2 - CTF で学ぶユーザモード &amp; カーネルデバッギング - の WEB 版です。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/magical-windbg-vol2-04/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/magical-windbg-vol2.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>Magical WinDbg VOL.2【4 章 DoPClient を動的解析する】</h1><time datetime="2024-05-26T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2024.05.26</time><div class="chips"><a href="/tag/magical-win-dbg/">Magical WinDbg</a><a href="/tag/windows/">Windows</a><a href="/tag/win-dbg/">WinDbg</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#もくじ">もくじ</a><a href="#windbg-でプログラム実行しブレークポイントを設定する">WinDbg でプログラム実行し、ブレークポイントを設定する</a><a href="#レジスタとスタックメモリの情報を読み取る">レジスタとスタック、メモリの情報を読み取る</a><a href="#デバッガでプログラムの実行を再開する">デバッガでプログラムの実行を再開する</a><a href="#checkpassword-関数を静的解析する">checkPassword 関数を静的解析する</a><a href="#checkpassword-関数を動的解析する">checkPassword 関数を動的解析する</a><a href="#正しい文字列を入力した場合の動作を解析する">正しい文字列を入力した場合の動作を解析する</a><a href="#javascript-ベースのデバッグスクリプトを使用する">JavaScript ベースのデバッグスクリプトを使用する</a><a href="#スクリプトでデバッガ操作を自動化する">スクリプトでデバッガ操作を自動化する</a><a href="#総当たり攻撃で正しい-flag-を特定する">総当たり攻撃で正しい Flag を特定する</a><a href="#総当たり攻撃を行うスクリプトを高速化する">総当たり攻撃を行うスクリプトを高速化する</a><a href="#4-章のまとめ">4 章のまとめ</a><a href="#各章へのリンク">各章へのリンク</a><a href="#footnote-label">Footnotes</a></details><div class="prose"><p>この章では、DoPClient の checkPassword 関数を WinDbg を使用して動的解析することで、1 つ目の Flag を特定します。</p>
+<p>動的解析とは、プログラムを実際に実行した際の挙動やメモリ、レジスタなどの情報から解析を行う手法です。</p>
+<p>WinDbg などのデバッガを利用してプログラムの実行を中断し、メモリやレジスタの情報を参照(または変更)しつつ解析を行う手法はもちろん、プログラム実行中のプロセスモニターログやネットワークトレースなどを取得することも動的解析に該当します。</p>
+<p>なお、本書では主に WinDbg を使用して解析を行います。</p>
+<!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#windbg-%E3%81%A7%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%A0%E5%AE%9F%E8%A1%8C%E3%81%97%E3%83%96%E3%83%AC%E3%83%BC%E3%82%AF%E3%83%9D%E3%82%A4%E3%83%B3%E3%83%88%E3%82%92%E8%A8%AD%E5%AE%9A%E3%81%99%E3%82%8B">WinDbg でプログラム実行し、ブレークポイントを設定する</a></li>
+<li><a href="#%E3%83%AC%E3%82%B8%E3%82%B9%E3%82%BF%E3%81%A8%E3%82%B9%E3%82%BF%E3%83%83%E3%82%AF%E3%83%A1%E3%83%A2%E3%83%AA%E3%81%AE%E6%83%85%E5%A0%B1%E3%82%92%E8%AA%AD%E3%81%BF%E5%8F%96%E3%82%8B">レジスタとスタック、メモリの情報を読み取る</a></li>
+<li><a href="#%E3%83%87%E3%83%90%E3%83%83%E3%82%AC%E3%81%A7%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%A0%E3%81%AE%E5%AE%9F%E8%A1%8C%E3%82%92%E5%86%8D%E9%96%8B%E3%81%99%E3%82%8B">デバッガでプログラムの実行を再開する</a></li>
+<li><a href="#checkpassword-%E9%96%A2%E6%95%B0%E3%82%92%E9%9D%99%E7%9A%84%E8%A7%A3%E6%9E%90%E3%81%99%E3%82%8B">checkPassword 関数を静的解析する</a></li>
+<li><a href="#checkpassword-%E9%96%A2%E6%95%B0%E3%82%92%E5%8B%95%E7%9A%84%E8%A7%A3%E6%9E%90%E3%81%99%E3%82%8B">checkPassword 関数を動的解析する</a></li>
+<li><a href="#%E6%AD%A3%E3%81%97%E3%81%84%E6%96%87%E5%AD%97%E5%88%97%E3%82%92%E5%85%A5%E5%8A%9B%E3%81%97%E3%81%9F%E5%A0%B4%E5%90%88%E3%81%AE%E5%8B%95%E4%BD%9C%E3%82%92%E8%A7%A3%E6%9E%90%E3%81%99%E3%82%8B">正しい文字列を入力した場合の動作を解析する</a></li>
+<li><a href="#javascript-%E3%83%99%E3%83%BC%E3%82%B9%E3%81%AE%E3%83%87%E3%83%90%E3%83%83%E3%82%B0%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%E3%82%92%E4%BD%BF%E7%94%A8%E3%81%99%E3%82%8B">JavaScript ベースのデバッグスクリプトを使用する</a></li>
+<li><a href="#%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%E3%81%A7%E3%83%87%E3%83%90%E3%83%83%E3%82%AC%E6%93%8D%E4%BD%9C%E3%82%92%E8%87%AA%E5%8B%95%E5%8C%96%E3%81%99%E3%82%8B">スクリプトでデバッガ操作を自動化する</a></li>
+<li><a href="#%E7%B7%8F%E5%BD%93%E3%81%9F%E3%82%8A%E6%94%BB%E6%92%83%E3%81%A7%E6%AD%A3%E3%81%97%E3%81%84-flag-%E3%82%92%E7%89%B9%E5%AE%9A%E3%81%99%E3%82%8B">総当たり攻撃で正しい Flag を特定する</a></li>
+<li><a href="#%E7%B7%8F%E5%BD%93%E3%81%9F%E3%82%8A%E6%94%BB%E6%92%83%E3%82%92%E8%A1%8C%E3%81%86%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88%E3%82%92%E9%AB%98%E9%80%9F%E5%8C%96%E3%81%99%E3%82%8B">総当たり攻撃を行うスクリプトを高速化する</a></li>
+<li><a href="#4-%E7%AB%A0%E3%81%AE%E3%81%BE%E3%81%A8%E3%82%81">4 章のまとめ</a></li>
+<li><a href="#%E5%90%84%E7%AB%A0%E3%81%B8%E3%81%AE%E3%83%AA%E3%83%B3%E3%82%AF">各章へのリンク</a></li>
+</ul>
+<h2 id="windbg-でプログラム実行しブレークポイントを設定する">WinDbg でプログラム実行し、ブレークポイントを設定する</h2>
+<p>一般的に、WinDbg などのデバッガを使用してユーザモードプログラムのデバッグを行う際には、「デバッガを使用してプログラムを実行する」か「実行中のプロセスにデバッガをアタッチする」方法が使用されます。</p>
+<p>今回は「デバッガを使用してプログラムを実行する」で解析を行います。</p>
+<p>DoPClient.exe を配置した仮想マシンで WinDbg を起動したら、[ファイル]&gt;[Start Debugging] から [Launch executable(advanced)] をクリックします。</p>
+<p>[Executable] 欄には、仮想マシンに配置した DoPClient.exe のパスを指定します。</p>
+<p>また、[Start Directory] にはプログラムの実行フォルダを指定します。</p>
+<p>今回、1 つ目の Flag を特定する上では [Start Directory] の指定は必要ありませんが、解析対象のプログラムがプログラムの実装によっては [Start Directory] にプログラムの実行フォルダを適切に指定しておく必要があります。</p>
+<p><img src="/media/MagicalWinDbgv2/client-windbg-001.png" alt="WinDbg で DoPClient を起動する"></p>
+<p>上記の指定をした後、[Record with Time Travel Debugging] のチェックは解除したまま [Debug] ボタンをクリックすることでプログラムが起動し、デバッガがアタッチされます。</p>
+<p>Time Travel Debugging(TTD) <sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref="" aria-describedby="footnote-label">1</a></sup> はプロセスの実行トレースをキャプチャすることで、プログラム実行中のレジスタやメモリの状態を自由に解析することができる強力な機能ですが、本書では使用しません。</p>
+<p>デバッガによりユーザモードアプリケーションが起動すると、ユーザモードのシステム DLL である ntdll.dll 内に存在するイメージローダ(Ldr)の途中で処理が一時停止し、デバッガにアタッチされます。<sup><a href="#user-content-fn-2" id="user-content-fnref-2" data-footnote-ref="" aria-describedby="footnote-label">2</a></sup></p>
+<p>この時点では、プログラムの main 関数内で実装されたコードはまだ実行されていません。</p>
+<p><img src="/media/MagicalWinDbgv2/client-windbg-002.png" alt="WinDbg によるデバッグ開始直後の画面"></p>
+<p>プログラムの実行を再開する前に、3 章で確認したパスワードを検証する checkPassword 関数の呼び出しアドレスにブレークポイントを設定しておきます。</p>
+<pre class="astro-code" data-language="asm" tabindex="0"><code class="language-nasm">14000198b  <span style="color:var(--astro-code-token-keyword)">lea</span>     <span style="color:var(--astro-code-token-constant)">rcx</span>, [<span style="color:var(--astro-code-token-constant)">rsp</span>+<span style="color:var(--astro-code-token-constant)">0x40</span> {inputText}]
+<span style="color:var(--astro-code-token-constant)">140001990</span>  <span style="color:var(--astro-code-token-keyword)">call</span>    checkPassword
+</code></pre>
+<p>WinDbg を使用する場合、ブレークポイントは様々な方法で設定可能 <sup><a href="#user-content-fn-3" id="user-content-fnref-3" data-footnote-ref="" aria-describedby="footnote-label">3</a></sup> ですが、今回はシンプルに bp コマンドを使用して指定のアドレスにブレークポイントを設定します。</p>
+<p>なお、ほとんどの Windows プログラムは実行時にプログラムの実行コードが再配置されるため、bp コマンドでブレークポイントを設定する際に指定可能な仮想アドレス(VA)が毎回変動します。</p>
+<p>そのため、ブレークポイントを設定する場合は仮想アドレスを直接指定するのではなく、実行プログラムのイメージベースアドレスに相対仮想アドレス(RVA)を加算したものを指定する方が便利です。</p>
+<p>例えば、既定の設定の Binary Ninja 上で 0x140001990 と表示されるアドレスにブレークポイントを設定したい場合は、以下のように <code>DoPClient</code>(または <code>!DoPClient</code>) でアクセスできるプログラムのイメージベースアドレスに相対仮想アドレス 0x1990 を加算したものを指定します。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">bp DoPClient<span style="color:var(--astro-code-token-keyword)">+</span><span style="color:var(--astro-code-token-constant)">0x1990</span>
+</code></pre>
+<p>上記のコマンドでブレークポイントを設定した後に、g コマンドでプログラムの実行を再開すると、DoPClient がユーザにパスワードの入力を求める画面が表示されます。</p>
+<p>そこで、3 章で確認した通り <code>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA</code> のように 45 文字の文字列を入力して Enter キーを送信すると、<code>DoPClient+0x1990</code> のアドレスで再び実行が中断され、デバッガからの操作が可能になることを確認できます。</p>
+<p><img src="/media/MagicalWinDbgv2/client-windbg-003.png" alt="checkPassword 関数の呼び出し箇所にブレークポイントを設定する"></p>
+<p>ちなみに、現在適用されているブレークポイントの設定は bl コマンド、または Breakpoints ウィンドウで確認することができます。</p>
+<p>また、WinDbg の Disassembly ウィンドウを起動すると、現在の実行コードが黄色に、そしてブレークポイントとして設定したコードが赤くマーキングされるため、ここからもブレークポイントの設定を確認できます。</p>
+<p><img src="/media/MagicalWinDbgv2/client-windbg-004.png" alt="Disassembly ウィンドウからブレークポイント前後のコードを参照する"></p>
+<p>なお、実際に解析結果を見てみるとわかる通り、WinDbg の Disassembly ウインドウや u、ub コマンドなどで参照できる逆アセンブル結果は Binary Ninja などの解析ツールによるものよりも可読性が低いです。</p>
+<p>そのため、WinDbg でシンボルのないプログラムのデバッグを行う際には、3 章で使用したような別の解析ツールを併用することをおすすめします。</p>
+<h2 id="レジスタとスタックメモリの情報を読み取る">レジスタとスタック、メモリの情報を読み取る</h2>
+<p>WinDbg で checkPassword 関数の呼び出しアドレスにブレークポイントを設定したところで、レジスタやスタック、メモリの情報を参照する方法を簡単に紹介します。</p>
+<p>まずレジスタの状態ですが、r コマンド <sup><a href="#user-content-fn-4" id="user-content-fnref-4" data-footnote-ref="" aria-describedby="footnote-label">4</a></sup> で確認することが可能です。</p>
+<p>r コマンドを実行すると、現在のスレッドコンテキストに紐づくレジスタの状態が表示されます。</p>
+<p>また、<code>r rax</code> や <code>r zf</code> コマンドで特定のレジスタ、フラグの状態のみを参照することや、<code>r eax = 10</code> コマンドで特定のレジスタの値を任意に置き換えることも可能です。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-constant)">0</span>:<span style="color:var(--astro-code-token-constant)">000</span><span style="color:var(--astro-code-token-keyword)">&gt;</span> r
+rax<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-constant)">000000000000002d</span> rbx<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-constant)">0000028219807970</span> rcx<span style="color:var(--astro-code-token-keyword)">=</span>00000087212ffa70
+rdx<span style="color:var(--astro-code-token-keyword)">=</span>00007fff7cc0f490 rsi<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-constant)">0000000000000000</span> rdi<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-constant)">0000000000000000</span>
+rip<span style="color:var(--astro-code-token-keyword)">=</span>00007ff6dd091990 rsp<span style="color:var(--astro-code-token-keyword)">=</span>00000087212ffa30 rbp<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-constant)">0000000000000000</span>
+ r8<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-constant)">000000000000002e</span>  r9<span style="color:var(--astro-code-token-keyword)">=</span>0000028219812fd0 r10<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-constant)">0000000000000058</span>
+r11<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-constant)">0000000000000246</span> r12<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-constant)">0000000000000000</span> r13<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-constant)">0000000000000000</span>
+r14<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-constant)">0000000000000000</span> r15<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-constant)">0000000000000000</span>
+iopl<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-constant)">0</span>         nv up ei pl zr na po nc
+cs<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-constant)">0033</span>  ss<span style="color:var(--astro-code-token-keyword)">=</span>002b  ds<span style="color:var(--astro-code-token-keyword)">=</span>002b  es<span style="color:var(--astro-code-token-keyword)">=</span>002b  fs<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-constant)">0053</span>  gs<span style="color:var(--astro-code-token-keyword)">=</span>002b             efl<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-constant)">00000246</span>
+DoPClient<span style="color:var(--astro-code-token-keyword)">+</span><span style="color:var(--astro-code-token-constant)">0x1990</span>:
+00007ff6<span style="color:var(--astro-code-token-keyword)">`</span>dd091990 e8cbf9ffff      call    DoPClient<span style="color:var(--astro-code-token-keyword)">+</span><span style="color:var(--astro-code-token-constant)">0x1360</span> (00007ff6<span style="color:var(--astro-code-token-keyword)">`</span>dd091360)
+
+<span style="color:var(--astro-code-token-constant)">0</span>:<span style="color:var(--astro-code-token-constant)">000</span><span style="color:var(--astro-code-token-keyword)">&gt;</span> r rax
+rax<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-constant)">000000000000002d</span>
+</code></pre>
+<p>ちなみに、ユーザモードプログラムのデバッグ中に他のスレッドコンテキストと紐づくレジスタの状態を参照したい場合、スレッド番号を使用して <code>~2 r</code> コマンドを実行するか、<code>~* r</code> コマンドですべてのスレッドのレジスタの状態を参照できます。</p>
+<p>次は、Display Memory(<code>d、da、db、dc、dd、dD、df、dp、dq、du、dw</code>) コマンド <sup><a href="#user-content-fn-5" id="user-content-fnref-5" data-footnote-ref="" aria-describedby="footnote-label">5</a></sup> で指定のアドレスのメモリの情報を参照してみます。</p>
+<p>3 章で確認した通り、fgets 関数で受け取った入力文字列はスタック領域に格納されており、その先頭アドレスは <code>RSP+0x40</code> です。</p>
+<p>以下は、<code>RSP+0x40</code> のアドレスを様々なコマンドで参照した場合の出力結果です。</p>
+<p><img src="/media/MagicalWinDbgv2/client-windbg-005.png" alt="RSP+0x40 のメモリアドレスを参照する"></p>
+<p>特に、指定のアドレスの ASCII テキストを参照する <code>da RSP+0x40</code> コマンドを実行した場合には、入力した 45 文字の文字列を取得できていることがわかります。</p>
+<p><code>du RSP+0x40</code> コマンドを実行した場合には、指定のアドレスのデータは Unicode 文字列として解釈されています。(UTF-16 Encoding で 0x4141 の文字)</p>
+<p>今回のような ASCII テキストではなく、Unicode テキストがメモリ内に存在する場合は、da ではなく du コマンドを使用します。</p>
+<p>なお、今回の入力文字列はスタック領域に直接書き込まれています。</p>
+<p>スタック領域の値は上記の Display Memory コマンドでも参照可能ですが、スタックに格納されている値については実行中のアーキテクチャのポインタサイズに合わせて取得する方が解析が容易です。</p>
+<p>また、スタック領域にはしばしば実行コードへのポインタアドレスが格納されます。</p>
+<p>そのため、スタック領域の参照には特定のメモリ内の値をポインタサイズに合わせた値と、解決可能な場合にはシンボル情報を表示できる dps コマンド <sup><a href="#user-content-fn-6" id="user-content-fnref-6" data-footnote-ref="" aria-describedby="footnote-label">6</a></sup> をよく使用します。</p>
+<p>実際に <code>dps rsp</code> コマンドを実行してみると、<code>RSP+0x40</code> 以降の領域に文字 <code>A(0x41)</code> が格納されていることを確認できます。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-constant)">0</span>:<span style="color:var(--astro-code-token-constant)">000</span><span style="color:var(--astro-code-token-keyword)">&gt;</span> dps rsp
+000000f9<span style="color:var(--astro-code-token-keyword)">`</span>7ecff6d0  00007ff6`0000000a
+000000f9<span style="color:var(--astro-code-token-keyword)">`</span>7ecff6d8  000002be`0c567970
+000000f9<span style="color:var(--astro-code-token-keyword)">`</span>7ecff6e0  00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7cc0f490 ucrtbase<span style="color:var(--astro-code-token-keyword)">!</span>iob
+000000f9<span style="color:var(--astro-code-token-keyword)">`</span>7ecff6e8  <span style="color:var(--astro-code-token-constant)">00000000</span>`00000000
+000000f9<span style="color:var(--astro-code-token-keyword)">`</span>7ecff6f0  <span style="color:var(--astro-code-token-constant)">00000000</span>`00000002
+000000f9<span style="color:var(--astro-code-token-keyword)">`</span>7ecff6f8  00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7cb41d56 ucrtbase<span style="color:var(--astro-code-token-keyword)">!</span>_set_new_mode<span style="color:var(--astro-code-token-keyword)">+</span><span style="color:var(--astro-code-token-constant)">0x16</span>
+000000f9<span style="color:var(--astro-code-token-keyword)">`</span>7ecff700  <span style="color:var(--astro-code-token-constant)">00000000</span>`00000000
+000000f9<span style="color:var(--astro-code-token-keyword)">`</span>7ecff708  <span style="color:var(--astro-code-token-constant)">00000000</span>`00000000
+000000f9<span style="color:var(--astro-code-token-keyword)">`</span>7ecff710  <span style="color:var(--astro-code-token-constant)">41414141</span><span style="color:var(--astro-code-token-keyword)">`</span><span style="color:var(--astro-code-token-constant)">41414141</span>
+000000f9<span style="color:var(--astro-code-token-keyword)">`</span>7ecff718  <span style="color:var(--astro-code-token-constant)">41414141</span><span style="color:var(--astro-code-token-keyword)">`</span><span style="color:var(--astro-code-token-constant)">41414141</span>
+000000f9<span style="color:var(--astro-code-token-keyword)">`</span>7ecff720  <span style="color:var(--astro-code-token-constant)">41414141</span><span style="color:var(--astro-code-token-keyword)">`</span><span style="color:var(--astro-code-token-constant)">41414141</span>
+000000f9<span style="color:var(--astro-code-token-keyword)">`</span>7ecff728  <span style="color:var(--astro-code-token-constant)">41414141</span><span style="color:var(--astro-code-token-keyword)">`</span><span style="color:var(--astro-code-token-constant)">41414141</span>
+000000f9<span style="color:var(--astro-code-token-keyword)">`</span>7ecff730  <span style="color:var(--astro-code-token-constant)">41414141</span><span style="color:var(--astro-code-token-keyword)">`</span><span style="color:var(--astro-code-token-constant)">41414141</span>
+000000f9<span style="color:var(--astro-code-token-keyword)">`</span>7ecff738  <span style="color:var(--astro-code-token-constant)">00000041</span><span style="color:var(--astro-code-token-keyword)">`</span><span style="color:var(--astro-code-token-constant)">41414141</span>
+000000f9<span style="color:var(--astro-code-token-keyword)">`</span>7ecff740  <span style="color:var(--astro-code-token-constant)">00008243</span><span style="color:var(--astro-code-token-keyword)">`</span><span style="color:var(--astro-code-token-constant)">49734515</span>
+000000f9<span style="color:var(--astro-code-token-keyword)">`</span>7ecff748  <span style="color:var(--astro-code-token-constant)">00000000</span>`00000000
+</code></pre>
+<h2 id="デバッガでプログラムの実行を再開する">デバッガでプログラムの実行を再開する</h2>
+<p>設定したブレークポイントで一時停止したプログラムの処理は g コマンド <sup><a href="#user-content-fn-7" id="user-content-fnref-7" data-footnote-ref="" aria-describedby="footnote-label">7</a></sup> で再開することができます。</p>
+<p>また、ステップ実行とトレース実行はそれぞれ p コマンド(または F10 キー) <sup><a href="#user-content-fn-8" id="user-content-fnref-8" data-footnote-ref="" aria-describedby="footnote-label">8</a></sup> と t コマンド(または F11 キー) <sup><a href="#user-content-fn-9" id="user-content-fnref-9" data-footnote-ref="" aria-describedby="footnote-label">9</a></sup> が対応しています。</p>
+<p>p コマンドは WinDbg の GUI で操作する場合の [Step Over] の操作と対応しています。</p>
+<p>そのため、例えば Call 命令の行で p コマンドを実行した場合には、Call 命令の次の行の命令まで実行を進めます。</p>
+<p>一方で、t コマンドは [Step Into] の操作と対応しています。</p>
+<p>Call 命令の行で実行した場合には、p コマンドとは異なり呼び出し先の関数の先頭アドレスで処理を停止します。</p>
+<p>他にも、指定のアドレスまでステップ実行またはトレースを続ける pa、ta コマンドや、次の分岐、リターン命令まで実行を続ける ph、th、pt、tt、また次の Call 命令まで実行する pc、tc コマンドなど、状況に応じてステップ実行やトレースコマンドを使い分けられるようにしておくと便利です。</p>
+<h2 id="checkpassword-関数を静的解析する">checkPassword 関数を静的解析する</h2>
+<p>最低限のデバッガコマンドを紹介したところで、いよいよ checkPassword 関数を解析して Flag を特定していきます。</p>
+<p>まずは 3 章と同じ手順で、Binary Ninja を使用して checkPassword 関数のアドレスにアクセスして静的解析を行います。</p>
+<p>そして、今度は Graph ビューではなく Linear ビューに表示を変更し、[Pseudo C] からデコンパイルされた疑似コードを確認します。</p>
+<p><img src="/media/MagicalWinDbgv2/checkpassword-binaryninja-001.png" alt="Binary Ninja で checkPassword 関数のデコンパイル結果を確認する"></p>
+<p>このデコンパイル結果から構造部分のみ抜粋したコードは以下の通りです。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">int64_t</span> <span style="color:var(--astro-code-token-function)">checkPassword</span>(<span style="color:var(--astro-code-token-keyword)">char*</span> arg1)
+
+{
+    <span style="color:var(--astro-code-token-keyword)">void</span> var_f8;
+    <span style="color:var(--astro-code-token-keyword)">int64_t</span> rax_1 <span style="color:var(--astro-code-token-keyword)">=</span> (__security_cookie <span style="color:var(--astro-code-token-keyword)">^</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>var_f8);
+    <span style="color:var(--astro-code-token-keyword)">char*</span> r10 <span style="color:var(--astro-code-token-keyword)">=</span> arg1;
+    <span style="color:var(--astro-code-token-keyword)">int64_t</span> rax_2 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">-</span><span style="color:var(--astro-code-token-constant)">1</span>;
+    <span style="color:var(--astro-code-token-keyword)">do</span>
+    {
+        rax_2 <span style="color:var(--astro-code-token-keyword)">=</span> (rax_2 <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">1</span>);
+    } <span style="color:var(--astro-code-token-keyword)">while</span> (arg1[rax_2] <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">0</span>);
+    <span style="color:var(--astro-code-token-keyword)">int32_t</span> rcx <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+    <span style="color:var(--astro-code-token-keyword)">if</span> (rax_2 <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">2d</span>)
+    {
+        <span style="color:var(--astro-code-token-function)">exit(</span><span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-function)">)</span>;
+<span style="color:var(--astro-code-token-comment)">        /* no return */</span>
+    }
+
+    <span style="color:var(--astro-code-token-keyword)">int32_t</span> i <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+    <span style="color:var(--astro-code-token-constant)">int128_t</span> var_d8;
+    <span style="color:var(--astro-code-token-keyword)">int32_t*</span> r11 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>var_d8;
+    <span style="color:var(--astro-code-token-keyword)">do</span>
+    {
+        <span style="color:var(--astro-code-token-keyword)">uint64_t</span> rdx_1 <span style="color:var(--astro-code-token-keyword)">=</span> ((<span style="color:var(--astro-code-token-keyword)">uint64_t</span>)((<span style="color:var(--astro-code-token-keyword)">int32_t</span>)<span style="color:var(--astro-code-token-keyword)">*</span>(<span style="color:var(--astro-code-token-keyword)">uint8_t*</span>)r10));
+        <span style="color:var(--astro-code-token-keyword)">if</span> (i <span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">16</span>)
+        {
+            <span style="color:var(--astro-code-token-keyword)">if</span> (i <span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">22</span>)
+            {
+                <span style="color:var(--astro-code-token-keyword)">if</span> (i <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">29</span>)
+                {
+                    rcx <span style="color:var(--astro-code-token-keyword)">=</span> ((<span style="color:var(--astro-code-token-keyword)">int32_t</span>)(rdx_1 <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">5f6</span>));
+                }
+                <span style="color:var(--astro-code-token-keyword)">else</span> <span style="color:var(--astro-code-token-keyword)">if</span> (i <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">2a</span>)
+                {
+                    rcx <span style="color:var(--astro-code-token-keyword)">=</span> ((rdx_1 <span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">21</span>) <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">23</span>);
+                }
+<span style="color:var(--astro-code-token-comment)">                /* 中略 */</span>
+                <span style="color:var(--astro-code-token-keyword)">switch</span> (i)
+                {
+                    <span style="color:var(--astro-code-token-keyword)">case</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">23</span><span style="color:var(--astro-code-token-punctuation)">:</span>
+                    {
+                        rcx <span style="color:var(--astro-code-token-keyword)">=</span> ((rdx_1 <span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">35</span>) <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">dab8</span>);
+                        <span style="color:var(--astro-code-token-keyword)">break</span>;
+                    }
+<span style="color:var(--astro-code-token-comment)">                    /* 中略 */</span>
+                }
+            }
+<span style="color:var(--astro-code-token-comment)">            /* 中略 */</span>
+        }
+
+<span style="color:var(--astro-code-token-comment)">        /* 中略 */</span>
+
+        <span style="color:var(--astro-code-token-function)">__builtin_memcpy(</span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">var_d8</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-string-expression)">"&lt;ハードコードされたバイト列&gt;"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">b4</span><span style="color:var(--astro-code-token-function)">)</span>;
+
+        <span style="color:var(--astro-code-token-keyword)">if</span> (rcx <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-keyword)">*</span>(<span style="color:var(--astro-code-token-keyword)">uint32_t*</span>)r11)
+        {
+            <span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-string-expression)">"Password is Wrong\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> rdx_1)</span>;
+            <span style="color:var(--astro-code-token-function)">exit(</span><span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-function)">)</span>;
+        }
+
+        i <span style="color:var(--astro-code-token-keyword)">=</span> (i <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">1</span>);
+        r10 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>r10[<span style="color:var(--astro-code-token-constant)">1</span>];
+        r11 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>r11[<span style="color:var(--astro-code-token-constant)">1</span>];
+    } <span style="color:var(--astro-code-token-keyword)">while</span> (i <span style="color:var(--astro-code-token-keyword)">&lt;</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">2d</span>);
+    <span style="color:var(--astro-code-token-function)">__security_check_cookie((rax_1 </span><span style="color:var(--astro-code-token-keyword)">^</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">var_f8))</span>;
+    <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+}
+</code></pre>
+<p>0x14000138a から 0x140001392 までに実行されている以下のコードは 3 章で確認した文字数の検証コードとほとんど同じコードであることがわかります。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">char*</span> r10 <span style="color:var(--astro-code-token-keyword)">=</span> arg1;
+<span style="color:var(--astro-code-token-keyword)">int64_t</span> rax_2 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">-</span><span style="color:var(--astro-code-token-constant)">1</span>;
+<span style="color:var(--astro-code-token-keyword)">do</span>
+{
+    rax_2 <span style="color:var(--astro-code-token-keyword)">=</span> (rax_2 <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">1</span>);
+} <span style="color:var(--astro-code-token-keyword)">while</span> (arg1[rax_2] <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">0</span>);
+
+<span style="color:var(--astro-code-token-keyword)">int32_t</span> rcx <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+<span style="color:var(--astro-code-token-keyword)">if</span> (rax_2 <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">2d</span>)
+{
+    <span style="color:var(--astro-code-token-function)">exit(</span><span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-function)">)</span>;
+}
+</code></pre>
+<p>checkPassword 関数は、第 1 引数(arg1)としてスタックに格納された入力文字列のポインタアドレスを受け取っています。</p>
+<p>この文字列の長さをループ処理で取得した後に、文字列の長さが 45(0x2d) 文字であることを再確認しています。</p>
+<p>文字列の長さの検証を突破すると、0x14000139b から 0x1400017dd までの間に、複雑な条件分岐を含むループ処理が実装されていることがわかります。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">int32_t</span> i <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+<span style="color:var(--astro-code-token-constant)">int128_t</span> var_d8;
+<span style="color:var(--astro-code-token-keyword)">int32_t*</span> r11 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>var_d8;
+<span style="color:var(--astro-code-token-keyword)">do</span>
+{
+    <span style="color:var(--astro-code-token-keyword)">uint64_t</span> rdx_1 <span style="color:var(--astro-code-token-keyword)">=</span> ((<span style="color:var(--astro-code-token-keyword)">uint64_t</span>)((<span style="color:var(--astro-code-token-keyword)">int32_t</span>)<span style="color:var(--astro-code-token-keyword)">*</span>(<span style="color:var(--astro-code-token-keyword)">uint8_t*</span>)r10));
+    <span style="color:var(--astro-code-token-keyword)">if</span> (i <span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">16</span>)
+    {
+        <span style="color:var(--astro-code-token-keyword)">if</span> (i <span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">22</span>)
+        {
+            <span style="color:var(--astro-code-token-keyword)">if</span> (i <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">29</span>)
+            {
+                rcx <span style="color:var(--astro-code-token-keyword)">=</span> ((<span style="color:var(--astro-code-token-keyword)">int32_t</span>)(rdx_1 <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">5f6</span>));
+            }
+<span style="color:var(--astro-code-token-comment)">            /* 中略 */</span>
+        }
+<span style="color:var(--astro-code-token-comment)">        /* 中略 */</span>
+    }
+<span style="color:var(--astro-code-token-comment)">    /* 中略 */</span>
+
+    <span style="color:var(--astro-code-token-function)">__builtin_memcpy(</span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">var_d8</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-string-expression)">"&lt;ハードコードされたバイト列&gt;"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">b4</span><span style="color:var(--astro-code-token-function)">)</span>;
+    <span style="color:var(--astro-code-token-keyword)">if</span> (rcx <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-keyword)">*</span>(<span style="color:var(--astro-code-token-keyword)">uint32_t*</span>)r11)
+    {
+        <span style="color:var(--astro-code-token-function)">printf(</span><span style="color:var(--astro-code-token-string-expression)">"Password is Wrong\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> rdx_1)</span>;
+        <span style="color:var(--astro-code-token-function)">exit(</span><span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-function)">)</span>;
+    }
+
+    i <span style="color:var(--astro-code-token-keyword)">=</span> (i <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">1</span>);
+    r10 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>r10[<span style="color:var(--astro-code-token-constant)">1</span>];
+    r11 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>r11[<span style="color:var(--astro-code-token-constant)">1</span>];
+
+} <span style="color:var(--astro-code-token-keyword)">while</span> (i <span style="color:var(--astro-code-token-keyword)">&lt;</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">2d</span>);
+</code></pre>
+<p>このループ処理の実装をよく見ると、45(0x2d) 回のループ処理の中で、毎回 <code>if (rcx != *(uint32_t*)r11)</code> というコードで何かが検証され、一致しない場合は <code>Password is Wrong</code> という文字列が出力されることがわかります。</p>
+<p>また、ここで比較されている RCX レジスタには <code>rcx = ((int32_t)(rdx_1 + 0x5f6));</code> などの行で加工された <code>rdx_1</code> の値が格納されているようです。</p>
+<p><code>rdx_1</code> には <code>uint64_t rdx_1 = ((uint64_t)((int32_t)*(uint8_t*)r10))</code> の行で、ループ処理ごとに 1 文字ずつ取得される入力文字列が格納されています。</p>
+<p>また、r11 には、ハードコードされたバイト列 <code>var_d8</code> から順番に取り出した int32 型の整数値が格納されています。</p>
+<p>つまり、checkPassword 関数では、ループ処理の中で入力文字列を先頭から順に取り出し、複雑な条件分岐の後に何らかの演算を行った上で、ハードコードされたバイト列と一致するかを確認し、すべての文字の検証に成功した場合にのみ 0 を返却する関数であると推測できます。</p>
+<h2 id="checkpassword-関数を動的解析する">checkPassword 関数を動的解析する</h2>
+<p>それでは、上記の推測が正しいか実際にデバッガを使用して確認してみましょう。</p>
+<p>まずはコマンドウィンドウで以下のコマンドを順に実行します。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">.restart
+bp <span style="color:var(--astro-code-token-keyword)">!</span>DoPClient<span style="color:var(--astro-code-token-keyword)">+</span><span style="color:var(--astro-code-token-constant)">0x13a2</span> ; bp <span style="color:var(--astro-code-token-keyword)">!</span>DoPClient<span style="color:var(--astro-code-token-keyword)">+</span><span style="color:var(--astro-code-token-constant)">0x17ca</span> ; g
+</code></pre>
+<p>.restart コマンドを実行すると、デバッグ対象のプログラムが再起動され、ブレークポイントなどの設定もリセットされます。</p>
+<p>そして、<code>bp !DoPClient+0x13a2 ; bp !DoPClient+0x17ca ; g</code> では、ワンライナーで複数のブレークポイントを 2 つ設定した後、プログラムの実行を再開しています。</p>
+<p>このように、WinDbg ではセミコロン(<code>;</code>)で連結することで複数のコマンドをまとめて実行できます。</p>
+<p>上記のコマンドでは、ループ処理の中で入力文字から 1 文字を抜き出すコードと、入力文字に何らかの演算を行った結果とハードコードされた整数値を比較するコードの 2 箇所にブレークポイントを設定しています。</p>
+<p>プログラムを実行して 45 文字の <code>A(0x41)</code> を入力すると、まずはじめに入力文字列から 1 文字を取り出すコード <code>movsx  edx,byte ptr [r10]</code> の実行直前のタイミングでプログラムが一時停止します。</p>
+<p>この時点では、 EDX レジスタには入力された文字ではなく 0x7cc0f490 という値が格納されています。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-constant)">0</span>:<span style="color:var(--astro-code-token-constant)">000</span><span style="color:var(--astro-code-token-keyword)">&gt;</span> g
+Breakpoint <span style="color:var(--astro-code-token-constant)">0</span> hit
+DoPClient<span style="color:var(--astro-code-token-keyword)">+</span><span style="color:var(--astro-code-token-constant)">0x13a2</span>:
+00007ff6<span style="color:var(--astro-code-token-keyword)">`</span>dd0913a2 410fbe12  movsx   edx<span style="color:var(--astro-code-token-keyword)">,</span>byte ptr [<span style="color:var(--astro-code-token-keyword)">r10</span>] ds:000000bd`b9cffc80<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-constant)">41</span>
+
+<span style="color:var(--astro-code-token-constant)">0</span>:<span style="color:var(--astro-code-token-constant)">000</span><span style="color:var(--astro-code-token-keyword)">&gt;</span> r edx
+edx<span style="color:var(--astro-code-token-keyword)">=</span>7cc0f490
+</code></pre>
+<p>ここで、p コマンドでプログラムをステップ実行すると、r10 に格納されているアドレスから 1 文字目の <code>A(0x41)</code> が EDX に格納されたことを確認できました。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-constant)">0</span>:<span style="color:var(--astro-code-token-constant)">000</span><span style="color:var(--astro-code-token-keyword)">&gt;</span> p
+DoPClient<span style="color:var(--astro-code-token-keyword)">+</span><span style="color:var(--astro-code-token-constant)">0x13a6</span>:
+00007ff6<span style="color:var(--astro-code-token-keyword)">`</span>dd0913a6 4183f816        cmp     r8d<span style="color:var(--astro-code-token-keyword)">,</span>16h
+
+<span style="color:var(--astro-code-token-constant)">0</span>:<span style="color:var(--astro-code-token-constant)">000</span><span style="color:var(--astro-code-token-keyword)">&gt;</span> r edx
+edx<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-constant)">41</span>
+</code></pre>
+<p>次に、もう 1 度 g コマンドでプログラムの実行を再開すると、2 つ目のブレークポイント <code>DoPClient+0x17ca</code> で実行が一時停止します。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-constant)">0</span>:<span style="color:var(--astro-code-token-constant)">000</span><span style="color:var(--astro-code-token-keyword)">&gt;</span> g
+Breakpoint <span style="color:var(--astro-code-token-constant)">1</span> hit
+DoPClient<span style="color:var(--astro-code-token-keyword)">+</span><span style="color:var(--astro-code-token-constant)">0x17ca</span>:
+00007ff6<span style="color:var(--astro-code-token-keyword)">`</span>dd0917ca 413b0b          cmp     ecx<span style="color:var(--astro-code-token-keyword)">,</span>dword ptr [<span style="color:var(--astro-code-token-keyword)">r11</span>] ds:<span style="color:var(--astro-code-token-constant)">00000055</span>`a5effc90<span style="color:var(--astro-code-token-keyword)">=</span>000021a7
+</code></pre>
+<p>この時点では、ECX レジスタには整数値 2076 が格納されているものの、比較対象の R11 レジスタが指すポインタアドレスには、整数値 8615 が格納されています。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-constant)">0</span>:<span style="color:var(--astro-code-token-constant)">000</span><span style="color:var(--astro-code-token-keyword)">&gt;</span> r ecx
+ecx<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-constant)">2076</span>
+
+<span style="color:var(--astro-code-token-constant)">0</span>:<span style="color:var(--astro-code-token-constant)">000</span><span style="color:var(--astro-code-token-keyword)">&gt;</span> dd r11 L1 ; <span style="color:var(--astro-code-token-keyword)">?</span> $p
+<span style="color:var(--astro-code-token-constant)">00000055</span>`a5effc90  000021a7
+Evaluate expression: <span style="color:var(--astro-code-token-constant)">8615</span> <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">00000000</span>`000021a7
+</code></pre>
+<p>そのため、最初の入力文字が <code>A(0x41)</code> の場合には、<code>if (rcx != *(uint32_t*)r11)</code> のコードでの検証に失敗し、 <code>Password is Wrong</code> という出力とともにプログラムが終了してしまいます。</p>
+<p>ちなみに、ここで実行している <code>dd r11 L1 ; ? $p</code> というコマンドは WinDbg の疑似レジスタ <sup><a href="#user-content-fn-10" id="user-content-fnref-10" data-footnote-ref="" aria-describedby="footnote-label">10</a></sup> を利用しています。</p>
+<p>疑似レジスタとは、デバッガ内で特定の値を保持するために使用される値です。</p>
+<p>そして、疑似レジスタ $p には、直前の Display Memory コマンドが出力した値が格納されます。</p>
+<p>そのため、<code>dd r11 L1</code> コマンドで取得した R11 レジスタが指す DWORD サイズの値を <code>? $p</code> で評価させることで、0x21a7 を 10 進数の整数値 8615 として出力させています。</p>
+<p>このような疑似レジスタを利用した記法は、ワンライナーコマンドやスクリプティングを行う際に応用できるので、覚えておくと便利です。</p>
+<h2 id="正しい文字列を入力した場合の動作を解析する">正しい文字列を入力した場合の動作を解析する</h2>
+<p>パスワード文字の検証を行っていると思われる箇所にブレークポイントをセットしたものの、<code>AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA</code> を入力文字とした場合には検証をパスすることができませんでした。</p>
+<p>そこで次は、正しい Flag フォーマットを満たす 45 文字の文字列 <code>FLAG{ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklm}</code> を入力値として再度プログラムを実行してみます。</p>
+<p>すると、最初のブレークポイントのコード(<code>movsx  edx,byte ptr [r10]</code>)で EDX レジスタに格納される値が <code>A(0x41)</code> から <code>F(0x46)</code> に変化しました。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-constant)">0</span>:<span style="color:var(--astro-code-token-constant)">000</span><span style="color:var(--astro-code-token-keyword)">&gt;</span> g
+Breakpoint <span style="color:var(--astro-code-token-constant)">0</span> hit
+DoPClient<span style="color:var(--astro-code-token-keyword)">+</span><span style="color:var(--astro-code-token-constant)">0x13a2</span>:
+00007ff6<span style="color:var(--astro-code-token-keyword)">`</span>dd0913a2 410fbe12        movsx   edx<span style="color:var(--astro-code-token-keyword)">,</span>byte ptr [<span style="color:var(--astro-code-token-keyword)">r10</span>] ds:0000001a`ed4ffaf0<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-constant)">46</span>
+
+<span style="color:var(--astro-code-token-constant)">0</span>:<span style="color:var(--astro-code-token-constant)">000</span><span style="color:var(--astro-code-token-keyword)">&gt;</span> p
+DoPClient<span style="color:var(--astro-code-token-keyword)">+</span><span style="color:var(--astro-code-token-constant)">0x13a6</span>:
+00007ff6<span style="color:var(--astro-code-token-keyword)">`</span>dd0913a6 4183f816        cmp     r8d<span style="color:var(--astro-code-token-keyword)">,</span>16h
+
+<span style="color:var(--astro-code-token-constant)">0</span>:<span style="color:var(--astro-code-token-constant)">000</span><span style="color:var(--astro-code-token-keyword)">&gt;</span> r edx
+edx<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-constant)">46</span>
+</code></pre>
+<p>そして、2 つ目のブレークポイントに設定した行では、ECX レジスタの値と R11 レジスタが指す整数値が一致していることから、1 文字目が <code>F(0x46)</code> の場合には最初の検証をパスすることができることがわかりました。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-constant)">0</span>:<span style="color:var(--astro-code-token-constant)">000</span><span style="color:var(--astro-code-token-keyword)">&gt;</span> g
+Breakpoint <span style="color:var(--astro-code-token-constant)">1</span> hit
+DoPClient<span style="color:var(--astro-code-token-keyword)">+</span><span style="color:var(--astro-code-token-constant)">0x17ca</span>:
+00007ff6<span style="color:var(--astro-code-token-keyword)">`</span>dd0917ca 413b0b          cmp     ecx<span style="color:var(--astro-code-token-keyword)">,</span>dword ptr [<span style="color:var(--astro-code-token-keyword)">r11</span>] ds:0000001a`ed4ff9d0<span style="color:var(--astro-code-token-keyword)">=</span>000021a7
+
+<span style="color:var(--astro-code-token-constant)">0</span>:<span style="color:var(--astro-code-token-constant)">000</span><span style="color:var(--astro-code-token-keyword)">&gt;</span> r ecx
+ecx<span style="color:var(--astro-code-token-keyword)">=</span>21a7
+
+<span style="color:var(--astro-code-token-constant)">0</span>:<span style="color:var(--astro-code-token-constant)">000</span><span style="color:var(--astro-code-token-keyword)">&gt;</span> dd r11 L1 ; <span style="color:var(--astro-code-token-keyword)">?</span> $p
+0000001a`ed4ff9d0  000021a7
+Evaluate expression: <span style="color:var(--astro-code-token-constant)">8615</span> <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">00000000</span>`000021a7
+</code></pre>
+<p>このことからも、checkPassword 関数では 45(0x2d) 回のループ処理の中で、入力された文字列を 1 文字ずつ取り出して何らかの演算を行った値と、ハードコードされた整数値が一致するかどうかを検証しているという仮説が正しそうであることがわかります。</p>
+<p>その後も処理を継続してみると、<code>if (rcx != *(uint32_t*)r11)</code> のコードで行われる検証に 5 回パスした後、6 回目の検証に失敗してプログラムが終了しました。</p>
+<p>入力文字列のうち、<code>FLAG{</code> という最初の 5 文字が正しいパスワードと一致したために、5 回の検証に成功し、6 回目で失敗した可能性が高そうです。</p>
+<h2 id="javascript-ベースのデバッグスクリプトを使用する">JavaScript ベースのデバッグスクリプトを使用する</h2>
+<p>正しい Flag を取得するため、DoPClient がパスワードを検証する際の動作についてもう少し詳しく調べてみましょう。</p>
+<p>具体的には、Flag の検証が入力文字列の先頭から 1 文字ずつ行われているかどうかを特定したいです。</p>
+<p>そのためには、デバッガを使用して以下の操作を行う必要があります。</p>
+<ol>
+<li>入力文字列から 1 文字を取り出した直後の <code>DoPClient+0x13a6</code> にブレークポイントを設定して、45 回のループ処理の中で文字列が先頭から取り出されているかを確認する。</li>
+<li>入力文字に何らかの演算を行った結果を比較した直後の <code>DoPClient+0x17cd</code> にブレークポイントを設定して、検証にパスするかどうかを確認する。</li>
+<li>入力文字で検証に失敗した場合は、プログラムを終了させずループ処理を継続するためにゼロフラグの値を改ざんする。</li>
+</ol>
+<p>上記の操作を行うため、今回は WinDbg のコマンド操作を自動化してみます。</p>
+<p>WinDbg では、デバッグ操作を自動化する方法はいくつか用意されていますが、まずは最新の WinDbg で利用できる JavaScript ベースのデバッガスクリプト <sup><a href="#user-content-fn-11" id="user-content-fnref-11" data-footnote-ref="" aria-describedby="footnote-label">11</a></sup> を使用します。</p>
+<p>最新の WinDbg では既定で JavaScript ベースのデバッガスクリプトを使用できますが、念のためスクリプトプロバイダがデバッガにロードされていることを確認します。</p>
+<p>現在起動中の WinDbg で <code>.scriptproviders</code> コマンドを実行し、<code>JavaScript (extension '.js')</code> が一覧に表示されている場合は、スクリプトプロバイダがデバッガにロードされていると判断できます。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-constant)">0</span>:<span style="color:var(--astro-code-token-constant)">000</span><span style="color:var(--astro-code-token-keyword)">&gt;</span> .scriptproviders
+Available Script Providers:
+    NatVis (extension <span style="color:var(--astro-code-token-string-expression)">'.NatVis'</span>)
+    JavaScript (extension <span style="color:var(--astro-code-token-string-expression)">'.js'</span>)
+</code></pre>
+<p>JavaScript ベースのデバッガスクリプトを使用する場合、事前に作成した JavaScript ファイルを、<code>.scriptload</code> または <code>.scriptrun</code> コマンドで読み取る必要があります。</p>
+<p>実際に問題バイナリの解析用のスクリプトを作成する前に、以下のサンプルスクリプトを実行してみましょう。</p>
+<pre class="astro-code" data-language="javascript" tabindex="0"><code class="language-javascript"><span style="color:var(--astro-code-token-string-expression)">"use strict"</span>;
+
+<span style="color:var(--astro-code-token-keyword)">function</span> <span style="color:var(--astro-code-token-function)">initializeScript</span>()
+{
+    <span style="color:var(--astro-code-token-constant)">host</span><span style="color:var(--astro-code-token-function)">.</span><span style="color:var(--astro-code-token-constant)">diagnostics</span><span style="color:var(--astro-code-token-function)">.debugLog</span>(<span style="color:var(--astro-code-token-string-expression)">"RunCommands&gt;; initializeScript was called \n"</span>);
+}
+
+<span style="color:var(--astro-code-token-keyword)">function</span> <span style="color:var(--astro-code-token-function)">invokeScript</span>()
+{
+    <span style="color:var(--astro-code-token-constant)">host</span><span style="color:var(--astro-code-token-function)">.</span><span style="color:var(--astro-code-token-constant)">diagnostics</span><span style="color:var(--astro-code-token-function)">.debugLog</span>(<span style="color:var(--astro-code-token-string-expression)">"RunCommands&gt;; invokeScript was called \n"</span>);
+}
+
+<span style="color:var(--astro-code-token-keyword)">function</span> <span style="color:var(--astro-code-token-function)">uninitializeScript</span>()
+{
+    <span style="color:var(--astro-code-token-constant)">host</span><span style="color:var(--astro-code-token-function)">.</span><span style="color:var(--astro-code-token-constant)">diagnostics</span><span style="color:var(--astro-code-token-function)">.debugLog</span>(<span style="color:var(--astro-code-token-string-expression)">"RunCommands&gt;; uninitialize was called\n"</span>);
+}
+
+<span style="color:var(--astro-code-token-keyword)">function</span> <span style="color:var(--astro-code-token-function)">RunCommands</span>(cmd)
+{
+	<span style="color:var(--astro-code-token-keyword)">var</span> ctl <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">host</span>.<span style="color:var(--astro-code-token-constant)">namespace</span>.<span style="color:var(--astro-code-token-constant)">Debugger</span>.<span style="color:var(--astro-code-token-constant)">Utility</span>.Control;   
+	<span style="color:var(--astro-code-token-keyword)">var</span> output <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">ctl</span><span style="color:var(--astro-code-token-function)">.ExecuteCommand</span>(cmd);
+	<span style="color:var(--astro-code-token-constant)">host</span><span style="color:var(--astro-code-token-function)">.</span><span style="color:var(--astro-code-token-constant)">diagnostics</span><span style="color:var(--astro-code-token-function)">.debugLog</span>(<span style="color:var(--astro-code-token-string-expression)">"RunCommands&gt; Displaying command output \n"</span>);
+
+	<span style="color:var(--astro-code-token-keyword)">for</span> (<span style="color:var(--astro-code-token-keyword)">var</span> line <span style="color:var(--astro-code-token-keyword)">of</span> output)
+	{
+		<span style="color:var(--astro-code-token-constant)">host</span><span style="color:var(--astro-code-token-function)">.</span><span style="color:var(--astro-code-token-constant)">diagnostics</span><span style="color:var(--astro-code-token-function)">.debugLog</span>(<span style="color:var(--astro-code-token-string-expression)">"  "</span><span style="color:var(--astro-code-token-punctuation)">,</span> line<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-string-expression)">"\n"</span>);
+	}
+
+	<span style="color:var(--astro-code-token-constant)">host</span><span style="color:var(--astro-code-token-function)">.</span><span style="color:var(--astro-code-token-constant)">diagnostics</span><span style="color:var(--astro-code-token-function)">.debugLog</span>(<span style="color:var(--astro-code-token-string-expression)">"RunCommands&gt; Exiting RunCommands Function \n"</span>);
+}
+</code></pre>
+<p>このサンプルスクリプトは、以下の Github リポジトリからもダウンロードできます。</p>
+<br>
+<p>RunCommands.js：</p>
+<p><a href="https://github.com/kash1064/ctf-and-windows-debug/blob/main/RunCommands.js">https://github.com/kash1064/ctf-and-windows-debug/</a></p>
+<br>
+<p>このサンプルスクリプトを <code>C:\CTF\RunCommands.js</code> として仮想マシンに保存したら、WinDbg で .scriptrun コマンドを実行してみましょう。</p>
+<p>.scriptrun コマンドは、スクリプトをロードし、ルートコード、そして initializeScript と invokeScript 関数を順に実行するコマンドです。</p>
+<p>そのため、<code>.scriptrun C:\CTF\RunCommands.js</code> を実行すると、以下のように initializeScript と invokeScript 関数内で定義した debugLog 関数が実行されるとともに、スクリプトがデバッガにロードされたことを .scriptlist コマンドで確認できるようになります。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-constant)">0</span>:<span style="color:var(--astro-code-token-constant)">000</span><span style="color:var(--astro-code-token-keyword)">&gt;</span> .scriptrun C:\CTF\RunCommands.js
+RunCommands<span style="color:var(--astro-code-token-keyword)">&gt;</span>; initializeScript was called 
+JavaScript script successfully loaded <span style="color:var(--astro-code-token-keyword)">from</span> <span style="color:var(--astro-code-token-string-expression)">'C:\CTF\RunCommands.js'</span>
+RunCommands<span style="color:var(--astro-code-token-keyword)">&gt;</span>; invokeScript was called
+
+<span style="color:var(--astro-code-token-constant)">0</span>:<span style="color:var(--astro-code-token-constant)">000</span><span style="color:var(--astro-code-token-keyword)">&gt;</span> .scriptlist
+Command Loaded Scripts:
+    {中略}
+    JavaScript script <span style="color:var(--astro-code-token-keyword)">from</span> <span style="color:var(--astro-code-token-string-expression)">'C:\CTF\RunCommands.js'</span>
+Other Clients<span style="color:var(--astro-code-token-string-expression)">' Scripts:</span>
+<span style="color:var(--astro-code-token-string-expression)">    &lt;None Loaded&gt;</span>
+</code></pre>
+<p>次に、<code>.scriptunload C:\CTF\RunCommands.js</code> コマンドでスクリプトをアンロードした後に、今度は <code>.scriptload C:\CTF\RunCommands.js</code> コマンドでスクリプトをロードしてみます。</p>
+<p><code>.scriptunload C:\CTF\RunCommands.js</code> コマンドが実行された場合には、アンロードルーチンとして uninitializeScript 関数が実行されます。</p>
+<p>そして、.scriptload コマンドを実行した場合には、initializeScript 関数のみが実行されます。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-constant)">0</span>:<span style="color:var(--astro-code-token-constant)">000</span><span style="color:var(--astro-code-token-keyword)">&gt;</span> .scriptunload C:\CTF\RunCommands.js
+RunCommands<span style="color:var(--astro-code-token-keyword)">&gt;</span>; uninitialize was called
+JavaScript script unloaded <span style="color:var(--astro-code-token-keyword)">from</span> <span style="color:var(--astro-code-token-string-expression)">'C:\CTF\RunCommands.js'</span>
+
+<span style="color:var(--astro-code-token-constant)">0</span>:<span style="color:var(--astro-code-token-constant)">000</span><span style="color:var(--astro-code-token-keyword)">&gt;</span> .scriptload C:\CTF\RunCommands.js
+RunCommands<span style="color:var(--astro-code-token-keyword)">&gt;</span>; initializeScript was called 
+JavaScript script successfully loaded <span style="color:var(--astro-code-token-keyword)">from</span> <span style="color:var(--astro-code-token-string-expression)">'C:\CTF\RunCommands.js'</span>
+</code></pre>
+<p>スクリプトファイルのロードに成功したので、独自に実装した関数 RunCommands をデバッガから実行します。</p>
+<p>この関数は引数として受け取ったデバッガコマンドを WinDbg で実行し、出力結果をコンソール上に表示する関数です。</p>
+<pre class="astro-code" data-language="javascript" tabindex="0"><code class="language-javascript"><span style="color:var(--astro-code-token-keyword)">function</span> <span style="color:var(--astro-code-token-function)">RunCommands</span>(cmd)
+{
+	<span style="color:var(--astro-code-token-keyword)">var</span> ctl <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">host</span>.<span style="color:var(--astro-code-token-constant)">namespace</span>.<span style="color:var(--astro-code-token-constant)">Debugger</span>.<span style="color:var(--astro-code-token-constant)">Utility</span>.Control;   
+	<span style="color:var(--astro-code-token-keyword)">var</span> output <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">ctl</span><span style="color:var(--astro-code-token-function)">.ExecuteCommand</span>(cmd);
+	<span style="color:var(--astro-code-token-constant)">host</span><span style="color:var(--astro-code-token-function)">.</span><span style="color:var(--astro-code-token-constant)">diagnostics</span><span style="color:var(--astro-code-token-function)">.debugLog</span>(<span style="color:var(--astro-code-token-string-expression)">"RunCommands&gt; Displaying command output \n"</span>);
+
+	<span style="color:var(--astro-code-token-keyword)">for</span> (<span style="color:var(--astro-code-token-keyword)">var</span> line <span style="color:var(--astro-code-token-keyword)">of</span> output)
+	{
+		<span style="color:var(--astro-code-token-constant)">host</span><span style="color:var(--astro-code-token-function)">.</span><span style="color:var(--astro-code-token-constant)">diagnostics</span><span style="color:var(--astro-code-token-function)">.debugLog</span>(<span style="color:var(--astro-code-token-string-expression)">"  "</span><span style="color:var(--astro-code-token-punctuation)">,</span> line<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-string-expression)">"\n"</span>);
+	}
+
+	<span style="color:var(--astro-code-token-constant)">host</span><span style="color:var(--astro-code-token-function)">.</span><span style="color:var(--astro-code-token-constant)">diagnostics</span><span style="color:var(--astro-code-token-function)">.debugLog</span>(<span style="color:var(--astro-code-token-string-expression)">"RunCommands&gt; Exiting RunCommands Function \n"</span>);
+}
+</code></pre>
+<p>ロードした関数にデバッガからアクセスするには dx コマンドを使用します。</p>
+<p>RunCommands 関数を実行するには、<code>dx Debugger.State.Scripts.RunCommands.Contents.RunCommands("&lt;コマンド&gt;")</code> を実行します。</p>
+<p>以下は、<code>RunCommands("lm")</code> と <code>RunCommands("~k")</code> を実行した結果です。</p>
+<p>WinDbg のコマンドウィンドウから直接 lm や ~k コマンドを実行した場合の出力と同じ結果を得られることがわかります。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-constant)">0</span>:<span style="color:var(--astro-code-token-constant)">000</span><span style="color:var(--astro-code-token-keyword)">&gt;</span> dx Debugger.State.Scripts.RunCommands.Contents.RunCommands(<span style="color:var(--astro-code-token-string-expression)">"lm"</span>)
+RunCommands<span style="color:var(--astro-code-token-keyword)">&gt;</span> Displaying command output 
+  start             <span style="color:var(--astro-code-token-keyword)">end</span>                 module name
+  00007ff6<span style="color:var(--astro-code-token-keyword)">`</span>dd090000 00007ff6<span style="color:var(--astro-code-token-keyword)">`</span>dd099000   DoPClient C (no symbols)           
+  00007fff<span style="color:var(--astro-code-token-keyword)">`</span>675f0000 00007fff<span style="color:var(--astro-code-token-keyword)">`</span>6760d000   VCRUNTIME140   (deferred)             
+  00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7cb20000 00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7cc20000   ucrtbase   (deferred)             
+  00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7cc20000 00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7cf16000   KERNELBASE   (deferred)             
+  00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7d080000 00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7d0a7000   bcrypt     (deferred)             
+  00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7dc90000 00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7ddb3000   RPCRT4     (deferred)             
+  00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7deb0000 00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7df4e000   msvcrt     (deferred)             
+  00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7e610000 00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7e6b0000   sechost    (deferred)             
+  00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7e970000 00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7ea2d000   KERNEL32   (deferred)             
+  00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7eb90000 00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7ec40000   ADVAPI32   (deferred)             
+  00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7f130000 00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7f328000   ntdll      (pdb symbols)          C:\ProgramData\Dbg\sym\ntdll.pdb\1669C503FDE3540E0A2FBE91C81204361\ntdll.pdb
+RunCommands<span style="color:var(--astro-code-token-keyword)">&gt;</span> Exiting RunCommands Function 
+Debugger.State.Scripts.RunCommands.Contents.RunCommands(<span style="color:var(--astro-code-token-string-expression)">"lm"</span>)
+
+<span style="color:var(--astro-code-token-constant)">0</span>:<span style="color:var(--astro-code-token-constant)">000</span><span style="color:var(--astro-code-token-keyword)">&gt;</span> dx Debugger.State.Scripts.RunCommands.Contents.RunCommands(<span style="color:var(--astro-code-token-string-expression)">"~k"</span>)
+RunCommands<span style="color:var(--astro-code-token-keyword)">&gt;</span> Displaying command output 
+   <span style="color:var(--astro-code-token-comment)"># Child-SP          RetAddr               Call Site</span>
+  <span style="color:var(--astro-code-token-constant)">00</span> <span style="color:var(--astro-code-token-constant)">00000024</span>`05cff758 00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7f1fca0e     ntdll<span style="color:var(--astro-code-token-keyword)">!</span>DbgBreakPoint
+  <span style="color:var(--astro-code-token-constant)">01</span> <span style="color:var(--astro-code-token-constant)">00000024</span>`05cff760 00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7e987344     ntdll<span style="color:var(--astro-code-token-keyword)">!</span>DbgUiRemoteBreakin<span style="color:var(--astro-code-token-keyword)">+</span><span style="color:var(--astro-code-token-constant)">0x4e</span>
+  <span style="color:var(--astro-code-token-constant)">02</span> <span style="color:var(--astro-code-token-constant)">00000024</span>`05cff790 00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7f1826b1     KERNEL32<span style="color:var(--astro-code-token-keyword)">!</span>BaseThreadInitThunk<span style="color:var(--astro-code-token-keyword)">+</span><span style="color:var(--astro-code-token-constant)">0x14</span>
+  <span style="color:var(--astro-code-token-constant)">03</span> <span style="color:var(--astro-code-token-constant)">00000024</span>`05cff7c0 <span style="color:var(--astro-code-token-constant)">00000000</span>`00000000     ntdll<span style="color:var(--astro-code-token-keyword)">!</span>RtlUserThreadStart<span style="color:var(--astro-code-token-keyword)">+</span><span style="color:var(--astro-code-token-constant)">0x21</span>
+RunCommands<span style="color:var(--astro-code-token-keyword)">&gt;</span> Exiting RunCommands Function 
+Debugger.State.Scripts.RunCommands.Contents.RunCommands(<span style="color:var(--astro-code-token-string-expression)">"~k"</span>)
+</code></pre>
+<p>ちなみに、カスタム関数を実行するたびに <code>Debugger.State.Scripts.RunCommands.Contents.RunCommands("&lt;コマンド&gt;)</code> を実行するのは不便です。</p>
+<p>そのため、dx コマンドでロードしたスクリプトの情報(<code>Debugger.State.Scripts.RunCommands.Contents</code>)をカスタム変数として登録すると便利です。</p>
+<p>RunCommands.js を変数として登録するには、<code>dx @$runCommand = Debugger.State.Scripts.RunCommands.Contents</code> コマンドを実行します。</p>
+<p>これで、<code>dx @$runCommand.RunCommands("lm")</code> や <code>dx @$runCommand.RunCommands("~k")</code> を実行することで、カスタム関数 RunCommands を実行できるようになりました。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-constant)">0</span>:<span style="color:var(--astro-code-token-constant)">000</span><span style="color:var(--astro-code-token-keyword)">&gt;</span> dx @$runCommand <span style="color:var(--astro-code-token-keyword)">=</span> Debugger.State.Scripts.RunCommands.Contents
+@$runCommand <span style="color:var(--astro-code-token-keyword)">=</span> Debugger.State.Scripts.RunCommands.Contents                 : [<span style="color:var(--astro-code-token-keyword)">object</span> <span style="color:var(--astro-code-token-keyword)">Object</span>]
+    host             : [<span style="color:var(--astro-code-token-keyword)">object</span> <span style="color:var(--astro-code-token-keyword)">Object</span>]
+
+<span style="color:var(--astro-code-token-constant)">0</span>:<span style="color:var(--astro-code-token-constant)">000</span><span style="color:var(--astro-code-token-keyword)">&gt;</span> dx @$runCommand.RunCommands(<span style="color:var(--astro-code-token-string-expression)">"lm"</span>)
+RunCommands<span style="color:var(--astro-code-token-keyword)">&gt;</span> Displaying command output 
+  start             <span style="color:var(--astro-code-token-keyword)">end</span>                 module name
+  00007ff6<span style="color:var(--astro-code-token-keyword)">`</span>dd090000 00007ff6<span style="color:var(--astro-code-token-keyword)">`</span>dd099000   DoPClient C (no symbols)           
+  00007fff<span style="color:var(--astro-code-token-keyword)">`</span>675f0000 00007fff<span style="color:var(--astro-code-token-keyword)">`</span>6760d000   VCRUNTIME140   (deferred)             
+  00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7cb20000 00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7cc20000   ucrtbase   (deferred)             
+  00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7cc20000 00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7cf16000   KERNELBASE   (deferred)             
+  00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7d080000 00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7d0a7000   bcrypt     (deferred)             
+  00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7dc90000 00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7ddb3000   RPCRT4     (deferred)             
+  00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7deb0000 00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7df4e000   msvcrt     (deferred)             
+  00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7e610000 00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7e6b0000   sechost    (deferred)             
+  00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7e970000 00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7ea2d000   KERNEL32   (pdb symbols)          C:\ProgramData\Dbg\sym\kernel32.pdb\B07C97792B439ABC0DF83499536C7AE51\kernel32.pdb
+  00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7eb90000 00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7ec40000   ADVAPI32   (deferred)             
+  00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7f130000 00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7f328000   ntdll      (pdb symbols)          C:\ProgramData\Dbg\sym\ntdll.pdb\1669C503FDE3540E0A2FBE91C81204361\ntdll.pdb
+RunCommands<span style="color:var(--astro-code-token-keyword)">&gt;</span> Exiting RunCommands Function 
+@$runCommand.RunCommands(<span style="color:var(--astro-code-token-string-expression)">"lm"</span>)
+
+<span style="color:var(--astro-code-token-constant)">0</span>:<span style="color:var(--astro-code-token-constant)">000</span><span style="color:var(--astro-code-token-keyword)">&gt;</span> dx @$runCommand.RunCommands(<span style="color:var(--astro-code-token-string-expression)">"~k"</span>)
+RunCommands<span style="color:var(--astro-code-token-keyword)">&gt;</span> Displaying command output 
+   <span style="color:var(--astro-code-token-comment)"># Child-SP          RetAddr               Call Site</span>
+  <span style="color:var(--astro-code-token-constant)">00</span> <span style="color:var(--astro-code-token-constant)">00000024</span>`05cffb08 00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7f1fca0e     ntdll<span style="color:var(--astro-code-token-keyword)">!</span>DbgBreakPoint
+  <span style="color:var(--astro-code-token-constant)">01</span> <span style="color:var(--astro-code-token-constant)">00000024</span>`05cffb10 00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7e987344     ntdll<span style="color:var(--astro-code-token-keyword)">!</span>DbgUiRemoteBreakin<span style="color:var(--astro-code-token-keyword)">+</span><span style="color:var(--astro-code-token-constant)">0x4e</span>
+  <span style="color:var(--astro-code-token-constant)">02</span> <span style="color:var(--astro-code-token-constant)">00000024</span>`05cffb40 00007fff<span style="color:var(--astro-code-token-keyword)">`</span>7f1826b1     KERNEL32<span style="color:var(--astro-code-token-keyword)">!</span>BaseThreadInitThunk<span style="color:var(--astro-code-token-keyword)">+</span><span style="color:var(--astro-code-token-constant)">0x14</span>
+  <span style="color:var(--astro-code-token-constant)">03</span> <span style="color:var(--astro-code-token-constant)">00000024</span>`05cffb70 <span style="color:var(--astro-code-token-constant)">00000000</span>`00000000     ntdll<span style="color:var(--astro-code-token-keyword)">!</span>RtlUserThreadStart<span style="color:var(--astro-code-token-keyword)">+</span><span style="color:var(--astro-code-token-constant)">0x21</span>
+RunCommands<span style="color:var(--astro-code-token-keyword)">&gt;</span> Exiting RunCommands Function 
+@$runCommand.RunCommands(<span style="color:var(--astro-code-token-string-expression)">"~k"</span>)
+</code></pre>
+<h2 id="スクリプトでデバッガ操作を自動化する">スクリプトでデバッガ操作を自動化する</h2>
+<p>JavaScript ベースのデバッガスクリプトを利用できるようになったので、前述した以下の操作を自動化するスクリプトを作成します。</p>
+<ol>
+<li>入力文字列から 1 文字を取り出した直後の <code>DoPClient+0x13a6</code> にブレークポイントを設定して、45 回のループ処理の中で文字列が先頭から取り出されているかを確認する。</li>
+<li>入力文字に何らかの演算を行った結果を比較した直後の <code>DoPClient+0x17cd</code> にブレークポイントを設定して、検証にパスするかどうかを確認する。</li>
+<li>入力文字で検証に失敗した場合は、プログラムを終了させずループ処理を継続するためにゼロフラグの値を改ざんする。</li>
+</ol>
+<p>上記の操作を自動化するため、以下の JavaScript を作成しました。</p>
+<pre class="astro-code" data-language="javascript" tabindex="0"><code class="language-javascript"><span style="color:var(--astro-code-token-comment)">// .scriptrun C:\CTF\Autorun.js</span>
+<span style="color:var(--astro-code-token-comment)">// FLAG{AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA}</span>
+<span style="color:var(--astro-code-token-string-expression)">"use strict"</span>;
+
+<span style="color:var(--astro-code-token-keyword)">let</span> word <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">""</span>;
+<span style="color:var(--astro-code-token-keyword)">let</span> a1 <span style="color:var(--astro-code-token-keyword)">=</span> [];
+
+<span style="color:var(--astro-code-token-keyword)">function</span> <span style="color:var(--astro-code-token-function)">RunCommands</span>(cmd) {
+	<span style="color:var(--astro-code-token-keyword)">let</span> ctl <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">host</span>.<span style="color:var(--astro-code-token-constant)">namespace</span>.<span style="color:var(--astro-code-token-constant)">Debugger</span>.<span style="color:var(--astro-code-token-constant)">Utility</span>.Control;
+	<span style="color:var(--astro-code-token-keyword)">let</span> output <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">ctl</span><span style="color:var(--astro-code-token-function)">.ExecuteCommand</span>(cmd);
+
+	<span style="color:var(--astro-code-token-keyword)">for</span> (<span style="color:var(--astro-code-token-keyword)">let</span> line <span style="color:var(--astro-code-token-keyword)">of</span> output) {
+		<span style="color:var(--astro-code-token-constant)">host</span><span style="color:var(--astro-code-token-function)">.</span><span style="color:var(--astro-code-token-constant)">diagnostics</span><span style="color:var(--astro-code-token-function)">.debugLog</span>(<span style="color:var(--astro-code-token-string-expression)">"  "</span><span style="color:var(--astro-code-token-punctuation)">,</span> line<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-string-expression)">"\n"</span>);
+	}
+
+	<span style="color:var(--astro-code-token-keyword)">return</span> output;
+}
+
+<span style="color:var(--astro-code-token-keyword)">function</span> <span style="color:var(--astro-code-token-function)">SetBreakPoints</span>() {
+	<span style="color:var(--astro-code-token-keyword)">let</span> ctl <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">host</span>.<span style="color:var(--astro-code-token-constant)">namespace</span>.<span style="color:var(--astro-code-token-constant)">Debugger</span>.<span style="color:var(--astro-code-token-constant)">Utility</span>.Control;
+	<span style="color:var(--astro-code-token-keyword)">let</span> breakpoint;
+
+	breakpoint <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">ctl</span><span style="color:var(--astro-code-token-function)">.SetBreakpointAtOffset</span>(<span style="color:var(--astro-code-token-string-expression)">"DoPClient"</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">0x13a6</span>);
+	<span style="color:var(--astro-code-token-constant)">breakpoint</span>.Command <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"dx -r1 @$autoRun.CheckPoint1() ; g"</span>;
+
+	breakpoint <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">ctl</span><span style="color:var(--astro-code-token-function)">.SetBreakpointAtOffset</span>(<span style="color:var(--astro-code-token-string-expression)">"DoPClient"</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">0x17cd</span>);
+	<span style="color:var(--astro-code-token-constant)">breakpoint</span>.Command <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"dx -r1 @$autoRun.CheckPoint2() ; r zf = 1 ; g"</span>;
+
+	<span style="color:var(--astro-code-token-keyword)">return</span>;
+}
+
+<span style="color:var(--astro-code-token-keyword)">function</span> <span style="color:var(--astro-code-token-function)">Result</span>() {
+	<span style="color:var(--astro-code-token-keyword)">for</span> (<span style="color:var(--astro-code-token-keyword)">let</span> line <span style="color:var(--astro-code-token-keyword)">of</span> a1) {
+		<span style="color:var(--astro-code-token-constant)">host</span><span style="color:var(--astro-code-token-function)">.</span><span style="color:var(--astro-code-token-constant)">diagnostics</span><span style="color:var(--astro-code-token-function)">.debugLog</span>(<span style="color:var(--astro-code-token-string-expression)">""</span><span style="color:var(--astro-code-token-punctuation)">,</span> line<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-string-expression)">"\n"</span>);
+	}
+	<span style="color:var(--astro-code-token-keyword)">return</span>;
+}
+
+<span style="color:var(--astro-code-token-keyword)">function</span> <span style="color:var(--astro-code-token-function)">CheckPoint1</span>() {
+	<span style="color:var(--astro-code-token-keyword)">let</span> context <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">host</span>.<span style="color:var(--astro-code-token-constant)">namespace</span>.<span style="color:var(--astro-code-token-constant)">Debugger</span>.<span style="color:var(--astro-code-token-constant)">State</span>.<span style="color:var(--astro-code-token-constant)">DebuggerVariables</span>.<span style="color:var(--astro-code-token-constant)">curthread</span>.<span style="color:var(--astro-code-token-constant)">Registers</span>.User;
+	<span style="color:var(--astro-code-token-keyword)">let</span> edxValue <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">context</span>.edx;
+	word <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">String</span><span style="color:var(--astro-code-token-function)">.fromCodePoint</span>(edxValue);
+	<span style="color:var(--astro-code-token-keyword)">return</span>;
+}
+
+<span style="color:var(--astro-code-token-keyword)">function</span> <span style="color:var(--astro-code-token-function)">CheckPoint2</span>() {
+	<span style="color:var(--astro-code-token-keyword)">let</span> context <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">host</span>.<span style="color:var(--astro-code-token-constant)">namespace</span>.<span style="color:var(--astro-code-token-constant)">Debugger</span>.<span style="color:var(--astro-code-token-constant)">State</span>.<span style="color:var(--astro-code-token-constant)">DebuggerVariables</span>.<span style="color:var(--astro-code-token-constant)">curthread</span>.<span style="color:var(--astro-code-token-constant)">Registers</span>.User;
+	<span style="color:var(--astro-code-token-keyword)">var</span> memory <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">host</span>.memory;
+	<span style="color:var(--astro-code-token-keyword)">let</span> edxValue <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">context</span>.ecx;
+	<span style="color:var(--astro-code-token-keyword)">let</span> r11Value <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">context</span>.r11;
+	<span style="color:var(--astro-code-token-keyword)">let</span> int32Value <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">memory</span><span style="color:var(--astro-code-token-function)">.readMemoryValues</span>(r11Value<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">1</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">4</span>);
+	<span style="color:var(--astro-code-token-constant)">a1</span><span style="color:var(--astro-code-token-function)">.push</span>(<span style="color:var(--astro-code-token-string-expression)">"Result: Word is "</span> <span style="color:var(--astro-code-token-keyword)">+</span> word <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-string-expression)">" EDX = "</span> <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">edxValue</span><span style="color:var(--astro-code-token-function)">.toString</span>() <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-string-expression)">" R11 = "</span> <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">int32Value</span><span style="color:var(--astro-code-token-function)">.toString</span>() <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-string-expression)">" IsValid = "</span> <span style="color:var(--astro-code-token-keyword)">+</span> (<span style="color:var(--astro-code-token-function)">parseInt</span>(edxValue) <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-function)">parseInt</span>(int32Value))<span style="color:var(--astro-code-token-function)">.toString</span>());
+	<span style="color:var(--astro-code-token-keyword)">return</span>;
+}
+
+<span style="color:var(--astro-code-token-keyword)">function</span> <span style="color:var(--astro-code-token-function)">initializeScript</span>() {
+	<span style="color:var(--astro-code-token-keyword)">return</span> [
+		<span style="color:var(--astro-code-token-keyword)">new</span> <span style="color:var(--astro-code-token-constant)">host</span><span style="color:var(--astro-code-token-function)">.apiVersionSupport</span>(<span style="color:var(--astro-code-token-constant)">1</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">7</span>)<span style="color:var(--astro-code-token-punctuation)">,</span>
+	];
+}
+
+<span style="color:var(--astro-code-token-keyword)">function</span> <span style="color:var(--astro-code-token-function)">invokeScript</span>() {
+	<span style="color:var(--astro-code-token-function)">RunCommands</span>(<span style="color:var(--astro-code-token-string-expression)">"dx @$autoRun = Debugger.State.Scripts.Autorun.Contents"</span>);
+	<span style="color:var(--astro-code-token-function)">RunCommands</span>(<span style="color:var(--astro-code-token-string-expression)">"dx @$autoRun.SetBreakPoints()"</span>);
+	<span style="color:var(--astro-code-token-function)">RunCommands</span>(<span style="color:var(--astro-code-token-string-expression)">"g"</span>);
+	<span style="color:var(--astro-code-token-keyword)">return</span>;
+}
+</code></pre>
+<p>このコードは、以下の Github リポジトリから Autorun.js としてダウンロードできます。</p>
+<br>
+<p>Autorun.js：</p>
+<p><a href="https://github.com/kash1064/ctf-and-windows-debug/blob/main/Autorun.js">https://github.com/kash1064/ctf-and-windows-debug/blob/main/Autorun.js</a></p>
+<br>
+<p>このコードを <code>.scriptrun C:\CTF\Autorun.js</code> コマンドでロードすると、はじめに initializeScript 関数と invokeScript 関数が実行されます。</p>
+<p>initializeScript 関数では、<code>new host.apiVersionSupport(1, 7)</code> にて使用する API のバージョンを宣言しています。</p>
+<p>そして、invokeScript 関数では、<code>@$autoRun</code> オブジェクトの定義と、SetBreakPoints 関数の実行を行っています。</p>
+<p>SetBreakPoints 関数では <code>Debugger.Utility.Control</code> の SetBreakpointAtOffset を使用して <code>DoPClient+0x13a6</code> と <code>DoPClient+0x17cd</code> にブレークポイントを設定しています。</p>
+<p>また、Command 要素を指定することで、ブレークポイントに到達した際に実行するコマンドを指定しています。</p>
+<pre class="astro-code" data-language="javascript" tabindex="0"><code class="language-javascript"><span style="color:var(--astro-code-token-keyword)">function</span> <span style="color:var(--astro-code-token-function)">SetBreakPoints</span>() {
+	<span style="color:var(--astro-code-token-keyword)">let</span> ctl <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">host</span>.<span style="color:var(--astro-code-token-constant)">namespace</span>.<span style="color:var(--astro-code-token-constant)">Debugger</span>.<span style="color:var(--astro-code-token-constant)">Utility</span>.Control;
+	<span style="color:var(--astro-code-token-keyword)">let</span> breakpoint;
+
+	breakpoint <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">ctl</span><span style="color:var(--astro-code-token-function)">.SetBreakpointAtOffset</span>(<span style="color:var(--astro-code-token-string-expression)">"DoPClient"</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">0x13a6</span>);
+	<span style="color:var(--astro-code-token-constant)">breakpoint</span>.Command <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"dx -r1 @$autoRun.CheckPoint1() ; g"</span>;
+
+	breakpoint <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">ctl</span><span style="color:var(--astro-code-token-function)">.SetBreakpointAtOffset</span>(<span style="color:var(--astro-code-token-string-expression)">"DoPClient"</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">0x17cd</span>);
+	<span style="color:var(--astro-code-token-constant)">breakpoint</span>.Command <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"dx -r1 @$autoRun.CheckPoint2() ; r zf = 1 ; g"</span>;
+
+	<span style="color:var(--astro-code-token-keyword)">return</span>;
+}
+</code></pre>
+<p>このスクリプトが実行された後に bl コマンドを実行すると、コマンド付きのブレークポイントが定義されたことを確認できます。</p>
+<p><img src="/media/MagicalWinDbgv2/client-windbg-006.png" alt="スクリプトで設定したブレークポイント"></p>
+<p>なお、<code>Debugger.Utility.Control.SetBreakpointAtOffset</code> などの便利なコマンドについては、現在のところあまりドキュメントは充実していません。</p>
+<p>しかし、WinDbg で dx コマンドを使用して <code>dx -r1 Debugger.Utility.Control</code> などによってオブジェクトの情報を参照することで、各コマンドについて詳細な説明を参照することができます。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell"><span style="color:var(--astro-code-token-constant)">0</span>:<span style="color:var(--astro-code-token-constant)">000</span><span style="color:var(--astro-code-token-keyword)">&gt;</span> dx <span style="color:var(--astro-code-token-keyword)">-</span>r1 Debugger.Utility.Control
+              
+ExecuteCommand   [<span style="color:var(--astro-code-token-keyword)">ExecuteCommand</span>(command) <span style="color:var(--astro-code-token-keyword)">-</span> <span style="color:var(--astro-code-token-keyword)">Method</span> <span style="color:var(--astro-code-token-keyword)">which</span> <span style="color:var(--astro-code-token-keyword)">executes</span> <span style="color:var(--astro-code-token-keyword)">a</span> <span style="color:var(--astro-code-token-keyword)">debugger</span> <span style="color:var(--astro-code-token-keyword)">command</span> <span style="color:var(--astro-code-token-keyword)">and</span> <span style="color:var(--astro-code-token-keyword)">returns</span> <span style="color:var(--astro-code-token-keyword)">a</span> <span style="color:var(--astro-code-token-keyword)">collection</span> <span style="color:var(--astro-code-token-keyword)">of</span> <span style="color:var(--astro-code-token-keyword)">strings</span> <span style="color:var(--astro-code-token-keyword)">representing</span> <span style="color:var(--astro-code-token-keyword)">the</span> <span style="color:var(--astro-code-token-keyword)">lines</span> <span style="color:var(--astro-code-token-keyword)">of</span> <span style="color:var(--astro-code-token-keyword)">output</span> <span style="color:var(--astro-code-token-keyword)">of</span> <span style="color:var(--astro-code-token-keyword)">the</span> <span style="color:var(--astro-code-token-keyword)">command</span> <span style="color:var(--astro-code-token-keyword)">execution</span>]
+
+SetBreakpointAtSourceLocation [<span style="color:var(--astro-code-token-keyword)">SetBreakpointAtSourceLocation</span>(source_file<span style="color:var(--astro-code-token-keyword)">,</span> source_line<span style="color:var(--astro-code-token-keyword)">,</span> (opt) module_name) <span style="color:var(--astro-code-token-keyword)">-</span> <span style="color:var(--astro-code-token-keyword)">Method</span> <span style="color:var(--astro-code-token-keyword)">which</span> <span style="color:var(--astro-code-token-keyword)">sets</span> <span style="color:var(--astro-code-token-keyword)">a</span> <span style="color:var(--astro-code-token-keyword)">breakpoint</span> <span style="color:var(--astro-code-token-keyword)">at</span> <span style="color:var(--astro-code-token-keyword)">a</span> <span style="color:var(--astro-code-token-keyword)">source</span> <span style="color:var(--astro-code-token-keyword)">line</span> <span style="color:var(--astro-code-token-keyword)">location</span> <span style="color:var(--astro-code-token-keyword)">and</span> <span style="color:var(--astro-code-token-keyword)">returns</span> <span style="color:var(--astro-code-token-keyword)">it</span> <span style="color:var(--astro-code-token-keyword)">as</span> <span style="color:var(--astro-code-token-keyword)">an</span> <span style="color:var(--astro-code-token-keyword)">object</span> <span style="color:var(--astro-code-token-keyword)">in</span> <span style="color:var(--astro-code-token-keyword)">order</span> <span style="color:var(--astro-code-token-keyword)">to</span> <span style="color:var(--astro-code-token-keyword)">be</span> <span style="color:var(--astro-code-token-keyword)">able</span> <span style="color:var(--astro-code-token-keyword)">to</span> <span style="color:var(--astro-code-token-keyword)">control</span> <span style="color:var(--astro-code-token-keyword)">its</span> <span style="color:var(--astro-code-token-keyword)">options</span>]
+
+SetBreakpointAtOffset [<span style="color:var(--astro-code-token-keyword)">SetBreakpointAtOffset</span>(function_name<span style="color:var(--astro-code-token-keyword)">,</span> function_offset<span style="color:var(--astro-code-token-keyword)">,</span> (opt) module_name) <span style="color:var(--astro-code-token-keyword)">-</span> <span style="color:var(--astro-code-token-keyword)">Method</span> <span style="color:var(--astro-code-token-keyword)">which</span> <span style="color:var(--astro-code-token-keyword)">sets</span> <span style="color:var(--astro-code-token-keyword)">a</span> <span style="color:var(--astro-code-token-keyword)">breakpoint</span> <span style="color:var(--astro-code-token-keyword)">at</span> <span style="color:var(--astro-code-token-keyword)">an</span> <span style="color:var(--astro-code-token-keyword)">offset</span> <span style="color:var(--astro-code-token-keyword)">and</span> <span style="color:var(--astro-code-token-keyword)">returns</span> <span style="color:var(--astro-code-token-keyword)">it</span> <span style="color:var(--astro-code-token-keyword)">as</span> <span style="color:var(--astro-code-token-keyword)">an</span> <span style="color:var(--astro-code-token-keyword)">object</span> <span style="color:var(--astro-code-token-keyword)">in</span> <span style="color:var(--astro-code-token-keyword)">order</span> <span style="color:var(--astro-code-token-keyword)">to</span> <span style="color:var(--astro-code-token-keyword)">be</span> <span style="color:var(--astro-code-token-keyword)">able</span> <span style="color:var(--astro-code-token-keyword)">to</span> <span style="color:var(--astro-code-token-keyword)">control</span> <span style="color:var(--astro-code-token-keyword)">its</span> <span style="color:var(--astro-code-token-keyword)">options</span>]
+
+SetBreakpointForReadWrite [<span style="color:var(--astro-code-token-keyword)">SetBreakpointForReadWrite</span>(address<span style="color:var(--astro-code-token-keyword)">,</span> (opt) type<span style="color:var(--astro-code-token-keyword)">,</span> (opt) size) <span style="color:var(--astro-code-token-keyword)">-</span> <span style="color:var(--astro-code-token-keyword)">Method</span> <span style="color:var(--astro-code-token-keyword)">which</span> <span style="color:var(--astro-code-token-keyword)">sets</span> <span style="color:var(--astro-code-token-keyword)">a</span> <span style="color:var(--astro-code-token-keyword)">breakpoint</span> <span style="color:var(--astro-code-token-keyword)">on</span> <span style="color:var(--astro-code-token-keyword)">read/write</span> (<span style="color:var(--astro-code-token-keyword)">default</span>) <span style="color:var(--astro-code-token-keyword)">at</span> <span style="color:var(--astro-code-token-keyword)">a</span> <span style="color:var(--astro-code-token-keyword)">certain</span> <span style="color:var(--astro-code-token-keyword)">address</span> <span style="color:var(--astro-code-token-keyword)">and</span> <span style="color:var(--astro-code-token-keyword)">returns</span> <span style="color:var(--astro-code-token-keyword)">it</span> <span style="color:var(--astro-code-token-keyword)">as</span> <span style="color:var(--astro-code-token-keyword)">an</span> <span style="color:var(--astro-code-token-keyword)">object</span> <span style="color:var(--astro-code-token-keyword)">in</span> <span style="color:var(--astro-code-token-keyword)">order</span> <span style="color:var(--astro-code-token-keyword)">to</span> <span style="color:var(--astro-code-token-keyword)">be</span> <span style="color:var(--astro-code-token-keyword)">able</span> <span style="color:var(--astro-code-token-keyword)">to</span> <span style="color:var(--astro-code-token-keyword)">control</span> <span style="color:var(--astro-code-token-keyword)">its</span> <span style="color:var(--astro-code-token-keyword)">options</span>]
+
+ChangeRegisterContext [<span style="color:var(--astro-code-token-keyword)">ChangeRegisterContext</span>(inheritUnspecifiedValues<span style="color:var(--astro-code-token-keyword)">,</span> pc<span style="color:var(--astro-code-token-keyword)">,</span> sp<span style="color:var(--astro-code-token-keyword)">,</span> [<span style="color:var(--astro-code-token-keyword)">fp</span>]<span style="color:var(--astro-code-token-keyword)">,</span> [<span style="color:var(--astro-code-token-keyword)">regCtx</span>]) <span style="color:var(--astro-code-token-keyword)">|</span> <span style="color:var(--astro-code-token-keyword)">ChangeRegisterContext</span>(inheritUnspecifiedValues<span style="color:var(--astro-code-token-keyword)">,</span> regCtx) <span style="color:var(--astro-code-token-keyword)">-</span> <span style="color:var(--astro-code-token-keyword)">Changes</span> <span style="color:var(--astro-code-token-keyword)">the</span> <span style="color:var(--astro-code-token-keyword)">active</span> <span style="color:var(--astro-code-token-keyword)">register</span> <span style="color:var(--astro-code-token-keyword)">context</span> <span style="color:var(--astro-code-token-keyword)">with</span> <span style="color:var(--astro-code-token-keyword)">a</span> <span style="color:var(--astro-code-token-keyword)">given</span> <span style="color:var(--astro-code-token-keyword)">abstract</span> <span style="color:var(--astro-code-token-keyword)">pc,</span> <span style="color:var(--astro-code-token-keyword)">sp,</span> <span style="color:var(--astro-code-token-keyword)">and</span> <span style="color:var(--astro-code-token-keyword)">optional</span> <span style="color:var(--astro-code-token-keyword)">fp</span> <span style="color:var(--astro-code-token-keyword)">or</span> <span style="color:var(--astro-code-token-keyword)">an</span> <span style="color:var(--astro-code-token-keyword)">optional</span> <span style="color:var(--astro-code-token-keyword)">object</span> <span style="color:var(--astro-code-token-keyword)">which</span> <span style="color:var(--astro-code-token-keyword)">contains</span> <span style="color:var(--astro-code-token-keyword)">named</span> <span style="color:var(--astro-code-token-keyword)">registers</span> <span style="color:var(--astro-code-token-keyword)">and</span> <span style="color:var(--astro-code-token-keyword)">values.</span>  <span style="color:var(--astro-code-token-keyword)">This</span> <span style="color:var(--astro-code-token-keyword)">is</span> <span style="color:var(--astro-code-token-keyword)">largely</span> <span style="color:var(--astro-code-token-keyword)">equivalent</span> <span style="color:var(--astro-code-token-keyword)">to</span> <span style="color:var(--astro-code-token-keyword)">having</span> <span style="color:var(--astro-code-token-keyword)">done</span> .<span style="color:var(--astro-code-token-keyword)">cxr</span> <span style="color:var(--astro-code-token-keyword)">in</span> <span style="color:var(--astro-code-token-keyword)">the</span> <span style="color:var(--astro-code-token-keyword)">debugger.</span>  <span style="color:var(--astro-code-token-keyword)">It</span> <span style="color:var(--astro-code-token-keyword)">does</span> <span style="color:var(--astro-code-token-keyword)">*NOT*</span> <span style="color:var(--astro-code-token-keyword)">change</span> <span style="color:var(--astro-code-token-keyword)">the</span> <span style="color:var(--astro-code-token-keyword)">register</span> <span style="color:var(--astro-code-token-keyword)">values</span> <span style="color:var(--astro-code-token-keyword)">of</span> <span style="color:var(--astro-code-token-keyword)">the</span> <span style="color:var(--astro-code-token-keyword)">thread/processor,</span> <span style="color:var(--astro-code-token-keyword)">only</span> <span style="color:var(--astro-code-token-keyword)">the</span> <span style="color:var(--astro-code-token-keyword)">debugger</span><span style="color:var(--astro-code-token-string-expression)">'s current view of them]</span>
+
+<span style="color:var(--astro-code-token-string-expression)">WalkStackForRegisterContext [WalkStackForRegisterContext(inheritUnspecifiedValues, pc, sp, [fp], [regCtx]) | WalkStackForRegisterContext(inheritUnspecifiedValues, regCtx) - Performs a stack walk given the incoming abstract pc, sp, and optional fp or an optional object which contains named registers and values.  The returned stack walk is of the same form as &lt;ThreadObject&gt;.Stack]</span>
+</code></pre>
+<p>このデバッガスクリプトをロードした後、プログラムを実行して <code>FLAG{AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA}</code> のような 45 文字のダミー Flag を入力すると、最初のブレークポイント <code>DoPClient+0x13a6</code> に到達し、<code>dx -r1 @$autoRun.CheckPoint1() ; g</code> が実行されます。</p>
+<p>ここで実行される CheckPoint1 関数では、一時停止したタイミングの EDX レジスタの値を ASCII 文字としてグローバル変数 word に格納します。</p>
+<p>本章でここまでに解析した結果が正しければ、この word にはユーザが入力したパスワード文字列が 1 文字ずつ格納されるはずです。</p>
+<pre class="astro-code" data-language="javascript" tabindex="0"><code class="language-javascript"><span style="color:var(--astro-code-token-keyword)">function</span> <span style="color:var(--astro-code-token-function)">CheckPoint1</span>() {
+	<span style="color:var(--astro-code-token-keyword)">let</span> context <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">host</span>.<span style="color:var(--astro-code-token-constant)">namespace</span>.<span style="color:var(--astro-code-token-constant)">Debugger</span>.<span style="color:var(--astro-code-token-constant)">State</span>.<span style="color:var(--astro-code-token-constant)">DebuggerVariables</span>.<span style="color:var(--astro-code-token-constant)">curthread</span>.<span style="color:var(--astro-code-token-constant)">Registers</span>.User;
+	<span style="color:var(--astro-code-token-keyword)">let</span> edxValue <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">context</span>.edx;
+	word <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">String</span><span style="color:var(--astro-code-token-function)">.fromCodePoint</span>(edxValue);
+	<span style="color:var(--astro-code-token-keyword)">return</span>;
+}
+</code></pre>
+<p>最初のブレークポイントに設定しているコマンド <code>dx -r1 @$autoRun.CheckPoint1() ; g</code> では、上記の CheckPoint1 関数を実行した後 g コマンドでプログラムの実行が再開されるため、プログラムは一時停止しません。</p>
+<p>そのため、すぐに 2 つ目のブレークポイントの <code>DoPClient+0x17cd</code> に到達し、<code>dx -r1 @$autoRun.CheckPoint2() ; r zf = 1 ; g</code> が実行されます。</p>
+<p>そして、次に実行される CheckPoint2 関数では以下の通り、<code>DoPClient+0x17cd</code> 時点の ECX レジスタの値と、R11 レジスタが指すアドレスの 32 bit 整数をそれぞれ取得し、その結果を a1 配列に追加します。</p>
+<p>また、JavaScript ベースのデバッガスクリプトでは、特定のメモリアドレスに存在する値は、<code>host.memory.readMemoryValues(location, numElements, [elementSize], [isSigned], [contextInheritor])</code> <sup><a href="#user-content-fn-12" id="user-content-fnref-12" data-footnote-ref="" aria-describedby="footnote-label">12</a></sup> で取得できます。</p>
+<p>つまり、<code>memory.readMemoryValues(r11Value, 1, 4)</code> では、R11 レジスタに格納されているポインタアドレスから 4 バイト分の値を 1 つの要素として取得しています。</p>
+<pre class="astro-code" data-language="javascript" tabindex="0"><code class="language-javascript"><span style="color:var(--astro-code-token-keyword)">function</span> <span style="color:var(--astro-code-token-function)">CheckPoint2</span>() {
+	<span style="color:var(--astro-code-token-keyword)">let</span> context <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">host</span>.<span style="color:var(--astro-code-token-constant)">namespace</span>.<span style="color:var(--astro-code-token-constant)">Debugger</span>.<span style="color:var(--astro-code-token-constant)">State</span>.<span style="color:var(--astro-code-token-constant)">DebuggerVariables</span>.<span style="color:var(--astro-code-token-constant)">curthread</span>.<span style="color:var(--astro-code-token-constant)">Registers</span>.User;
+	<span style="color:var(--astro-code-token-keyword)">var</span> memory <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">host</span>.memory;
+	<span style="color:var(--astro-code-token-keyword)">let</span> edxValue <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">context</span>.ecx;
+	<span style="color:var(--astro-code-token-keyword)">let</span> r11Value <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">context</span>.r11;
+	<span style="color:var(--astro-code-token-keyword)">let</span> int32Value <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">memory</span><span style="color:var(--astro-code-token-function)">.readMemoryValues</span>(r11Value<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">1</span><span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">4</span>);
+	<span style="color:var(--astro-code-token-constant)">a1</span><span style="color:var(--astro-code-token-function)">.push</span>(<span style="color:var(--astro-code-token-string-expression)">"Result: Word is "</span> <span style="color:var(--astro-code-token-keyword)">+</span> word <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-string-expression)">" EDX = "</span> <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">edxValue</span><span style="color:var(--astro-code-token-function)">.toString</span>() <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-string-expression)">" R11 = "</span> <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-constant)">int32Value</span><span style="color:var(--astro-code-token-function)">.toString</span>() <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-string-expression)">" IsValid = "</span> <span style="color:var(--astro-code-token-keyword)">+</span> (<span style="color:var(--astro-code-token-function)">parseInt</span>(edxValue) <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-function)">parseInt</span>(int32Value))<span style="color:var(--astro-code-token-function)">.toString</span>());
+	<span style="color:var(--astro-code-token-keyword)">return</span>;
+}
+</code></pre>
+<p>先ほど確認した通り、2 つ目のブレークポイントでは、CheckPoint2 関数が実行された後に <code>r zf = 1</code> コマンドが実行されます。</p>
+<p>これによって、直前の <code>cmp   ecx, dword [r11]</code> での比較結果に関わらずゼロフラグに 1 がセットされるため、入力文字が正しいかどうかに関わらず最後までループが継続されます。</p>
+<p>実際に、プログラムの実行が完了した後に <code>dx -r1 @$autoRun.Result()</code> を実行してみると、以下のように CheckPoint2 関数で収集した情報が出力されます。</p>
+<p><img src="/media/MagicalWinDbgv2/client-windbg-007.png" alt="スクリプト実行結果"></p>
+<p>この結果から、ユーザが入力した文字列 <code>FLAG{AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA}</code> が先頭から 1 文字ずつ検証されており、かつ先頭の <code>FLAG{</code> までと末尾の <code>}</code> のみがパスワードの検証に成功していることを確認できます。</p>
+<p>つまり、入力文字を先頭から 1 文字ずつ総当たりし、<code>cmp     ecx, dword [r11]</code> での検証に成功する文字をデバッガで特定することで、正しい Flag を特定できそうだということがわかります。</p>
+<h2 id="総当たり攻撃で正しい-flag-を特定する">総当たり攻撃で正しい Flag を特定する</h2>
+<p>ここまでの解析結果から、正しいパスワード文字列の長さは 45 文字であることがわかっています。</p>
+<p>また、Flag フォーマットが <code>^FLAG\{[\x20-\x7E]+\}$</code> であることから、先頭から順に総当たりで Flag を特定する場合に必要な総当たりの回数は、最大で 39 文字 × 出力可能な ASCII 文字の数(0x7E-0x20) で 3666 回程度になることが予想されます。</p>
+<p>当然これだけの回数のデバッガ操作を手動で行うことは現実的ではありませんので、デバッガ操作による総当たり攻撃を自動化したいです。</p>
+<p>しかし、今回のようにパスワードの総当たりのためにプログラムの再実行が必要な操作は、前項の JavaScript ベースのデバッガスクリプトなど、WinDbg にロードするタイプのスクリプトとは相性が悪いです。</p>
+<p>いくつか方法はありますが、今回は外部から Python スクリプトでプログラムの実行とデバッガ操作を自動化することにしました。</p>
+<p>本書ではプログラムの実行とデバッガ操作を自動化するため、少々力業ですが、専用のインターフェースではなく、コマンドラインで利用できる cdb.exe というデバッガを Python スクリプトから利用します。</p>
+<p>cdb.exe は Windows SDK に含まれる CLI ベースのデバッガで、WinDbg と同じデバッガコマンドを実行することができます。</p>
+<p>DoPClient から総当たりで Flag を取得するため、以下の Python スクリプトを作成しました。</p>
+<pre class="astro-code" data-language="python" tabindex="0"><code class="language-python"><span style="color:var(--astro-code-token-keyword)">import</span> subprocess
+
+cdb_path <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"C:\\Program Files (x86)\\Windows Kits\\10\\Debuggers\\x64\\cdb.exe"</span>
+exe_path <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"C:\\CTF\\DoPClient.exe"</span>
+flag_path <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"C:\\CTF\\input.txt"</span>
+script_path <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"C:\\CTF\\script.txt"</span>
+
+dbg_cmd <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">f</span><span style="color:var(--astro-code-token-string-expression)">"$$&lt; </span><span style="color:var(--astro-code-token-constant)">{</span>script_path<span style="color:var(--astro-code-token-constant)">}</span><span style="color:var(--astro-code-token-string-expression)">"</span>
+
+<span style="color:var(--astro-code-token-keyword)">with</span> <span style="color:var(--astro-code-token-function)">open</span><span style="color:var(--astro-code-token-punctuation)">(script_path,</span><span style="color:var(--astro-code-token-string-expression)">"w"</span><span style="color:var(--astro-code-token-punctuation)">)</span> <span style="color:var(--astro-code-token-keyword)">as</span> f<span style="color:var(--astro-code-token-punctuation)">:</span>
+    cmd <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">""</span>
+    cmd <span style="color:var(--astro-code-token-keyword)">+=</span> <span style="color:var(--astro-code-token-string-expression)">"g ;"</span>
+    cmd <span style="color:var(--astro-code-token-keyword)">+=</span> <span style="color:var(--astro-code-token-string-expression)">"p ;"</span>
+    cmd <span style="color:var(--astro-code-token-keyword)">+=</span> <span style="color:var(--astro-code-token-string-expression)">".if (@zf == 1) { .printf \"Solver: R8 is </span><span style="color:var(--astro-code-token-constant)">%d</span><span style="color:var(--astro-code-token-string-expression)">\\n\", @r8 ; "</span> <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-keyword)">f</span><span style="color:var(--astro-code-token-string-expression)">"$$&lt; </span><span style="color:var(--astro-code-token-constant)">{</span>script_path<span style="color:var(--astro-code-token-constant)">}</span><span style="color:var(--astro-code-token-string-expression)">"</span> <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-string-expression)">" } .else { .echo \"Fail.\" ; .kill }"</span>
+    f<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">write</span><span style="color:var(--astro-code-token-punctuation)">(cmd)</span>
+
+command <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">f</span><span style="color:var(--astro-code-token-string-expression)">"</span>\"<span style="color:var(--astro-code-token-constant)">{</span>cdb_path<span style="color:var(--astro-code-token-constant)">}</span>\"<span style="color:var(--astro-code-token-string-expression)"> -G -o -kqm -c </span>\"<span style="color:var(--astro-code-token-string-expression)">bp !DoPClient+0x17ca ; </span><span style="color:var(--astro-code-token-constant)">{</span>dbg_cmd<span style="color:var(--astro-code-token-constant)">}</span>\"<span style="color:var(--astro-code-token-string-expression)"> </span>\"<span style="color:var(--astro-code-token-constant)">{</span>exe_path<span style="color:var(--astro-code-token-constant)">}</span>\"<span style="color:var(--astro-code-token-string-expression)"> &lt; </span>\"<span style="color:var(--astro-code-token-constant)">{</span>flag_path<span style="color:var(--astro-code-token-constant)">}</span>\"<span style="color:var(--astro-code-token-string-expression)">"</span>
+
+i <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">4</span>
+flag <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">r</span><span style="color:var(--astro-code-token-string-expression)">"FLAG{"</span>
+<span style="color:var(--astro-code-token-keyword)">while</span>(i <span style="color:var(--astro-code-token-keyword)">&lt;</span> <span style="color:var(--astro-code-token-constant)">44</span>)<span style="color:var(--astro-code-token-punctuation)">:</span>
+    <span style="color:var(--astro-code-token-keyword)">for</span> j <span style="color:var(--astro-code-token-keyword)">in</span> <span style="color:var(--astro-code-token-function)">range</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">20</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">7e</span><span style="color:var(--astro-code-token-punctuation)">):</span>
+        <span style="color:var(--astro-code-token-keyword)">with</span> <span style="color:var(--astro-code-token-function)">open</span><span style="color:var(--astro-code-token-punctuation)">(flag_path,</span><span style="color:var(--astro-code-token-string-expression)">"w"</span><span style="color:var(--astro-code-token-punctuation)">)</span> <span style="color:var(--astro-code-token-keyword)">as</span> f<span style="color:var(--astro-code-token-punctuation)">:</span>
+            word <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">""</span>
+            word <span style="color:var(--astro-code-token-keyword)">+=</span> flag
+            word <span style="color:var(--astro-code-token-keyword)">+=</span> <span style="color:var(--astro-code-token-function)">chr</span><span style="color:var(--astro-code-token-punctuation)">(j)</span>
+            word <span style="color:var(--astro-code-token-keyword)">+=</span> <span style="color:var(--astro-code-token-string-expression)">"A"</span><span style="color:var(--astro-code-token-keyword)">*</span>(<span style="color:var(--astro-code-token-constant)">45</span> <span style="color:var(--astro-code-token-keyword)">-</span> (<span style="color:var(--astro-code-token-function)">len</span><span style="color:var(--astro-code-token-punctuation)">(flag)</span><span style="color:var(--astro-code-token-keyword)">+</span><span style="color:var(--astro-code-token-constant)">1</span>))
+            word <span style="color:var(--astro-code-token-keyword)">+=</span> <span style="color:var(--astro-code-token-string-expression)">"\n"</span>
+            f<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">write</span><span style="color:var(--astro-code-token-punctuation)">(word)</span>
+
+        process <span style="color:var(--astro-code-token-keyword)">=</span> subprocess<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">Popen</span><span style="color:var(--astro-code-token-punctuation)">(command, shell</span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-constant)">True</span><span style="color:var(--astro-code-token-punctuation)">, stdout</span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-punctuation)">subprocess.PIPE, stderr</span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-punctuation)">subprocess.PIPE)</span>
+        stdout<span style="color:var(--astro-code-token-punctuation)">,</span> stderr <span style="color:var(--astro-code-token-keyword)">=</span> process<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">communicate</span><span style="color:var(--astro-code-token-punctuation)">()</span>
+
+        <span style="color:var(--astro-code-token-function)">print</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">""</span><span style="color:var(--astro-code-token-punctuation)">)</span>
+        <span style="color:var(--astro-code-token-function)">print</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">"============================================================"</span><span style="color:var(--astro-code-token-punctuation)">)</span>
+
+        <span style="color:var(--astro-code-token-keyword)">for</span> line <span style="color:var(--astro-code-token-keyword)">in</span> stdout<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">decode</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">"utf-8"</span><span style="color:var(--astro-code-token-punctuation)">).</span><span style="color:var(--astro-code-token-function)">split</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">"\n"</span><span style="color:var(--astro-code-token-punctuation)">):</span>
+            <span style="color:var(--astro-code-token-keyword)">if</span> line<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">startswith</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">"Solver:"</span><span style="color:var(--astro-code-token-punctuation)">):</span>
+                <span style="color:var(--astro-code-token-function)">print</span><span style="color:var(--astro-code-token-punctuation)">(line)</span>
+            
+            <span style="color:var(--astro-code-token-keyword)">if</span> line<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">startswith</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">"Solver: R8 is"</span><span style="color:var(--astro-code-token-punctuation)">):</span>
+                t <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">int</span><span style="color:var(--astro-code-token-punctuation)">(line.</span><span style="color:var(--astro-code-token-function)">split</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">" "</span><span style="color:var(--astro-code-token-punctuation)">)[</span><span style="color:var(--astro-code-token-keyword)">-</span><span style="color:var(--astro-code-token-constant)">1</span><span style="color:var(--astro-code-token-punctuation)">])</span>
+
+        <span style="color:var(--astro-code-token-function)">print</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">"============================================================"</span><span style="color:var(--astro-code-token-punctuation)">)</span>
+
+        <span style="color:var(--astro-code-token-keyword)">if</span> t <span style="color:var(--astro-code-token-keyword)">&gt;</span> i<span style="color:var(--astro-code-token-punctuation)">:</span>
+            i <span style="color:var(--astro-code-token-keyword)">=</span> t
+            flag <span style="color:var(--astro-code-token-keyword)">+=</span> <span style="color:var(--astro-code-token-function)">chr</span><span style="color:var(--astro-code-token-punctuation)">(j)</span>
+            <span style="color:var(--astro-code-token-function)">print</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-keyword)">f</span><span style="color:var(--astro-code-token-string-expression)">"Flag: </span><span style="color:var(--astro-code-token-constant)">{</span><span style="color:var(--astro-code-token-punctuation)">flag</span><span style="color:var(--astro-code-token-constant)">}</span><span style="color:var(--astro-code-token-string-expression)">, i: </span><span style="color:var(--astro-code-token-constant)">{</span><span style="color:var(--astro-code-token-punctuation)">i</span><span style="color:var(--astro-code-token-constant)">}</span><span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-punctuation)">)</span>
+            <span style="color:var(--astro-code-token-keyword)">break</span>
+        
+<span style="color:var(--astro-code-token-function)">print</span><span style="color:var(--astro-code-token-punctuation)">(flag)</span>
+</code></pre>
+<p>このスクリプトは、以下のリポジトリから <code>Stage1_Solver_1.py</code> としてダウンロードできます。</p>
+<br>
+<p><code>Stage1_Solver_1.py</code>：</p>
+<p><a href="https://github.com/kash1064/ctf-and-windows-debug/blob/main/Stage1_Solver_1.py">https://github.com/kash1064/ctf-and-windows-debug/</a></p>
+<br>
+<p>このスクリプトを実行すると Python の標準ライブラリ関数である subprocess.Popen を使用して、はじめに以下のコマンドが実行されます。</p>
+<pre class="astro-code" data-language="python" tabindex="0"><code class="language-python"><span style="color:var(--astro-code-token-string-expression)">"C:\Program Files (x86)\Windows Kits\10\Debuggers\x64\cdb.exe"</span> <span style="color:var(--astro-code-token-keyword)">-</span>G <span style="color:var(--astro-code-token-keyword)">-</span>o <span style="color:var(--astro-code-token-keyword)">-</span>kqm <span style="color:var(--astro-code-token-keyword)">-</span>c <span style="color:var(--astro-code-token-string-expression)">"bp !DoPClient+0x17ca ; $$&lt; C:\CTF\script.txt"</span> <span style="color:var(--astro-code-token-string-expression)">"C:\CTF\DoPClient.exe"</span> <span style="color:var(--astro-code-token-keyword)">&lt;</span> <span style="color:var(--astro-code-token-string-expression)">"C:\CTF\input.txt"</span>
+</code></pre>
+<p>このコマンドでは、<code>-G -o -kqm</code> をオプション引数 <sup><a href="#user-content-fn-13" id="user-content-fnref-13" data-footnote-ref="" aria-describedby="footnote-label">13</a></sup> として cdb.exe を起動し、<code>C:\CTF\DoPClient.exe</code> のデバッグを開始します。(総当たりするパスワードは <code>"C:\CTF\input.txt"</code> からプログラムにリダイレクトしています)</p>
+<p>また、<code>-c "bp !DoPClient+0x17ca ; $$&lt; C:\CTF\script.txt"</code> では実行時に <code>!DoPClient+0x17ca</code> にブレークポイントを設定するとともに、デバッガスクリプト <code>C:\CTF\script.txt</code> を実行します。</p>
+<p>ここで使用しているデバッガスクリプトは、前項の JavaScript ベースのデバッガスクリプトとは異なり、手動で実行可能なデバッガコマンドをスクリプト化したものです。</p>
+<p>WinDbg や CDB では複数のデバッグコマンドを記述したデバッガスクリプトをファイルからロードして実行できる機能があります。<sup><a href="#user-content-fn-14" id="user-content-fnref-14" data-footnote-ref="" aria-describedby="footnote-label">14</a></sup></p>
+<p>上記の Python スクリプトでは、以下のデバッグコマンドを <code>C:\CTF\script.txt</code> として保存した後、<code>$$&lt; C:\CTF\script.txt</code> コマンドでスクリプトを自動実行しています。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">g ;p ;.if (@zf <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">1</span>) { .printf <span style="color:var(--astro-code-token-string-expression)">"Solver: R8 is %d\n"</span><span style="color:var(--astro-code-token-keyword)">,</span> @r8 ; <span style="color:var(--astro-code-token-constant)">$$</span><span style="color:var(--astro-code-token-keyword)">&lt;</span> C:\CTF\script.txt } .else { .echo <span style="color:var(--astro-code-token-string-expression)">"Fail."</span> ; .kill }
+</code></pre>
+<p>このコマンドでは、まず g により <code>DoPClient+0x17ca</code> のブレークポイントに到達するまでプログラムの実行を継続します。</p>
+<p><code>DoPClient+0x17ca</code> では、入力文字に対して何らかの演算を行った結果が格納されている ECX レジスタの値と、R11 レジスタが指すアドレスにハードコードされている 32bit の整数値が比較されます。</p>
+<p>ここで、入力文字が正しい文字の場合には検証に成功してゼロフラグが 1 となります。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">1400017ca  cmp     ecx<span style="color:var(--astro-code-token-keyword)">,</span> dword [<span style="color:var(--astro-code-token-keyword)">r11</span>]
+1400017cd  jne     <span style="color:var(--astro-code-token-constant)">0x1400017fa</span>
+
+1400017cf  inc     r8d
+1400017d2  inc     r10
+1400017d5  add     r11<span style="color:var(--astro-code-token-keyword)">,</span> <span style="color:var(--astro-code-token-constant)">0x4</span>
+1400017d9  cmp     r8d<span style="color:var(--astro-code-token-keyword)">,</span> <span style="color:var(--astro-code-token-constant)">0x2d</span>
+1400017dd  jl      <span style="color:var(--astro-code-token-constant)">0x1400013a2</span>
+</code></pre>
+<p>その後に実行される <code>.if (@zf == 1) { 中略 } .else { 中略 }</code> の構文では、この検証を行った直後のゼロフラグが 1 であるかを比較しています。</p>
+<p>正しい文字が入力されている場合は、<code>cmp   ecx, dword [r11]</code> の実行後にゼロフラグが 1 になるため、<code>.printf "Solver: R8 is %d\n", @r8 ; $$&lt; C:\CTF\script.txt</code> というデバッガコマンドが実行されます。</p>
+<p>このコマンドでは、R8 レジスタの値を <code>%d</code> に代入し、<code>Solver: R8 is %d\n</code> という文字列を表示した後、もう一度デバッガスクリプト <code>C:\CTF\script.txt</code> で定義したコマンドが実行されます。</p>
+<p>つまり、プログラムの実行を再開して次の文字の検証結果を確認する操作を、 45 文字すべての検証に成功するか、誤った文字が入力されるまで繰り返し実行することになります。</p>
+<p>前述の通り、この Python スクリプトではデバッガコマンドを指定して cdb.exe によるデバッグを繰り返し行うことで入力文字列を先頭から総当たりしています。</p>
+<p>正しいパスワード文字の検証に成功した場合には <code>Solver: R8 is</code> から始まる文字列が標準出力に与えられるため、この文字列の出力有無から正しい入力文字を特定することができます。</p>
+<p>実際にこのスクリプトを実行すると、完了まで非常に長い時間がかかるものの、最終的に <code>FLAG{You_can_use_debug_script_in_WinDbg_Next}</code> が正しい 1 つ目の Flag であることを特定することができます。</p>
+<p><img src="/media/MagicalWinDbgv2/client-solver-001.png" alt="Solver を実行して Flag を特定する"></p>
+<p>このスクリプトで特定した Flag(正しいパスワード)をコマンドプロンプトから DoPClient に入力してみると、<code>Clear Stage1</code> という文字列が表示されるコードにたどり着くことができました。</p>
+<p>そのため、ここで特定した 1 つ目の Flag は正しい Flag で間違いないと判断できます。</p>
+<p><img src="/media/MagicalWinDbgv2/client-solver-002.png" alt="DoPClient に正しいパスワードを入力する"></p>
+<p>なお、上記の画面では <code>Clear Stage1</code> という文字列は表示されているものの、OpenSCManager 関数を使用してのドライバの登録には失敗しているようです。(DoPClient の動作については 3 章を参照してください)</p>
+<p>1 章に記載の手順で仮想マシンでテスト署名モードを有効化し、DoPClient.exe と DoPDriver.sys を同じフォルダ内に配置した上で、管理者権限で起動したコマンドプロンプトから DoPClient を実行することで、以下のように正しいパスワードを入力した際に DoPDriver がシステムにロードできるようになります。</p>
+<p><img src="/media/MagicalWinDbgv2/client-solver-004.png" alt="DoPClient がドライバをロードすることを確認する"></p>
+<h2 id="総当たり攻撃を行うスクリプトを高速化する">総当たり攻撃を行うスクリプトを高速化する</h2>
+<p>前項で使用した <code>Stage1_Solver_1.py</code> を使用することで正しい Flag を取得できましたが、このスクリプトで Flag を完全に特定するためには非常に長い時間がかかります。</p>
+<p>実際に総当たりに要する時間は環境に依存しますが、私の環境で実行した際には概ね 40 分程度の時間を要しました。</p>
+<p>最終的に正しい Flag を特定できるのであれば実行に要する時間は問題ではないと思われるかもしれませんが、CTF では Flag を取得するためのスクリプトの実行時間が長いとライバルに先を越されてしまったり、スクリプトのバグに気づくのが遅れる要因になったりするなど、様々なデメリットがあります。</p>
+<p>そのため、このように総当たりで Flag を特定する必要がある問題を解く場合には、スクリプトの実行時間を短縮するためのより良いアルゴリズムを検討することも重要です。</p>
+<p>例えば、前項で使用した <code>Stage1_Solver_1.py</code> では、先頭から 1 文字ずつ総当たりで検証することで正しいパスワードを特定しています。</p>
+<p>Flag のフォーマットは <code>^FLAG\{[\x20-\x7E]+\}$</code> であり、正しいパスワードの長さは 45 文字であることがわかっているので、総当たりに必要な最悪の検証回数は 3705 回になります。<sup><a href="#user-content-fn-15" id="user-content-fnref-15" data-footnote-ref="" aria-describedby="footnote-label">15</a></sup></p>
+<p>今回のスクリプトでは 1 回の総当たりごとに DoPClient プログラムを再起動する必要があり、1 文字の検証当たりのオーバーヘッドがかなり大きいです。</p>
+<p>そのため、少しでも検証回数を減らすことができれば、実行時間の大幅な短縮につながりそうです。</p>
+<p>そこで、総当たりの実行を高速化するために、スクリプトを以下のように書き換えました。</p>
+<pre class="astro-code" data-language="python" tabindex="0"><code class="language-python"><span style="color:var(--astro-code-token-keyword)">import</span> subprocess
+
+cdb_path <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"C:\\Program Files (x86)\\Windows Kits\\10\\Debuggers\\x64\\cdb.exe"</span>
+exe_path <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"C:\\CTF\\DoPClient.exe"</span>
+flag_path <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"C:\\CTF\\input.txt"</span>
+script_path <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"C:\\CTF\\script.txt"</span>
+
+dbg_cmd <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">f</span><span style="color:var(--astro-code-token-string-expression)">"$$&lt; </span><span style="color:var(--astro-code-token-constant)">{</span>script_path<span style="color:var(--astro-code-token-constant)">}</span><span style="color:var(--astro-code-token-string-expression)">"</span>
+
+<span style="color:var(--astro-code-token-keyword)">with</span> <span style="color:var(--astro-code-token-function)">open</span><span style="color:var(--astro-code-token-punctuation)">(script_path,</span><span style="color:var(--astro-code-token-string-expression)">"w"</span><span style="color:var(--astro-code-token-punctuation)">)</span> <span style="color:var(--astro-code-token-keyword)">as</span> f<span style="color:var(--astro-code-token-punctuation)">:</span>
+    cmd <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">""</span>
+    cmd <span style="color:var(--astro-code-token-keyword)">+=</span> <span style="color:var(--astro-code-token-string-expression)">"g ;"</span>
+    cmd <span style="color:var(--astro-code-token-keyword)">+=</span> <span style="color:var(--astro-code-token-string-expression)">"p ;"</span>
+    cmd <span style="color:var(--astro-code-token-keyword)">+=</span> <span style="color:var(--astro-code-token-string-expression)">".if (@zf == 1) { .printf \"Solver: Correct word in </span><span style="color:var(--astro-code-token-constant)">%d</span><span style="color:var(--astro-code-token-string-expression)">\\n\", @r8 ; "</span> <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-keyword)">f</span><span style="color:var(--astro-code-token-string-expression)">"$$&lt; </span><span style="color:var(--astro-code-token-constant)">{</span>script_path<span style="color:var(--astro-code-token-constant)">}</span><span style="color:var(--astro-code-token-string-expression)">"</span> <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-string-expression)">" } .else { r zf=1 ; "</span> <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-keyword)">f</span><span style="color:var(--astro-code-token-string-expression)">"$$&lt; </span><span style="color:var(--astro-code-token-constant)">{</span>script_path<span style="color:var(--astro-code-token-constant)">}</span><span style="color:var(--astro-code-token-string-expression)">"</span> <span style="color:var(--astro-code-token-keyword)">+</span> <span style="color:var(--astro-code-token-string-expression)">"}"</span>
+    f<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">write</span><span style="color:var(--astro-code-token-punctuation)">(cmd)</span>
+
+command <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">f</span><span style="color:var(--astro-code-token-string-expression)">"</span>\"<span style="color:var(--astro-code-token-constant)">{</span>cdb_path<span style="color:var(--astro-code-token-constant)">}</span>\"<span style="color:var(--astro-code-token-string-expression)"> -G -o -kqm -c </span>\"<span style="color:var(--astro-code-token-string-expression)">bp !DoPClient+0x17ca ; </span><span style="color:var(--astro-code-token-constant)">{</span>dbg_cmd<span style="color:var(--astro-code-token-constant)">}</span>\"<span style="color:var(--astro-code-token-string-expression)"> </span>\"<span style="color:var(--astro-code-token-constant)">{</span>exe_path<span style="color:var(--astro-code-token-constant)">}</span>\"<span style="color:var(--astro-code-token-string-expression)"> &lt; </span>\"<span style="color:var(--astro-code-token-constant)">{</span>flag_path<span style="color:var(--astro-code-token-constant)">}</span>\"<span style="color:var(--astro-code-token-string-expression)">"</span>
+
+
+flag <span style="color:var(--astro-code-token-keyword)">=</span> [<span style="color:var(--astro-code-token-string-expression)">""</span> <span style="color:var(--astro-code-token-keyword)">for</span> i <span style="color:var(--astro-code-token-keyword)">in</span> <span style="color:var(--astro-code-token-function)">range</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-constant)">45</span><span style="color:var(--astro-code-token-punctuation)">)</span>]
+
+<span style="color:var(--astro-code-token-function)">print</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">"============================================================"</span><span style="color:var(--astro-code-token-punctuation)">)</span>
+
+<span style="color:var(--astro-code-token-keyword)">for</span> i <span style="color:var(--astro-code-token-keyword)">in</span> <span style="color:var(--astro-code-token-function)">range</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">20</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">7e</span><span style="color:var(--astro-code-token-punctuation)">):</span>
+    <span style="color:var(--astro-code-token-keyword)">with</span> <span style="color:var(--astro-code-token-function)">open</span><span style="color:var(--astro-code-token-punctuation)">(flag_path,</span><span style="color:var(--astro-code-token-string-expression)">"w"</span><span style="color:var(--astro-code-token-punctuation)">)</span> <span style="color:var(--astro-code-token-keyword)">as</span> f<span style="color:var(--astro-code-token-punctuation)">:</span>
+        word <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">chr</span><span style="color:var(--astro-code-token-punctuation)">(i)</span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-constant)">45</span>
+        word <span style="color:var(--astro-code-token-keyword)">+=</span> <span style="color:var(--astro-code-token-string-expression)">"\n"</span>
+        f<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">write</span><span style="color:var(--astro-code-token-punctuation)">(word)</span>
+
+    process <span style="color:var(--astro-code-token-keyword)">=</span> subprocess<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">Popen</span><span style="color:var(--astro-code-token-punctuation)">(command, shell</span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-constant)">True</span><span style="color:var(--astro-code-token-punctuation)">, stdout</span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-punctuation)">subprocess.PIPE, stderr</span><span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-punctuation)">subprocess.PIPE)</span>
+    stdout<span style="color:var(--astro-code-token-punctuation)">,</span> stderr <span style="color:var(--astro-code-token-keyword)">=</span> process<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">communicate</span><span style="color:var(--astro-code-token-punctuation)">()</span>
+
+    <span style="color:var(--astro-code-token-keyword)">for</span> line <span style="color:var(--astro-code-token-keyword)">in</span> stdout<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">decode</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">"utf-8"</span><span style="color:var(--astro-code-token-punctuation)">).</span><span style="color:var(--astro-code-token-function)">split</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">"\n"</span><span style="color:var(--astro-code-token-punctuation)">):</span>          
+        <span style="color:var(--astro-code-token-keyword)">if</span> line<span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">startswith</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">"Solver: Correct word"</span><span style="color:var(--astro-code-token-punctuation)">):</span>
+            t <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">int</span><span style="color:var(--astro-code-token-punctuation)">(line.</span><span style="color:var(--astro-code-token-function)">split</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">" "</span><span style="color:var(--astro-code-token-punctuation)">)[</span><span style="color:var(--astro-code-token-keyword)">-</span><span style="color:var(--astro-code-token-constant)">1</span><span style="color:var(--astro-code-token-punctuation)">])</span>
+            flag<span style="color:var(--astro-code-token-punctuation)">[</span>t<span style="color:var(--astro-code-token-punctuation)">]</span> <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">chr</span><span style="color:var(--astro-code-token-punctuation)">(i)</span>
+            <span style="color:var(--astro-code-token-function)">print</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-keyword)">f</span><span style="color:var(--astro-code-token-string-expression)">"flag[</span><span style="color:var(--astro-code-token-constant)">{</span><span style="color:var(--astro-code-token-punctuation)">t</span><span style="color:var(--astro-code-token-constant)">}</span><span style="color:var(--astro-code-token-string-expression)">] is </span><span style="color:var(--astro-code-token-constant)">{</span><span style="color:var(--astro-code-token-function)">chr</span><span style="color:var(--astro-code-token-punctuation)">(i)</span><span style="color:var(--astro-code-token-constant)">}</span><span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-punctuation)">)</span>
+
+<span style="color:var(--astro-code-token-function)">print</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">"============================================================"</span><span style="color:var(--astro-code-token-punctuation)">)</span>
+
+<span style="color:var(--astro-code-token-function)">print</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">""</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">join</span><span style="color:var(--astro-code-token-punctuation)">(flag))</span>
+</code></pre>
+<p>このスクリプトは、以下のリポジトリから <code>Stage1_Solver_2.py</code> としてダウンロードできます。</p>
+<br>
+<p><code>Stage1_Solver_2.py</code>：</p>
+<p><a href="https://github.com/kash1064/ctf-and-windows-debug/blob/main/Stage1_Solver_2.py">https://github.com/kash1064/ctf-and-windows-debug/</a></p>
+<br>
+<p>新しく作成したスクリプトでは、デバッガでゼロフラグの値を 1 に改ざんすることでパスワードの検証コードをバイパスできることを利用し、最大 95 回(Printable な ASCII 文字の数)の実行で正しい Flag を取得できるように処理が効率化されています。</p>
+<p>このスクリプトでは、実行するデバッガコマンドスクリプトには以下のコマンドを以下の通り変更しています。</p>
+<pre class="astro-code" data-language="powershell" tabindex="0"><code class="language-powershell">g ;p ;.if (@zf <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">1</span>) { .printf <span style="color:var(--astro-code-token-string-expression)">"Solver: Correct word in %d\n"</span><span style="color:var(--astro-code-token-keyword)">,</span> @r8 ; <span style="color:var(--astro-code-token-constant)">$$</span><span style="color:var(--astro-code-token-keyword)">&lt;</span> C:\CTF\script.txt } .else { r zf<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-constant)">1</span> ; <span style="color:var(--astro-code-token-constant)">$$</span><span style="color:var(--astro-code-token-keyword)">&lt;</span> C:\CTF\script.txt}
+</code></pre>
+<p><code>cmp   ecx, dword [r11]</code> の実行後のゼロフラグが 1 の場合(入力文字が正しい場合)の処理は前回とほぼ同じですが、ゼロフラグが 0 の場合(入力文字が正しくない場合)のコマンドが大きく変更されています。</p>
+<p>前項では、入力文字が正しくなかった場合には .kill コマンドでプログラムのデバッグを終了し、もう一度新しい総当たりのテストを開始していました。</p>
+<p>一方で、今回のスクリプトでは <code>r zf=1</code> コマンドでゼロフラグを 1 に改ざんすることで、入力文字の検証結果に関わらず、プログラムの処理を最後まで継続させることができます。</p>
+<p>つまり、1 度のプログラムの実行につき、特定の文字が正しいパスワードに合致するか否かを、45 文字すべてに対してまとめて検証することができます。</p>
+<p>これにより、前項で使用したスクリプトでは総当たりのために最悪 3705 回のプログラムの実行が必要だったのに対し、今回のスクリプトでは最大 95 回の実行で正しい Flag を特定できるようになります。</p>
+<p>実際にこのスクリプトを実行すると、およそ 1 分程度で正しい Flag を特定でき、前項で使用したスクリプトと比較して数十倍の高速化に成功しました。</p>
+<p><img src="/media/MagicalWinDbgv2/client-solver-003.png" alt="高速化した Solver を実行して Flag を特定する"></p>
+<p>このように、デバッガコマンドを利用してプログラムの動作を任意に変更することで、簡単な変更で総当たりなどの攻撃を効率化できる場合があります。</p>
+<h2 id="4-章のまとめ">4 章のまとめ</h2>
+<p>この章では、JavaScript ベースのデバッグスクリプトや cdb.exe を利用した外部スクリプトからのデバッガコマンド実行を使用して、総当たり攻撃で未知のパスワードを特定しました。</p>
+<p>ここまではユーザモードアプリケーションである DoPClient の解析を行ってきましたが、5 章からはカーネルドライバモジュールである DoPDriver の解析に踏み込んでいきます。</p>
+<h2 id="各章へのリンク">各章へのリンク</h2>
+<ul>
+<li><a href="/magical-windbg-vol2-00">まえがき</a></li>
+<li><a href="/magical-windbg-vol2-01">1 章 環境構築</a></li>
+<li><a href="/magical-windbg-vol2-02">2 章 DoPClient と DoPDriver の表層解析</a></li>
+<li><a href="/magical-windbg-vol2-03">3 章 DoPClient の静的解析を行う</a></li>
+<li><a href="/magical-windbg-vol2-04">4 章 DoPClient を動的解析する</a></li>
+<li><a href="/magical-windbg-vol2-05">5 章 DoPDriver の静的解析を行う</a></li>
+<li><a href="/magical-windbg-vol2-06">6 章 DoPDriver を動的解析する</a></li>
+</ul>
+<section data-footnotes="" class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2>
+<ol>
+<li id="user-content-fn-1">
+<p>Time Travel Debugging <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/time-travel-debugging-overview">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/time-travel-debugging-overview</a> <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-2">
+<p>インサイド Windows 第 7 版 上 P.171 (Pavel Yosifovich, Alex Ionescu, Mark E. Russinovich, David A. Solomon 著 / 山内 和朗 訳 / 日系 BP 社 / 2018 年) <a href="#user-content-fnref-2" data-footnote-backref="" aria-label="Back to reference 2" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-3">
+<p>ブレークポイントを制御するメソッド <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/methods-of-controlling-breakpoints">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/methods-of-controlling-breakpoints</a> <a href="#user-content-fnref-3" data-footnote-backref="" aria-label="Back to reference 3" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-4">
+<p>r (レジスタ) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/r--registers-">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/r--registers-</a> <a href="#user-content-fnref-4" data-footnote-backref="" aria-label="Back to reference 4" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-5">
+<p>d、da、db、dc、dd、dD、df、dp、dq、du、dw (メモリの表示) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/d--da--db--dc--dd--dd--df--dp--dq--du--dw--dw--dyb--dyd--display-memor">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/d--da--db--dc--dd--dd--df--dp--dq--du--dw--dw--dyb--dyd--display-memor</a> <a href="#user-content-fnref-5" data-footnote-backref="" aria-label="Back to reference 5" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-6">
+<p>dds、dps、dqs (ワードとシンボルの表示) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/dds--dps--dqs--display-words-and-symbols-">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/dds--dps--dqs--display-words-and-symbols-</a> <a href="#user-content-fnref-6" data-footnote-backref="" aria-label="Back to reference 6" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-7">
+<p>g (実行) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/g--go-">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/g--go-</a> <a href="#user-content-fnref-7" data-footnote-backref="" aria-label="Back to reference 7" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-8">
+<p>p (ステップ実行) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/p--step-">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/p--step-</a> <a href="#user-content-fnref-8" data-footnote-backref="" aria-label="Back to reference 8" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-9">
+<p>t (トレース) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/t--trace-">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/t--trace-</a> <a href="#user-content-fnref-9" data-footnote-backref="" aria-label="Back to reference 9" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-10">
+<p>疑似レジスタの構文 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/pseudo-register-syntax">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/pseudo-register-syntax</a> <a href="#user-content-fnref-10" data-footnote-backref="" aria-label="Back to reference 10" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-11">
+<p>JavaScript デバッガーのスクリプト <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/javascript-debugger-scripting">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/javascript-debugger-scripting</a> <a href="#user-content-fnref-11" data-footnote-backref="" aria-label="Back to reference 11" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-12">
+<p>JavaScript 拡張機能のネイティブデバッガオブジェクト <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/native-objects-in-javascript-extensions-debugger-objects">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/native-objects-in-javascript-extensions-debugger-objects</a> <a href="#user-content-fnref-12" data-footnote-backref="" aria-label="Back to reference 12" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-13">
+<p>CDB のコマンドライン オプション <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/cdb-command-line-options">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/cdb-command-line-options</a> <a href="#user-content-fnref-13" data-footnote-backref="" aria-label="Back to reference 13" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-14">
+<p>$&lt;、$&gt;&lt;、$$&lt;、$$&gt;&lt;、$$ &gt;a&lt; (スクリプト ファイルの実行) <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/-----------------------a---run-script-file-">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debuggercmds/-----------------------a---run-script-file-</a> <a href="#user-content-fnref-14" data-footnote-backref="" aria-label="Back to reference 14" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-15">
+<p>95(Printable な ASCII 文字の数) x 39(45 文字から FLAG{} の 6 文字を引いた数)  = 3705 <a href="#user-content-fnref-15" data-footnote-backref="" aria-label="Back to reference 15" class="data-footnote-backref">↩</a></p>
+</li>
+</ol>
+</section>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="magical-windbg-vol2-04" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

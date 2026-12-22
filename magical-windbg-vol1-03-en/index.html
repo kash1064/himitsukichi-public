@@ -1,0 +1,216 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Magical WinDbg VOL.1 [Chapter 3: Prerequisites for Analysis] | かえるのひみつきち</title><meta name="description" content="This is the web edition of Magical WinDbg - Enjoying Windows Dump Analysis and Troubleshooting by Feel - VOL.1, distributed at Tech Book Fest 15."><link rel="canonical" href="https://kashiwaba-yuki.com/magical-windbg-vol1-03-en/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/magical-windbg-vol1-03-en/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Magical WinDbg VOL.1 [Chapter 3: Prerequisites for Analysis] | かえるのひみつきち"><meta property="og:description" content="This is the web edition of Magical WinDbg - Enjoying Windows Dump Analysis and Troubleshooting by Feel - VOL.1, distributed at Tech Book Fest 15."><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/magical-windbg-vol1-03-en/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/magical-windbg-vol1.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="Main"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="Search articles" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Search articles</span><kbd>/</kbd></button><a class="language" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>日本語</a><button class="icon-button theme" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> All articles</a><header><h1>Magical WinDbg VOL.1 [Chapter 3: Prerequisites for Analysis]</h1><time datetime="2023-11-15T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2023.11.15</time><div class="chips"><a href="/tag/magical-win-dbg-en/">Magical WinDbg (en)</a><a href="/tag/windows-en/">Windows (en)</a><a href="/tag/win-dbg-en/">WinDbg (en)</a><a href="/tag/english/">English</a></div></header><details class="toc" open><summary>Contents</summary><a href="#table-of-contents">Table of contents</a><a href="#kernel-mode-and-user-mode">Kernel mode and user mode</a><a href="#windows-processes">Windows processes</a><a href="#windows-threads">Windows threads</a><a href="#the-format-of-windows-executable-files">The format of Windows executable files</a><a href="#virtual-addresses-va-and-relative-virtual-addresses-rva">Virtual addresses (VA) and relative virtual addresses (RVA)</a><a href="#assembly-language">Assembly language</a><a href="#registers">Registers</a><a href="#summary-of-chapter-3">Summary of Chapter 3</a><a href="#links-to-each-chapter">Links to each chapter</a><a href="#footnote-label">Footnotes</a></details><div class="prose"><blockquote>
+<p>This page has been machine-translated from the <a href="/magical-windbg-vol1-03">original page</a>.</p>
+</blockquote>
+<p>In this chapter, I will briefly introduce the minimum information needed to analyze dump files.</p>
+<p>However, as noted in the preface, this book does not explain the prerequisite knowledge in detail.</p>
+<p>For details, please refer to the official documentation and books listed as references.</p>
+<!-- omit in toc -->
+<h2 id="table-of-contents">Table of contents</h2>
+<ul>
+<li><a href="#kernel-mode-and-user-mode">Kernel mode and user mode</a></li>
+<li><a href="#windows-processes">Windows processes</a></li>
+<li><a href="#windows-threads">Windows threads</a></li>
+<li><a href="#the-format-of-windows-executable-files">The format of Windows executable files</a></li>
+<li><a href="#virtual-addresses-va-and-relative-virtual-addresses-rva">Virtual addresses (VA) and relative virtual addresses (RVA)</a></li>
+<li><a href="#assembly-language">Assembly language</a></li>
+<li><a href="#registers">Registers</a></li>
+<li><a href="#summary-of-chapter-3">Summary of Chapter 3</a></li>
+<li><a href="#links-to-each-chapter">Links to each chapter</a></li>
+</ul>
+<h2 id="kernel-mode-and-user-mode">Kernel mode and user mode</h2>
+<p>Processors that run Windows use two modes—kernel mode and user mode—as a mechanism to prevent user applications from directly accessing or modifying important system data.<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref="" aria-describedby="footnote-label">1</a></sup></p>
+<p>Normally, system services built into the OS and device drivers run in kernel mode.</p>
+<p>On the other hand, applications that run on the OS, such as browsers and text editors, all run in user mode.</p>
+<p>Code in applications running in user mode cannot directly access important system resources.</p>
+<p>As a result, all interaction with hardware such as memory and hard disks depends on system services running in kernel mode.</p>
+<p>When an application running in user mode needs to access memory or a hard disk, it requests processing from system services running in kernel mode through dedicated interfaces such as the Windows API.</p>
+<p>This mechanism allows the OS itself to keep running and protects important system data even if an application malfunctions or encounters an error.</p>
+<p>Also, when an application starts in user mode, Windows creates a process associated with that application and assigns it a private virtual address space and handle table.</p>
+<p>Applications that run in user mode are normally isolated on a per-process basis, so unless special privileges such as SeDebugPrivilege are assigned, they cannot access the memory regions of other applications.</p>
+<p>By contrast, all code that runs in kernel mode shares a single virtual address space.<sup><a href="#user-content-fn-2" id="user-content-fnref-2" data-footnote-ref="" aria-describedby="footnote-label">2</a></sup></p>
+<p>Furthermore, code that runs in kernel mode is part of the OS itself (it is not isolated from other OS components or drivers), and it can access the memory regions of all processes running in user mode.</p>
+<p>From the perspective of Windows dump file analysis, it is extremely important to distinguish whether the analysis target is running in user mode or kernel mode.</p>
+<p>To investigate problems related to an application running in user mode, you need to obtain a dump file that includes information about the user-mode process.</p>
+<p>Conversely, if the target of analysis is code running in kernel mode, investigation from a user-mode process dump is difficult, so a full system memory dump that includes kernel-mode information is required.</p>
+<p>To understand user mode and kernel mode, it is helpful to know the processor's specifications and the general mechanisms of operating systems.</p>
+<p>These references say little about Windows itself, but introductory books on building your own OS<sup><a href="#user-content-fn-3" id="user-content-fnref-3" data-footnote-ref="" aria-describedby="footnote-label">3</a></sup><sup><a href="#user-content-fn-4" id="user-content-fnref-4" data-footnote-ref="" aria-describedby="footnote-label">4</a></sup> can be useful for learning general OS concepts.</p>
+<p>Studying operating systems implemented with a small amount of code, such as Unix v6<sup><a href="#user-content-fn-5" id="user-content-fnref-5" data-footnote-ref="" aria-describedby="footnote-label">5</a></sup> or xv6 Unix, an educational x86 port of Unix v6, may also help your understanding.</p>
+<h2 id="windows-processes">Windows processes</h2>
+<p>In Windows, a process is described as a container for the resources needed to run an instance of a program.<sup><a href="#user-content-fn-7" id="user-content-fnref-7" data-footnote-ref="" aria-describedby="footnote-label">6</a></sup></p>
+<p>I will not go into detail in this book, but a Windows process mainly consists of the following elements.</p>
+<ul>
+<li>A private virtual address space</li>
+<li>An executable program mapped into that virtual address space</li>
+<li>A list of handles</li>
+<li>A security context</li>
+<li>A unique process ID</li>
+<li>One or more threads</li>
+</ul>
+<p>A Windows process is represented by an executive process (EPROCESS) structure in the system address space.</p>
+<p>However, only the Process Environment Block (PEB), which is accessed from user-mode applications, exists in the user-mode address space. (In other words, even when analyzing a crash dump of a user-mode application, the debugger can still inspect PEB information.)<sup><a href="#user-content-fn-8" id="user-content-fnref-8" data-footnote-ref="" aria-describedby="footnote-label">7</a></sup></p>
+<p>When analyzing a full memory dump, you need to specify the context of the appropriate process, so it is very important to understand how Windows keeps process information.</p>
+<h2 id="windows-threads">Windows threads</h2>
+<p>Threads are essential objects that Windows uses to run a process and its corresponding program.</p>
+<p>For that reason, a normal process always manages at least one thread.</p>
+<p>A thread consists of information such as CPU register state corresponding to the currently running processor state, two stacks prepared for execution in kernel mode and user mode, and a unique thread ID.<sup><a href="#user-content-fn-9" id="user-content-fnref-9" data-footnote-ref="" aria-describedby="footnote-label">8</a></sup></p>
+<p>Windows threads are represented by the executive thread object (ETHREAD) structure, and the kernel thread (KTHREAD) structure is defined as the first member of the ETHREAD structure.<sup><a href="#user-content-fn-10" id="user-content-fnref-10" data-footnote-ref="" aria-describedby="footnote-label">9</a></sup></p>
+<p>As with processes, when troubleshooting you identify the appropriate target thread and proceed with dump analysis while specifying the thread context in the debugger.</p>
+<h2 id="the-format-of-windows-executable-files">The format of Windows executable files</h2>
+<p>Executable files that can run on Windows systems (EXE files) are usually created in the Portable Executable (PE) format.</p>
+<p>When analyzing Windows dump files, you need at least a rough understanding of the information embedded in the file header of the PE format and how that information is laid out in memory when the program runs.</p>
+<p>For details on the information embedded in the file header of the PE format, the official documentation below is helpful.</p>
+<br>
+<p>PE Format:</p>
+<p><a href="https://learn.microsoft.com/ja-jp/windows/win32/debug/pe-format">https://learn.microsoft.com/ja-jp/windows/win32/debug/pe-format</a></p>
+<br>
+<p>The information embedded in the file header of an executable created in PE format can be checked easily with tools such as CFF Explorer, included in Explorer Suite<sup><a href="#user-content-fn-11" id="user-content-fnref-11" data-footnote-ref="" aria-describedby="footnote-label">10</a></sup>, and PEStudio<sup><a href="#user-content-fn-12" id="user-content-fnref-12" data-footnote-ref="" aria-describedby="footnote-label">11</a></sup>.</p>
+<p>For example, if you analyze D4C.exe, the executable used in this book, with CFF Explorer, you can obtain the following information.</p>
+<p><img src="/media/MagicalWinDbgv1/peformet-cff-01.png" alt="Viewing PE file header information with CFF Explorer"></p>
+<p>If you analyze D4C.exe with PEStudio, you can likewise inspect the information embedded in the PE file header as shown below.</p>
+<p><img src="/media/MagicalWinDbgv1/peformet-pestudio-01.png" alt="Viewing PE file header information with PEStudio"></p>
+<p>When a program runs within Windows, this header information is expanded into process memory in the following order.<sup><a href="#user-content-fn-13" id="user-content-fnref-13" data-footnote-ref="" aria-describedby="footnote-label">12</a></sup></p>
+<ol>
+<li>Read the DOS header, PE header, and section header information from the file header.</li>
+<li>Use the section header information to map each section of the file into the address space allocated for the executing process.</li>
+<li>Refer to the list of DLLs in the import section, and load any DLLs that are not yet loaded into the system.</li>
+<li>Resolve the imported symbols in the import section.</li>
+<li>Create the stack and heap from the PE header information, create the initial thread, and start the process.</li>
+</ol>
+<p>I do not explain this in detail in this book, but when analyzing dump files it is helpful to understand this kind of flow by which PE file information is loaded into a process's memory region when a program runs.</p>
+<h2 id="virtual-addresses-va-and-relative-virtual-addresses-rva">Virtual addresses (VA) and relative virtual addresses (RVA)</h2>
+<p>As described above, the information for a program executed within Windows is expanded into a process memory region allocated to that specific program.</p>
+<p>The contiguous memory region allocated to each program at that time is called the virtual address space (virtual memory).<sup><a href="#user-content-fn-14" id="user-content-fnref-14" data-footnote-ref="" aria-describedby="footnote-label">13</a></sup></p>
+<p>Windows 64-bit processes are assigned 128 TB of virtual address space, from 0x00000000000 to 0x7FFFFFFFFFFF, as their virtual address space.</p>
+<p>This mechanism has several advantages. For example, it allows the OS to access memory regions that are not contiguous in physical memory as a single address range, and it makes it easier to relocate program code.</p>
+<p>Other advantages of virtual memory include making it possible to run multiple applications in parallel within the OS and separating memory space on a per-process basis.<sup><a href="#user-content-fn-15" id="user-content-fnref-15" data-footnote-ref="" aria-describedby="footnote-label">14</a></sup></p>
+<p>When a program runs on Windows, its executable code is expanded into the process's virtual memory region, and you can access that expanded executable code through virtual addresses (VAs).</p>
+<p>Because virtual memory is mapped by the OS to physical memory and pages, an accessed virtual address is translated by the OS into an address in physical memory.<sup><a href="#user-content-fn-16" id="user-content-fnref-16" data-footnote-ref="" aria-describedby="footnote-label">15</a></sup></p>
+<p>By the way, a virtual address (VA) is the address obtained by adding the image base address assigned as the load address for each process to the relative virtual address (RVA), which is the address of the PE file after it is laid out in process memory.<sup><a href="#user-content-fn-17" id="user-content-fnref-17" data-footnote-ref="" aria-describedby="footnote-label">16</a></sup></p>
+<p>The image base address is usually assigned a different value every time a process runs because of Address Space Layout Randomization (ASLR), so keep in mind that the virtual address (VA) is also different each time.</p>
+<p>For example, if you run the same program multiple times and collect a process dump each time, specifying the same address in each dump file may display different information.</p>
+<p>That is because the addresses displayed when you load a process dump in WinDbg are virtual addresses (VAs).</p>
+<p>Therefore, when analyzing a dump file, I recommend subtracting the image base address from the virtual address (VA) to obtain the relative virtual address (RVA), and then performing the analysis using relative offsets such as <code>&lt;module name&gt; + RVA</code>.</p>
+<h2 id="assembly-language">Assembly language</h2>
+<p>As mentioned above, information including the executable code defined in an executable file (PE file) is expanded into a series of virtual memory regions allocated to the process when the program runs.</p>
+<p>When analyzing an application's process dump in WinDbg, you can inspect the disassembly of that expanded executable code.</p>
+<p>This book does not cover assembly language, but when you actually analyze dump files yourself, I think you will need to read the program's behavior from assembly language.</p>
+<p>There are several clear, high-quality introductory books that are just right for getting started with assembly language for the x64 architecture, so I list them in the notes.<sup><a href="#user-content-fn-18" id="user-content-fnref-18" data-footnote-ref="" aria-describedby="footnote-label">17</a></sup><sup><a href="#user-content-fn-19" id="user-content-fnref-19" data-footnote-ref="" aria-describedby="footnote-label">18</a></sup><sup><a href="#user-content-fn-20" id="user-content-fnref-20" data-footnote-ref="" aria-describedby="footnote-label">19</a></sup></p>
+<p>If you want to study in more detail, I also recommend "大熱血！ アセンブラ入門"<sup><a href="#user-content-fn-21" id="user-content-fnref-21" data-footnote-ref="" aria-describedby="footnote-label">20</a></sup>.</p>
+<h2 id="registers">Registers</h2>
+<p>Registers are storage areas inside the CPU.</p>
+<p>Compared with memory and storage, the amount of information they can hold is extremely small, but the CPU can access them very quickly, so they are used to store temporary information and the results of various calculations.</p>
+<p>When debugging or analyzing dump files in WinDbg, you will inspect register information frequently.</p>
+<p>Knowledge of registers is also indispensable when reading the assembly mentioned in the previous section.</p>
+<p>This book does not go into detail about registers, but it does list the types and main uses of the general-purpose registers that are minimally necessary for dump file analysis.<sup><a href="#user-content-fn-22" id="user-content-fnref-22" data-footnote-ref="" aria-describedby="footnote-label">21</a></sup></p>
+<ul>
+<li>Accumulator (RAX/EAX/AX/AL/AH): Used for various calculations. In the x64 calling convention, it is also important that function return values are stored here.<sup><a href="#user-content-fn-23" id="user-content-fnref-23" data-footnote-ref="" aria-describedby="footnote-label">22</a></sup></li>
+<li>Base register (RBX/EBX/BX/BL/BH): Often used for addressing and similar purposes.</li>
+<li>Count register (RCX/ECX/CX/CL/CH): Often used for loops and shift/rotate instructions. In the x64 calling convention, it is also important that the first argument to a function call is stored here.<sup><a href="#user-content-fn-23" id="user-content-fnref-23-2" data-footnote-ref="" aria-describedby="footnote-label">22</a></sup></li>
+<li>Data register (RDX/EDX/DX/DL/DH): Often used for calculations and similar operations. In the x64 calling convention, it is also important that the second argument to a function call is stored here.<sup><a href="#user-content-fn-23" id="user-content-fnref-23-3" data-footnote-ref="" aria-describedby="footnote-label">22</a></sup></li>
+<li>Source index register (RSI/ESI/SI): Often used to point to the source pointer in data transfers such as stream operations.</li>
+<li>Destination index register (RDI/EDI/DI): Often used to point to the destination pointer in data transfers such as stream operations.</li>
+<li>Stack pointer (RSP/ESP/SP): Stores the pointer to the top of the stack. It is often used when you want to inspect a thread's stack.</li>
+<li>Base pointer (RBP/EBP/BP): Stores the pointer to the base of the stack. It is important for following call stacks and similar tasks.</li>
+<li>Instruction pointer (RIP/EIP/IP): The instruction pointer; it stores the address of the next instruction to execute.</li>
+<li>Status flags (EFLAGS): Used to store status such as operation results. For example, they are also used to store the results of comparisons for conditional branches.</li>
+</ul>
+<p>By the way, some registers, such as the accumulator register, are listed with multiple names such as RAX, EAX, and AX, and these names indicate how the register is being accessed.</p>
+<p>For example, on an x64 architecture CPU, the accumulator register can store 64 bits of data, and accessing it as RAX means accessing the entire 64-bit region.</p>
+<p>By contrast, accessing the accumulator register as EAX means accessing only the lower 32 bits of the accumulator register, which can store 64 bits of data.</p>
+<p>In addition, AX means accessing the lower 16 bits, while AL means accessing the lower (LSB-side) 8 bits of the 16-bit region pointed to by AX, and AH means accessing the upper (MSB-side) 8 bits.</p>
+<h2 id="summary-of-chapter-3">Summary of Chapter 3</h2>
+<p>In this chapter, I introduced the minimum background knowledge needed as a prerequisite for Windows dump analysis.</p>
+<p>To analyze dump files, you need broad knowledge across fields that are generally considered difficult: OS and CPU topics such as registers, virtual memory, processes, and threads, as well as program-related topics such as the PE file format and assembly language.</p>
+<p>However, because the prerequisite knowledge needed for dump file analysis is so broad, this chapter could not cover it thoroughly.</p>
+<p>I do not think it is an exaggeration to say that the breadth and amount of required background knowledge are themselves part of what makes dump analysis such a high hurdle.</p>
+<p>Still, to help readers who are just starting dump analysis feel it is a little more approachable, the dump analysis explained from Chapter 4 onward is structured to eliminate as much prerequisite knowledge as possible.</p>
+<p>So even if you feel that you do not fully understand the items introduced in this chapter, please feel free to continue on to Chapter 4 and beyond.</p>
+<p>I think the knowledge needed for analysis will gradually sink in as you read dump files, so for now, let's simply enjoy the analysis.</p>
+<h2 id="links-to-each-chapter">Links to each chapter</h2>
+<ul>
+<li><a href="/magical-windbg-vol1-00-en">Preface</a></li>
+<li><a href="/magical-windbg-vol1-01-en">Chapter 1: Environment Setup</a></li>
+<li><a href="/magical-windbg-vol1-02-en">Chapter 2: Basic WinDbg Operations</a></li>
+<li><a href="/magical-windbg-vol1-03-en">Chapter 3: Prerequisites for Analysis</a></li>
+<li><a href="/magical-windbg-vol1-04-en">Chapter 4: Analyzing Application Crash Dumps</a></li>
+<li><a href="/magical-windbg-vol1-05-en">Chapter 5: Analyzing Full Memory Dumps from System Crashes</a></li>
+<li><a href="/magical-windbg-vol1-06-en">Chapter 6: Investigating User-Mode Application Memory Leaks from Process Dumps</a></li>
+<li><a href="/magical-windbg-vol1-07-en">Chapter 7: Investigating User-Mode Memory Leaks from Full Memory Dumps</a></li>
+<li><a href="/magical-windbg-vol1-50-en">Appendix A: WinDbg Tips</a></li>
+<li><a href="/magical-windbg-vol1-51-en">Appendix B: Analyzing Crash Dumps with Volatility 3</a></li>
+</ul>
+<section data-footnotes="" class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2>
+<ol>
+<li id="user-content-fn-1">
+<p><em>Windows Internals, 7th Edition, Part 1</em>, p.25 (by Pavel Yosifovich, Alex Ionescu, Mark E. Russinovich, David A. Solomon / translated by 山内 和朗 / 日系 BP 社 / 2018) <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-2">
+<p>User mode and kernel mode <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/gettingstarted/user-mode-and-kernel-mode">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/gettingstarted/user-mode-and-kernel-mode</a> <a href="#user-content-fnref-2" data-footnote-backref="" aria-label="Back to reference 2" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-3">
+<p>ゼロからの OS 自作入門 (by 内田 公太 / マイナビ出版 / 2021) <a href="#user-content-fnref-3" data-footnote-backref="" aria-label="Back to reference 3" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-4">
+<p>作って理解するOS x86系コンピュータを動かす理論と実装 (by 林 高勲 / supervised by 川合 秀実 / 技術評論社 / 2019) <a href="#user-content-fnref-4" data-footnote-backref="" aria-label="Back to reference 4" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-5">
+<p>はじめてのOSコードリーディング ~UNIX V6で学ぶカーネルのしくみ (by 青柳 隆宏 / 技術評論社 / 2013) <a href="#user-content-fnref-5" data-footnote-backref="" aria-label="Back to reference 5" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-7">
+<p><em>Windows Internals, 7th Edition, Part 1</em>, p.9 (by Pavel Yosifovich, Alex Ionescu, Mark E. Russinovich, David A. Solomon / translated by 山内 和朗 / 日系 BP 社 / 2018) <a href="#user-content-fnref-7" data-footnote-backref="" aria-label="Back to reference 6" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-8">
+<p><em>Windows Internals, 7th Edition, Part 1</em>, p.115 (by Pavel Yosifovich, Alex Ionescu, Mark E. Russinovich, David A. Solomon / translated by 山内 和朗 / 日系 BP 社 / 2018) <a href="#user-content-fnref-8" data-footnote-backref="" aria-label="Back to reference 7" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-9">
+<p><em>Windows Internals, 7th Edition, Part 1</em>, p.19 (by Pavel Yosifovich, Alex Ionescu, Mark E. Russinovich, David A. Solomon / translated by 山内 和朗 / 日系 BP 社 / 2018) <a href="#user-content-fnref-9" data-footnote-backref="" aria-label="Back to reference 8" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-10">
+<p><em>Windows Internals, 7th Edition, Part 1</em>, p.210 (by Pavel Yosifovich, Alex Ionescu, Mark E. Russinovich, David A. Solomon / translated by 山内 和朗 / 日系 BP 社 / 2018) <a href="#user-content-fnref-10" data-footnote-backref="" aria-label="Back to reference 9" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-11">
+<p>Explorer Suite <a href="https://ntcore.com/?page_id=388">https://ntcore.com/?page_id=388</a> <a href="#user-content-fnref-11" data-footnote-backref="" aria-label="Back to reference 10" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-12">
+<p>PEStudio <a href="https://www.winitor.com/download">https://www.winitor.com/download</a> <a href="#user-content-fnref-12" data-footnote-backref="" aria-label="Back to reference 11" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-13">
+<p><em>Linkers &amp; Loaders</em>, p.82 (by John R. Levine / translated by 榊原 一矢, ポジティブエッジ / オーム社 / 2001) <a href="#user-content-fnref-13" data-footnote-backref="" aria-label="Back to reference 12" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-14">
+<p>Virtual address spaces <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/gettingstarted/virtual-address-spaces">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/gettingstarted/virtual-address-spaces</a> <a href="#user-content-fnref-14" data-footnote-backref="" aria-label="Back to reference 13" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-15">
+<p><em>Essence of Computer Architecture, 2nd Edition</em>, p.247 (by Douglas E. Comer / translated by 吉川 邦夫 / 翔泳社 / 2020) <a href="#user-content-fnref-15" data-footnote-backref="" aria-label="Back to reference 14" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-16">
+<p><em>Windows Internals, 7th Edition, Part 1</em>, p.408 (by Pavel Yosifovich, Alex Ionescu, Mark E. Russinovich, David A. Solomon / translated by 山内 和朗 / 日系 BP 社 / 2018) <a href="#user-content-fnref-16" data-footnote-backref="" aria-label="Back to reference 15" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-17">
+<p>PE Format <a href="https://learn.microsoft.com/ja-jp/windows/win32/debug/pe-format">https://learn.microsoft.com/ja-jp/windows/win32/debug/pe-format</a> <a href="#user-content-fnref-17" data-footnote-backref="" aria-label="Back to reference 16" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-18">
+<p>詳解セキュリティコンテスト CTF で学ぶ脆弱性攻略の技術 (by 梅内 翼, 清水 祐太郎, 藤原 裕大, 前田 優人, 米内 貴志, 渡部 裕 / マイナビ出版 / 2021) <a href="#user-content-fnref-18" data-footnote-backref="" aria-label="Back to reference 17" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-19">
+<p>デバッガによるx86プログラム解析入門 x64 対応版 (by Digital Travesia管理人 うさぴょん / 集和システム / 2018) <a href="#user-content-fnref-19" data-footnote-backref="" aria-label="Back to reference 18" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-20">
+<p>リバースエンジニアリングツール Ghidra 実践ガイド セキュリティコンテスト入門からマルウェア解析まで (by 中島 将太, 小竹 泰一, 原 弘明, 川畑 公平 / マイナビ出版 / 2020) <a href="#user-content-fnref-20" data-footnote-backref="" aria-label="Back to reference 19" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-21">
+<p>大熱血！ アセンブラ入門 (by 坂井弘亮 / 秀和システム / 2017) <a href="#user-content-fnref-21" data-footnote-backref="" aria-label="Back to reference 20" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-22">
+<p>デバッガによるx86プログラム解析入門 x64 対応版, p.33 (by Digital Travesia管理人 うさぴょん / 集和システム / 2018) <a href="#user-content-fnref-22" data-footnote-backref="" aria-label="Back to reference 21" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-23">
+<p>x64 calling convention <a href="https://learn.microsoft.com/ja-jp/cpp/build/x64-calling-convention?view=msvc-170">https://learn.microsoft.com/ja-jp/cpp/build/x64-calling-convention?view=msvc-170</a> <a href="#user-content-fnref-23" data-footnote-backref="" aria-label="Back to reference 22" class="data-footnote-backref">↩</a> <a href="#user-content-fnref-23-2" data-footnote-backref="" aria-label="Back to reference 22-2" class="data-footnote-backref">↩<sup>2</sup></a> <a href="#user-content-fnref-23-3" data-footnote-backref="" aria-label="Back to reference 22-3" class="data-footnote-backref">↩<sup>3</sup></a></p>
+</li>
+</ol>
+</section>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>Comments</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>Sign in with GitHub to comment.</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="magical-windbg-vol1-03-en" data-strict="1" data-lang="en" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="About the author" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>I used to work in reverse engineering. Now I’m exploring local LLMs. I’m a fan of WinDbg and antivirus software.</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="Search articles" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="Keyword" placeholder="Title, description or tag"><form method="dialog"><button class="icon-button" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

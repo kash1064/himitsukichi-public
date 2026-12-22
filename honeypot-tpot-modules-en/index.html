@@ -1,0 +1,245 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Continuing Adventures of a Novice Honeypotter Playing Safely with T-Pot [Investigating All T-Pot Modules] | かえるのひみつきち</title><meta name="description" content="リバースエンジニアリングや CTF、日々の技術メモ。"><link rel="canonical" href="https://kashiwaba-yuki.com/honeypot-tpot-modules-en/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/honeypot-tpot-modules-en/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Continuing Adventures of a Novice Honeypotter Playing Safely with T-Pot [Investigating All T-Pot Modules] | かえるのひみつきち"><meta property="og:description" content="リバースエンジニアリングや CTF、日々の技術メモ。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/honeypot-tpot-modules-en/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/honeypot-tpot-modules.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="Main"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="Search articles" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Search articles</span><kbd>/</kbd></button><a class="language" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>日本語</a><button class="icon-button theme" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> All articles</a><header><h1>Continuing Adventures of a Novice Honeypotter Playing Safely with T-Pot [Investigating All T-Pot Modules]</h1><time datetime="2022-02-16T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2022.02.16</time><div class="chips"><a href="/tag/security-en/">Security (en)</a><a href="/tag/honey-pot-en/">HoneyPot (en)</a><a href="/tag/azure-en/">Azure (en)</a><a href="/tag/備忘録/">備忘録</a><a href="/tag/english/">English</a></div></header><details class="toc" open><summary>Contents</summary><a href="#about-this-article">About this Article</a><a href="#table-of-contents">Table of Contents</a><a href="#about-t-pot-consoles">About T-Pot Consoles</a><a class="nested" href="#cockpit">Cockpit</a><a class="nested" href="#cyberchef">Cyberchef</a><a class="nested" href="#elasticserch-head">Elasticserch Head</a><a class="nested" href="#kibana">Kibana</a><a class="nested" href="#security-meter">Security Meter</a><a class="nested" href="#spiderfoot">Spiderfoot</a><a class="nested" href="#t-potgithub">T-Pot@Github</a><a href="#types-of-honeypots">Types of Honeypots</a><a class="nested" href="#adbhoney">ADBHoney</a><a class="nested" href="#cisco-asa-honeypot">Cisco ASA honeypot</a><a class="nested" href="#honepot-for-cve-2019-19781-citrix-adc">Honepot for CVE-2019-19781 (Citrix ADC)</a><a class="nested" href="#conpot">CONPOT</a><a class="nested" href="#cowrie">Cowrie</a><a class="nested" href="#ddospot">DDoSPot</a><a class="nested" href="#dicompot">Dicompot</a><a class="nested" href="#dionaea">Dionaea</a><a class="nested" href="#elasticpot">ElasticPot</a><a class="nested" href="#endlessh">Endlessh</a><a class="nested" href="#glutton">Glutton</a><a class="nested" href="#heralding">Heralding</a><a class="nested" href="#hellpot">HellPot</a><a class="nested" href="#honeypots">Honeypots</a><a class="nested" href="#honeypy">HoneyPy</a><a class="nested" href="#honeysap">HoneySAP</a><a class="nested" href="#honeytrap">Honeytrap</a><a class="nested" href="#ipp-honey">IPP Honey</a><a class="nested" href="#log4pot">Log4Pot</a><a class="nested" href="#mailoney">Mailoney</a><a class="nested" href="#medpot">medpot</a><a class="nested" href="#rdpy">RDPY</a><a class="nested" href="#redishoneypot">RedisHoneyPot</a><a class="nested" href="#snare-and-tanner">SNARE and TANNER</a><a href="#summary">Summary</a></details><div class="prose"><blockquote>
+<p>This page has been machine-translated from the <a href="/honeypot-tpot-modules">original page</a>.</p>
+</blockquote>
+<p>The other day I wrote an article about <a href="/honeypot-setup-on-azure-en">setting up a honeypot on Azure</a>, and this is a continuation of that.</p>
+<p>As I begin actual honeypot operations, I decided to review the modules and honeypots that T-Pot runs, which I installed last time.</p>
+<p>There were 25 types of honeypots built into T-Pot, so it took quite a while lol</p>
+<h2 id="about-this-article">About this Article</h2>
+<p><strong>The content of this article is not intended to encourage acts that violate social order.</strong></p>
+<p>Please be aware that attempting attacks on environments other than your own or those you have permission to access may violate the "Act on Prohibition of Unauthorized Computer Access (Unauthorized Access Prohibition Act)".</p>
+<p>All statements are attributed to me personally, not to any organization I belong to.</p>
+<!-- omit in toc -->
+<h2 id="table-of-contents">Table of Contents</h2>
+<ul>
+<li><a href="#about-this-article">About this Article</a></li>
+<li><a href="#about-t-pot-consoles">About T-Pot Consoles</a>
+<ul>
+<li><a href="#cockpit">Cockpit</a></li>
+<li><a href="#cyberchef">Cyberchef</a></li>
+<li><a href="#elasticserch-head">Elasticserch Head</a></li>
+<li><a href="#kibana">Kibana</a></li>
+<li><a href="#security-meter">Security Meter</a></li>
+<li><a href="#spiderfoot">Spiderfoot</a></li>
+<li><a href="#t-potgithub">T-Pot@Github</a></li>
+</ul>
+</li>
+<li><a href="#types-of-honeypots">Types of Honeypots</a>
+<ul>
+<li><a href="#adbhoney">ADBHoney</a></li>
+<li><a href="#cisco-asa-honeypot">Cisco ASA honeypot</a></li>
+<li><a href="#honepot-for-cve-2019-19781-citrix-adc">Honepot for CVE-2019-19781 (Citrix ADC)</a></li>
+<li><a href="#conpot">CONPOT</a></li>
+<li><a href="#cowrie">Cowrie</a></li>
+<li><a href="#ddospot">DDoSPot</a></li>
+<li><a href="#dicompot">Dicompot</a></li>
+<li><a href="#dionaea">Dionaea</a></li>
+<li><a href="#elasticpot">ElasticPot</a></li>
+<li><a href="#endlessh">Endlessh</a></li>
+<li><a href="#glutton">Glutton</a></li>
+<li><a href="#heralding">Heralding</a></li>
+<li><a href="#hellpot">HellPot</a></li>
+<li><a href="#honeypots">Honeypots</a></li>
+<li><a href="#honeypy">HoneyPy</a></li>
+<li><a href="#honeysap">HoneySAP</a></li>
+<li><a href="#honeytrap">Honeytrap</a></li>
+<li><a href="#ipp-honey">IPP Honey</a></li>
+<li><a href="#log4pot">Log4Pot</a></li>
+<li><a href="#mailoney">Mailoney</a></li>
+<li><a href="#medpot">medpot</a></li>
+<li><a href="#rdpy">RDPY</a></li>
+<li><a href="#redishoneypot">RedisHoneyPot</a></li>
+<li><a href="#snare-and-tanner">SNARE and TANNER</a></li>
+</ul>
+</li>
+<li><a href="#summary">Summary</a></li>
+</ul>
+<h2 id="about-t-pot-consoles">About T-Pot Consoles</h2>
+<p>As seen at the end of <a href="/honeypot-setup-on-azure-en">the previous article</a>, the T-Pot console after login looks like this.</p>
+<p>This time I'll look at each console.</p>
+<p><img src="/media/2022-02-16-honeypot-tpot-modules/image-33.png" alt="image-33.png"></p>
+<h3 id="cockpit">Cockpit</h3>
+<p>"Cockpit" is a web console application that can monitor Linux system containers, storage, networks, services, logs, etc.</p>
+<p>Reference: <a href="https://github.com/cockpit-project/cockpit">cockpit-project/cockpit: There's code a goin' on</a></p>
+<p><img src="/media/2022-02-16-honeypot-tpot-modules/image-57.png" alt="image-57.png"></p>
+<p>As shown in the image above, it visualizes system resource usage in real time.</p>
+<p>Convenient.</p>
+<h3 id="cyberchef">Cyberchef</h3>
+<p>A local version of Cyberchef is available for use within the T-Pot machine.</p>
+<h3 id="elasticserch-head">Elasticserch Head</h3>
+<p>A web console for viewing and operating Elastic Search Clusters.</p>
+<p>Reference: <a href="https://mobz.github.io/elasticsearch-head/">ElasticSearch Head</a></p>
+<p>Reference: <a href="https://www.elastic.co/">Free and Open Search: The Creators of Elasticsearch, ELK &amp; Kibana | Elastic</a></p>
+<p>Elastic Search is a distributed search and analytics engine.</p>
+<p>In other words, it's a tool for efficiently extracting necessary information from large amounts of information.</p>
+<p>It seems Elasticsearch can be used for various purposes.</p>
+<p><img src="/media/2022-02-16-honeypot-tpot-modules/image-59.png" alt="image-59.png"></p>
+<p>Reference: <a href="https://www.elastic.co/elasticsearch/">Elasticsearch: The Official Distributed Search &amp; Analytics Engine | Elastic</a></p>
+<p>I don't fully understand it yet, but it seems Elasticsearch is composed of Clusters consisting of multiple Elasticsearch Server Nodes to increase search traffic and distribute data and writes.</p>
+<p>I think Elasticsearch Head is probably a tool that can operate this Cluster.</p>
+<p><img src="/media/2022-02-16-honeypot-tpot-modules/image-58.png" alt="image-58.png"></p>
+<p>I'll write about detailed usage in another article sometime.</p>
+<h3 id="kibana">Kibana</h3>
+<p>Kibana is a tool for visualizing data in conjunction with Elasticsearch.</p>
+<p>You can perform data analysis and graphical visualization in Kibana using data stored in Elasticsearch.</p>
+<p>In T-Pot, dashboards for visualizing information collected by each honeypot were created by default.</p>
+<p><img src="/media/2022-02-16-honeypot-tpot-modules/image-61.png" alt="image-61.png"></p>
+<p>Since I haven't opened T-Pot to the internet yet, no data has been collected, but once I actually start operating the honeypot, I'll basically be looking at the information on this dashboard.</p>
+<h3 id="security-meter">Security Meter</h3>
+<p>Security Meter seems to be a tool that collects and visualizes information observed by a module called security sensors from Telekom, the German company that developed T-Pot.</p>
+<p>There are over 90 security sensors worldwide, and the information collected there is being used.</p>
+<p>Reference: <a href="https://www.telekom.com/en/media/media-information/archive/security-dashboard-shows-cyber-attacks-in-real-time-358884">Security dashboard shows cyber attacks in real time | Deutsche Telekom</a></p>
+<p>You can also access it from the following link without a T-Pot environment.</p>
+<p>Reference: <a href="https://www.sicherheitstacho.eu/start/main">Sicherheitstacho</a></p>
+<p>The UI looks so cool...</p>
+<p><img src="/media/2022-02-16-honeypot-tpot-modules/image-60.png" alt="image-60.png"></p>
+<h3 id="spiderfoot">Spiderfoot</h3>
+<p>Spiderfoot is an OSS OSINT tool.</p>
+<p>Reference: <a href="https://www.spiderfoot.net/">Home - SpiderFoot</a></p>
+<p>It seems you can automate intelligent information gathering.</p>
+<p>For example, it seems you could automate intelligent analysis such as associating information like IP addresses collected by honeypots, email addresses, URLs, etc. with specific attack campaigns.</p>
+<p>Since I haven't opened T-Pot to the internet yet and no data has been collected, I'll try this once I start actual operation.</p>
+<h3 id="t-potgithub">T-Pot@Github</h3>
+<p>T-Pot's GitHub repository is linked.</p>
+<p>Reference: <a href="https://github.com/telekom-security/tpotce">GitHub - telekom-security/tpotce:  T-Pot - The All In One Honeypot Platform </a></p>
+<h2 id="types-of-honeypots">Types of Honeypots</h2>
+<p>It's quite detailed, but the overall picture of T-Pot looks like this.</p>
+<p><img src="/media/2022-02-16-honeypot-tpot-modules/image-62.png" alt="image-62.png"></p>
+<p>Reference image: <a href="https://github.com/telekom-security/tpotce/blob/master/doc/architecture.png">tpotce/architecture.png at master · telekom-security/tpotce</a></p>
+<p>The aforementioned tools and honeypots are each launched as containers managed by docker-compose.</p>
+<p>This image shows only 18 honeypots, but as of this article's writing (2022/02/14), T-Pot has a total of 25 honeypots.</p>
+<p>Amazing.</p>
+<p>Since we're here, let's roughly look at what each honeypot is.</p>
+<h3 id="adbhoney">ADBHoney</h3>
+<p>"ADBHoney" is a honeypot for <code>Android Debug Bridge (ADB)</code> over TCP/IP.</p>
+<p>Reference: <a href="https://github.com/huuck/ADBHoney">huuck/ADBHoney: Low interaction honeypot designed for Android Debug Bridge over TCP/IP</a></p>
+<p><code>Android Debug Bridge (ADB)</code> is a command-line tool that enables communication with Android devices.</p>
+<p>You can perform debugging by connecting from an ADB client to a daemon (<code>adbd</code>) running on an Android device.</p>
+<p>Reference: <a href="https://developer.android.com/studio/command-line/adb">Android Debug Bridge (adb)  |  Android Developers</a></p>
+<p>Normally, ADB on devices is only done through protected communication, but if the ADB service port is exposed unprotected to the internet, the device accepts arbitrary code execution from malicious attackers over the internet.</p>
+<p>"ADBHoney" is a honeypot aimed at catching attacks targeting this open port <code>5555</code> with the purpose of downloading malware.</p>
+<h3 id="cisco-asa-honeypot">Cisco ASA honeypot</h3>
+<p>"Cisco ASA honeypot" is a honeypot that can detect attacks against <code>CVE-2018-0101</code>, which causes DoS and RCE.</p>
+<p>Reference: <a href="https://github.com/Cymmetria/ciscoasa_honeypot">Cymmetria/ciscoasa_honeypot: A low interaction honeypot for the Cisco ASA component capable of detecting CVE-2018-0101, a DoS and remote code execution vulnerability.</a></p>
+<p>It's a vulnerability rated 10.0 in CVSSv3, and seems to be an exploitation of double-free.</p>
+<p>So there are also honeypots aimed only at collecting attacks against specific vulnerabilities.</p>
+<p>Reference: <a href="https://cve.mitre.org/cgi-bin/cvename.cgi?name=CVE-2018-0101">CVE - CVE-2018-0101</a></p>
+<p>Reference: <a href="https://jvndb.jvn.jp/ja/contents/2018/JVNDB-2018-001897.html">JVNDB-2018-001897 - JVN iPedia - Vulnerability Countermeasure Information Database</a></p>
+<h3 id="honepot-for-cve-2019-19781-citrix-adc">Honepot for CVE-2019-19781 (Citrix ADC)</h3>
+<p>"Honepot for CVE-2019-19781 (Citrix ADC)" is also a honeypot targeting a specific vulnerability.</p>
+<p>It catches attacks aimed at exploiting <code>CVE-2019-19781</code>.</p>
+<p>Reference: <a href="https://github.com/MalwareTech/CitrixHoneypot">MalwareTech/CitrixHoneypot: Detect and log CVE-2019-19781 scan and exploitation attempts.</a></p>
+<p>This vulnerability also allows RCE through exploitation.</p>
+<p>It's rated 9.8 in CVSSv3, and is a path traversal vulnerability.</p>
+<p>Reference: <a href="https://www.jpcert.or.jp/at/2020/at200003.html">Alert Regarding Vulnerabilities in Multiple Citrix Products (CVE-2019-19781)</a></p>
+<p>Reference: <a href="https://jvndb.jvn.jp/ja/contents/2019/JVNDB-2019-013490.html">JVNDB-2019-013490 - JVN iPedia - Vulnerability Countermeasure Information Database</a></p>
+<h3 id="conpot">CONPOT</h3>
+<p>"CONPOT" is a honeypot for catching attacks against industrial facilities.</p>
+<p>It emulates complex infrastructure environments using common industrial control protocols.</p>
+<p>I don't really understand how it's done specifically, but it seems it can also intentionally delay responses to simulate an environment under certain load.</p>
+<p>Reference: <a href="http://conpot.org/">Conpot</a></p>
+<h3 id="cowrie">Cowrie</h3>
+<p>"Cowrie" seems to be able to monitor brute force attacks against SSH and Telnet, as well as attacker behavior after system intrusion.</p>
+<p>Reference: <a href="https://github.com/cowrie/cowrie">cowrie/cowrie: Cowrie SSH/Telnet Honeypot https://cowrie.readthedocs.io</a></p>
+<p>"Cowrie" can change what behavior it catches depending on the operation mode, but looking at T-Pot's default configuration file, it seems SSH, Telnet, JSON format logging, etc. are all enabled.</p>
+<p>Reference: <a href="https://github.com/telekom-security/tpotce/blob/master/docker/cowrie/dist/cowrie.cfg">tpotce/cowrie.cfg at master · telekom-security/tpotce</a></p>
+<h3 id="ddospot">DDoSPot</h3>
+<p>"DDoSPot" is a honeypot for catching UDP-based DDoS attacks.</p>
+<p>It supports the following services:</p>
+<ul>
+<li>DNS server</li>
+<li>NTP server</li>
+<li>SSDP server</li>
+<li>CHARGEN server</li>
+<li>Random/mock UDP server</li>
+</ul>
+<p>Reference: <a href="https://github.com/aelth/ddospot">aelth/ddospot: NTP, DNS, SSDP, Chargen and generic UDP-based amplification DDoS honeypot</a></p>
+<h3 id="dicompot">Dicompot</h3>
+<p>"Dicompot" is a honeypot targeting <code>A Digital Imaging and Communications in Medicine (DICOM)</code>.</p>
+<p>Reference: <a href="https://github.com/nsmfoo/dicompot">nsmfoo/dicompot: DICOM Honeypot</a></p>
+<p>DICOM seems to refer to the format of medical images taken with CT, MRI, CR, etc., and the communication protocol standards between medical imaging equipment that handles them.</p>
+<p>Reference: <a href="https://ja.wikipedia.org/wiki/DICOM">DICOM - Wikipedia</a></p>
+<p>I heard about this standard for the first time, but port 104 is known as a common communication port, and attacks targeting this port have also been observed.</p>
+<h3 id="dionaea">Dionaea</h3>
+<p>"Dionaea" means Venus flytrap in Japanese, and is a honeypot aimed at collecting malware.</p>
+<p>Reference: <a href="https://github.com/DinoTools/dionaea">DinoTools/dionaea: Home of the dionaea honeypot</a></p>
+<p>Malware acquired by "Dionaea" seems to be saved in the <code>binaries</code> directory.</p>
+<p>Reference: <a href="https://qiita.com/micci184/items/fce32a6d62493d289710">Collecting Malware with Honeypot Dionaea, Scanning with API, and Visualizing the Results - Qiita</a></p>
+<h3 id="elasticpot">ElasticPot</h3>
+<p>"ElasticPot" is a honeypot that emulates a vulnerable Elasticsearch server and captures attacks against Elasticsearch.</p>
+<p>Reference: <a href="https://gitlab.com/bontchev/elasticpot">Vesselin Bontchev / ElasticPot · GitLab</a></p>
+<h3 id="endlessh">Endlessh</h3>
+<p>"Endlessh" is an SSH tarpit.</p>
+<p>Reference: <a href="https://github.com/skeeto/endlessh">skeeto/endlessh: SSH tarpit that slowly sends an endless banner</a></p>
+<p>What is a "tarpit", you ask? It's a system aimed at wasting attackers' time and resources by intentionally delaying server-side responses.</p>
+<p>Reference: <a href="https://eset-info.canon-its.jp/malware_info/term/detail/00070.html">Tarpit | Cybersecurity Information Bureau</a></p>
+<p>"Endlessh" is an SSH tarpit that hangs attackers' SSH clients and wastes up to several days of time.</p>
+<p>Reference: <a href="https://nullprogram.com/blog/2019/03/22/">Endlessh: an SSH Tarpit</a></p>
+<h3 id="glutton">Glutton</h3>
+<p>"Glutton" is a honeypot that functions as a proxy between attackers and other honeypots, and can capture and record attacker traffic using methods similar to MITM.</p>
+<p>Reference: <a href="https://github.com/mushorg/glutton">mushorg/glutton: Generic Low Interaction Honeypot</a></p>
+<p>Reference: <a href="https://cstayyab.medium.com/an-analysis-of-glutton-all-eating-honeypot-625adf70a33b">An analysis of Glutton — All Eating honeypot | by Muhammad Tayyab Sheikh (CS Tayyab) | Medium</a></p>
+<h3 id="heralding">Heralding</h3>
+<p>"Heralding" is a honeypot for capturing traffic and credentials when attackers attempt authentication.</p>
+<p>Reference: <a href="https://github.com/johnnykv/heralding">johnnykv/heralding: Credentials catching honeypot</a></p>
+<p>Using "Heralding", you can capture authentication information used by attackers.</p>
+<p>Reference: <a href="https://sectechno.com/heralding-credentials-catching-honeypot/">Heralding - Credentials catching honeypot - SecTechno</a></p>
+<h3 id="hellpot">HellPot</h3>
+<p>"HellPot" is a honeypot based on <a href="https://github.com/carlmjohnson/heffalump">Heffalump</a> that sends unlimited streams to malicious attackers, overflowing their memory and storage.</p>
+<p>Reference: <a href="https://github.com/yunginnanet/HellPot">yunginnanet/HellPot: HellPot is a portal to endless suffering meant to punish unruly HTTP bots.</a></p>
+<p>It's a different approach from SSH tarpit, but there are quite a few honeypots like this that are counter-traps against attackers.</p>
+<h3 id="honeypots">Honeypots</h3>
+<p>"Honeypots" is a honeypot that can monitor network traffic, BOT activity, and credential information used by attackers.</p>
+<p>"Honeypots" incorporates 23 different simple honeypots.</p>
+<p>Reference: <a href="https://github.com/qeeqbox/honeypots">qeeqbox/honeypots: 23 different honeypots in a single pypi package! (dns, ftp, httpproxy, http, https, imap, mysql, pop3, postgres, redis, smb, smtp, socks5, ssh, telnet, vnc, mssql, elastic, ldap, ntp, memcache, snmp, and oracle)</a></p>
+<p>This is the first pattern I've seen where multiple honeypots are embedded within a honeypot that's part of T-Pot.</p>
+<h3 id="honeypy">HoneyPy</h3>
+<p>"HoneyPy" is a honeypot that can emulate TCP and UDP services and capture attacker activity.</p>
+<p>Reference: <a href="https://github.com/foospidy/HoneyPy">foospidy/HoneyPy: A low to medium interaction honeypot.</a></p>
+<p>Reference: <a href="https://honeypy.readthedocs.io/en/latest/">Home - HoneyPy Docs</a></p>
+<p>By adding services in units called plugins, it seems you can capture attacks against TCP/UDP services such as DNS and Telnet.</p>
+<p>Reference: <a href="https://honeypy.readthedocs.io/en/latest/plugins/">Plugins - HoneyPy Docs</a></p>
+<h3 id="honeysap">HoneySAP</h3>
+<p>"HoneySAP" is a honeypot for capturing attacks against SAP systems.</p>
+<p>Reference: <a href="https://github.com/SecureAuthCorp/HoneySAP">SecureAuthCorp/HoneySAP: HoneySAP: SAP Low-interaction research honeypot</a></p>
+<p>The documentation specifically states it can capture the purposes and techniques of attackers targeting SAP services.</p>
+<p>Reference: <a href="https://honeysap.readthedocs.io/en/latest/">HoneySAP: SAP Low-interaction honeypot — HoneySAP 0.1.2 documentation</a></p>
+<h3 id="honeytrap">Honeytrap</h3>
+<p>"Honeytrap" emulates TCP and UDP services and captures attacker network traffic.</p>
+<p>Reference: <a href="https://github.com/armedpot/honeytrap/">armedpot/honeytrap: Last download from git://git.carnivore.it/honeytrap.git of Honytrap by Tillmann Werner</a></p>
+<h3 id="ipp-honey">IPP Honey</h3>
+<p>"IPP Honey" is an <code>Internet Printing Protocol Honeypot</code>.</p>
+<p>Reference: <a href="https://gitlab.com/bontchev/ipphoney">Vesselin Bontchev / IPP Honey · GitLab</a></p>
+<p>It emulates printers exposed to the internet and can capture attacks against printers.</p>
+<h3 id="log4pot">Log4Pot</h3>
+<p>"Log4Pot" is a honeypot targeting the Log4Shell vulnerability "CVE-2021-44228", which is currently having a major impact worldwide.</p>
+<p>Reference: <a href="https://github.com/thomaspatzke/Log4Pot">thomaspatzke/Log4Pot: A honeypot for the Log4Shell vulnerability (CVE-2021-44228).</a></p>
+<p>This honeypot captures behavior related to Log4Shell exploitation.</p>
+<h3 id="mailoney">Mailoney</h3>
+<p>"Mailoney" is an SMTP honeypot.</p>
+<p>Reference: <a href="https://github.com/phin3has/mailoney">phin3has/mailoney: An SMTP Honeypot</a></p>
+<p>It can capture attacks against SMTP ports.</p>
+<h3 id="medpot">medpot</h3>
+<p>"medpot" seems to be an <code>HL7/FHIR honeypot</code>.</p>
+<p>Reference: <a href="https://github.com/schmalle/medpot">schmalle/medpot: HL7 / FHIR honeypot</a></p>
+<p>I wondered what <code>HL7/FHIR</code> was, but it seems to be a communication protocol being standardized for medical information exchange.</p>
+<p>Reference: <a href="https://www.mhlw.go.jp/stf/newpage_15747.html">Research on HL7 FHIR</a></p>
+<p>As expected, the medical field is quite targeted.</p>
+<h3 id="rdpy">RDPY</h3>
+<p>"RDPY" is a honeypot that implements Microsoft RDP in Python.</p>
+<p>Reference: <a href="https://github.com/citronneur/rdpy">citronneur/rdpy: Remote Desktop Protocol in Twisted Python</a></p>
+<h3 id="redishoneypot">RedisHoneyPot</h3>
+<p>"RedisHoneyPot" is a honeypot targeting the Redis protocol.</p>
+<p>Reference: <a href="https://github.com/cypwnpwnsocute/RedisHoneyPot">cypwnpwnsocute/RedisHoneyPot: High Interaction Honeypot Solution for Redis protocol</a></p>
+<p>Written in Golang.</p>
+<h3 id="snare-and-tanner">SNARE and TANNER</h3>
+<p>"SNARE" and "TANNER" are web application honeypot sensors.</p>
+<p>Reference: <a href="http://mushmush.org/">MushMush</a></p>
+<p>"TANNER" seems to be a module that evaluates events captured by "SNARE" and determines how "SNARE" should respond to attackers.</p>
+<h2 id="summary">Summary</h2>
+<p>For now, I've reviewed all the components of the latest version of T-Pot (as of 2022/02/15).</p>
+<p>I want to start actual operation soon, but there still seems to be a lot to do.</p>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>Comments</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>Sign in with GitHub to comment.</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="honeypot-tpot-modules-en" data-strict="1" data-lang="en" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="About the author" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>I used to work in reverse engineering. Now I’m exploring local LLMs. I’m a fan of WinDbg and antivirus software.</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="Search articles" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="Keyword" placeholder="Title, description or tag"><form method="dialog"><button class="icon-button" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

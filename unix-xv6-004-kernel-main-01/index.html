@@ -1,0 +1,655 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>xv6OSを真面目に読みこんでカーネルを完全に理解する -メモリ割り当て・排他制御 編- | かえるのひみつきち</title><meta name="description" content="教育用OSのxv6OSのソースコードを読んでカーネルについて学んでいきます。この記事ではxv6OSのカーネルのmain関数の挙動を読み解きます。"><link rel="canonical" href="https://kashiwaba-yuki.com/unix-xv6-004-kernel-main-01/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/unix-xv6-004-kernel-main-01/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="xv6OSを真面目に読みこんでカーネルを完全に理解する -メモリ割り当て・排他制御 編- | かえるのひみつきち"><meta property="og:description" content="教育用OSのxv6OSのソースコードを読んでカーネルについて学んでいきます。この記事ではxv6OSのカーネルのmain関数の挙動を読み解きます。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/unix-xv6-004-kernel-main-01/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/unix-xv6-004-kernel-main-01.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>xv6OSを真面目に読みこんでカーネルを完全に理解する -メモリ割り当て・排他制御 編-</h1><time datetime="2022-01-25T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2022.01.25</time><div class="chips"><a href="/tag/unix/">Unix</a><a href="/tag/xv6/">xv6</a><a href="/tag/kernel/">Kernel</a><a href="/tag/os/">OS</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#もくじ">もくじ</a><a href="#main関数">main関数</a><a href="#kinit1関数">kinit1関数</a><a class="nested" href="#kinit1関数の引数">kinit1関数の引数</a><a class="nested" href="#initlock関数">initlock関数</a><a class="nested" href="#freerange関数">freerange関数</a><a class="nested" href="#kfree関数">kfree関数</a><a href="#kinit2関数">kinit2関数</a><a href="#xv6のロックについて">xv6のロックについて</a><a class="nested" href="#acquire関数">acquire関数</a><a class="nested" href="#release関数">release関数</a><a href="#おまけデバッガでpanic関数を呼び出してみる">おまけ：デバッガでpanic関数を呼び出してみる</a><a href="#おまけmemsetについて">おまけ：memsetについて</a><a href="#まとめ">まとめ</a><a href="#参考書籍">参考書籍</a></details><div class="prose"><p><a href="https://amzn.to/3q8TU3K">はじめてのOSコードリーディング ~UNIX V6で学ぶカーネルのしくみ</a>にインスパイアされて<a href="https://github.com/mit-pdos/xv6-public">xv6 OS</a>を読んでます。</p>
+<p>UNIX V6自体はx86CPUでは動作しないため、基本的には、UNIXv6をX86アーキテクチャで動くようにした<a href="https://github.com/mit-pdos/xv6-public">xv6 OS</a>のリポジトリをForkした<a href="https://github.com/kash1064/xv6-public">kash1064/xv6-public: xv6 OS</a>のソースコードを読んでいくことにしました。</p>
+<p><a href="/unix-xv6-002-load-kernel">前回</a>まででxv6OSのビルドと起動プロセスまで読み進めました。</p>
+<p>いよいよカーネルを読み進めていきます。</p>
+<p>まずは<code>main.c</code>から読んでいきます。</p>
+<p>基本的にはCのソースコードを読みつつ、必要に応じて<code>kernel.asm</code>と<code>kernel.sym</code>を参照してgdbデバッグを行う流れで処理を追っていきます。</p>
+<!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#main%E9%96%A2%E6%95%B0">main関数</a></li>
+<li><a href="#kinit1%E9%96%A2%E6%95%B0">kinit1関数</a>
+<ul>
+<li><a href="#kinit1%E9%96%A2%E6%95%B0%E3%81%AE%E5%BC%95%E6%95%B0">kinit1関数の引数</a></li>
+<li><a href="#initlock%E9%96%A2%E6%95%B0">initlock関数</a></li>
+<li><a href="#freerange%E9%96%A2%E6%95%B0">freerange関数</a></li>
+<li><a href="#kfree%E9%96%A2%E6%95%B0">kfree関数</a></li>
+</ul>
+</li>
+<li><a href="#kinit2%E9%96%A2%E6%95%B0">kinit2関数</a></li>
+<li><a href="#xv6%E3%81%AE%E3%83%AD%E3%83%83%E3%82%AF%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6">xv6のロックについて</a>
+<ul>
+<li><a href="#acquire%E9%96%A2%E6%95%B0">acquire関数</a></li>
+<li><a href="#release%E9%96%A2%E6%95%B0">release関数</a></li>
+</ul>
+</li>
+<li><a href="#%E3%81%8A%E3%81%BE%E3%81%91%E3%83%87%E3%83%90%E3%83%83%E3%82%AC%E3%81%A7panic%E9%96%A2%E6%95%B0%E3%82%92%E5%91%BC%E3%81%B3%E5%87%BA%E3%81%97%E3%81%A6%E3%81%BF%E3%82%8B">おまけ：デバッガでpanic関数を呼び出してみる</a></li>
+<li><a href="#%E3%81%8A%E3%81%BE%E3%81%91memset%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6">おまけ：memsetについて</a></li>
+<li><a href="#%E3%81%BE%E3%81%A8%E3%82%81">まとめ</a></li>
+<li><a href="#%E5%8F%82%E8%80%83%E6%9B%B8%E7%B1%8D">参考書籍</a></li>
+</ul>
+<h2 id="main関数">main関数</h2>
+<p><a href="/unix-xv6-002-load-kernel">前回</a>の記事では、<code>main.c</code>のmain関数を呼び出すところまで見ていきました。</p>
+<p>ここからは、カーネル本体の動きを見ていきます。</p>
+<p>まず、<code>main.c</code>の中からmain関数の行のみを抜粋しました。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">static</span> <span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">startothers</span>(<span style="color:var(--astro-code-token-keyword)">void</span>);
+<span style="color:var(--astro-code-token-keyword)">static</span> <span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">mpmain</span>(<span style="color:var(--astro-code-token-keyword)">void</span>)  <span style="color:var(--astro-code-token-function)">__attribute__</span>((noreturn));
+<span style="color:var(--astro-code-token-keyword)">extern</span> <span style="color:var(--astro-code-token-constant)">pde_t</span> <span style="color:var(--astro-code-token-keyword)">*</span>kpgdir;
+<span style="color:var(--astro-code-token-keyword)">extern</span> <span style="color:var(--astro-code-token-keyword)">char</span> end<span style="color:var(--astro-code-token-keyword)">[]</span>;<span style="color:var(--astro-code-token-comment)"> // first address after kernel loaded from ELF file</span>
+
+<span style="color:var(--astro-code-token-comment)">// Bootstrap processor starts running C code here.</span>
+<span style="color:var(--astro-code-token-comment)">// Allocate a real stack and switch to it, first</span>
+<span style="color:var(--astro-code-token-comment)">// doing some setup required for memory allocator to work.</span>
+<span style="color:var(--astro-code-token-keyword)">int</span>
+<span style="color:var(--astro-code-token-function)">main</span>(<span style="color:var(--astro-code-token-keyword)">void</span>)
+{
+  <span style="color:var(--astro-code-token-function)">kinit1(end</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> P2V(</span><span style="color:var(--astro-code-token-constant)">4</span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-constant)">1024</span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-constant)">1024</span><span style="color:var(--astro-code-token-function)">))</span>;<span style="color:var(--astro-code-token-comment)"> // phys page allocator</span>
+  <span style="color:var(--astro-code-token-function)">kvmalloc()</span>;<span style="color:var(--astro-code-token-comment)">      // kernel page table</span>
+  <span style="color:var(--astro-code-token-function)">mpinit()</span>;<span style="color:var(--astro-code-token-comment)">        // detect other processors</span>
+  <span style="color:var(--astro-code-token-function)">lapicinit()</span>;<span style="color:var(--astro-code-token-comment)">     // interrupt controller</span>
+  <span style="color:var(--astro-code-token-function)">seginit()</span>;<span style="color:var(--astro-code-token-comment)">       // segment descriptors</span>
+  <span style="color:var(--astro-code-token-function)">picinit()</span>;<span style="color:var(--astro-code-token-comment)">       // disable pic</span>
+  <span style="color:var(--astro-code-token-function)">ioapicinit()</span>;<span style="color:var(--astro-code-token-comment)">    // another interrupt controller</span>
+  <span style="color:var(--astro-code-token-function)">consoleinit()</span>;<span style="color:var(--astro-code-token-comment)">   // console hardware</span>
+  <span style="color:var(--astro-code-token-function)">uartinit()</span>;<span style="color:var(--astro-code-token-comment)">      // serial port</span>
+  <span style="color:var(--astro-code-token-function)">pinit()</span>;<span style="color:var(--astro-code-token-comment)">         // process table</span>
+  <span style="color:var(--astro-code-token-function)">tvinit()</span>;<span style="color:var(--astro-code-token-comment)">        // trap vectors</span>
+  <span style="color:var(--astro-code-token-function)">binit()</span>;<span style="color:var(--astro-code-token-comment)">         // buffer cache</span>
+  <span style="color:var(--astro-code-token-function)">fileinit()</span>;<span style="color:var(--astro-code-token-comment)">      // file table</span>
+  <span style="color:var(--astro-code-token-function)">ideinit()</span>;<span style="color:var(--astro-code-token-comment)">       // disk </span>
+  <span style="color:var(--astro-code-token-function)">startothers()</span>;<span style="color:var(--astro-code-token-comment)">   // start other processors</span>
+  <span style="color:var(--astro-code-token-function)">kinit2(P2V(</span><span style="color:var(--astro-code-token-constant)">4</span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-constant)">1024</span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-constant)">1024</span><span style="color:var(--astro-code-token-function)">)</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> P2V(PHYSTOP))</span>;<span style="color:var(--astro-code-token-comment)"> // must come after startothers()</span>
+  <span style="color:var(--astro-code-token-function)">userinit()</span>;<span style="color:var(--astro-code-token-comment)">      // first user process</span>
+  <span style="color:var(--astro-code-token-function)">mpmain()</span>;<span style="color:var(--astro-code-token-comment)">        // finish this processor's setup</span>
+}
+</code></pre>
+<p>関数がずらっと並んでおり、上から順に実行されています。</p>
+<p>この記事では、<code>kinit1</code>と<code>kinit2</code>関数について見ていきます。</p>
+<h2 id="kinit1関数">kinit1関数</h2>
+<p>最初に実行されるkinit1関数は、<code>kalloc.c</code>で定義されている関数です。</p>
+<p>xv6カーネルは<code>kinit1</code>と<code>kinit2</code>を呼び出してメモリアロケータの初期化を行います。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// Initialization happens in two phases.</span>
+<span style="color:var(--astro-code-token-comment)">// 1. main() calls kinit1() while still using entrypgdir to place just</span>
+<span style="color:var(--astro-code-token-comment)">// the pages mapped by entrypgdir on free list.</span>
+<span style="color:var(--astro-code-token-comment)">// 2. main() calls kinit2() with the rest of the physical pages</span>
+<span style="color:var(--astro-code-token-comment)">// after installing a full page table that maps them on all cores.</span>
+<span style="color:var(--astro-code-token-keyword)">void</span>
+<span style="color:var(--astro-code-token-function)">kinit1</span>(<span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-keyword)">*</span>vstart<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-keyword)">*</span>vend)
+{
+  <span style="color:var(--astro-code-token-function)">initlock(</span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-constant)">kmem</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">lock</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-string-expression)">"kmem"</span><span style="color:var(--astro-code-token-function)">)</span>;
+  <span style="color:var(--astro-code-token-constant)">kmem</span><span style="color:var(--astro-code-token-punctuation)">.</span>use_lock <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+  <span style="color:var(--astro-code-token-function)">freerange(vstart</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> vend)</span>;
+}
+
+<span style="color:var(--astro-code-token-keyword)">void</span>
+<span style="color:var(--astro-code-token-function)">kinit2</span>(<span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-keyword)">*</span>vstart<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-keyword)">*</span>vend)
+{
+  <span style="color:var(--astro-code-token-function)">freerange(vstart</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> vend)</span>;
+  <span style="color:var(--astro-code-token-constant)">kmem</span><span style="color:var(--astro-code-token-punctuation)">.</span>use_lock <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">1</span>;
+}
+</code></pre>
+<p>カーネルは実行時に、ページテーブルやプロセス、ユーザメモリ、カーネルスタック、パイプバッファなどのために物理メモリ領域を割り当てて解放しておく必要があります。</p>
+<p>xv6OSの場合は、カーネル本体が格納されるアドレスの末尾から<code>PHYSTOP</code>までの物理メモリが割り当て領域として使用されます。</p>
+<p><code>PHYSTOP</code>は<code>memlayout.h</code>にて以下のように定義されています。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">EXTMEM</span>  <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">100000</span><span style="color:var(--astro-code-token-comment)">            // Start of extended memory</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">PHYSTOP</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">E000000</span><span style="color:var(--astro-code-token-comment)">           // Top physical memory</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">DEVSPACE</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">FE000000</span><span style="color:var(--astro-code-token-comment)">         // Other devices are at high addresses</span>
+</code></pre>
+<p>このメモリ領域の割り当てと解放はページ単位で行われます。</p>
+<p>カーネルは、解放されたページを連結リスト型で保持しており、割り当て時にはリストからそのページを削除する動きになります。</p>
+<p>参考：<a href="https://pdos.csail.mit.edu/6.828/2018/xv6/book-rev11.pdf">xv6 - DRAFT as of September 4, 2018 P32-33</a></p>
+<p>参考：<a href="http://www.coins.tsukuba.ac.jp/~yas/coins/os2-2011/2012-01-24/">メモリ管理、アドレス空間、ページテーブル</a></p>
+<h3 id="kinit1関数の引数">kinit1関数の引数</h3>
+<p><code>kinit1</code>では、引数として受け取ったカーネルのendアドレスから4MiBまでの領域を「ロックなし」で使用できるようにするためのアロケータの初期化を行います。</p>
+<p>ここから<code>kinit2</code>関数が呼び出されるまでは、カーネル末尾から4MiB分のアドレスをロックなしで割り当てられるようにした状態で稼働します。</p>
+<p>これは、<code>main</code>関数内で呼び出されている処理の大部分ではロックや4MiB以上のメモリ領域を使用することができないからであるようです。</p>
+<p><code>kinit1</code>関数の引数には、<code>vstart</code>と<code>vend</code>が与えられています。</p>
+<p>まず第1引数の<code>vstart</code>に該当する引数ですが、これは<code>main.c</code>で宣言されている以下の変数です。</p>
+<p><code>extern</code>宣言がされており、<code>kernel.ld</code>で定義された<code>PROVIDE(end = .);</code>を取得しています。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">extern</span> <span style="color:var(--astro-code-token-keyword)">char</span> end<span style="color:var(--astro-code-token-keyword)">[]</span>;<span style="color:var(--astro-code-token-comment)"> // first address after kernel loaded from ELF file</span>
+</code></pre>
+<p>また、<code>vend</code>には<code>P2V(4*1024*1024)</code>が与えられています。</p>
+<p><code>P2V</code>は<code>memlayout.h</code>で定義されたマクロで物理アドレスを仮想アドレスに変換する(=単純にKERNBASEを加算する)だけのマクロです。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">V2P</span>(a) (((<span style="color:var(--astro-code-token-keyword)">uint</span>) (a)) <span style="color:var(--astro-code-token-keyword)">-</span> KERNBASE)
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">P2V</span>(a) ((<span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-keyword)">*</span>)(((<span style="color:var(--astro-code-token-keyword)">char</span> <span style="color:var(--astro-code-token-keyword)">*</span>) (a)) <span style="color:var(--astro-code-token-keyword)">+</span> KERNBASE))
+</code></pre>
+<p>呼び出し時には<code>4*1024*1024</code>(=4MiB)にKERNBASEを加算した<code>0x80400000</code>が与えられます。</p>
+<p>実際に<code>kinit1</code>呼び出し時の引数をgdbで確認したところ次のようになりました。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">kinit1</span> (vstart=0x801154a8, <span style="color:var(--astro-code-token-string)">vend=</span><span style="color:var(--astro-code-token-constant)">0x80400000</span>)
+</code></pre>
+<p>順番が前後しますが、<code>kinit1</code>ではこの2つの値を<code>freerange</code>関数の引数として与えてメモリ領域の確保を行います。</p>
+<p>ソースコードを上から順に見ていきたいので、先に<code>initlock</code>関数を確認します。</p>
+<h3 id="initlock関数">initlock関数</h3>
+<p><code>initlock</code>関数は、<code>spinlock.c</code>で定義された関数で、<code>kmem</code>構造体内の<code>spinlock</code>構造体の初期化を行う関数です。</p>
+<p><code>kmem</code>構造体は<code>kalloc.c</code>で以下のように定義されています。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">struct</span> {
+  <span style="color:var(--astro-code-token-keyword)">struct</span> spinlock lock;
+  <span style="color:var(--astro-code-token-keyword)">int</span> use_lock;
+  <span style="color:var(--astro-code-token-keyword)">struct</span> run <span style="color:var(--astro-code-token-keyword)">*</span>freelist;
+} kmem;
+</code></pre>
+<p>また、<code>spinlock</code>構造体は<code>spinlock.h</code>で定義された以下の構造体です。</p>
+<p>コメントには排他制御と書かれており、ロックを行う際に使用しているようです。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// Mutual exclusion lock.</span>
+<span style="color:var(--astro-code-token-keyword)">struct</span> spinlock {
+  <span style="color:var(--astro-code-token-keyword)">uint</span> locked;<span style="color:var(--astro-code-token-comment)">       // Is the lock held?</span>
+
+  <span style="color:var(--astro-code-token-comment)">// For debugging:</span>
+  <span style="color:var(--astro-code-token-keyword)">char</span> <span style="color:var(--astro-code-token-keyword)">*</span>name;<span style="color:var(--astro-code-token-comment)">        // Name of lock.</span>
+  <span style="color:var(--astro-code-token-keyword)">struct</span> cpu <span style="color:var(--astro-code-token-keyword)">*</span>cpu;<span style="color:var(--astro-code-token-comment)">   // The cpu holding the lock.</span>
+  <span style="color:var(--astro-code-token-keyword)">uint</span> pcs[<span style="color:var(--astro-code-token-constant)">10</span>];<span style="color:var(--astro-code-token-comment)">      // The call stack (an array of program counters)</span>
+                     <span style="color:var(--astro-code-token-comment)">// that locked the lock.</span>
+};
+</code></pre>
+<p><code>initlock</code>関数では、この<code>spinlock</code>構造体のポインタと名前の文字列を受けとって初期化を行っています。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">initlock</span>(<span style="color:var(--astro-code-token-keyword)">struct</span> spinlock <span style="color:var(--astro-code-token-keyword)">*</span>lk<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">char</span> <span style="color:var(--astro-code-token-keyword)">*</span>name)
+{
+  <span style="color:var(--astro-code-token-constant)">lk</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>name <span style="color:var(--astro-code-token-keyword)">=</span> name;
+  <span style="color:var(--astro-code-token-constant)">lk</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>locked <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+  <span style="color:var(--astro-code-token-constant)">lk</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>cpu <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+}
+</code></pre>
+<p><code>kinit1</code>からこの関数を呼び出す際には、「kmem」という名前で初期化を行っていることがわかります。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">kinit1</span>(<span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-keyword)">*</span>vstart<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-keyword)">*</span>vend)
+{
+  <span style="color:var(--astro-code-token-function)">initlock(</span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-constant)">kmem</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">lock</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-string-expression)">"kmem"</span><span style="color:var(--astro-code-token-function)">)</span>;
+  <span style="color:var(--astro-code-token-constant)">kmem</span><span style="color:var(--astro-code-token-punctuation)">.</span>use_lock <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+  <span style="color:var(--astro-code-token-function)">freerange(vstart</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> vend)</span>;
+}
+</code></pre>
+<p>次の行では<code>use_lock</code>の値も0に初期化しています。</p>
+<p>ここではロックを無効化しています。</p>
+<p>しばらく後に呼び出される<code>kinit2</code>では、<code>kmem.use_lock</code>が1に設定されます。</p>
+<p>また、実際にここでは、単に<code>kmem</code>の初期化を行ったのみでロックは行われていません。</p>
+<p>ここで初期化した構造体を利用してロックを行うためには、<code>spinlock.c</code>で定義されている<code>void acquire(struct spinlock *lk)</code>関数を呼び出す必要があります。</p>
+<p>この関数については実際に使用するときに確認します。</p>
+<p>参考：<a href="https://pdos.csail.mit.edu/6.828/2017/homework/xv6-lock.html">Homework: xv6 locking</a></p>
+<h3 id="freerange関数">freerange関数</h3>
+<p><code>freerange</code>関数は<code>kalloc.c</code>で定義されている関数で、<code>vstart</code>と<code>vend</code>を引数にとり、<code>PGROUNDUP</code>を使用してアラインメントされた物理アドレス領域を解放する関数です。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">freerange</span>(<span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-keyword)">*</span>vstart<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-keyword)">*</span>vend)
+{
+  <span style="color:var(--astro-code-token-keyword)">char</span> <span style="color:var(--astro-code-token-keyword)">*</span>p;
+  p <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">char*</span>)<span style="color:var(--astro-code-token-function)">PGROUNDUP((</span><span style="color:var(--astro-code-token-keyword)">uint</span><span style="color:var(--astro-code-token-function)">)vstart)</span>;
+  <span style="color:var(--astro-code-token-keyword)">for</span>(; p <span style="color:var(--astro-code-token-keyword)">+</span> PGSIZE <span style="color:var(--astro-code-token-keyword)">&lt;=</span> (<span style="color:var(--astro-code-token-keyword)">char*</span>)vend; p <span style="color:var(--astro-code-token-keyword)">+=</span> PGSIZE)
+    <span style="color:var(--astro-code-token-function)">kfree(p)</span>;
+}
+</code></pre>
+<p><code>PGROUNDUP</code>は<code>mmu.h</code>で以下のように定義されています。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// Page directory and page table constants.</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">NPDENTRIES</span>      <span style="color:var(--astro-code-token-constant)">1024</span><span style="color:var(--astro-code-token-comment)">    // # directory entries per page directory</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">NPTENTRIES</span>      <span style="color:var(--astro-code-token-constant)">1024</span><span style="color:var(--astro-code-token-comment)">    // # PTEs per page table</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">PGSIZE</span>          <span style="color:var(--astro-code-token-constant)">4096</span><span style="color:var(--astro-code-token-comment)">    // bytes mapped by a page</span>
+
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">PTXSHIFT</span>        <span style="color:var(--astro-code-token-constant)">12</span><span style="color:var(--astro-code-token-comment)">      // offset of PTX in a linear address</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">PDXSHIFT</span>        <span style="color:var(--astro-code-token-constant)">22</span><span style="color:var(--astro-code-token-comment)">      // offset of PDX in a linear address</span>
+
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">PGROUNDUP</span>(sz)  (((sz)<span style="color:var(--astro-code-token-keyword)">+</span>PGSIZE<span style="color:var(--astro-code-token-keyword)">-</span><span style="color:var(--astro-code-token-constant)">1</span>) <span style="color:var(--astro-code-token-keyword)">&amp;</span> <span style="color:var(--astro-code-token-keyword)">~</span>(PGSIZE<span style="color:var(--astro-code-token-keyword)">-</span><span style="color:var(--astro-code-token-constant)">1</span>))
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">PGROUNDDOWN</span>(a) (((a)) <span style="color:var(--astro-code-token-keyword)">&amp;</span> <span style="color:var(--astro-code-token-keyword)">~</span>(PGSIZE<span style="color:var(--astro-code-token-keyword)">-</span><span style="color:var(--astro-code-token-constant)">1</span>))
+</code></pre>
+<p><code>PGROUNDUP</code>は引数として受け取ったアドレスを<code>PGSIZE</code>の倍数にアラインメントするマクロです。</p>
+<p>これによって、引数<code>sz</code>以上の最小の<code>PGSIZE</code>の倍数が返されます。</p>
+<p><code>~</code>は<code>Bitwise NOT</code>演算子です。</p>
+<p>また、<code>(PGSIZE-1)</code>は<code>PGSIZE</code>に対する最大の余りになるため、これを加算した上でbit反転した<code>(pgsize-1)</code>とのANDを取ることで、<code>PGSIZE</code>未満の端数を切り捨ててアラインメントすることができます。</p>
+<p>参考：<a href="https://stackoverflow.com/questions/43289022/what-do-pgroundup-and-pgrounddown-in-xv6-mean">c - What do PGROUNDUP and PGROUNDDOWN in xv6 mean? - Stack Overflow</a></p>
+<p>計算がちょっとわかりづらかったので、リバーシングしたPythonスクリプトを作成しました。</p>
+<pre class="astro-code" data-language="python" tabindex="0"><code class="language-python"><span style="color:var(--astro-code-token-keyword)">def</span> <span style="color:var(--astro-code-token-function)">rev_PGROUNDUP</span>(<span style="color:var(--astro-code-token-parameter)">sz</span>):
+    <span style="color:var(--astro-code-token-function)">print</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">"***************rev_PGROUNDUP***************"</span><span style="color:var(--astro-code-token-punctuation)">)</span>
+    pgsize <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">4096</span>
+    num1 <span style="color:var(--astro-code-token-keyword)">=</span> (sz)<span style="color:var(--astro-code-token-keyword)">+</span>(pgsize<span style="color:var(--astro-code-token-keyword)">-</span><span style="color:var(--astro-code-token-constant)">1</span>)
+    num2 <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">~</span>(pgsize<span style="color:var(--astro-code-token-keyword)">-</span><span style="color:var(--astro-code-token-constant)">1</span>)
+    result <span style="color:var(--astro-code-token-keyword)">=</span> num1 <span style="color:var(--astro-code-token-keyword)">&amp;</span> num2
+    <span style="color:var(--astro-code-token-function)">print</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">"pgsize               : </span><span style="color:var(--astro-code-token-constant)">{}</span><span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">format</span><span style="color:var(--astro-code-token-punctuation)">(pgsize))</span>
+    <span style="color:var(--astro-code-token-function)">print</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">"pgsize[bin]          : </span><span style="color:var(--astro-code-token-constant)">{}</span><span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">format</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-function)">bin</span><span style="color:var(--astro-code-token-punctuation)">(pgsize)))</span>
+    <span style="color:var(--astro-code-token-function)">print</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">"(sz)+(pgsize-1)      : </span><span style="color:var(--astro-code-token-constant)">{}</span><span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">format</span><span style="color:var(--astro-code-token-punctuation)">(num1))</span>
+    <span style="color:var(--astro-code-token-function)">print</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">"(sz)+(pgsize-1)[bin] : </span><span style="color:var(--astro-code-token-constant)">{}</span><span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">format</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-function)">bin</span><span style="color:var(--astro-code-token-punctuation)">(num1)))</span>
+    <span style="color:var(--astro-code-token-function)">print</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">"~(pgsize-1)          : </span><span style="color:var(--astro-code-token-constant)">{}</span><span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">format</span><span style="color:var(--astro-code-token-punctuation)">(num2))</span>
+    <span style="color:var(--astro-code-token-function)">print</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">"~(pgsize-1)[bin]     : </span><span style="color:var(--astro-code-token-constant)">{}</span><span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">format</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-function)">bin</span><span style="color:var(--astro-code-token-punctuation)">(num2)))</span>
+    <span style="color:var(--astro-code-token-function)">print</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">"result               : </span><span style="color:var(--astro-code-token-constant)">{}</span><span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">format</span><span style="color:var(--astro-code-token-punctuation)">(result))</span>
+    <span style="color:var(--astro-code-token-function)">print</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-string-expression)">"result[bin]          : </span><span style="color:var(--astro-code-token-constant)">{}</span><span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">format</span><span style="color:var(--astro-code-token-punctuation)">(</span><span style="color:var(--astro-code-token-function)">bin</span><span style="color:var(--astro-code-token-punctuation)">(result)))</span>
+    <span style="color:var(--astro-code-token-keyword)">return</span> result
+</code></pre>
+<p>これを実行すると以下のようになります。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">rev_PGROUNDUP(100</span>)
+<span style="color:var(--astro-code-token-keyword)">***************</span>rev_PGROUNDUP<span style="color:var(--astro-code-token-keyword)">***************</span>
+<span style="color:var(--astro-code-token-function)">pgsize</span>               <span style="color:var(--astro-code-token-string)">:</span> <span style="color:var(--astro-code-token-constant)">4096</span>
+<span style="color:var(--astro-code-token-function)">pgsize[bin]</span>          <span style="color:var(--astro-code-token-string)">:</span> <span style="color:var(--astro-code-token-string)">0b1000000000000</span>
+(<span style="color:var(--astro-code-token-function)">sz</span>)<span style="color:var(--astro-code-token-function)">+(pgsize-1</span>)      <span style="color:var(--astro-code-token-function)">:</span> 4195
+(<span style="color:var(--astro-code-token-function)">sz</span>)<span style="color:var(--astro-code-token-function)">+(pgsize-1</span>)[bin] <span style="color:var(--astro-code-token-function)">:</span> 0b1000001100011
+<span style="color:var(--astro-code-token-keyword)">~</span>(<span style="color:var(--astro-code-token-function)">pgsize-1</span>)          <span style="color:var(--astro-code-token-function)">:</span> -4096
+<span style="color:var(--astro-code-token-keyword)">~</span>(<span style="color:var(--astro-code-token-function)">pgsize-1</span>)[bin]     <span style="color:var(--astro-code-token-function)">:</span> -0b1000000000000
+<span style="color:var(--astro-code-token-function)">result</span>               <span style="color:var(--astro-code-token-string)">:</span> <span style="color:var(--astro-code-token-constant)">4096</span>
+<span style="color:var(--astro-code-token-function)">result[bin]</span>          <span style="color:var(--astro-code-token-string)">:</span> <span style="color:var(--astro-code-token-string)">0b1000000000000</span>
+</code></pre>
+<p><code>sz</code>として100が入力された場合は、アラインメントされて切り上げされた結果4096が戻り値となります。</p>
+<p>話を<code>freerange</code>関数に戻します。</p>
+<p><code>PGROUNDUP</code>の引数には<code>vstart</code>が与えられており、戻り値が<code>p</code>に格納されます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">freerange</span>(<span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-keyword)">*</span>vstart<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-keyword)">*</span>vend)
+{
+  <span style="color:var(--astro-code-token-keyword)">char</span> <span style="color:var(--astro-code-token-keyword)">*</span>p;
+  p <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">char*</span>)<span style="color:var(--astro-code-token-function)">PGROUNDUP((</span><span style="color:var(--astro-code-token-keyword)">uint</span><span style="color:var(--astro-code-token-function)">)vstart)</span>;
+  <span style="color:var(--astro-code-token-keyword)">for</span>(; p <span style="color:var(--astro-code-token-keyword)">+</span> PGSIZE <span style="color:var(--astro-code-token-keyword)">&lt;=</span> (<span style="color:var(--astro-code-token-keyword)">char*</span>)vend; p <span style="color:var(--astro-code-token-keyword)">+=</span> PGSIZE)
+    <span style="color:var(--astro-code-token-function)">kfree(p)</span>;
+}
+</code></pre>
+<p>ここで、<code>p</code>は<code>PGSIZE</code>でアラインメントされたアドレスとなります。</p>
+<p>ここから<code>vend</code>のアドレスに到達するまで、<code>PGSIZE</code>ごと(ページごと)に<code>kfree</code>関数によって物理アドレスが解放され、ページリストの初期化が行われます。</p>
+<h3 id="kfree関数">kfree関数</h3>
+<p><code>kfree</code>関数はメモリの解放を行い、ページリストに解放したページを追加する関数です。</p>
+<p><code>kalloc.c</code>で定義されています。</p>
+<p>引数には解放するページの開始アドレスを使用します。</p>
+<p><code>kinit1</code>関数から呼び出される場合、引数に与えられる値は<code>PGSIZE</code>でアラインメントされたアドレスになるため、4096バイト境界にアラインメントされていることが保証されます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">//PAGEBREAK: 21</span>
+<span style="color:var(--astro-code-token-comment)">// Free the page of physical memory pointed at by v,</span>
+<span style="color:var(--astro-code-token-comment)">// which normally should have been returned by a</span>
+<span style="color:var(--astro-code-token-comment)">// call to kalloc().  (The exception is when</span>
+<span style="color:var(--astro-code-token-comment)">// initializing the allocator; see kinit above.)</span>
+<span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">kfree</span>(<span style="color:var(--astro-code-token-keyword)">char</span> <span style="color:var(--astro-code-token-keyword)">*</span>v)
+{
+  <span style="color:var(--astro-code-token-keyword)">struct</span> run <span style="color:var(--astro-code-token-keyword)">*</span>r;
+
+  <span style="color:var(--astro-code-token-keyword)">if</span>((<span style="color:var(--astro-code-token-keyword)">uint</span>)v <span style="color:var(--astro-code-token-keyword)">%</span> PGSIZE <span style="color:var(--astro-code-token-keyword)">||</span> v <span style="color:var(--astro-code-token-keyword)">&lt;</span> end <span style="color:var(--astro-code-token-keyword)">||</span> <span style="color:var(--astro-code-token-function)">V2P(v)</span> <span style="color:var(--astro-code-token-keyword)">&gt;=</span> PHYSTOP)
+    <span style="color:var(--astro-code-token-function)">panic(</span><span style="color:var(--astro-code-token-string-expression)">"kfree"</span><span style="color:var(--astro-code-token-function)">)</span>;
+
+  <span style="color:var(--astro-code-token-comment)">// Fill with junk to catch dangling refs.</span>
+  <span style="color:var(--astro-code-token-function)">memset(v</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">1</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> PGSIZE)</span>;
+
+  <span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-constant)">kmem</span><span style="color:var(--astro-code-token-punctuation)">.</span>use_lock)
+    <span style="color:var(--astro-code-token-function)">acquire(</span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-constant)">kmem</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">lock)</span>;
+  r <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">struct</span> run<span style="color:var(--astro-code-token-keyword)">*</span>)v;
+  <span style="color:var(--astro-code-token-constant)">r</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>next <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">kmem</span><span style="color:var(--astro-code-token-punctuation)">.</span>freelist;
+  <span style="color:var(--astro-code-token-constant)">kmem</span><span style="color:var(--astro-code-token-punctuation)">.</span>freelist <span style="color:var(--astro-code-token-keyword)">=</span> r;
+  <span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-constant)">kmem</span><span style="color:var(--astro-code-token-punctuation)">.</span>use_lock)
+    <span style="color:var(--astro-code-token-function)">release(</span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-constant)">kmem</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">lock)</span>;
+}
+</code></pre>
+<p>関数が呼び出されると、<code>run</code>構造体の宣言を行っています。</p>
+<p><code>run</code>構造体は<code>kalloc.c</code>で定義されており、参照先の<code>run</code>構造体のみを持つ単方向リストです。</p>
+<p>解放済みのページを格納する<code>freelist</code>として<code>kmem</code>の中に格納されます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">struct</span> run {
+  <span style="color:var(--astro-code-token-keyword)">struct</span> run <span style="color:var(--astro-code-token-keyword)">*</span>next;
+};
+
+<span style="color:var(--astro-code-token-keyword)">struct</span> {
+  <span style="color:var(--astro-code-token-keyword)">struct</span> spinlock lock;
+  <span style="color:var(--astro-code-token-keyword)">int</span> use_lock;
+  <span style="color:var(--astro-code-token-keyword)">struct</span> run <span style="color:var(--astro-code-token-keyword)">*</span>freelist;
+} kmem;
+</code></pre>
+<p>次の行では、引数として受け取ったアドレスが<code>PGSIZE</code>でアラインメントされており、かつページサイズの割り当てに十分な領域が存在しているかを確認しています。</p>
+<p>ここでチェックに失敗した場合は<code>panic</code>関数が呼び出されます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">if</span>((<span style="color:var(--astro-code-token-keyword)">uint</span>)v <span style="color:var(--astro-code-token-keyword)">%</span> PGSIZE <span style="color:var(--astro-code-token-keyword)">||</span> v <span style="color:var(--astro-code-token-keyword)">&lt;</span> end <span style="color:var(--astro-code-token-keyword)">||</span> <span style="color:var(--astro-code-token-function)">V2P</span>(v) <span style="color:var(--astro-code-token-keyword)">&gt;=</span> PHYSTOP) <span style="color:var(--astro-code-token-function)">panic</span>(<span style="color:var(--astro-code-token-string-expression)">"kfree"</span>);
+</code></pre>
+<p><code>panic</code>関数については後述します。</p>
+<p>次の行ではページの先頭アドレス<code>v</code>から<code>PGSIZE</code>分のアドレス領域を1で埋めています。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// Fill with junk to catch dangling refs.</span>
+<span style="color:var(--astro-code-token-function)">memset</span>(v<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">1</span><span style="color:var(--astro-code-token-punctuation)">,</span> PGSIZE);
+</code></pre>
+<p><code>memset</code>についても後述します。</p>
+<p><code>memset</code>によるメモリ領域の初期化が完了したら以下の行が実行されます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">if</span>(kmem.use_lock) <span style="color:var(--astro-code-token-function)">acquire</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>kmem.lock);
+r <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">struct</span> run<span style="color:var(--astro-code-token-keyword)">*</span>)v;
+r<span style="color:var(--astro-code-token-keyword)">-&gt;</span>next <span style="color:var(--astro-code-token-keyword)">=</span> kmem.freelist;
+kmem.freelist <span style="color:var(--astro-code-token-keyword)">=</span> r;
+<span style="color:var(--astro-code-token-keyword)">if</span>(kmem.use_lock) <span style="color:var(--astro-code-token-function)">release</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>kmem.lock);
+</code></pre>
+<p><code>kinit1</code>の実行時は、ロックは無効化されているため<code>acquire</code>と<code>release</code>は呼び出されません。</p>
+<p>そのため、<code>kmem.freelist</code>の先頭に新しい<code>run</code>構造体が1ページ分追加され、<code>kfree</code>の処理は終了します。</p>
+<p>これで<code>freerange</code>関数の処理も終了するため、<code>kinit1</code>の処理も終了し、<code>main.c</code>の次の関数の実行に進みます。</p>
+<h2 id="kinit2関数">kinit2関数</h2>
+<p><code>kinit1</code>からしばらくカーネルの処理を実行した後、<code>kinit2</code>関数が呼び出されます。</p>
+<p><code>kinit2</code>関数はロックを有効化し、さらに大きなサイズのメモリ領域を確保します。</p>
+<p>動作は<code>kinit1</code>とほぼ同じです。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-function)">kinit2</span>(<span style="color:var(--astro-code-token-function)">P2V</span>(<span style="color:var(--astro-code-token-constant)">4</span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-constant)">1024</span><span style="color:var(--astro-code-token-keyword)">*</span><span style="color:var(--astro-code-token-constant)">1024</span>)<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-function)">P2V</span>(PHYSTOP));<span style="color:var(--astro-code-token-comment)"> // must come after startothers()</span>
+</code></pre>
+<p><code>vstart</code>には4MiBのアドレスが割り当てされ、<code>vend</code>にはアドレス領域の終端として設定されている<code>0xE000000</code>が与えられます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">kinit2</span>(<span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-keyword)">*</span>vstart<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-keyword)">*</span>vend)
+{
+  <span style="color:var(--astro-code-token-function)">freerange(vstart</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> vend)</span>;
+  <span style="color:var(--astro-code-token-constant)">kmem</span><span style="color:var(--astro-code-token-punctuation)">.</span>use_lock <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">1</span>;
+}
+</code></pre>
+<p><code>kmem.use_lock = 1;</code>の行以外は<code>kinit1</code>と同じです。</p>
+<p><code>freerange</code>で<code>vstart</code>から<code>vend</code>までの領域を解放してページリストに追加した後、ロックを有効化して終了します。</p>
+<p>これ以降はロックが有効化されているため、メモリの確保と解放のために<code>acquire</code>関数と<code>release</code>関数が呼び出されるようになります。</p>
+<p><code>acquire</code>関数と<code>release</code>関数はどちらも<code>spinlock.c</code>で定義されています。</p>
+<h2 id="xv6のロックについて">xv6のロックについて</h2>
+<p><code>acquire</code>関数と<code>release</code>関数を読む前にxv6におけるロックの仕様を確認します。</p>
+<p>xv6OSはマルチプロセッサ環境で動作します。</p>
+<p>マルチプロセッサ環境の場合、複数のCPUが物理メモリリソースを共有しています。</p>
+<p>そのため、それぞれのCPUの処理が共有リソースを勝手に書き換えて問題を引き起こしたり競合したりしないようにするための仕組みがロックです。</p>
+<p>ロックによって任意のメモリ領域の排他制御を行うことで、そのメモリ領域に対して1つのCPUのみが操作可能な状態にすることができます。</p>
+<p>参考：<a href="https://pdos.csail.mit.edu/6.828/2018/xv6/book-rev11.pdf">xv6</a></p>
+<p>xv6OSでは、スピンロックとスリーブロックの2種類のロックが実装されています。</p>
+<p><code>acquire</code>関数と<code>release</code>関数で行っているロックはスピンロックです。</p>
+<p>参考：<a href="https://ja.wikipedia.org/wiki/%E3%82%B9%E3%83%94%E3%83%B3%E3%83%AD%E3%83%83%E3%82%AF">スピンロック - Wikipedia</a></p>
+<p>スピンロックによって、プロセスがメモリリソースを確保する際に、対象がすでにロックされている場合は、ロックが解除されるまでループを行って待機します。</p>
+<h3 id="acquire関数">acquire関数</h3>
+<p><code>aquire</code>関数は<code>spinlock</code>構造体のポインタを引数としてロックを行います。</p>
+<p>ここでやりたいことはシンプルで、<code>spinlock</code>構造体の<code>locked</code>に1をセットすることを試み、ロックが確保できるまでループして処理を待機させることです。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// Acquire the lock.</span>
+<span style="color:var(--astro-code-token-comment)">// Loops (spins) until the lock is acquired.</span>
+<span style="color:var(--astro-code-token-comment)">// Holding a lock for a long time may cause</span>
+<span style="color:var(--astro-code-token-comment)">// other CPUs to waste time spinning to acquire it.</span>
+<span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">acquire</span>(<span style="color:var(--astro-code-token-keyword)">struct</span> spinlock <span style="color:var(--astro-code-token-keyword)">*</span>lk)
+{
+  <span style="color:var(--astro-code-token-function)">pushcli()</span>;<span style="color:var(--astro-code-token-comment)"> // disable interrupts to avoid deadlock.</span>
+  <span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-function)">holding(lk)</span>)
+    <span style="color:var(--astro-code-token-function)">panic(</span><span style="color:var(--astro-code-token-string-expression)">"acquire"</span><span style="color:var(--astro-code-token-function)">)</span>;
+
+  <span style="color:var(--astro-code-token-comment)">// The xchg is atomic.</span>
+  <span style="color:var(--astro-code-token-keyword)">while</span>(<span style="color:var(--astro-code-token-function)">xchg(</span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-constant)">lk</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">locked</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">1</span><span style="color:var(--astro-code-token-function)">)</span> <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">0</span>);
+
+  <span style="color:var(--astro-code-token-comment)">// Tell the C compiler and the processor to not move loads or stores</span>
+  <span style="color:var(--astro-code-token-comment)">// past this point, to ensure that the critical section's memory</span>
+  <span style="color:var(--astro-code-token-comment)">// references happen after the lock is acquired.</span>
+  <span style="color:var(--astro-code-token-function)">__sync_synchronize()</span>;
+
+  <span style="color:var(--astro-code-token-comment)">// Record info about lock acquisition for debugging.</span>
+  <span style="color:var(--astro-code-token-constant)">lk</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>cpu <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">mycpu()</span>;
+  <span style="color:var(--astro-code-token-function)">getcallerpcs(</span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">lk</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">lk</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">pcs)</span>;
+}
+</code></pre>
+<p><code>spinlock</code>構造体の定義も再掲しておきます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// Mutual exclusion lock.</span>
+<span style="color:var(--astro-code-token-keyword)">struct</span> spinlock {
+  <span style="color:var(--astro-code-token-keyword)">uint</span> locked;<span style="color:var(--astro-code-token-comment)">       // Is the lock held?</span>
+
+  <span style="color:var(--astro-code-token-comment)">// For debugging:</span>
+  <span style="color:var(--astro-code-token-keyword)">char</span> <span style="color:var(--astro-code-token-keyword)">*</span>name;<span style="color:var(--astro-code-token-comment)">        // Name of lock.</span>
+  <span style="color:var(--astro-code-token-keyword)">struct</span> cpu <span style="color:var(--astro-code-token-keyword)">*</span>cpu;<span style="color:var(--astro-code-token-comment)">   // The cpu holding the lock.</span>
+  <span style="color:var(--astro-code-token-keyword)">uint</span> pcs[<span style="color:var(--astro-code-token-constant)">10</span>];<span style="color:var(--astro-code-token-comment)">      // The call stack (an array of program counters)</span>
+                     <span style="color:var(--astro-code-token-comment)">// that locked the lock.</span>
+};
+</code></pre>
+<p><code>acquire</code>関数の処理を順に見ていきます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-function)">pushcli</span>();<span style="color:var(--astro-code-token-comment)"> // disable interrupts to avoid deadlock.</span>
+<span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-function)">holding</span>(lk)) <span style="color:var(--astro-code-token-function)">panic</span>(<span style="color:var(--astro-code-token-string-expression)">"acquire"</span>);
+</code></pre>
+<p><code>pushcli</code>関数は<code>spinlock.c</code>で定義された関数です。</p>
+<p><code>cli</code>と同様に割込みを抑制させていますが、ここではスタックを利用してネストされた割込み禁止命令を実現しています。</p>
+<p>この処理によって、この後<code>xchg</code>でロックを確保する際に割込みが有効な状態でロックが保持される状況によってデッドロックが発生することを防いでいます。</p>
+<p>割込みを再開するには<code>popcli</code>関数を呼び出します。</p>
+<p><code>acquire</code>関数では<code>popcli</code>関数は呼び出されません。</p>
+<p><code>acquire</code>関数で実行された<code>pushcli</code>関数に対応した<code>popcli</code>関数は<code>release</code>関数が実行します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// Pushcli/popcli are like cli/sti except that they are matched:</span>
+<span style="color:var(--astro-code-token-comment)">// it takes two popcli to undo two pushcli.  Also, if interrupts</span>
+<span style="color:var(--astro-code-token-comment)">// are off, then pushcli, popcli leaves them off.</span>
+<span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">pushcli</span>(<span style="color:var(--astro-code-token-keyword)">void</span>)
+{
+  <span style="color:var(--astro-code-token-keyword)">int</span> eflags;
+
+  eflags <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">readeflags()</span>;
+  <span style="color:var(--astro-code-token-function)">cli()</span>;
+  <span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-function)">mycpu()</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>ncli <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0</span>) <span style="color:var(--astro-code-token-function)">mycpu()</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>intena <span style="color:var(--astro-code-token-keyword)">=</span> eflags <span style="color:var(--astro-code-token-keyword)">&amp;</span> FL_IF;
+  <span style="color:var(--astro-code-token-function)">mycpu()</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>ncli <span style="color:var(--astro-code-token-keyword)">+=</span> <span style="color:var(--astro-code-token-constant)">1</span>;
+}
+
+<span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">popcli</span>(<span style="color:var(--astro-code-token-keyword)">void</span>)
+{
+  <span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-function)">readeflags()</span><span style="color:var(--astro-code-token-keyword)">&amp;</span>FL_IF)
+    <span style="color:var(--astro-code-token-function)">panic(</span><span style="color:var(--astro-code-token-string-expression)">"popcli - interruptible"</span><span style="color:var(--astro-code-token-function)">)</span>;
+  <span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-keyword)">--</span><span style="color:var(--astro-code-token-function)">mycpu()</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>ncli <span style="color:var(--astro-code-token-keyword)">&lt;</span> <span style="color:var(--astro-code-token-constant)">0</span>)
+    <span style="color:var(--astro-code-token-function)">panic(</span><span style="color:var(--astro-code-token-string-expression)">"popcli"</span><span style="color:var(--astro-code-token-function)">)</span>;
+  <span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-function)">mycpu()</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>ncli <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0</span> <span style="color:var(--astro-code-token-keyword)">&amp;&amp;</span> <span style="color:var(--astro-code-token-function)">mycpu()</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>intena)
+    <span style="color:var(--astro-code-token-function)">sti()</span>;
+}
+</code></pre>
+<p>次の<code>holding</code>関数では、CPUがロックされているかを確認します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// Check whether this cpu is holding the lock.</span>
+<span style="color:var(--astro-code-token-keyword)">int</span> <span style="color:var(--astro-code-token-function)">holding</span>(<span style="color:var(--astro-code-token-keyword)">struct</span> spinlock <span style="color:var(--astro-code-token-keyword)">*</span>lock)
+{
+  <span style="color:var(--astro-code-token-keyword)">int</span> r;
+  <span style="color:var(--astro-code-token-function)">pushcli()</span>;
+  r <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">lock</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>locked <span style="color:var(--astro-code-token-keyword)">&amp;&amp;</span> <span style="color:var(--astro-code-token-constant)">lock</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>cpu <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-function)">mycpu()</span>;
+  <span style="color:var(--astro-code-token-function)">popcli()</span>;
+  <span style="color:var(--astro-code-token-keyword)">return</span> r;
+}
+</code></pre>
+<p><code>mycpu()</code>は<code>proc.c</code>で定義されている関数です。</p>
+<p>xv6OSはCPUごとに<code>cpu</code>構造体を管理しています。</p>
+<p><code>cpu</code>構造体は<code>proc.h</code>で以下のように定義されており、そのCPUで現在実行しているプロセスや入れ子になったスピンロックの数など様々な情報が格納されます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// Per-CPU state</span>
+<span style="color:var(--astro-code-token-keyword)">struct</span> cpu {
+  uchar apicid;<span style="color:var(--astro-code-token-comment)">                // Local APIC ID</span>
+  <span style="color:var(--astro-code-token-keyword)">struct</span> context <span style="color:var(--astro-code-token-keyword)">*</span>scheduler;<span style="color:var(--astro-code-token-comment)">   // swtch() here to enter scheduler</span>
+  <span style="color:var(--astro-code-token-keyword)">struct</span> taskstate ts;<span style="color:var(--astro-code-token-comment)">         // Used by x86 to find stack for interrupt</span>
+  <span style="color:var(--astro-code-token-keyword)">struct</span> segdesc gdt[NSEGS];<span style="color:var(--astro-code-token-comment)">   // x86 global descriptor table</span>
+  <span style="color:var(--astro-code-token-keyword)">volatile</span> <span style="color:var(--astro-code-token-keyword)">uint</span> started;<span style="color:var(--astro-code-token-comment)">       // Has the CPU started?</span>
+  <span style="color:var(--astro-code-token-keyword)">int</span> ncli;<span style="color:var(--astro-code-token-comment)">                    // Depth of pushcli nesting.</span>
+  <span style="color:var(--astro-code-token-keyword)">int</span> intena;<span style="color:var(--astro-code-token-comment)">                  // Were interrupts enabled before pushcli?</span>
+  <span style="color:var(--astro-code-token-keyword)">struct</span> proc <span style="color:var(--astro-code-token-keyword)">*</span>proc;<span style="color:var(--astro-code-token-comment)">           // The process running on this cpu or null</span>
+};
+</code></pre>
+<p><code>mycpu</code>関数は現在のCPUの<code>cpu</code>構造体を参照するためのポインタを返します。</p>
+<p>呼び出し前には必ず割込みを無効化しておく必要があります。</p>
+<p>つまり、<code>if(holding(lk)) panic("acquire");</code>は、引数の<code>spinlock</code>構造体を参照し、CPUがロックされていることを確認しています。</p>
+<p>続いて、ロックののセットを確認します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// The xchg is atomic.</span>
+<span style="color:var(--astro-code-token-keyword)">while</span>(<span style="color:var(--astro-code-token-function)">xchg</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>lk<span style="color:var(--astro-code-token-keyword)">-&gt;</span>locked<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-constant)">1</span>) <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">0</span>);
+</code></pre>
+<p>ここで、ロックの操作時に競合が発生しないよう、操作をアトミックにする必要があります。</p>
+<p><code>xchg</code>はこれを実現するための特殊なx86命令です。</p>
+<p>もしロックがセットされている場合、<code>xchg(&amp;lk-&gt;locked, 1)</code>は1を返し、ループが継続されます。</p>
+<p>もしロックが解除されていた場合、<code>xchg</code>によって新たにロックが設定されます。</p>
+<p>その後、ループを終了しロックを確保します。</p>
+<p>参考：<a href="https://forum.osdev.org/viewtopic.php?f=1&amp;t=33690">OSDev.org • View topic - How can xchg return a value?</a></p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// Tell the C compiler and the processor to not move loads or stores</span>
+<span style="color:var(--astro-code-token-comment)">// past this point, to ensure that the critical section's memory</span>
+<span style="color:var(--astro-code-token-comment)">// references happen after the lock is acquired.</span>
+<span style="color:var(--astro-code-token-function)">__sync_synchronize</span>();
+
+<span style="color:var(--astro-code-token-comment)">// Record info about lock acquisition for debugging.</span>
+lk<span style="color:var(--astro-code-token-keyword)">-&gt;</span>cpu <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">mycpu</span>();
+<span style="color:var(--astro-code-token-function)">getcallerpcs</span>(<span style="color:var(--astro-code-token-keyword)">&amp;</span>lk<span style="color:var(--astro-code-token-punctuation)">,</span> lk<span style="color:var(--astro-code-token-keyword)">-&gt;</span>pcs);
+</code></pre>
+<p>次に、<code>__sync_synchronize</code>関数は組込み関数でメモリバリアを行います。</p>
+<p>参考：<a href="https://stackoverflow.com/questions/982129/what-does-sync-synchronize-do/982179">c++ - What does __sync_synchronize do? - Stack Overflow</a></p>
+<p>続いて、<code>lk-&gt;cpu</code>に<code>mycpu</code>関数で取得した<code>cpu</code>構造体を格納します。</p>
+<p>最後に<code>getcallerpcs</code>関数を呼び出しています。</p>
+<p>これはデバッグ用のコールスタックを格納しています。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// Record the current call stack in pcs[] by following the %ebp chain.</span>
+<span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">getcallerpcs</span>(<span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-keyword)">*</span>v<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">uint</span> pcs<span style="color:var(--astro-code-token-keyword)">[]</span>)
+{
+  <span style="color:var(--astro-code-token-keyword)">uint</span> <span style="color:var(--astro-code-token-keyword)">*</span>ebp;
+  <span style="color:var(--astro-code-token-keyword)">int</span> i;
+
+  ebp <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">uint*</span>)v <span style="color:var(--astro-code-token-keyword)">-</span> <span style="color:var(--astro-code-token-constant)">2</span>;
+  <span style="color:var(--astro-code-token-keyword)">for</span>(i <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>; i <span style="color:var(--astro-code-token-keyword)">&lt;</span> <span style="color:var(--astro-code-token-constant)">10</span>; i<span style="color:var(--astro-code-token-keyword)">++</span>){
+    <span style="color:var(--astro-code-token-keyword)">if</span>(ebp <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0</span> <span style="color:var(--astro-code-token-keyword)">||</span> ebp <span style="color:var(--astro-code-token-keyword)">&lt;</span> (<span style="color:var(--astro-code-token-keyword)">uint*</span>)KERNBASE <span style="color:var(--astro-code-token-keyword)">||</span> ebp <span style="color:var(--astro-code-token-keyword)">==</span> (<span style="color:var(--astro-code-token-keyword)">uint*</span>)<span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">ffffffff</span>)
+      <span style="color:var(--astro-code-token-keyword)">break</span>;
+    pcs[i] <span style="color:var(--astro-code-token-keyword)">=</span> ebp[<span style="color:var(--astro-code-token-constant)">1</span>];<span style="color:var(--astro-code-token-comment)">     // saved %eip</span>
+    ebp <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">uint*</span>)ebp[<span style="color:var(--astro-code-token-constant)">0</span>];<span style="color:var(--astro-code-token-comment)"> // saved %ebp</span>
+  }
+  <span style="color:var(--astro-code-token-keyword)">for</span>(; i <span style="color:var(--astro-code-token-keyword)">&lt;</span> <span style="color:var(--astro-code-token-constant)">10</span>; i<span style="color:var(--astro-code-token-keyword)">++</span>)
+    pcs[i] <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+}
+</code></pre>
+<p><code>panic</code>関数が呼び出されたときに出力される情報はここで格納しているようですね。</p>
+<h3 id="release関数">release関数</h3>
+<p><code>release</code>関数には、ここまでに記載したい内容以上に特筆する点はないので詳細は割愛します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-comment)">// Release the lock.</span>
+<span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">release</span>(<span style="color:var(--astro-code-token-keyword)">struct</span> spinlock <span style="color:var(--astro-code-token-keyword)">*</span>lk)
+{
+  <span style="color:var(--astro-code-token-keyword)">if</span>(<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">holding(lk)</span>) <span style="color:var(--astro-code-token-function)">panic(</span><span style="color:var(--astro-code-token-string-expression)">"release"</span><span style="color:var(--astro-code-token-function)">)</span>;
+
+  <span style="color:var(--astro-code-token-constant)">lk</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>pcs[<span style="color:var(--astro-code-token-constant)">0</span>] <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+  <span style="color:var(--astro-code-token-constant)">lk</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>cpu <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+
+  <span style="color:var(--astro-code-token-comment)">// Tell the C compiler and the processor to not move loads or stores</span>
+  <span style="color:var(--astro-code-token-comment)">// past this point, to ensure that all the stores in the critical</span>
+  <span style="color:var(--astro-code-token-comment)">// section are visible to other cores before the lock is released.</span>
+  <span style="color:var(--astro-code-token-comment)">// Both the C compiler and the hardware may re-order loads and</span>
+  <span style="color:var(--astro-code-token-comment)">// stores; __sync_synchronize() tells them both not to.</span>
+  <span style="color:var(--astro-code-token-function)">__sync_synchronize()</span>;
+
+  <span style="color:var(--astro-code-token-comment)">// Release the lock, equivalent to lk-&gt;locked = 0.</span>
+  <span style="color:var(--astro-code-token-comment)">// This code can't use a C assignment, since it might</span>
+  <span style="color:var(--astro-code-token-comment)">// not be atomic. A real OS would use C atomics here.</span>
+  <span style="color:var(--astro-code-token-keyword)">asm</span> <span style="color:var(--astro-code-token-keyword)">volatile</span>(<span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-string-expression)">movl $0, %0</span><span style="color:var(--astro-code-token-string-expression)">"</span> <span style="color:var(--astro-code-token-punctuation)">:</span> <span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-string-expression)">+m</span><span style="color:var(--astro-code-token-string-expression)">"</span> (<span style="color:var(--astro-code-token-constant)">lk</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>locked) <span style="color:var(--astro-code-token-punctuation)">:</span> );
+
+  <span style="color:var(--astro-code-token-function)">popcli()</span>;
+}
+</code></pre>
+<p>最後の<code>asm volatile("movl $0, %0" : "+m" (lk-&gt;locked) : );</code>の行で<code>locked</code>に0を設定し、ロックを解除しています。</p>
+<h2 id="おまけデバッガでpanic関数を呼び出してみる">おまけ：デバッガでpanic関数を呼び出してみる</h2>
+<p><code>panic</code>関数は<code>console.c</code>で定義されています。</p>
+<p>CPU割込みを禁止した上で無限ループを発生させて、これ以上処理が行われないようにしているようです。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-function)">panic</span>(<span style="color:var(--astro-code-token-keyword)">char</span> <span style="color:var(--astro-code-token-keyword)">*</span>s)
+{
+  <span style="color:var(--astro-code-token-keyword)">int</span> i;
+  <span style="color:var(--astro-code-token-keyword)">uint</span> pcs[<span style="color:var(--astro-code-token-constant)">10</span>];
+
+  <span style="color:var(--astro-code-token-function)">cli()</span>;
+  <span style="color:var(--astro-code-token-constant)">cons</span><span style="color:var(--astro-code-token-punctuation)">.</span>locking <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+  <span style="color:var(--astro-code-token-comment)">// use lapiccpunum so that we can call panic from mycpu()</span>
+  <span style="color:var(--astro-code-token-function)">cprintf(</span><span style="color:var(--astro-code-token-string-expression)">"lapicid </span><span style="color:var(--astro-code-token-constant)">%d</span><span style="color:var(--astro-code-token-string-expression)">: panic: "</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> lapicid())</span>;
+  <span style="color:var(--astro-code-token-function)">cprintf(s)</span>;
+  <span style="color:var(--astro-code-token-function)">cprintf(</span><span style="color:var(--astro-code-token-string-expression)">"\n"</span><span style="color:var(--astro-code-token-function)">)</span>;
+  <span style="color:var(--astro-code-token-function)">getcallerpcs(</span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">s</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> pcs)</span>;
+  <span style="color:var(--astro-code-token-keyword)">for</span>(i<span style="color:var(--astro-code-token-keyword)">=</span><span style="color:var(--astro-code-token-constant)">0</span>; i<span style="color:var(--astro-code-token-keyword)">&lt;</span><span style="color:var(--astro-code-token-constant)">10</span>; i<span style="color:var(--astro-code-token-keyword)">++</span>)
+    <span style="color:var(--astro-code-token-function)">cprintf(</span><span style="color:var(--astro-code-token-string-expression)">" </span><span style="color:var(--astro-code-token-constant)">%p</span><span style="color:var(--astro-code-token-string-expression)">"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> pcs[i])</span>;
+  panicked <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">1</span>;<span style="color:var(--astro-code-token-comment)"> // freeze other CPU</span>
+  <span style="color:var(--astro-code-token-keyword)">for</span>(;;)
+    ;
+}
+</code></pre>
+<p>実際に何が出力されるのか確認するために、gdbで<code>panic</code>を発生させてみることにしました。</p>
+<p>gdbで以下のコマンドを順に実行していきます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># QEMUに接続してpanic関数を呼び出す直前にブレークポイントを設定</span>
+<span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">target</span> <span style="color:var(--astro-code-token-string)">remote</span> <span style="color:var(--astro-code-token-string)">localhost:26000</span>
+<span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">b</span> <span style="color:var(--astro-code-token-string)">*0x80102499</span>
+<span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">continue</span>
+
+<span style="color:var(--astro-code-token-comment)"># panic関数を呼び出すようにフラグレジスタを改ざんして実行</span>
+<span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">info</span> <span style="color:var(--astro-code-token-string)">registers</span> <span style="color:var(--astro-code-token-string)">eflags</span>
+<span style="color:var(--astro-code-token-function)">eflags</span>         <span style="color:var(--astro-code-token-constant)">0x93</span>                [ <span style="color:var(--astro-code-token-string)">IOPL=</span><span style="color:var(--astro-code-token-constant)">0</span> <span style="color:var(--astro-code-token-string)">SF</span> <span style="color:var(--astro-code-token-string)">AF</span> <span style="color:var(--astro-code-token-string)">CF</span> <span style="color:var(--astro-code-token-string)">]</span>
+<span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">set</span> $CF <span style="color:var(--astro-code-token-string)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>
+<span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">set</span> $eflags <span style="color:var(--astro-code-token-string)">^=</span> (1 <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> $CF)
+<span style="color:var(--astro-code-token-string)">$ info registers eflags</span>
+<span style="color:var(--astro-code-token-string)">eflags         0x92                [ IOPL=0 SF AF ]</span>
+<span style="color:var(--astro-code-token-string)">$ continue</span>
+</code></pre>
+<p>これでQEMUのコンソールを確認したところ、<code>kfree</code>関数の呼び出し時に<code>panic</code>が呼び出されたことがわかります。</p>
+<p>最後の行に表示されているアドレスはリターンアドレスのスタックっぽいです。</p>
+<p><img src="/media/2022-01-24-unix-xv6-004-kernel-main-01/image-19.png" alt="img"></p>
+<h2 id="おまけmemsetについて">おまけ：memsetについて</h2>
+<p><code>memset</code>は<code>string.c</code>で以下のように定義されています。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">void*</span> <span style="color:var(--astro-code-token-function)">memset</span>(<span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-keyword)">*</span>dst<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">int</span> c<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">uint</span> n)
+{
+  <span style="color:var(--astro-code-token-keyword)">if</span> ((<span style="color:var(--astro-code-token-keyword)">int</span>)dst<span style="color:var(--astro-code-token-keyword)">%</span><span style="color:var(--astro-code-token-constant)">4</span> <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0</span> <span style="color:var(--astro-code-token-keyword)">&amp;&amp;</span> n<span style="color:var(--astro-code-token-keyword)">%</span><span style="color:var(--astro-code-token-constant)">4</span> <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">0</span>){
+    c <span style="color:var(--astro-code-token-keyword)">&amp;=</span> <span style="color:var(--astro-code-token-keyword)">0x</span><span style="color:var(--astro-code-token-constant)">FF</span>;
+    <span style="color:var(--astro-code-token-function)">stosl(dst</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> (c</span><span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span><span style="color:var(--astro-code-token-constant)">24</span><span style="color:var(--astro-code-token-function)">)</span><span style="color:var(--astro-code-token-keyword)">|</span><span style="color:var(--astro-code-token-function)">(c</span><span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span><span style="color:var(--astro-code-token-constant)">16</span><span style="color:var(--astro-code-token-function)">)</span><span style="color:var(--astro-code-token-keyword)">|</span><span style="color:var(--astro-code-token-function)">(c</span><span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span><span style="color:var(--astro-code-token-constant)">8</span><span style="color:var(--astro-code-token-function)">)</span><span style="color:var(--astro-code-token-keyword)">|</span><span style="color:var(--astro-code-token-function)">c</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> n</span><span style="color:var(--astro-code-token-keyword)">/</span><span style="color:var(--astro-code-token-constant)">4</span><span style="color:var(--astro-code-token-function)">)</span>;
+  } <span style="color:var(--astro-code-token-keyword)">else</span>
+    <span style="color:var(--astro-code-token-function)">stosb(dst</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> c</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> n)</span>;
+  <span style="color:var(--astro-code-token-keyword)">return</span> dst;
+}
+</code></pre>
+<p><code>memset</code>は、任意のメモリ領域に値を書き込むことのできる関数ですが、以下のglibの<code>memset</code>とは実装が異なるように見えます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-keyword)">*</span>
+inhibit_loop_to_libcall
+<span style="color:var(--astro-code-token-function)">memset</span> (<span style="color:var(--astro-code-token-keyword)">void</span> <span style="color:var(--astro-code-token-keyword)">*</span>dstpp<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">int</span> c<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">size_t</span> len)
+{
+  <span style="color:var(--astro-code-token-keyword)">long</span> <span style="color:var(--astro-code-token-keyword)">int</span> dstp <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">long</span> <span style="color:var(--astro-code-token-keyword)">int</span>) dstpp;
+
+  <span style="color:var(--astro-code-token-keyword)">if</span> (len <span style="color:var(--astro-code-token-keyword)">&gt;=</span> <span style="color:var(--astro-code-token-constant)">8</span>)
+    {
+      <span style="color:var(--astro-code-token-keyword)">size_t</span> xlen;
+      <span style="color:var(--astro-code-token-constant)">op_t</span> cccc;
+
+      cccc <span style="color:var(--astro-code-token-keyword)">=</span> (<span style="color:var(--astro-code-token-keyword)">unsigned</span> <span style="color:var(--astro-code-token-keyword)">char</span>) c;
+      cccc <span style="color:var(--astro-code-token-keyword)">|=</span> cccc <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> <span style="color:var(--astro-code-token-constant)">8</span>;
+      cccc <span style="color:var(--astro-code-token-keyword)">|=</span> cccc <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> <span style="color:var(--astro-code-token-constant)">16</span>;
+      <span style="color:var(--astro-code-token-keyword)">if</span> (OPSIZ <span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-constant)">4</span>)
+<span style="color:var(--astro-code-token-comment)">	/* Do the shift in two steps to avoid warning if long has 32 bits.  */</span>
+	cccc <span style="color:var(--astro-code-token-keyword)">|=</span> (cccc <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> <span style="color:var(--astro-code-token-constant)">16</span>) <span style="color:var(--astro-code-token-keyword)">&lt;&lt;</span> <span style="color:var(--astro-code-token-constant)">16</span>;
+
+<span style="color:var(--astro-code-token-comment)">      /* There are at least some bytes to set.</span>
+<span style="color:var(--astro-code-token-comment)">	 No need to test for LEN == 0 in this alignment loop.  */</span>
+      <span style="color:var(--astro-code-token-keyword)">while</span> (dstp <span style="color:var(--astro-code-token-keyword)">%</span> OPSIZ <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">0</span>)
+	{
+	  ((byte <span style="color:var(--astro-code-token-keyword)">*</span>) dstp)[<span style="color:var(--astro-code-token-constant)">0</span>] <span style="color:var(--astro-code-token-keyword)">=</span> c;
+	  dstp <span style="color:var(--astro-code-token-keyword)">+=</span> <span style="color:var(--astro-code-token-constant)">1</span>;
+	  len <span style="color:var(--astro-code-token-keyword)">-=</span> <span style="color:var(--astro-code-token-constant)">1</span>;
+	}
+
+<span style="color:var(--astro-code-token-comment)">      /* Write 8 `op_t' per iteration until less than 8 `op_t' remain.  */</span>
+      xlen <span style="color:var(--astro-code-token-keyword)">=</span> len <span style="color:var(--astro-code-token-keyword)">/</span> (OPSIZ <span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-constant)">8</span>);
+      <span style="color:var(--astro-code-token-keyword)">while</span> (xlen <span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-constant)">0</span>)
+	{
+	  ((<span style="color:var(--astro-code-token-constant)">op_t</span> <span style="color:var(--astro-code-token-keyword)">*</span>) dstp)[<span style="color:var(--astro-code-token-constant)">0</span>] <span style="color:var(--astro-code-token-keyword)">=</span> cccc;
+	  ((<span style="color:var(--astro-code-token-constant)">op_t</span> <span style="color:var(--astro-code-token-keyword)">*</span>) dstp)[<span style="color:var(--astro-code-token-constant)">1</span>] <span style="color:var(--astro-code-token-keyword)">=</span> cccc;
+	  ((<span style="color:var(--astro-code-token-constant)">op_t</span> <span style="color:var(--astro-code-token-keyword)">*</span>) dstp)[<span style="color:var(--astro-code-token-constant)">2</span>] <span style="color:var(--astro-code-token-keyword)">=</span> cccc;
+	  ((<span style="color:var(--astro-code-token-constant)">op_t</span> <span style="color:var(--astro-code-token-keyword)">*</span>) dstp)[<span style="color:var(--astro-code-token-constant)">3</span>] <span style="color:var(--astro-code-token-keyword)">=</span> cccc;
+	  ((<span style="color:var(--astro-code-token-constant)">op_t</span> <span style="color:var(--astro-code-token-keyword)">*</span>) dstp)[<span style="color:var(--astro-code-token-constant)">4</span>] <span style="color:var(--astro-code-token-keyword)">=</span> cccc;
+	  ((<span style="color:var(--astro-code-token-constant)">op_t</span> <span style="color:var(--astro-code-token-keyword)">*</span>) dstp)[<span style="color:var(--astro-code-token-constant)">5</span>] <span style="color:var(--astro-code-token-keyword)">=</span> cccc;
+	  ((<span style="color:var(--astro-code-token-constant)">op_t</span> <span style="color:var(--astro-code-token-keyword)">*</span>) dstp)[<span style="color:var(--astro-code-token-constant)">6</span>] <span style="color:var(--astro-code-token-keyword)">=</span> cccc;
+	  ((<span style="color:var(--astro-code-token-constant)">op_t</span> <span style="color:var(--astro-code-token-keyword)">*</span>) dstp)[<span style="color:var(--astro-code-token-constant)">7</span>] <span style="color:var(--astro-code-token-keyword)">=</span> cccc;
+	  dstp <span style="color:var(--astro-code-token-keyword)">+=</span> <span style="color:var(--astro-code-token-constant)">8</span> <span style="color:var(--astro-code-token-keyword)">*</span> OPSIZ;
+	  xlen <span style="color:var(--astro-code-token-keyword)">-=</span> <span style="color:var(--astro-code-token-constant)">1</span>;
+	}
+      len <span style="color:var(--astro-code-token-keyword)">%=</span> OPSIZ <span style="color:var(--astro-code-token-keyword)">*</span> <span style="color:var(--astro-code-token-constant)">8</span>;
+
+<span style="color:var(--astro-code-token-comment)">      /* Write 1 `op_t' per iteration until less than OPSIZ bytes remain.  */</span>
+      xlen <span style="color:var(--astro-code-token-keyword)">=</span> len <span style="color:var(--astro-code-token-keyword)">/</span> OPSIZ;
+      <span style="color:var(--astro-code-token-keyword)">while</span> (xlen <span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-constant)">0</span>)
+	{
+	  ((<span style="color:var(--astro-code-token-constant)">op_t</span> <span style="color:var(--astro-code-token-keyword)">*</span>) dstp)[<span style="color:var(--astro-code-token-constant)">0</span>] <span style="color:var(--astro-code-token-keyword)">=</span> cccc;
+	  dstp <span style="color:var(--astro-code-token-keyword)">+=</span> OPSIZ;
+	  xlen <span style="color:var(--astro-code-token-keyword)">-=</span> <span style="color:var(--astro-code-token-constant)">1</span>;
+	}
+      len <span style="color:var(--astro-code-token-keyword)">%=</span> OPSIZ;
+    }
+
+<span style="color:var(--astro-code-token-comment)">  /* Write the last few bytes.  */</span>
+  <span style="color:var(--astro-code-token-keyword)">while</span> (len <span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-constant)">0</span>)
+    {
+      ((byte <span style="color:var(--astro-code-token-keyword)">*</span>) dstp)[<span style="color:var(--astro-code-token-constant)">0</span>] <span style="color:var(--astro-code-token-keyword)">=</span> c;
+      dstp <span style="color:var(--astro-code-token-keyword)">+=</span> <span style="color:var(--astro-code-token-constant)">1</span>;
+      len <span style="color:var(--astro-code-token-keyword)">-=</span> <span style="color:var(--astro-code-token-constant)">1</span>;
+    }
+
+  <span style="color:var(--astro-code-token-keyword)">return</span> dstpp;
+}
+</code></pre>
+<p>参考：<a href="https://github.com/lattera/glibc/blob/master/string/memset.c">glibc/memset.c at master · lattera/glibc</a></p>
+<p><code>memset</code>は、任意のアドレス範囲に特定の値を高速に書き込むことができ、初期化などに使用されます。</p>
+<p>単純にforループなどで実装するよりも高速に動作するように実装されているようです。</p>
+<p>参考：<a href="https://stackoverflow.com/questions/13327155/memset-definition-and-use">c++ - Memset Definition and use - Stack Overflow</a></p>
+<p>xv6の<code>memset</code>はglibのものよりかなり簡単な実装にはなっていますが、<code>stosb</code>命令や<code>stosl</code>を使用してforループよりも高速に動作するように実装されているようです。</p>
+<p>実際にgdbを使ってmemsetが動いていることを確認します。</p>
+<p>まずは<code>memset</code>の実行直前にブレークポイントを仕掛けます。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">target</span> <span style="color:var(--astro-code-token-string)">remote</span> <span style="color:var(--astro-code-token-string)">localhost:26000</span>
+<span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">b</span> <span style="color:var(--astro-code-token-string)">memset</span>
+<span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">continue</span>
+</code></pre>
+<p>ブレークポイントを設定したので、ページの先頭アドレスから0x1000バイト分の中身をのぞいてみたところ、すべて0になっていました。</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># memset実行直前のメモリの状態を見る</span>
+<span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">x/1000</span> <span style="color:var(--astro-code-token-constant)">0x80116000</span>
+<span style="color:var(--astro-code-token-function)">0x80116000:</span>	<span style="color:var(--astro-code-token-constant)">0x00000000</span>	<span style="color:var(--astro-code-token-constant)">0x00000000</span>	<span style="color:var(--astro-code-token-constant)">0x00000000</span>	<span style="color:var(--astro-code-token-constant)">0x00000000</span>
+{ <span style="color:var(--astro-code-token-function)">中略</span> <span style="color:var(--astro-code-token-string)">}</span>
+<span style="color:var(--astro-code-token-function)">0x80116f90:</span>	<span style="color:var(--astro-code-token-constant)">0x00000000</span>	<span style="color:var(--astro-code-token-constant)">0x00000000</span>	<span style="color:var(--astro-code-token-constant)">0x00000000</span>	<span style="color:var(--astro-code-token-constant)">0x00000000</span>
+</code></pre>
+<p>続いて<code>memset</code>終了直後に同じメモリ領域をのぞいてみると、すべてのバイト値が1になっていることが確認できました。(4バイトごとに出力が区切られているのでわかりづらいですが。)</p>
+<pre class="astro-code" data-language="bash" tabindex="0"><code class="language-bash"><span style="color:var(--astro-code-token-comment)"># memset実行直後のメモリの状態を見る</span>
+<span style="color:var(--astro-code-token-function)">$</span> <span style="color:var(--astro-code-token-string)">finish</span>
+<span style="color:var(--astro-code-token-function)">$</span> $ <span style="color:var(--astro-code-token-string)">x/1000</span> <span style="color:var(--astro-code-token-constant)">0x80116000</span>
+<span style="color:var(--astro-code-token-function)">0x80116000:</span>	<span style="color:var(--astro-code-token-constant)">0x01010101</span>	<span style="color:var(--astro-code-token-constant)">0x01010101</span>	<span style="color:var(--astro-code-token-constant)">0x01010101</span>	<span style="color:var(--astro-code-token-constant)">0x01010101</span>
+{ <span style="color:var(--astro-code-token-function)">中略</span> <span style="color:var(--astro-code-token-string)">}</span>
+<span style="color:var(--astro-code-token-function)">0x80116f90:</span>	<span style="color:var(--astro-code-token-constant)">0x01010101</span>	<span style="color:var(--astro-code-token-constant)">0x01010101</span>	<span style="color:var(--astro-code-token-constant)">0x01010101</span>	<span style="color:var(--astro-code-token-constant)">0x01010101</span>
+</code></pre>
+<h2 id="まとめ">まとめ</h2>
+<p>ようやくカーネル本体に進みました。</p>
+<p>とはいえ<code>main</code>関数の1つ目の関数を読んだだけで結構なボリュームになってしまったので、続きは次の記事にまとめようと思います。</p>
+<h2 id="参考書籍">参考書籍</h2>
+<ul>
+<li><a href="https://amzn.to/3qZSCY7">30日でできる! OS自作入門</a></li>
+<li><a href="https://amzn.to/3qXYsZX">ゼロからのOS自作入門</a></li>
+<li><a href="https://amzn.to/3q8TU3K">はじめてのOSコードリーディング ~UNIX V6で学ぶカーネルのしくみ</a></li>
+<li><a href="https://amzn.to/3I6fkVt">詳解 Linuxカーネル</a></li>
+<li><a href="https://amzn.to/3JRUdI2">作って理解するOS x86系コンピュータを動かす理論と実装</a></li>
+</ul>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="unix-xv6-004-kernel-main-01" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

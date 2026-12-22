@@ -1,0 +1,940 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A PART OF ANTI-VIRUS【3 章 Scanner のサンプルコードを読む】 | かえるのひみつきち</title><meta name="description" content="技術書典 17 で頒布した A PART OF ANTI-VIRUS の WEB 版です。"><link rel="canonical" href="https://kashiwaba-yuki.com/a-part-of-anti-virus-03/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/a-part-of-anti-virus-03/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="A PART OF ANTI-VIRUS【3 章 Scanner のサンプルコードを読む】 | かえるのひみつきち"><meta property="og:description" content="技術書典 17 で頒布した A PART OF ANTI-VIRUS の WEB 版です。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/a-part-of-anti-virus-03/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/a-part-of-anti-virus.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>A PART OF ANTI-VIRUS【3 章 Scanner のサンプルコードを読む】</h1><time datetime="2024-12-07T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2024.12.07</time><div class="chips"><a href="/tag/a-part-of-anti-virus/">A PART OF ANTI-VIRUS</a><a href="/tag/windows/">Windows</a><a href="/tag/win-dbg/">WinDbg</a><a href="/tag/anti-virus/">AntiVirus</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#もくじ">もくじ</a><a href="#scanner-の全体像">Scanner の全体像</a><a href="#scanner-ミニフィルタドライバーの-driverentry-関数">Scanner ミニフィルタドライバーの DriverEntry 関数</a><a class="nested" href="#初期化とミニフィルタの登録">初期化とミニフィルタの登録</a><a class="nested" href="#スキャン対象に関する設定情報をロードする">スキャン対象に関する設定情報をロードする</a><a class="nested" href="#ユーザモードプログラムとの接続を待機する">ユーザモードプログラムとの接続を待機する</a><a class="nested" href="#scanner-ミニフィルタドライバーによるフィルタリングを開始する">Scanner ミニフィルタドライバーによるフィルタリングを開始する</a><a href="#ユーザモードプログラムとの連携">ユーザモードプログラムとの連携</a><a class="nested" href="#scanuser-プログラムを起動する">scanUser プログラムを起動する</a><a class="nested" href="#scanuser-プログラムからミニフィルタドライバーのポートに接続する">scanUser プログラムからミニフィルタドライバーのポートに接続する</a><a class="nested" href="#scannerworker-スレッドを起動する">ScannerWorker スレッドを起動する</a><a class="nested" href="#scannerworker-関数の機能について">ScannerWorker 関数の機能について</a><a href="#irp-のルーチンと対応するコールバック関数">IRP のルーチンと対応するコールバック関数</a><a class="nested" href="#irp_mj_create-と対応する-scannerprecreate-関数">IRP_MJ_CREATE と対応する ScannerPreCreate 関数</a><a class="nested" href="#irp_mj_create-と対応する-scannerpostcreate-関数">IRP_MJ_CREATE と対応する ScannerPostCreate 関数</a><a class="nested" href="#scannerpscanfileinusermode-関数でユーザモードプログラムにスキャンを要求する">ScannerpScanFileInUserMode 関数でユーザモードプログラムにスキャンを要求する</a><a class="nested" href="#irp_mj_write-と対応する-scannerprewrite-関数">IRP_MJ_WRITE と対応する ScannerPreWrite 関数</a><a href="#本章のまとめ">本章のまとめ</a><a href="#本書のもくじ">本書のもくじ</a><a href="#footnote-label">Footnotes</a></details><div class="prose"><p>本章では、Scanner File System Minifilter Driver のサンプルコードの解説を通して、
+Windows 用 AntiVirus ソフトウェアのリアルタイムファイルスキャンのしくみを学びます。</p>
+<p>プログラムの実装に関する理解をスムーズにするため、
+本書では Scanner のソースコードを 1 行目から順に追うのではなく、
+実際のプログラムの動作に合わせた順序で解説を行います。</p>
+<p>また、本書では紙面の都合上、解説するコードの全文は引用せず、一部を抜粋する形で記載しています。</p>
+<p>コードを抜粋する際には可読性を維持するため、構造体やグローバル変数の併記のほか、コメントの削除などを行う場合があります。</p>
+<p>そのため、本書で抜粋しているコードは必ずしも元のサンプルコードの構成とは一致しない場合がある点をご承知おきください。</p>
+<p>オリジナルのソースコードは以下のサンプルコードリポジトリで公開されているので、
+本書をお読みいただく際には事前に Scanner ミニフィルタドライバーのソースコードを取得いただくことをおすすめします。</p>
+<br>
+<p>URL：Windows-driver-samples - Scanner</p>
+<p><a href="https://github.com/microsoft/Windows-driver-samples/tree/main/filesys/miniFilter/scanner">https://github.com/microsoft/Windows-driver-samples</a></p>
+<br>
+<!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#scanner-%E3%81%AE%E5%85%A8%E4%BD%93%E5%83%8F">Scanner の全体像</a></li>
+<li><a href="#scanner-%E3%83%9F%E3%83%8B%E3%83%95%E3%82%A3%E3%83%AB%E3%82%BF%E3%83%89%E3%83%A9%E3%82%A4%E3%83%90%E3%83%BC%E3%81%AE-driverentry-%E9%96%A2%E6%95%B0">Scanner ミニフィルタドライバーの DriverEntry 関数</a>
+<ul>
+<li><a href="#%E5%88%9D%E6%9C%9F%E5%8C%96%E3%81%A8%E3%83%9F%E3%83%8B%E3%83%95%E3%82%A3%E3%83%AB%E3%82%BF%E3%81%AE%E7%99%BB%E9%8C%B2">初期化とミニフィルタの登録</a></li>
+<li><a href="#%E3%82%B9%E3%82%AD%E3%83%A3%E3%83%B3%E5%AF%BE%E8%B1%A1%E3%81%AB%E9%96%A2%E3%81%99%E3%82%8B%E8%A8%AD%E5%AE%9A%E6%83%85%E5%A0%B1%E3%82%92%E3%83%AD%E3%83%BC%E3%83%89%E3%81%99%E3%82%8B">スキャン対象に関する設定情報をロードする</a></li>
+<li><a href="#%E3%83%A6%E3%83%BC%E3%82%B6%E3%83%A2%E3%83%BC%E3%83%89%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%A0%E3%81%A8%E3%81%AE%E6%8E%A5%E7%B6%9A%E3%82%92%E5%BE%85%E6%A9%9F%E3%81%99%E3%82%8B">ユーザモードプログラムとの接続を待機する</a></li>
+<li><a href="#scanner-%E3%83%9F%E3%83%8B%E3%83%95%E3%82%A3%E3%83%AB%E3%82%BF%E3%83%89%E3%83%A9%E3%82%A4%E3%83%90%E3%83%BC%E3%81%AB%E3%82%88%E3%82%8B%E3%83%95%E3%82%A3%E3%83%AB%E3%82%BF%E3%83%AA%E3%83%B3%E3%82%B0%E3%82%92%E9%96%8B%E5%A7%8B%E3%81%99%E3%82%8B">Scanner ミニフィルタドライバーによるフィルタリングを開始する</a></li>
+</ul>
+</li>
+<li><a href="#%E3%83%A6%E3%83%BC%E3%82%B6%E3%83%A2%E3%83%BC%E3%83%89%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%A0%E3%81%A8%E3%81%AE%E9%80%A3%E6%90%BA">ユーザモードプログラムとの連携</a>
+<ul>
+<li><a href="#scanuser-%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%A0%E3%82%92%E8%B5%B7%E5%8B%95%E3%81%99%E3%82%8B">scanUser プログラムを起動する</a></li>
+<li><a href="#scanuser-%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%A0%E3%81%8B%E3%82%89%E3%83%9F%E3%83%8B%E3%83%95%E3%82%A3%E3%83%AB%E3%82%BF%E3%83%89%E3%83%A9%E3%82%A4%E3%83%90%E3%83%BC%E3%81%AE%E3%83%9D%E3%83%BC%E3%83%88%E3%81%AB%E6%8E%A5%E7%B6%9A%E3%81%99%E3%82%8B">scanUser プログラムからミニフィルタドライバーのポートに接続する</a></li>
+<li><a href="#scannerworker-%E3%82%B9%E3%83%AC%E3%83%83%E3%83%89%E3%82%92%E8%B5%B7%E5%8B%95%E3%81%99%E3%82%8B">ScannerWorker スレッドを起動する</a></li>
+<li><a href="#scannerworker-%E9%96%A2%E6%95%B0%E3%81%AE%E6%A9%9F%E8%83%BD%E3%81%AB%E3%81%A4%E3%81%84%E3%81%A6">ScannerWorker 関数の機能について</a></li>
+</ul>
+</li>
+<li><a href="#irp-%E3%81%AE%E3%83%AB%E3%83%BC%E3%83%81%E3%83%B3%E3%81%A8%E5%AF%BE%E5%BF%9C%E3%81%99%E3%82%8B%E3%82%B3%E3%83%BC%E3%83%AB%E3%83%90%E3%83%83%E3%82%AF%E9%96%A2%E6%95%B0">IRP のルーチンと対応するコールバック関数</a>
+<ul>
+<li><a href="#irp_mj_create-%E3%81%A8%E5%AF%BE%E5%BF%9C%E3%81%99%E3%82%8B-scannerprecreate-%E9%96%A2%E6%95%B0"><code>IRP_MJ_CREATE</code> と対応する ScannerPreCreate 関数</a></li>
+<li><a href="#irp_mj_create-%E3%81%A8%E5%AF%BE%E5%BF%9C%E3%81%99%E3%82%8B-scannerpostcreate-%E9%96%A2%E6%95%B0"><code>IRP_MJ_CREATE</code> と対応する ScannerPostCreate 関数</a></li>
+<li><a href="#scannerpscanfileinusermode-%E9%96%A2%E6%95%B0%E3%81%A7%E3%83%A6%E3%83%BC%E3%82%B6%E3%83%A2%E3%83%BC%E3%83%89%E3%83%97%E3%83%AD%E3%82%B0%E3%83%A9%E3%83%A0%E3%81%AB%E3%82%B9%E3%82%AD%E3%83%A3%E3%83%B3%E3%82%92%E8%A6%81%E6%B1%82%E3%81%99%E3%82%8B">ScannerpScanFileInUserMode 関数でユーザモードプログラムにスキャンを要求する</a></li>
+<li><a href="#irp_mj_write-%E3%81%A8%E5%AF%BE%E5%BF%9C%E3%81%99%E3%82%8B-scannerprewrite-%E9%96%A2%E6%95%B0"><code>IRP_MJ_WRITE</code> と対応する ScannerPreWrite 関数</a></li>
+</ul>
+</li>
+<li><a href="#%E6%9C%AC%E7%AB%A0%E3%81%AE%E3%81%BE%E3%81%A8%E3%82%81">本章のまとめ</a></li>
+</ul>
+<h2 id="scanner-の全体像">Scanner の全体像</h2>
+<p>Scanner のサンプルコードは、AvScan などの同じリポジトリの他のサンプルコードと比較して、とてもシンプルに実装されています。</p>
+<p>Scanner は、カーネルモードのミニフィルタドライバーとユーザモードプログラムの 2 つのコンポーネントで構成されており、
+主に scanner.c と scanUser.c というファイルでそれぞれ実装されています。</p>
+<p><img src="/media/A-Part-of-AntiVirus/03-scanner-overview-01.png" alt="Scanner ソリューション内のファイル"></p>
+<p>以下は、Scanner の全体像を模したイメージ図です。</p>
+<p><img src="/media/A-Part-of-AntiVirus/03-scanner-map-01.png" alt="Scanner の全体図(イメージ)"></p>
+<p>scanner.sys によって登録されるミニフィルタドライバーは、システム内の I/O 要求のうちのいくつかをフィルタリングします。</p>
+<p>その際、ミニフィルタドライバーはスキャン対象のデータを含む情報をユーザモードで稼働する
+クライアントプログラムである scanuser.exe に送信します。</p>
+<p>ミニフィルタドライバーから送信された情報は scanuser.exe のワーカースレッドでスキャンされ、
+その結果がミニフィルタドライバーに返却されます。</p>
+<p>この時、scanuser.exe によりスキャンされたデータが不正ファイルのシグネチャ(文字列 <code>foul</code>)を含む場合、
+ミニフィルタドライバーは I/O 要求を拒否し、ファイルオープンやデータの書き込みなどの操作をブロックします。</p>
+<p>なお、Scanner は非常にシンプルなサンプルコードとして用意されているため、
+実際の AntiVirus ソフトウェアと比較して様々な点が簡略化されている点に注意が必要です。</p>
+<p>例えば、Scanner の場合、検出対象となるシグネチャはプログラム内にハードコードされています。</p>
+<p>しかし、一般的な商用 AntiVirus ソフトウェアでは通常、
+ソフトウェアのベンダから毎日配信されるコンポーネントファイルにシグネチャが含まれます。</p>
+<p>このコンポーネントファイルは一般的に定義ファイルやパターンファイルと呼ばれることが多いです。</p>
+<p>ただし、主要な商用 AntiVirus ソフトウェアは通常、上記のシグネチャベースの検出機能に加えて、
+様々なテクノロジを利用した独自の検出機能を備えています。</p>
+<p>そのため、各ソフトウェアベンダから配布されるコンポーネントファイルの中には、
+パターンマッチングのためのシグネチャ以外にも様々な情報が含まれる場合があります。</p>
+<p>また、Scanner ミニフィルタドライバーでは、<code>IRP_MJ_CREATE</code>、<code>IRP_MJ_CLEANUP</code>、<code>IRP_MJ_WRITE</code> の
+I/O 要求が発生した場合にのみファイルスキャンを試みるように実装されていますが、
+商用の AntiVirus ソフトウェアではより多くの種類の要求に対して適切なフィルタリングを行うコールバック関数がセットされます。</p>
+<p>実際に、AvScan のサンプルコードでは上記に加えて <code>IRP_MJ_FILE_SYSTEM_CONTROL</code> や <code>IRP_MJ_SET_INFORMATION</code> の I/O 要求のフィルタリングが登録されており、
+より商用の AntiVirus ソフトウェアに近い実装となっています。</p>
+<p>さらに、Scanner ミニフィルタドライバーではスキャンするファイルデータサイズの上限が 1024 バイトに制限されている上に、
+スキャン対象のファイルデータはミニフィルタドライバー側で読み取った後にユーザモードプログラムに送信されます。</p>
+<p>このような、スキャンデータサイズの上限の小ささや、カーネルドライバ側でファイルのデータを読み出す点も、
+一般的な商用 AntiVirus ソフトウェアの実装とは異なる点です。</p>
+<p>以上の通り、Scanner のサンプルコードには実際の商用 AntiVirus ソフトウェアの実装とは大きく異なる点が多々あります。</p>
+<p>しかし、Scanner のサンプルコードは、ミニフィルタドライバーを使用したリアルタイムファイルスキャンのしくみを理解する上では非常に有用なサンプルとなるでしょう。</p>
+<h2 id="scanner-ミニフィルタドライバーの-driverentry-関数">Scanner ミニフィルタドライバーの DriverEntry 関数</h2>
+<h3 id="初期化とミニフィルタの登録">初期化とミニフィルタの登録</h3>
+<p>Scanner ミニフィルタドライバーのソースコードを読むにあたり、まずは scanner.c の DriverEntry 関数を確認します。</p>
+<p>Scanner ミニフィルタドライバーの DriverEntry 関数では、フィルタやコールバック関数の登録など、いくつかの重要な初期化処理を行います。</p>
+<p>Scanner の DriverEntry 関数ではまず、ExInitializeDriverRuntime 関数<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref="" aria-describedby="footnote-label">1</a></sup> により、
+非ページプールのメモリが割り当てられる際に、メモリ内の命令の実行が禁止されている NonPagedPoolNx を使用するように初期化を行います。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-function)">ExInitializeDriverRuntime</span>( DrvRtPoolNxOptIn );
+</code></pre>
+<p>続けて、前の章で解説した FltRegisterFilter 関数を使用してフィルタマネージャーにミニフィルターを登録しています。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">FltRegisterFilter</span>( 
+    DriverObject<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">&amp;</span>FilterRegistration<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">&amp;</span>ScannerData.Filter 
+);
+
+<span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">NT_SUCCESS</span>( status )) {
+
+    <span style="color:var(--astro-code-token-keyword)">return</span> status;
+}
+</code></pre>
+<p>この時引数に使用している FilterRegistration と ScannerData.Filter はどちらもグローバル変数として定義されています。</p>
+<p>FilterRegistration が指す <code>FLT_REGISTRATION</code> 構造体では、コンテキストと IRP のルーチンに対応するコールバック関数を登録するための構造体配列がそれぞれ指定されています。</p>
+<p>ここで登録しているコンテキストとコールバック関数の種類については後述します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">SCANNER_DATA ScannerData;
+
+<span style="color:var(--astro-code-token-keyword)">typedef</span> <span style="color:var(--astro-code-token-keyword)">struct</span> _SCANNER_DATA {
+    PDRIVER_OBJECT DriverObject;
+    PFLT_FILTER Filter;
+    PFLT_PORT ServerPort;
+    PEPROCESS UserProcess;
+    PFLT_PORT ClientPort;
+
+} SCANNER_DATA<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">*</span>PSCANNER_DATA;
+
+
+<span style="color:var(--astro-code-token-keyword)">const</span> FLT_REGISTRATION FilterRegistration <span style="color:var(--astro-code-token-keyword)">=</span> {
+
+  <span style="color:var(--astro-code-token-keyword)">sizeof</span>( 
+    FLT_REGISTRATION 
+  )<span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-comment)">                        //  Size</span>
+  FLT_REGISTRATION_VERSION<span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-comment)"> //  Version</span>
+  <span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-comment)">                        //  Flags</span>
+  ContextRegistration<span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-comment)">      //  Context Registration.</span>
+  Callbacks<span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-comment)">                //  Operation callbacks</span>
+  ScannerUnload<span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-comment)">            //  FilterUnload</span>
+  ScannerInstanceSetup<span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-comment)">     //  InstanceSetup</span>
+  ScannerQueryTeardown<span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-comment)">     //  InstanceQueryTeardown</span>
+  <span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-comment)">                     //  InstanceTeardownStart</span>
+  <span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-comment)">                     //  InstanceTeardownComplete</span>
+  <span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-comment)">                     //  GenerateFileName</span>
+  <span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-comment)">                     //  GenerateDestinationFileName</span>
+  <span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-comment)">                      //  NormalizeNameComponent</span>
+
+};
+</code></pre>
+<h3 id="スキャン対象に関する設定情報をロードする">スキャン対象に関する設定情報をロードする</h3>
+<p>FltRegisterFilter 関数によりミニフィルタドライバーの登録に成功した後は、ScannerInitializeScannedExtensions 関数という独自の関数を実行します。</p>
+<p>この関数は Scannner のサービスレジストリ内の設定情報をロードし、スキャン対象のファイルの拡張子を登録します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">ScannerInitializeScannedExtensions</span>( 
+    DriverObject<span style="color:var(--astro-code-token-punctuation)">,</span> RegistryPath 
+);
+
+<span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">NT_SUCCESS</span>( status )) {
+
+    status <span style="color:var(--astro-code-token-keyword)">=</span> STATUS_SUCCESS;
+
+    ScannedExtensions <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>ScannedExtensionDefault;
+    ScannedExtensionCount <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">1</span>;
+}
+</code></pre>
+<p>ここでレジストリから取得した拡張子の情報には、以下のグローバル変数を使用してアクセスすることができます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">PUNICODE_STRING ScannedExtensions;
+ULONG ScannedExtensionCount;
+</code></pre>
+<p>また、この時レジストリからロードされる構成情報は scanner.inf ファイルにて定義されており、
+既定では <code>exe,doc,txt,bat,cmd,inf</code> の拡張子が登録されています。</p>
+<p>ScannedExtensions は以下のように実装されており、
+ScannedExtensions のポインタが指すアドレスにレジストリからロードした拡張子の文字列情報が連続して格納されます。</p>
+<p><img src="/media/A-Part-of-AntiVirus/03-scanner-overview-03.png" alt="ScannedExtensions の構造"></p>
+<p>カーネルデバッガで確認してみると、scanner.inf ファイルで定義されている 6 つの拡張子の情報が順に格納されていることを確認できます。</p>
+<p><img src="/media/A-Part-of-AntiVirus/03-scanner-overview-02.png" alt="拡張子をロードしたことを確認する"></p>
+<p>ここでロードしたスキャン対象の拡張子の情報は、後に I/O 要求のフィルタリングを行う際に、
+対象のファイルをスキャンするか否かを決定する際に使用されます。</p>
+<p>ファイルのスキャンは一般的な AntiVirus ソフトウェアの中で最も多くのシステムリソースを消費する動作の 1 つです。</p>
+<p>ほとんどの場合、AntiVirus ソフトウェアによるリアルタイムファイルスキャンはシステムのパフォーマンスとのトレードオフの関係にあります。</p>
+<p>そのため、一般的な AntiVirus ソフトウェアではシステムの可用性を高めることを目的として、
+何らかの形でリアルタイムファイルスキャンのパフォーマンスを軽減するチューニングが行われています。</p>
+<p>実際にいくつかの商用 AntiVirus ソフトウェアでも、
+スキャン対象となるファイルの拡張子の指定や特定の拡張子をスキャン対象から除外する設定などをユーザ側で行うことができます。</p>
+<p>なお、Scanner の場合、このようなチューニングはファイルの拡張子のチェック機能以外実装されていません。</p>
+<p>しかし、AvScan のサンプルコードを読むと、より実用的なチューニングのために
+様々な条件でスキャンをスキップする機能が追加されることを確認できます。</p>
+<h3 id="ユーザモードプログラムとの接続を待機する">ユーザモードプログラムとの接続を待機する</h3>
+<p>サービスレジストリからスキャン対象の拡張子の情報をロードした後は、
+クライアントとなるユーザモードプログラムとの接続のために必要な設定を行います。</p>
+<p>まずはじめに、<code>UNICODE_STRING</code> 構造体の変数 uniString を初期化し、文字列 <code>\\\\ScannerPort</code> を保存します。</p>
+<p>さらに、FltBuildDefaultSecurityDescriptor 関数<sup><a href="#user-content-fn-2" id="user-content-fnref-2" data-footnote-ref="" aria-describedby="footnote-label">2</a></sup> を使用して、ポインタ sd が指す <code>SECURITY_DESCRIPTOR</code> 構造体に
+アクセスマスク <code>FLT_PORT_ALL_ACCESS</code> をセットします。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-function)">RtlInitUnicodeString</span>( <span style="color:var(--astro-code-token-keyword)">&amp;</span>uniString<span style="color:var(--astro-code-token-punctuation)">,</span> ScannerPortName );
+
+
+PSECURITY_DESCRIPTOR sd;
+
+status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">FltBuildDefaultSecurityDescriptor</span>(
+    <span style="color:var(--astro-code-token-keyword)">&amp;</span>sd<span style="color:var(--astro-code-token-punctuation)">,</span> 
+    FLT_PORT_ALL_ACCESS 
+);
+</code></pre>
+<p>これらは、いずれもカーネルモードで動作する Scanner ミニフィルタドライバーと、
+ユーザーモードで動作する scanUser プログラムの接続に使用する情報です。</p>
+<p>FltBuildDefaultSecurityDescriptor 関数ではミニフィルタドライバーがユーザーモードプログラムと
+接続するためのポートを作成する際に使用するセキュリティ識別子の割り当てを行います。</p>
+<p>この関数を使用してセキュリティ識別子がオブジェクトに割り当てられている場合、
+そのオブジェクトにはシステムもしくは管理者ユーザーのみがアクセスできるようになります。<sup><a href="#user-content-fn-3" id="user-content-fnref-3" data-footnote-ref="" aria-describedby="footnote-label">3</a></sup></p>
+<p>FltBuildDefaultSecurityDescriptor 関数によるセキュリティ識別子の割り当てに成功した場合、
+InitializeObjectAttributes <sup><a href="#user-content-fn-4" id="user-content-fnref-4" data-footnote-ref="" aria-describedby="footnote-label">4</a></sup> による <code>OBJECT_ATTRIBUTES</code> 構造体の初期化と、
+FltCreateCommunicationPort 関数 <sup><a href="#user-content-fn-5" id="user-content-fnref-5" data-footnote-ref="" aria-describedby="footnote-label">5</a></sup> による通信ポートの作成を行います。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-function)">InitializeObjectAttributes</span>( 
+    <span style="color:var(--astro-code-token-keyword)">&amp;</span>oa<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">&amp;</span>uniString<span style="color:var(--astro-code-token-punctuation)">,</span>
+    OBJ_CASE_INSENSITIVE <span style="color:var(--astro-code-token-keyword)">|</span> OBJ_KERNEL_HANDLE<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    sd 
+);
+
+status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">FltCreateCommunicationPort</span>( 
+    ScannerData.Filter<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">&amp;</span>ScannerData.ServerPort<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">&amp;</span>oa<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    ScannerPortConnect<span style="color:var(--astro-code-token-punctuation)">,</span>
+    ScannerPortDisconnect<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-constant)">1</span> 
+);
+</code></pre>
+<p>InitializeObjectAttributes マクロは、オブジェクトやハンドルに適用する属性情報である <code>OBJECT_ATTRIBUTES</code> 構造体の初期化を行います。</p>
+<p>InitializeObjectAttributes マクロでハンドルを開くオブジェクトの名前を指定する
+パラメータである uniString には、文字列 <code>\\\\ScannerPort</code> が保存されています。</p>
+<p>また、<code>OBJ_KERNEL_HANDLE</code> がフラグとして指定されているため、
+取得したハンドルにはカーネルモードからのみアクセスできるようになることが期待されます。</p>
+<p>これらの情報は FltCreateCommunicationPort 関数の引数として渡され、
+ミニフィルタドライバーがユーザモードプログラムと通信するためのポートを開く際に使用されます。</p>
+<p>Scanner ミニフィルタドライバー側で接続ポートが開放され、ユーザモードプログラムが開放されたポートに接続している場合、<code>!fltkd.portlist &lt;ミニフィルタドライバーのアドレス&gt;</code> を実行することでポートの情報を出力することができます。</p>
+<p><img src="/media/A-Part-of-AntiVirus/03-scanner-overview-04.png" alt="fltkd の portlist コマンドを使用する"></p>
+<h3 id="scanner-ミニフィルタドライバーによるフィルタリングを開始する">Scanner ミニフィルタドライバーによるフィルタリングを開始する</h3>
+<p>FltCreateCommunicationPort 関数による接続ポートの開放に成功した場合、
+FltStartFiltering 関数によりミニフィルタドライバーのフィルタリングを開始し、DriverEntry 関数の処理を終了します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">FltStartFiltering</span>( ScannerData.Filter );
+
+<span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-function)">NT_SUCCESS</span>( status )) {
+
+    <span style="color:var(--astro-code-token-keyword)">return</span> STATUS_SUCCESS;
+}
+</code></pre>
+<h2 id="ユーザモードプログラムとの連携">ユーザモードプログラムとの連携</h2>
+<p>Scanner ミニフィルタドライバーは、DriverEntry 関数でセットした接続ポートを利用し、
+ユーザモードで動作する scanUser プログラムとの連携を行います。</p>
+<p>scanUser プログラムは主に scanUser.c ファイルで実装されています。</p>
+<h3 id="scanuser-プログラムを起動する">scanUser プログラムを起動する</h3>
+<p>scanUser プログラムの動作を確認するため、まずはじめに main 関数のコードを読むことにします。</p>
+<p>scanUser プログラムが実行されると、コマンドライン引数の有無を確認してグローバルに定義されている requestCount と threadCount の更新を行います。</p>
+<p>requestCount は各実行スレッドが受け取る要求の数を、そして threadCount は scanUser プログラムの実行スレッドの数を指定する値です。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">SCANNER_DEFAULT_REQUEST_COUNT</span> <span style="color:var(--astro-code-token-constant)">5</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">SCANNER_DEFAULT_THREAD_COUNT</span>  <span style="color:var(--astro-code-token-constant)">2</span>
+<span style="color:var(--astro-code-token-keyword)">#define</span> <span style="color:var(--astro-code-token-function)">SCANNER_MAX_THREAD_COUNT</span>      <span style="color:var(--astro-code-token-constant)">64</span>
+
+
+DWORD requestCount <span style="color:var(--astro-code-token-keyword)">=</span> SCANNER_DEFAULT_REQUEST_COUNT;
+DWORD threadCount <span style="color:var(--astro-code-token-keyword)">=</span> SCANNER_DEFAULT_THREAD_COUNT;
+HANDLE threads[SCANNER_MAX_THREAD_COUNT] <span style="color:var(--astro-code-token-keyword)">=</span> { <span style="color:var(--astro-code-token-constant)">NULL</span> };
+
+<span style="color:var(--astro-code-token-keyword)">if</span> (argc <span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-constant)">1</span>) {
+
+    requestCount <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">atoi( argv[</span><span style="color:var(--astro-code-token-constant)">1</span><span style="color:var(--astro-code-token-function)">] )</span>;
+
+    <span style="color:var(--astro-code-token-keyword)">if</span> (requestCount <span style="color:var(--astro-code-token-keyword)">&lt;=</span> <span style="color:var(--astro-code-token-constant)">0</span>) {
+
+        <span style="color:var(--astro-code-token-function)">Usage()</span>;
+        <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">1</span>;
+    }
+
+    <span style="color:var(--astro-code-token-keyword)">if</span> (argc <span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-constant)">2</span>) {
+
+        threadCount <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">atoi( argv[</span><span style="color:var(--astro-code-token-constant)">2</span><span style="color:var(--astro-code-token-function)">] )</span>;
+    }
+
+    <span style="color:var(--astro-code-token-keyword)">if</span> (threadCount <span style="color:var(--astro-code-token-keyword)">&lt;=</span> <span style="color:var(--astro-code-token-constant)">0</span> <span style="color:var(--astro-code-token-keyword)">||</span> threadCount <span style="color:var(--astro-code-token-keyword)">&gt;</span> <span style="color:var(--astro-code-token-constant)">64</span>) {
+
+        <span style="color:var(--astro-code-token-function)">Usage()</span>;
+        <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">1</span>;
+    }
+}
+</code></pre>
+<p>requestCount は 0 以上の整数値を、threadCount は 0 から 64 までの整数値である必要があります。</p>
+<p>この制限を満たさない値がコマンドライン引数として与えられた場合、
+Usage 関数が呼び出されて <code>Usage: scanuser [requests per thread] [number of threads(1-64)]</code> というメッセージを表示した後、プログラムが終了します。</p>
+<h3 id="scanuser-プログラムからミニフィルタドライバーのポートに接続する">scanUser プログラムからミニフィルタドライバーのポートに接続する</h3>
+<p>requestCount と threadCount の値を更新したら、FilterConnectCommunicationPort 関数<sup><a href="#user-content-fn-6" id="user-content-fnref-6" data-footnote-ref="" aria-describedby="footnote-label">6</a></sup> を使用して、
+ミニフィルタドライバーが作成した通信ポートに接続を試みます。</p>
+<p>この時、接続先のポート名として <code>\\\\ScannerPort</code> を使用します。</p>
+<p>また、接続に成功した場合、新しく作成した接続ポートのハンドルは main 関数内で定義されている port に格納されます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">const</span> PWSTR ScannerPortName <span style="color:var(--astro-code-token-keyword)">=</span> L<span style="color:var(--astro-code-token-string-expression)">"\\ScannerPort"</span>;
+
+HANDLE port<span style="color:var(--astro-code-token-punctuation)">,</span> completion;
+
+hr <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">FilterConnectCommunicationPort</span>( 
+    ScannerPortName<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">&amp;</span>port );
+
+<span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-function)">IS_ERROR</span>( hr )) {
+
+    <span style="color:var(--astro-code-token-function)">printf( </span><span style="color:var(--astro-code-token-string-expression)">"ERROR: Connecting to filter port: 0x</span><span style="color:var(--astro-code-token-constant)">%08x</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">             hr )</span>;
+    <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">2</span>;
+
+}
+</code></pre>
+<p>ミニフィルタドライバーへの接続に成功した場合、CreateIoCompletionPort 関数<sup><a href="#user-content-fn-7" id="user-content-fnref-7" data-footnote-ref="" aria-describedby="footnote-label">7</a></sup> を使用して
+ミニフィルタドライバーとの接続ポートへのハンドルに I/O Completion ポートを割り当てます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">completion <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">CreateIoCompletionPort</span>( 
+    port<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+    threadCount );
+
+<span style="color:var(--astro-code-token-keyword)">if</span> (completion <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">NULL</span>) {
+
+    <span style="color:var(--astro-code-token-function)">printf( </span><span style="color:var(--astro-code-token-string-expression)">"ERROR: Creating completion port: </span><span style="color:var(--astro-code-token-constant)">%d</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span>
+<span style="color:var(--astro-code-token-function)">             GetLastError() )</span>;
+    <span style="color:var(--astro-code-token-function)">CloseHandle( port )</span>;
+    <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">3</span>;
+}
+</code></pre>
+<p>I/O Completion ポート<sup><a href="#user-content-fn-8" id="user-content-fnref-8" data-footnote-ref="" aria-describedby="footnote-label">8</a></sup> とは、関連づけられた特定のファイルハンドル(ここでは、ディスク上のファイルだけではなく TCP ソケットや名前付きパイプなどを含む I/O エンドポイントを指す)にて、効率的に非同期 I/O 要求を処理するために使用されるキューオブジェクトです。</p>
+<p>I/O Completion ポートをミニフィルタドライバーとの接続ポートへのハンドルに割り当てることで、
+複数のユーザモードスレッドで効率的にミニフィルタドライバーから受け取った要求を処理できるようになります。</p>
+<p>I/O Completion ポートの仕組みについては本書では扱いませんが、「インサイド Windows 第 7 版 上」に詳しい説明が記載されているので参考になると思います。<sup><a href="#user-content-fn-9" id="user-content-fnref-9" data-footnote-ref="" aria-describedby="footnote-label">9</a></sup></p>
+<p>I/O Completion ポートをハンドルに割り当てることに成功した場合、<code>SCANNER_THREAD_CONTEXT</code> 構造体にミニフィルタドライバーとの接続ポートへのハンドルと、
+それに割り当てた I/O Completion ポートへのハンドルをそれぞれ保存します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">typedef</span> <span style="color:var(--astro-code-token-keyword)">struct</span> _SCANNER_THREAD_CONTEXT {
+
+    HANDLE Port;
+    HANDLE Completion;
+
+} SCANNER_THREAD_CONTEXT<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">*</span>PSCANNER_THREAD_CONTEXT;
+
+
+SCANNER_THREAD_CONTEXT context;
+
+
+<span style="color:var(--astro-code-token-function)">printf</span>( <span style="color:var(--astro-code-token-string-expression)">"Scanner: Port = 0x</span><span style="color:var(--astro-code-token-constant)">%p</span><span style="color:var(--astro-code-token-string-expression)"> Completion = 0x</span><span style="color:var(--astro-code-token-constant)">%p</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+         port<span style="color:var(--astro-code-token-punctuation)">,</span> completion );
+
+context.Port <span style="color:var(--astro-code-token-keyword)">=</span> port;
+context.Completion <span style="color:var(--astro-code-token-keyword)">=</span> completion;
+</code></pre>
+<p>この情報は、後に scanUser プロセスのスレッドを作成する際のパラメータとして渡されます。</p>
+<h3 id="scannerworker-スレッドを起動する">ScannerWorker スレッドを起動する</h3>
+<p>続いて、main 関数内では calloc 関数によって <code>SCANNER_MESSAGE</code> 構造体を保存するためのメモリ領域を必要な分だけ確保します。</p>
+<p><code>SCANNER_MESSAGE</code> 構造体については後述します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">typedef</span> <span style="color:var(--astro-code-token-keyword)">struct</span> _SCANNER_MESSAGE {
+
+    FILTER_MESSAGE_HEADER MessageHeader;
+
+    SCANNER_NOTIFICATION Notification;
+
+    OVERLAPPED Ovlp;
+    
+} SCANNER_MESSAGE<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">*</span>PSCANNER_MESSAGE;
+
+
+PSCANNER_MESSAGE messages;
+
+
+messages <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">calloc</span>(
+    ((<span style="color:var(--astro-code-token-keyword)">size_t</span>) threadCount) <span style="color:var(--astro-code-token-keyword)">*</span> requestCount<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">sizeof</span>(SCANNER_MESSAGE)
+);
+
+<span style="color:var(--astro-code-token-keyword)">if</span> (messages <span style="color:var(--astro-code-token-keyword)">==</span> <span style="color:var(--astro-code-token-constant)">NULL</span>) {
+
+    hr <span style="color:var(--astro-code-token-keyword)">=</span> ERROR_NOT_ENOUGH_MEMORY;
+    <span style="color:var(--astro-code-token-keyword)">goto</span> main_cleanup;
+}
+</code></pre>
+<p>必要なメモリ領域の割り当てに成功したら、threadCount で指定した数のワーカースレッドを起動します。</p>
+<p>この時、CreateThread 関数で起動するスレッドの実行アドレスとして ScannerWorker 関数のアドレスが指定されています。</p>
+<p>また、前項で確認した <code>SCANNER_THREAD_CONTEXT</code> 構造体 context のポインタがスレッドにパラメータとして渡されます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">for</span> (DWORD i <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>; i <span style="color:var(--astro-code-token-keyword)">&lt;</span> threadCount; i<span style="color:var(--astro-code-token-keyword)">++</span>) {
+    
+    threads[i] <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">CreateThread( </span>
+<span style="color:var(--astro-code-token-function)">        </span><span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">        </span><span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">        (LPTHREAD_START_ROUTINE) ScannerWorker</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">        </span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">context</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">        </span><span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">        </span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">threadId </span>
+<span style="color:var(--astro-code-token-function)">    )</span>;
+
+}
+</code></pre>
+<h3 id="scannerworker-関数の機能について">ScannerWorker 関数の機能について</h3>
+<p>ScannerWorker 関数は scanUser プログラムのワーカースレッドとして実行される関数です。</p>
+<p>この関数はミニフィルタドライバーから受け取ったデータをスキャンし、その結果をミニフィルタドライバーに返す関数です。</p>
+<p>ワーカースレッド内の主な処理は <code>while (TRUE)</code> によるループブロック内で行われます。</p>
+<p>ワーカースレッドとして起動した ScannerWorker 関数では、まずはじめに GetQueuedCompletionStatus 関数<sup><a href="#user-content-fn-10" id="user-content-fnref-10" data-footnote-ref="" aria-describedby="footnote-label">10</a></sup> を実行して、
+<code>Context-&gt;Completion</code> として受け取った I/O Completion ポートのハンドルを使用して I/O Completion パケットの取り出しを試みます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">result <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">GetQueuedCompletionStatus</span>( 
+    Context<span style="color:var(--astro-code-token-keyword)">-&gt;</span>Completion<span style="color:var(--astro-code-token-punctuation)">,</span> 
+    <span style="color:var(--astro-code-token-keyword)">&amp;</span>outSize<span style="color:var(--astro-code-token-punctuation)">,</span> 
+    <span style="color:var(--astro-code-token-keyword)">&amp;</span>key<span style="color:var(--astro-code-token-punctuation)">,</span> 
+    <span style="color:var(--astro-code-token-keyword)">&amp;</span>pOvlp<span style="color:var(--astro-code-token-punctuation)">,</span> 
+    INFINITE
+);
+</code></pre>
+<p>上記を実行することで、ミニフィルタドライバーから送信された情報を受け取ることができます。</p>
+<p>ミニフィルタドライバーからの情報を受け取ることに成功した場合、<code>CONTAINING_RECORD</code> マクロを使用し、
+受け取った <code>OVERLAPPED</code> 構造体のポインタから、対応する <code>SCANNER_MESSAGE</code> 構造体のアドレスを取得します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">LPOVERLAPPED pOvlp;
+PSCANNER_MESSAGE message;
+
+message <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">CONTAINING_RECORD</span>( 
+    pOvlp<span style="color:var(--astro-code-token-punctuation)">,</span> 
+    SCANNER_MESSAGE<span style="color:var(--astro-code-token-punctuation)">,</span> 
+    Ovlp 
+);
+
+<span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">!</span>result) {
+
+    hr <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">HRESULT_FROM_WIN32( GetLastError() )</span>;
+    <span style="color:var(--astro-code-token-keyword)">break</span>;
+}
+</code></pre>
+<p><code>SCANNER_MESSAGE</code> 構造体は以下通り複数の構造体をメンバとして構成されています。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">typedef</span> <span style="color:var(--astro-code-token-keyword)">struct</span> _FILTER_MESSAGE_HEADER {
+
+    ULONG ReplyLength;
+
+    ULONGLONG MessageId;
+
+} FILTER_MESSAGE_HEADER<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">*</span>PFILTER_MESSAGE_HEADER;
+
+
+<span style="color:var(--astro-code-token-keyword)">typedef</span> <span style="color:var(--astro-code-token-keyword)">struct</span> _SCANNER_NOTIFICATION {
+
+    ULONG BytesToScan;
+
+    ULONG Reserved;
+
+    UCHAR Contents[SCANNER_READ_BUFFER_SIZE];
+    
+} SCANNER_NOTIFICATION<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">*</span>PSCANNER_NOTIFICATION;
+
+
+<span style="color:var(--astro-code-token-keyword)">typedef</span> <span style="color:var(--astro-code-token-keyword)">struct</span> _OVERLAPPED {
+
+    ULONG_PTR Internal;
+
+    ULONG_PTR InternalHigh;
+
+    <span style="color:var(--astro-code-token-keyword)">union</span> {
+        <span style="color:var(--astro-code-token-keyword)">struct</span> {
+            DWORD Offset;
+            DWORD OffsetHigh;
+        } DUMMYSTRUCTNAME;
+        PVOID Pointer;
+    } DUMMYUNIONNAME;
+
+    HANDLE  hEvent;
+
+} OVERLAPPED<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">*</span>LPOVERLAPPED;
+
+
+<span style="color:var(--astro-code-token-keyword)">typedef</span> <span style="color:var(--astro-code-token-keyword)">struct</span> _SCANNER_MESSAGE {
+
+    FILTER_MESSAGE_HEADER MessageHeader;
+
+    SCANNER_NOTIFICATION Notification;
+
+    OVERLAPPED Ovlp;
+    
+} SCANNER_MESSAGE<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">*</span>PSCANNER_MESSAGE;
+</code></pre>
+<p>MessageHeader は <code>FILTER_MESSAGE_HEADER</code> 構造体<sup><a href="#user-content-fn-11" id="user-content-fnref-11" data-footnote-ref="" aria-describedby="footnote-label">11</a></sup> であり、カーネルモードのミニフィルタドライバーから受信するメッセージに必須のヘッダ情報を持ちます。</p>
+<p>また、Scanner 固有の <code>SCANNER_NOTIFICATION</code> 構造体には、ミニフィルタドライバー側で割り当てられたスキャン対象のコンテンツが保存されます。(これは Scanner ミニフィルタドライバー特有の実装です)</p>
+<p>ミニフィルタドライバーから受け取った <code>SCANNER_MESSAGE</code> 構造体の message を取得した scanUser プログラムは、
+受け取った message の中から <code>SCANNER_NOTIFICATION</code> 構造体の Notification を取り出し、
+取得したスキャン対象のデータを ScanBuffer 関数の引数として渡して、スキャン結果を受け取ります。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">notification <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">&amp;</span>message<span style="color:var(--astro-code-token-keyword)">-&gt;</span>Notification;
+
+<span style="color:var(--astro-code-token-function)">assert</span>(notification<span style="color:var(--astro-code-token-keyword)">-&gt;</span>BytesToScan <span style="color:var(--astro-code-token-keyword)">&lt;=</span> SCANNER_READ_BUFFER_SIZE);
+<span style="color:var(--astro-code-token-function)">_Analysis_assume_</span>(notification<span style="color:var(--astro-code-token-keyword)">-&gt;</span>BytesToScan <span style="color:var(--astro-code-token-keyword)">&lt;=</span> SCANNER_READ_BUFFER_SIZE);
+
+result <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">ScanBuffer</span>( notification<span style="color:var(--astro-code-token-keyword)">-&gt;</span>Contents<span style="color:var(--astro-code-token-punctuation)">,</span> notification<span style="color:var(--astro-code-token-keyword)">-&gt;</span>BytesToScan );
+</code></pre>
+<p>Scanner においてスキャンを行う ScanBuffer 関数は非常に簡略化されており、
+スキャン対象のデータの中に <code>foul</code> という文字列が存在しているか否かのみをチェックします。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">UCHAR FoulString<span style="color:var(--astro-code-token-keyword)">[]</span> <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-string-expression)">"foul"</span>;
+
+PUCHAR p;
+ULONG searchStringLength <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">sizeof</span>(FoulString) <span style="color:var(--astro-code-token-keyword)">-</span> <span style="color:var(--astro-code-token-keyword)">sizeof</span>(UCHAR);
+
+<span style="color:var(--astro-code-token-keyword)">for</span> (p <span style="color:var(--astro-code-token-keyword)">=</span> Buffer;
+    p <span style="color:var(--astro-code-token-keyword)">&lt;=</span> (Buffer <span style="color:var(--astro-code-token-keyword)">+</span> BufferSize <span style="color:var(--astro-code-token-keyword)">-</span> searchStringLength);
+    p<span style="color:var(--astro-code-token-keyword)">++</span>) 
+{
+
+    <span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-function)">RtlEqualMemory( p</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> FoulString</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> searchStringLength )</span>) {
+
+        <span style="color:var(--astro-code-token-function)">printf( </span><span style="color:var(--astro-code-token-string-expression)">"Found a string\n"</span><span style="color:var(--astro-code-token-function)"> )</span>;
+
+        <span style="color:var(--astro-code-token-keyword)">return</span> <span style="color:var(--astro-code-token-constant)">TRUE</span>;
+    }
+}
+</code></pre>
+<p>スキャン対象のデータに  <code>foul</code> という文字列が含まれている場合、
+つまり、スキャンを行った結果、そのファイルが検出対象と判定された場合、ScanBuffer 関数は TRUE を返します。</p>
+<p>ここで返却されたスキャン結果は <code>SCANNER_REPLY_MESSAGE</code> 構造体のメンバである replyMessage.Reply.SafeToOpen に保存され、
+FilterReplyMessage 関数<sup><a href="#user-content-fn-12" id="user-content-fnref-12" data-footnote-ref="" aria-describedby="footnote-label">12</a></sup> の引数としてミニフィルタドライバーに渡されます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">typedef</span> <span style="color:var(--astro-code-token-keyword)">struct</span> _SCANNER_REPLY {
+
+    BOOLEAN SafeToOpen;
+    
+} SCANNER_REPLY<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">*</span>PSCANNER_REPLY;
+
+
+<span style="color:var(--astro-code-token-keyword)">typedef</span> <span style="color:var(--astro-code-token-keyword)">struct</span> _SCANNER_REPLY_MESSAGE {
+
+    FILTER_REPLY_HEADER ReplyHeader;
+
+    SCANNER_REPLY Reply;
+
+} SCANNER_REPLY_MESSAGE<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">*</span>PSCANNER_REPLY_MESSAGE;
+
+
+SCANNER_REPLY_MESSAGE replyMessage;
+
+replyMessage.ReplyHeader.Status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+replyMessage.ReplyHeader.MessageId <span style="color:var(--astro-code-token-keyword)">=</span> message<span style="color:var(--astro-code-token-keyword)">-&gt;</span>MessageHeader.MessageId;
+replyMessage.Reply.SafeToOpen <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">!</span>result;
+
+<span style="color:var(--astro-code-token-function)">printf</span>( <span style="color:var(--astro-code-token-string-expression)">"Replying message, SafeToOpen: </span><span style="color:var(--astro-code-token-constant)">%d</span><span style="color:var(--astro-code-token-string-expression)">\n"</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+        replyMessage.Reply.SafeToOpen );
+
+hr <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">FilterReplyMessage</span>( 
+    Context<span style="color:var(--astro-code-token-keyword)">-&gt;</span>Port<span style="color:var(--astro-code-token-punctuation)">,</span>
+    (PFILTER_REPLY_HEADER) <span style="color:var(--astro-code-token-keyword)">&amp;</span>replyMessage<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">sizeof</span>( replyMessage ) 
+);
+</code></pre>
+<p><code>SCANNER_REPLY_MESSAGE</code> 構造体は、上記の通り <code>FILTER_REPLY_HEADER</code> 構造体<sup><a href="#user-content-fn-13" id="user-content-fnref-13" data-footnote-ref="" aria-describedby="footnote-label">13</a></sup> と <code>SCANNER_REPLY</code> 構造体の 2 つのメンバから構成されています。</p>
+<p><code>FILTER_REPLY_HEADER</code> 構造体はミニフィルタドライバーからのメッセージに FilterReplyMessage 関数で応答する際に必須のヘッダ情報です。</p>
+<p>また、<code>SCANNER_REPLY</code> 構造体は BOOLEAN 型のメンバ SafeToOpen を 1 つだけ持つ構造体で、
+ScanBuffer 関数の戻り値を反転した真偽値をミニフィルタドライバーに受け渡すために使用されます。</p>
+<p>以上の通り、ユーザモードプログラムのワーカースレッドとして動作する ScannerWorker 関数は、
+ミニフィルタドライバーから受け取ったデータをスキャンし、その結果を返却します。</p>
+<p>スキャンを担当している ScanBuffer 関数内でハードコードされた文字列が検出された場合は、
+ミニフィルタドライバーが対象ファイルの I/O 操作をブロックし、ファイルの保存に失敗します。</p>
+<p>実際に、Scanner を実行している環境でこの文字列を含むファイルを保存しようとすると、操作がブロックされてファイルの保存に失敗することを確認できます。</p>
+<p><img src="/media/A-Part-of-AntiVirus/03-scanner-overview-05.png" alt="不正な文字列が Scanner により検出される"></p>
+<h2 id="irp-のルーチンと対応するコールバック関数">IRP のルーチンと対応するコールバック関数</h2>
+<p>本章ではここまでに Scanner ミニフィルタドライバーとユーザモードプログラムとの接続について確認しました。</p>
+<p>次は Scanner ミニフィルタドライバーが登録した各コールバック関数の実装を確認します。</p>
+<p>Scanner ミニフィルタドライバーは以下の構造体配列をフィルタマネージャーに登録します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">const</span> FLT_OPERATION_REGISTRATION Callbacks<span style="color:var(--astro-code-token-keyword)">[]</span> <span style="color:var(--astro-code-token-keyword)">=</span> {
+
+    { IRP_MJ_CREATE<span style="color:var(--astro-code-token-punctuation)">,</span>
+      <span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+      ScannerPreCreate<span style="color:var(--astro-code-token-punctuation)">,</span>
+      ScannerPostCreate}<span style="color:var(--astro-code-token-punctuation)">,</span>
+
+    { IRP_MJ_CLEANUP<span style="color:var(--astro-code-token-punctuation)">,</span>
+      <span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+      ScannerPreCleanup<span style="color:var(--astro-code-token-punctuation)">,</span>
+      <span style="color:var(--astro-code-token-constant)">NULL</span>}<span style="color:var(--astro-code-token-punctuation)">,</span>
+
+    { IRP_MJ_WRITE<span style="color:var(--astro-code-token-punctuation)">,</span>
+      <span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+      ScannerPreWrite<span style="color:var(--astro-code-token-punctuation)">,</span>
+      <span style="color:var(--astro-code-token-constant)">NULL</span>}<span style="color:var(--astro-code-token-punctuation)">,</span>
+
+<span style="color:var(--astro-code-token-keyword)">#if</span> (<span style="color:var(--astro-code-token-function)">WINVER</span><span style="color:var(--astro-code-token-keyword)">&gt;=0x</span><span style="color:var(--astro-code-token-constant)">0602</span>)
+
+    { IRP_MJ_FILE_SYSTEM_CONTROL<span style="color:var(--astro-code-token-punctuation)">,</span>
+      <span style="color:var(--astro-code-token-constant)">0</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+      ScannerPreFileSystemControl<span style="color:var(--astro-code-token-punctuation)">,</span>
+      <span style="color:var(--astro-code-token-constant)">NULL</span>
+    }<span style="color:var(--astro-code-token-punctuation)">,</span>
+
+<span style="color:var(--astro-code-token-keyword)">#endif</span>
+
+    { IRP_MJ_OPERATION_END}
+};
+</code></pre>
+<p>この構造体配列から確認できる通り、Scanner ミニフィルタドライバーは <code>IRP_MJ_CREATE</code> 要求の前後と、<code>IRP_MJ_CLEANUP</code>、<code>IRP_MJ_WRITE</code>、<code>IRP_MJ_FILE_SYSTEM_CONTROL</code> の完了後にコールバック関数が設定されています。</p>
+<h3 id="irp_mj_create-と対応する-scannerprecreate-関数"><code>IRP_MJ_CREATE</code> と対応する ScannerPreCreate 関数</h3>
+<p><code>IRP_MJ_CREATE</code> <sup><a href="#user-content-fn-14" id="user-content-fnref-14" data-footnote-ref="" aria-describedby="footnote-label">14</a></sup> はファイルオブジェクトやデバイスオブジェクトへのハンドルを開く際に送信される要求です。</p>
+<p>Scanner ミニフィルタドライバーは、<code>IRP_MJ_CREATE</code> 要求に対して「Preoperation Callback Routine」と「Postoperation Callback Routine」をそれぞれ登録しています。</p>
+<p>このうち、Scanner ミニフィルタドライバーが <code>IRP_MJ_CREATE</code> 要求に対して登録している
+「Preoperation Callback Routine」は ScannerPreCreate 関数です。</p>
+<p>ScannerPreCreate 関数は以下のチェックのみを行う小さな関数です。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-function)">IoThreadToProcess</span>( Data<span style="color:var(--astro-code-token-keyword)">-&gt;</span>Thread ) <span style="color:var(--astro-code-token-keyword)">==</span> ScannerData.UserProcess) {
+
+    <span style="color:var(--astro-code-token-function)">DbgPrint( </span><span style="color:var(--astro-code-token-string-expression)">"!!! scanner.sys -- allowing create for trusted process \n"</span><span style="color:var(--astro-code-token-function)"> )</span>;
+
+    <span style="color:var(--astro-code-token-keyword)">return</span> FLT_PREOP_SUCCESS_NO_CALLBACK;
+}
+
+<span style="color:var(--astro-code-token-keyword)">return</span> FLT_PREOP_SUCCESS_WITH_CALLBACK;
+</code></pre>
+<p>このコードではまず、ScannerPreCreate 関数が受け取った <code>FLT_CALLBACK_DATA</code> 構造体 <sup><a href="#user-content-fn-15" id="user-content-fnref-15" data-footnote-ref="" aria-describedby="footnote-label">15</a></sup> の中に含まれる I/O 操作を開始したスレッドオブジェクトへのポインタから、その操作を行ったプロセスへのポインタを取得しています。</p>
+<p>その後、取得したプロセスへのポインタと ScannerData.UserProcess に格納されているユーザモードプロセス(scanuser.exe) のポインタを比較し、一致する場合は <code>FLT_PREOP_SUCCESS_NO_CALLBACK</code> を、一致しない場合は <code>FLT_PREOP_SUCCESS_WITH_CALLBACK</code> を返します。</p>
+<p>ScannerPreCreate 関数のような「Preoperation Callback Routine」が <code>FLT_PREOP_SUCCESS_NO_CALLBACK</code> を返した場合、フィルタマネージャーはその I/O 操作の完了時に「Postoperation Callback Routine」を呼び出しません。<sup><a href="#user-content-fn-16" id="user-content-fnref-16" data-footnote-ref="" aria-describedby="footnote-label">16</a></sup></p>
+<p>逆に、<code>FLT_PREOP_SUCCESS_WITH_CALLBACK</code> が返された場合にはフィルタマネージャーは登録された「Postoperation Callback Routine」を I/O 操作の完了時に呼び出します。<sup><a href="#user-content-fn-17" id="user-content-fnref-17" data-footnote-ref="" aria-describedby="footnote-label">17</a></sup></p>
+<p>後述する通り、<code>IRP_MJ_CREATE</code> 要求に対応する「Postoperation Callback Routine」では、
+ScannerpScanFileInUserMode 関数を使用してユーザモードプログラムに対してファイルスキャン要求が行われます。</p>
+<p>つまり、ScannerPreCreate 関数では、<code>IRP_MJ_CREATE</code> 要求を実行したプロセスが信頼できるプロセス(scanuser.exe) であるか否かを確認し、要求が信頼できるプロセスによるものである場合にはスキャンをスキップする機能を持っているといえます。</p>
+<p>このようなスキャンを効率化するための工夫は、ほとんどの AntiVirus ソフトウェアでより高度に実装されていますが、
+Scanner ミニフィルタドライバーは非常に単純なチェックのみが実装されています。</p>
+<h3 id="irp_mj_create-と対応する-scannerpostcreate-関数"><code>IRP_MJ_CREATE</code> と対応する ScannerPostCreate 関数</h3>
+<p>続いて、<code>IRP_MJ_CREATE</code> と対応する「Postoperation Callback Routine」である ScannerPostCreate 関数の実装を確認します。</p>
+<p><code>IRP_MJ_CREATE</code> の要求が完了した後に実行されるこの関数では、ScannerpScanFileInUserMode 関数を使用したファイルスキャン要求が行われます。</p>
+<p>前項で確認した ScannerPreCreate 関数でスキャンを行わない理由は、
+この段階ではファイルシステムがファイルを読み取る準備が完了しておらず、
+ファイルのスキャンを行うことができないためです。</p>
+<p>この関数ではまず、引数として受け取った <code>FLT_CALLBACK_DATA</code> 構造体へのポインタから
+I/O 操作の状態などの情報を含む IoStatus(<code>IO_STATUS_BLOCK</code>) の情報を取得し、チェックを行います。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">NT_SUCCESS</span>( Data<span style="color:var(--astro-code-token-keyword)">-&gt;</span>IoStatus.Status ) <span style="color:var(--astro-code-token-keyword)">||</span>
+    (STATUS_REPARSE <span style="color:var(--astro-code-token-keyword)">==</span> Data<span style="color:var(--astro-code-token-keyword)">-&gt;</span>IoStatus.Status)) {
+
+    <span style="color:var(--astro-code-token-keyword)">return</span> FLT_POSTOP_FINISHED_PROCESSING;
+}
+</code></pre>
+<p>I/O 操作が成功している場合、IoStatus.Status には <code>STATUS_SUCCESS</code> が格納されます。<sup><a href="#user-content-fn-18" id="user-content-fnref-18" data-footnote-ref="" aria-describedby="footnote-label">18</a></sup></p>
+<p>もし ScannerPostCreate 関数が呼び出された時点で I/O 要求が失敗している場合、
+ファイルスキャンなどの操作を行わずに <code>FLT_POSTOP_FINISHED_PROCESSING</code> を返して処理を終了します。</p>
+<p>I/O 操作に成功した場合は、2 章で実装したようにファイルの拡張子情報を取得し、
+ScannerpCheckExtension 関数を使用してスキャン対象の拡張子に合致しているかどうかを確認します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">FltGetFileNameInformation</span>( 
+    Data<span style="color:var(--astro-code-token-punctuation)">,</span>
+    FLT_FILE_NAME_NORMALIZED <span style="color:var(--astro-code-token-keyword)">|</span>
+    FLT_FILE_NAME_QUERY_DEFAULT<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">&amp;</span>nameInfo );
+
+<span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">NT_SUCCESS</span>( status )) {
+
+    <span style="color:var(--astro-code-token-keyword)">return</span> FLT_POSTOP_FINISHED_PROCESSING;
+}
+
+<span style="color:var(--astro-code-token-function)">FltParseFileNameInformation</span>( nameInfo );
+
+scanFile <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">ScannerpCheckExtension</span>( 
+    <span style="color:var(--astro-code-token-keyword)">&amp;</span>nameInfo<span style="color:var(--astro-code-token-keyword)">-&gt;</span>Extension 
+);
+
+<span style="color:var(--astro-code-token-function)">FltReleaseFileNameInformation</span>( nameInfo );
+
+<span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">!</span>scanFile) {
+
+    <span style="color:var(--astro-code-token-keyword)">return</span> FLT_POSTOP_FINISHED_PROCESSING;
+}
+</code></pre>
+<p>対象ファイルの拡張子が事前に設定されたスキャン対象に合致する場合、
+ScannerpScanFileInUserMode 関数を使用してユーザモードプログラムである
+scanUser に対してファイルスキャン要求が行われます。</p>
+<p>ユーザモードプログラムから返却されたスキャンの結果は safeToOpen に保持されます。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">BOOLEAN safeToOpen<span style="color:var(--astro-code-token-punctuation)">,</span> scanFile;
+
+(VOID) <span style="color:var(--astro-code-token-function)">ScannerpScanFileInUserMode</span>( 
+    FltObjects<span style="color:var(--astro-code-token-keyword)">-&gt;</span>Instance<span style="color:var(--astro-code-token-punctuation)">,</span>
+    FltObjects<span style="color:var(--astro-code-token-keyword)">-&gt;</span>FileObject<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">&amp;</span>safeToOpen 
+);
+</code></pre>
+<p>ファイルスキャンの結果、対象が不正なファイル(文字列 <code>foul</code> を含むファイル)であることが確認された場合、
+ミニフィルタドライバーは FltCancelFileOpen 関数<sup><a href="#user-content-fn-19" id="user-content-fnref-19" data-footnote-ref="" aria-describedby="footnote-label">19</a></sup> を用いてファイルを閉じた後、
+I/O Status ブロックのステータスを <code>STATUS_ACCESS_DENIED</code> に差し替えます。</p>
+<p>FltCancelFileOpen 関数は、ファイルシステムがすでに実行した <code>IRP_MJ_CREATE</code> 操作を
+ミニフィルタドライバーからキャンセルできる関数です。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">!</span>safeToOpen) {
+
+    <span style="color:var(--astro-code-token-function)">FltCancelFileOpen( </span>
+<span style="color:var(--astro-code-token-function)">        </span><span style="color:var(--astro-code-token-constant)">FltObjects</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">Instance</span><span style="color:var(--astro-code-token-punctuation)">,</span><span style="color:var(--astro-code-token-function)"> </span><span style="color:var(--astro-code-token-constant)">FltObjects</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">FileObject </span>
+<span style="color:var(--astro-code-token-function)">    )</span>;
+
+    <span style="color:var(--astro-code-token-constant)">Data</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-constant)">IoStatus</span><span style="color:var(--astro-code-token-punctuation)">.</span>Status <span style="color:var(--astro-code-token-keyword)">=</span> STATUS_ACCESS_DENIED;
+    <span style="color:var(--astro-code-token-constant)">Data</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-constant)">IoStatus</span><span style="color:var(--astro-code-token-punctuation)">.</span>Information <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">0</span>;
+
+    returnStatus <span style="color:var(--astro-code-token-keyword)">=</span> FLT_POSTOP_FINISHED_PROCESSING;
+
+}
+</code></pre>
+<p>対象ファイルが不正ファイルと判定されていない場合、ユーザはそのままファイルを開くことができます。</p>
+<p>ただし、ファイルが書き込みアクセスで開かれている場合、ミニフィルタドライバーは後でもう一度ファイルのスキャンを行うよう、
+ストリームハンドルに付与するコンテキストで RescanRequired を True に設定します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">typedef</span> <span style="color:var(--astro-code-token-keyword)">struct</span> _SCANNER_STREAM_HANDLE_CONTEXT {
+
+    BOOLEAN RescanRequired;
+    
+} SCANNER_STREAM_HANDLE_CONTEXT<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">*</span>PSCANNER_STREAM_HANDLE_CONTEXT;
+
+
+PSCANNER_STREAM_HANDLE_CONTEXT scannerContext;
+
+
+<span style="color:var(--astro-code-token-keyword)">else</span> <span style="color:var(--astro-code-token-keyword)">if</span> (FltObjects<span style="color:var(--astro-code-token-keyword)">-&gt;</span>FileObject<span style="color:var(--astro-code-token-keyword)">-&gt;</span>WriteAccess) {
+
+    status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">FltAllocateContext( </span>
+<span style="color:var(--astro-code-token-function)">        </span><span style="color:var(--astro-code-token-constant)">ScannerData</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">Filter</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">        FLT_STREAMHANDLE_CONTEXT</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">        </span><span style="color:var(--astro-code-token-keyword)">sizeof</span><span style="color:var(--astro-code-token-function)">(SCANNER_STREAM_HANDLE_CONTEXT)</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">        PagedPool</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">        </span><span style="color:var(--astro-code-token-keyword)">&amp;</span><span style="color:var(--astro-code-token-function)">scannerContext )</span>;
+
+    <span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-function)">NT_SUCCESS(status)</span>) {
+
+        <span style="color:var(--astro-code-token-constant)">scannerContext</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span>RescanRequired <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">TRUE</span>;
+
+        (VOID) <span style="color:var(--astro-code-token-function)">FltSetStreamHandleContext( </span>
+<span style="color:var(--astro-code-token-function)">            </span><span style="color:var(--astro-code-token-constant)">FltObjects</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">Instance</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">            </span><span style="color:var(--astro-code-token-constant)">FltObjects</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-function)">FileObject</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">            FLT_SET_CONTEXT_REPLACE_IF_EXISTS</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">            scannerContext</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">            </span><span style="color:var(--astro-code-token-constant)">NULL</span><span style="color:var(--astro-code-token-function)"> )</span>;
+
+        <span style="color:var(--astro-code-token-function)">FltReleaseContext( scannerContext )</span>;
+    }
+}
+</code></pre>
+<h3 id="scannerpscanfileinusermode-関数でユーザモードプログラムにスキャンを要求する">ScannerpScanFileInUserMode 関数でユーザモードプログラムにスキャンを要求する</h3>
+<p>ScannerPostCreate 関数の実装を確認できたので、
+続いてユーザモードプログラムにファイルスキャンを要求する ScannerpScanFileInUserMode 関数のコードを確認します。</p>
+<p>すでに確認している通り、この関数は <code>FLT_INSTANCE</code> 構造体と <code>FILE_OBJECT</code> 構造体へのポインタを引数として受け取り、
+ユーザモードプログラム側でのファイルスキャンの結果を SafeToOpen に保存します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">NTSTATUS
+<span style="color:var(--astro-code-token-function)">ScannerpScanFileInUserMode</span> (
+    _In_ PFLT_INSTANCE Instance<span style="color:var(--astro-code-token-punctuation)">,</span>
+    _In_ PFILE_OBJECT FileObject<span style="color:var(--astro-code-token-punctuation)">,</span>
+    _Out_ PBOOLEAN SafeToOpen
+)
+</code></pre>
+<p>この関数では、ミニフィルタドライバーがユーザモードプログラムと接続するための接続ポートが作成されていることを確認した後、
+引数として受け取ったインスタンスへのポインタを FltGetVolumeFromInstance 関数<sup><a href="#user-content-fn-20" id="user-content-fnref-20" data-footnote-ref="" aria-describedby="footnote-label">20</a></sup> に渡し、
+ミニフィルタドライバーのインスタンスがアタッチされているボリュームへのポインタを取得します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">PFLT_VOLUME volume <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">NULL</span>;
+
+status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">FltGetVolumeFromInstance</span>( 
+    Instance<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">&amp;</span>volume 
+);
+
+<span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">NT_SUCCESS</span>( status )) {
+
+    leave;
+
+}
+</code></pre>
+<p>ボリュームの情報を取得した後は、スキャン用にファイルデータを読み出して非ページプール領域に確保したメモリ領域に保存する操作を行います。</p>
+<p>なお、ファイルスキャンのために大量の非ページプールの割り当てと解放を繰り返すことはシステムのパフォーマンス上のデメリットが大きいため、
+商用の AntiVirus ソフトウェアでは通常、ユーザモードプログラム側でファイルを直接スキャンするようです。</p>
+<p>そのため、この動作の詳細については本書では詳しく扱いません。</p>
+<p>スキャン用のデータを非ページプール領域に保存した後は、前の項でも確認した <code>SCANNER_NOTIFICATION</code> 構造体にスキャン対象のデータを含む情報を格納し、
+FltSendMessage 関数<sup><a href="#user-content-fn-21" id="user-content-fnref-21" data-footnote-ref="" aria-describedby="footnote-label">21</a></sup> でセットアップした接続ポートを通してユーザモードプログラムに情報を送信します。</p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">typedef</span> <span style="color:var(--astro-code-token-keyword)">struct</span> _SCANNER_NOTIFICATION {
+
+    ULONG BytesToScan;
+
+    ULONG Reserved;
+
+    UCHAR Contents[SCANNER_READ_BUFFER_SIZE];
+    
+} SCANNER_NOTIFICATION<span style="color:var(--astro-code-token-punctuation)">,</span> <span style="color:var(--astro-code-token-keyword)">*</span>PSCANNER_NOTIFICATION;
+
+notification<span style="color:var(--astro-code-token-keyword)">-&gt;</span>BytesToScan <span style="color:var(--astro-code-token-keyword)">=</span> (ULONG) bytesRead;
+
+<span style="color:var(--astro-code-token-function)">RtlCopyMemory</span>( 
+    <span style="color:var(--astro-code-token-keyword)">&amp;</span>notification<span style="color:var(--astro-code-token-keyword)">-&gt;</span>Contents<span style="color:var(--astro-code-token-punctuation)">,</span>
+    buffer<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-function)">min</span>( 
+        notification<span style="color:var(--astro-code-token-keyword)">-&gt;</span>BytesToScan<span style="color:var(--astro-code-token-punctuation)">,</span> 
+        SCANNER_READ_BUFFER_SIZE 
+    ) 
+);
+
+replyLength <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-keyword)">sizeof</span>( 
+    SCANNER_REPLY 
+);
+
+status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">FltSendMessage</span>( 
+    ScannerData.Filter<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">&amp;</span>ScannerData.ClientPort<span style="color:var(--astro-code-token-punctuation)">,</span>
+    notification<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">sizeof</span>(SCANNER_NOTIFICATION)<span style="color:var(--astro-code-token-punctuation)">,</span>
+    notification<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">&amp;</span>replyLength<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-constant)">NULL</span> 
+);
+
+<span style="color:var(--astro-code-token-keyword)">if</span> (STATUS_SUCCESS <span style="color:var(--astro-code-token-keyword)">==</span> status) {
+
+    <span style="color:var(--astro-code-token-keyword)">*</span>SafeToOpen <span style="color:var(--astro-code-token-keyword)">=</span> ((PSCANNER_REPLY) notification)<span style="color:var(--astro-code-token-punctuation)">-&gt;</span>SafeToOpen;
+
+}
+</code></pre>
+<p>FltSendMessage 関数でユーザモードプログラムにファイルデータが送信された後の動作についてはすでに確認した通りです。</p>
+<h3 id="irp_mj_write-と対応する-scannerprewrite-関数"><code>IRP_MJ_WRITE</code> と対応する ScannerPreWrite 関数</h3>
+<p><code>IRP_MJ_CREATE</code> と対応するコールバック関数を確認したので、続いては <code>IRP_MJ_WRITE</code> と対応するコールバック関数を確認します。</p>
+<p>Scanner がフィルタマネージャーに登録する <code>FLT_OPERATION_REGISTRATION</code> 構造体の情報から確認した通り、
+<code>IRP_MJ_WRITE</code> の要求と対応する「Preoperation Callback Routine」は設定されておらず、
+「Postoperation Callback Routine」として ScannerPreWrite 関数のみが登録されています。</p>
+<p>この関数ではまず、ユーザモードプログラムとの接続ポートをチェックした後に、
+FltGetStreamHandleContext 関数<sup><a href="#user-content-fn-22" id="user-content-fnref-22" data-footnote-ref="" aria-describedby="footnote-label">22</a></sup> を使用してストリームハンドルに設定されたコンテキストの取得を試み、
+取得に成功した場合にのみ処理を継続します。</p>
+<p>FltGetStreamHandleContext 関数はストリームハンドルに割り当てられたコンテキストの取得を試みる関数です。</p>
+<p>このコンテキストは、各ファイルオブジェクトのストリームに割り当てられるものであり、
+Scanner の中では <code>IRP_MJ_CREATE</code> と対応する ScannerPostCreate 関数で割り当てが行われています。<sup><a href="#user-content-fn-22" id="user-content-fnref-22-2" data-footnote-ref="" aria-describedby="footnote-label">22</a></sup></p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c">PSCANNER_STREAM_HANDLE_CONTEXT context <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">NULL</span>;
+
+status <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">FltGetStreamHandleContext</span>( 
+    FltObjects<span style="color:var(--astro-code-token-keyword)">-&gt;</span>Instance<span style="color:var(--astro-code-token-punctuation)">,</span>
+    FltObjects<span style="color:var(--astro-code-token-keyword)">-&gt;</span>FileObject<span style="color:var(--astro-code-token-punctuation)">,</span>
+    <span style="color:var(--astro-code-token-keyword)">&amp;</span>context 
+);
+
+<span style="color:var(--astro-code-token-keyword)">if</span> (<span style="color:var(--astro-code-token-keyword)">!</span><span style="color:var(--astro-code-token-function)">NT_SUCCESS</span>( status )) {
+
+    <span style="color:var(--astro-code-token-keyword)">return</span> FLT_PREOP_SUCCESS_NO_CALLBACK;
+
+}
+</code></pre>
+<p>FltGetStreamHandleContext 関数はストリームハンドルに割り当てられたコンテキストを取得できなかった場合、<code>STATUS_NOT_FOUND</code> のエラーコードを返却します。</p>
+<p>つまり、上記のコードではすでにコンテキストが割り当てられている対象のみが ScannerPreWrite 関数におけるスキャン対象となることがわかります。</p>
+<p>FltGetStreamHandleContext 関数により割り当てられたコンテキストを取得した後、
+つまり対象のファイルがスキャン対象であることを確認した後の挙動は ScannerPostCreate 関数とは少し異なります。</p>
+<p>ここではまず、引数として受け取った <code>FLT_CALLBACK_DATA</code> 構造体へのポインタである Data から <code>Data-&gt;Iopb-&gt;Parameters.Write.Length</code> を取り出し、その値が 0 ではないことを確認します。</p>
+<p><code>Data-&gt;Iopb-&gt;Parameters.Write.Length</code> は <code>IRP_MJ_WRITE</code> 要求の IRP において書き込むデータのサイズを示しています。<sup><a href="#user-content-fn-23" id="user-content-fnref-23" data-footnote-ref="" aria-describedby="footnote-label">23</a></sup></p>
+<p><code>Data-&gt;Iopb-&gt;Parameters.Write.Length</code> が 0 ではないことを確認した後は、
+書き込み対象のバイトデータを含むバッファを取得します。</p>
+<p>この時、もしバッファが占有する物理メモリを表す構造体情報を含むメモリ記述子リスト(MDL) が定義されている場合は、
+MmGetSystemAddressForMdlSafe 関数を使用してバッファのアドレスを取得します。<sup><a href="#user-content-fn-24" id="user-content-fnref-24" data-footnote-ref="" aria-describedby="footnote-label">24</a></sup></p>
+<pre class="astro-code" data-language="c" tabindex="0"><code class="language-c"><span style="color:var(--astro-code-token-keyword)">if</span> (Data<span style="color:var(--astro-code-token-keyword)">-&gt;</span>Iopb<span style="color:var(--astro-code-token-keyword)">-&gt;</span>Parameters.Write.MdlAddress <span style="color:var(--astro-code-token-keyword)">!=</span> <span style="color:var(--astro-code-token-constant)">NULL</span>) {
+
+    buffer <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-function)">MmGetSystemAddressForMdlSafe( </span>
+<span style="color:var(--astro-code-token-function)">        </span><span style="color:var(--astro-code-token-constant)">Data</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-constant)">Iopb</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-constant)">Parameters</span><span style="color:var(--astro-code-token-punctuation)">.</span><span style="color:var(--astro-code-token-function)">Write.MdlAddress</span><span style="color:var(--astro-code-token-punctuation)">,</span>
+<span style="color:var(--astro-code-token-function)">        NormalPagePriority </span><span style="color:var(--astro-code-token-keyword)">|</span><span style="color:var(--astro-code-token-function)"> MdlMappingNoExecute</span>
+<span style="color:var(--astro-code-token-function)">    )</span>;
+
+} <span style="color:var(--astro-code-token-keyword)">else</span> {
+
+    buffer <span style="color:var(--astro-code-token-keyword)">=</span> <span style="color:var(--astro-code-token-constant)">Data</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-constant)">Iopb</span><span style="color:var(--astro-code-token-punctuation)">-&gt;</span><span style="color:var(--astro-code-token-constant)">Parameters</span><span style="color:var(--astro-code-token-punctuation)">.</span>Write.WriteBuffer;
+
+}
+</code></pre>
+<p>この時取得したバッファには書き込みデータが格納されているので、後は ScannerPostCreate 関数と同じく、
+<code>SCANNER_NOTIFICATION</code> 構造体にスキャン対象のデータを格納した後、FltSendMessage 関数でユーザモードプログラムにスキャン要求を発行し、その結果を受け取ります。</p>
+<p>スキャンの結果書き込みデータ内に不正な文字列が検出された場合、
+<code>Data-&gt;IoStatus.Status</code> を <code>STATUS_ACCESS_DENIED</code> に差し替え、
+書き込みアクセスをブロックします。</p>
+<h2 id="本章のまとめ">本章のまとめ</h2>
+<p>本章では、Scanner File System Minifilter Driver のサンプルコードの実装を解説しました。</p>
+<p>実際の商用 AntiVirus ソフトウェアでは Scanner のような単純な実装ではなく、
+またファイルスキャン以外の様々な保護機能も実装されています。</p>
+<p>しかし、2 章で確認した [FSFilter Anti-Virus] のカテゴリとしてミニフィルタドライバーを登録しているベンダの一覧からもわかる通り、
+多くの商用 AntiVirus ソフトウェアは何らかの形でミニフィルタドライバーに依存しています。</p>
+<p>そのため、本章で解説した Scanner のサンプルコードの実装を理解することは、
+AntiVirus ソフトウェアを学ぶ初めの一歩として意義のあるものかと思います。</p>
+<!-- omit in toc -->
+<h2 id="本書のもくじ">本書のもくじ</h2>
+<ul>
+<li><a href="/a-part-of-anti-virus-00">まえがき</a></li>
+<li><a href="/a-part-of-anti-virus-01">1 章 本書で使用する環境のセットアップ</a></li>
+<li><a href="/a-part-of-anti-virus-02">2 章 ファイルシステムミニフィルタドライバー入門</a></li>
+<li><a href="/a-part-of-anti-virus-03">3 章 Scanner のサンプルコードを読む</a></li>
+<li><a href="/a-part-of-anti-virus-04">4 章 WinDbg で Scanner をカーネルデバッグする</a></li>
+</ul>
+<section data-footnotes="" class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2>
+<ol>
+<li id="user-content-fn-1">
+<p>ExInitializeDriverRuntime 関数 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/wdm/nf-wdm-exinitializedriverruntime">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/wdm/nf-wdm-exinitializedriverruntime</a> <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-2">
+<p>FltBuildDefaultSecurityDescriptor 関数 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/nf-fltkernel-fltbuilddefaultsecuritydescriptor">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/nf-fltkernel-fltbuilddefaultsecuritydescriptor</a> <a href="#user-content-fnref-2" data-footnote-backref="" aria-label="Back to reference 2" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-3">
+<p>FltBuildDefaultSecurityDescriptor 関数 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/nf-fltkernel-fltbuilddefaultsecuritydescriptor">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/nf-fltkernel-fltbuilddefaultsecuritydescriptor</a> <a href="#user-content-fnref-3" data-footnote-backref="" aria-label="Back to reference 3" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-4">
+<p>InitializeObjectAttributes マクロ <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/ntdef/nf-ntdef-initializeobjectattributes">https://learn.microsoft.com/ja-jp/windows/win32/api/ntdef/nf-ntdef-initializeobjectattributes</a> <a href="#user-content-fnref-4" data-footnote-backref="" aria-label="Back to reference 4" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-5">
+<p>FltCreateCommunicationPort 関数 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/nf-fltkernel-fltcreatecommunicationport">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/nf-fltkernel-fltcreatecommunicationport</a> <a href="#user-content-fnref-5" data-footnote-backref="" aria-label="Back to reference 5" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-6">
+<p>FilterConnectCommunicationPort 関数 <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/fltuser/nf-fltuser-filterconnectcommunicationport">https://learn.microsoft.com/ja-jp/windows/win32/api/fltuser/nf-fltuser-filterconnectcommunicationport</a> <a href="#user-content-fnref-6" data-footnote-backref="" aria-label="Back to reference 6" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-7">
+<p>CreateIoCompletionPort 関数 <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/ioapiset/nf-ioapiset-createiocompletionport">https://learn.microsoft.com/ja-jp/windows/win32/api/ioapiset/nf-ioapiset-createiocompletionport</a> <a href="#user-content-fnref-7" data-footnote-backref="" aria-label="Back to reference 7" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-8">
+<p>I/O Completion ポート <a href="https://learn.microsoft.com/ja-jp/windows/win32/fileio/i-o-completion-ports">https://learn.microsoft.com/ja-jp/windows/win32/fileio/i-o-completion-ports</a> <a href="#user-content-fnref-8" data-footnote-backref="" aria-label="Back to reference 8" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-9">
+<p>インサイド Windows 第 7 版 上 P.606 (Pavel Yosifovich, Alex Ionescu, Mark E. Russinovich, David A. Solomon 著 / 山内 和朗 訳 / 日系 BP 社 / 2018 年) <a href="#user-content-fnref-9" data-footnote-backref="" aria-label="Back to reference 9" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-10">
+<p>GetQueuedCompletionStatus 関数 <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/ioapiset/nf-ioapiset-getqueuedcompletionstatus">https://learn.microsoft.com/ja-jp/windows/win32/api/ioapiset/nf-ioapiset-getqueuedcompletionstatus</a> <a href="#user-content-fnref-10" data-footnote-backref="" aria-label="Back to reference 10" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-11">
+<p><code>FILTER_MESSAGE_HEADER</code> 構造体 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltuserstructures/ns-fltuserstructures-_filter_message_header">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltuserstructures/ns-fltuserstructures-_filter_message_header</a> <a href="#user-content-fnref-11" data-footnote-backref="" aria-label="Back to reference 11" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-12">
+<p>FilterReplyMessage 関数 <a href="https://learn.microsoft.com/ja-jp/windows/win32/api/fltuser/nf-fltuser-filterreplymessage">https://learn.microsoft.com/ja-jp/windows/win32/api/fltuser/nf-fltuser-filterreplymessage</a> <a href="#user-content-fnref-12" data-footnote-backref="" aria-label="Back to reference 12" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-13">
+<p><code>FILTER_REPLY_HEADER</code> 構造体 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltuserstructures/ns-fltuserstructures-_filter_reply_header">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltuserstructures/ns-fltuserstructures-_filter_reply_header</a> <a href="#user-content-fnref-13" data-footnote-backref="" aria-label="Back to reference 13" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-14">
+<p><code>IRP_MJ_CREATE</code> <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/kernel/irp-mj-create">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/kernel/irp-mj-create</a> <a href="#user-content-fnref-14" data-footnote-backref="" aria-label="Back to reference 14" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-15">
+<p><code>FLT_CALLBACK_DATA</code> 構造体 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/ns-fltkernel-_flt_callback_data">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/ns-fltkernel-_flt_callback_data</a> <a href="#user-content-fnref-15" data-footnote-backref="" aria-label="Back to reference 15" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-16">
+<p><code>FLT_PREOP_SUCCESS_NO_CALLBACK</code> が返される場合 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ifs/returning-flt-preop-success-no-callback">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ifs/returning-flt-preop-success-no-callback</a> <a href="#user-content-fnref-16" data-footnote-backref="" aria-label="Back to reference 16" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-17">
+<p><code>FLT_PREOP_SUCCESS_WITH_CALLBACK</code> が返される場合 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ifs/returning-flt-preop-success-with-callback">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ifs/returning-flt-preop-success-with-callback</a> <a href="#user-content-fnref-17" data-footnote-backref="" aria-label="Back to reference 17" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-18">
+<p><code>IO_STATUS_BLOCK</code> 構造体 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/wdm/ns-wdm-_io_status_block">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/wdm/ns-wdm-_io_status_block</a> <a href="#user-content-fnref-18" data-footnote-backref="" aria-label="Back to reference 18" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-19">
+<p>FltCancelFileOpen 関数 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/nf-fltkernel-fltcancelfileopen">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/nf-fltkernel-fltcancelfileopen</a> <a href="#user-content-fnref-19" data-footnote-backref="" aria-label="Back to reference 19" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-20">
+<p>FltGetVolumeFromInstance 関数 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/nf-fltkernel-fltgetvolumefrominstance">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/nf-fltkernel-fltgetvolumefrominstance</a> <a href="#user-content-fnref-20" data-footnote-backref="" aria-label="Back to reference 20" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-21">
+<p>FltSendMessage 関数 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/nf-fltkernel-fltsendmessage">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/nf-fltkernel-fltsendmessage</a> <a href="#user-content-fnref-21" data-footnote-backref="" aria-label="Back to reference 21" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-22">
+<p>FltGetStreamHandleContext 関数 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/nf-fltkernel-fltgetstreamhandlecontext">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/fltkernel/nf-fltkernel-fltgetstreamhandlecontext</a> <a href="#user-content-fnref-22" data-footnote-backref="" aria-label="Back to reference 22" class="data-footnote-backref">↩</a> <a href="#user-content-fnref-22-2" data-footnote-backref="" aria-label="Back to reference 22-2" class="data-footnote-backref">↩<sup>2</sup></a></p>
+</li>
+<li id="user-content-fn-23">
+<p><code>IRP_MJ_WRITE</code> <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/kernel/irp-mj-write">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/kernel/irp-mj-write</a> <a href="#user-content-fnref-23" data-footnote-backref="" aria-label="Back to reference 23" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-24">
+<p>インサイド Windows 第 7 版 上 P.593 (Pavel Yosifovich, Alex Ionescu, Mark E. Russinovich, David A. Solomon 著 / 山内 和朗 訳 / 日系 BP 社 / 2018 年) <a href="#user-content-fnref-24" data-footnote-backref="" aria-label="Back to reference 24" class="data-footnote-backref">↩</a></p>
+</li>
+</ol>
+</section>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="a-part-of-anti-virus-03" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

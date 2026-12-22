@@ -1,0 +1,522 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Magical WinDbg VOL.1【7 章 フルメモリダンプからユーザモードメモリリーク事象を調査する】 | かえるのひみつきち</title><meta name="description" content="技術書典 15 で頒布した Magical WinDbg -雰囲気で楽しむ Windows ダンプ解析とトラブルシューティング- VOL.1 の WEB 版です。"><link rel="canonical" href="https://kashiwaba-yuki.com/magical-windbg-vol1-07/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/magical-windbg-vol1-07/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Magical WinDbg VOL.1【7 章 フルメモリダンプからユーザモードメモリリーク事象を調査する】 | かえるのひみつきち"><meta property="og:description" content="技術書典 15 で頒布した Magical WinDbg -雰囲気で楽しむ Windows ダンプ解析とトラブルシューティング- VOL.1 の WEB 版です。"><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/magical-windbg-vol1-07/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/magical-windbg-vol1.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">本文へ</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="メイン"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="記事を検索" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>記事を検索</span><kbd>/</kbd></button><a class="language" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>English</a><button class="icon-button theme" aria-label="ダークモード"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="メニュー" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> 記事一覧へ</a><header><h1>Magical WinDbg VOL.1【7 章 フルメモリダンプからユーザモードメモリリーク事象を調査する】</h1><time datetime="2023-11-15T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2023.11.15</time><div class="chips"><a href="/tag/magical-win-dbg/">Magical WinDbg</a><a href="/tag/windows/">Windows</a><a href="/tag/win-dbg/">WinDbg</a></div></header><details class="toc" open><summary>もくじ</summary><a href="#もくじ">もくじ</a><a href="#システムのフルメモリダンプの取得">システムのフルメモリダンプの取得</a><a href="#windbg-にフルメモリダンプをロードする">WinDbg にフルメモリダンプをロードする</a><a href="#端末のハードウェア情報を収集する">端末のハードウェア情報を収集する</a><a href="#システム情報を収集する">システム情報を収集する</a><a href="#システムのレジストリ情報を探索する">システムのレジストリ情報を探索する</a><a href="#メモリリソース使用情報を調査する">メモリリソース使用情報を調査する</a><a href="#稼働中のプロセスの情報を調査する">稼働中のプロセスの情報を調査する</a><a href="#特定のプロセスのスタックバックトレースを調査する">特定のプロセスのスタックバックトレースを調査する</a><a href="#ユーザモードプロセスのヒープ情報を調査する">ユーザモードプロセスのヒープ情報を調査する</a><a href="#7-章のまとめ">7 章のまとめ</a><a href="#各章へのリンク">各章へのリンク</a><a href="#footnote-label">Footnotes</a></details><div class="prose"><p>本書の最後の章である 7 章では、6 章で解析したものと同じユーザモードのメモリリーク事象をシステムのフルメモリダンプから解析していきます。</p>
+<p>メモリリーク事象の調査方法自体は 6 章と同じですので、7 章はどちらかというとフルメモリダンプから様々な情報を抜き出すテクニックの紹介が中心となります。</p>
+<p>しかし、カーネルモードのメモリ情報を含むフルメモリダンプを解析する場合には、ユーザモードのプロセスダンプ解析と比較して使用可能なコマンドや出力結果が異なるため、また違ったアプローチでの解析を楽しむことができると思います。</p>
+<!-- omit in toc -->
+<h2 id="もくじ">もくじ</h2>
+<ul>
+<li><a href="#%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0%E3%81%AE%E3%83%95%E3%83%AB%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%80%E3%83%B3%E3%83%97%E3%81%AE%E5%8F%96%E5%BE%97">システムのフルメモリダンプの取得</a></li>
+<li><a href="#windbg-%E3%81%AB%E3%83%95%E3%83%AB%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%80%E3%83%B3%E3%83%97%E3%82%92%E3%83%AD%E3%83%BC%E3%83%89%E3%81%99%E3%82%8B">WinDbg にフルメモリダンプをロードする</a></li>
+<li><a href="#%E7%AB%AF%E6%9C%AB%E3%81%AE%E3%83%8F%E3%83%BC%E3%83%89%E3%82%A6%E3%82%A7%E3%82%A2%E6%83%85%E5%A0%B1%E3%82%92%E5%8F%8E%E9%9B%86%E3%81%99%E3%82%8B">端末のハードウェア情報を収集する</a></li>
+<li><a href="#%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0%E6%83%85%E5%A0%B1%E3%82%92%E5%8F%8E%E9%9B%86%E3%81%99%E3%82%8B">システム情報を収集する</a></li>
+<li><a href="#%E3%82%B7%E3%82%B9%E3%83%86%E3%83%A0%E3%81%AE%E3%83%AC%E3%82%B8%E3%82%B9%E3%83%88%E3%83%AA%E6%83%85%E5%A0%B1%E3%82%92%E6%8E%A2%E7%B4%A2%E3%81%99%E3%82%8B">システムのレジストリ情報を探索する</a></li>
+<li><a href="#%E3%83%A1%E3%83%A2%E3%83%AA%E3%83%AA%E3%82%BD%E3%83%BC%E3%82%B9%E4%BD%BF%E7%94%A8%E6%83%85%E5%A0%B1%E3%82%92%E8%AA%BF%E6%9F%BB%E3%81%99%E3%82%8B">メモリリソース使用情報を調査する</a></li>
+<li><a href="#%E7%A8%BC%E5%83%8D%E4%B8%AD%E3%81%AE%E3%83%97%E3%83%AD%E3%82%BB%E3%82%B9%E3%81%AE%E6%83%85%E5%A0%B1%E3%82%92%E8%AA%BF%E6%9F%BB%E3%81%99%E3%82%8B">稼働中のプロセスの情報を調査する</a></li>
+<li><a href="#%E7%89%B9%E5%AE%9A%E3%81%AE%E3%83%97%E3%83%AD%E3%82%BB%E3%82%B9%E3%81%AE%E3%82%B9%E3%82%BF%E3%83%83%E3%82%AF%E3%83%90%E3%83%83%E3%82%AF%E3%83%88%E3%83%AC%E3%83%BC%E3%82%B9%E3%82%92%E8%AA%BF%E6%9F%BB%E3%81%99%E3%82%8B">特定のプロセスのスタックバックトレースを調査する</a></li>
+<li><a href="#%E3%83%A6%E3%83%BC%E3%82%B6%E3%83%A2%E3%83%BC%E3%83%89%E3%83%97%E3%83%AD%E3%82%BB%E3%82%B9%E3%81%AE%E3%83%92%E3%83%BC%E3%83%97%E6%83%85%E5%A0%B1%E3%82%92%E8%AA%BF%E6%9F%BB%E3%81%99%E3%82%8B">ユーザモードプロセスのヒープ情報を調査する</a></li>
+<li><a href="#7-%E7%AB%A0%E3%81%AE%E3%81%BE%E3%81%A8%E3%82%81">7 章のまとめ</a></li>
+<li><a href="#%E5%90%84%E7%AB%A0%E3%81%B8%E3%81%AE%E3%83%AA%E3%83%B3%E3%82%AF">各章へのリンク</a></li>
+</ul>
+<h2 id="システムのフルメモリダンプの取得">システムのフルメモリダンプの取得</h2>
+<p>解析用のフルメモリダンプを取得するため、6 章の手順と同じく、D4C.exe を起動し、2 番のメニューを選択してアプリケーションのメモリリーク事象を再現します。</p>
+<p><img src="/media/MagicalWinDbgv1/mem-leak-001.png" alt="D4C.exe でユーザモードメモリリーク事象の再現"></p>
+<p>Process Explorer などのツールを使用して D4C.exe のプロセスが使用する仮想メモリ領域が肥大化したことを確認したら、キーボード操作によってシステムクラッシュを発生させることでフルメモリダンプを取得します。</p>
+<p>キーボード操作によるシステムクラッシュは、1 章と同じ手順でキーボードの右 Ctrl キーを押しながら、Space キーを 2 回連打することで引き起こすことが可能です。</p>
+<p>1 章で実施したキーボードクラッシュの設定が反映されている場合、上記のキー操作を実施するとシステムがクラッシュし、ブルースクリーン画面が表示されます。</p>
+<p><img src="/media/MagicalWinDbgv1/fulldump-003.png" alt="ブルースクリーン(BSOD)"></p>
+<p>システムの再起動後、<code>C:\Windows</code> フォルダ直下に仮想マシンの物理メモリとほぼ同サイズの <code>FULL_MEMORY.DMP</code> が生成されます。</p>
+<p>本章では、このフルメモリダンプを使用してアプリケーションのメモリリーク事象の調査を行います。</p>
+<p>ちなみに、1 章でも記載した通り、本書の手順で設定したキーボードクラッシュは、 RDP 経由で接続している場合には有効に動作しません。</p>
+<p>物理キーボードを使用可能な場合は、ローカルマシンに直接サインインした状態で「右 Ctrl キーを押しながら、Space キーを 2 回連打」することでシステムクラッシュを発生させる必要があります。</p>
+<p>また、Hyper-V 仮想マシンを利用している場合には、拡張セッションを無効化した状態でマシンにサインインし、「右 Ctrl キーを押しながら、Space キーを 2 回連打」することでキーボードクラッシュを行うことが可能です。</p>
+<p>その他の仮想マシンを利用している場合には、ソフトウェアキーボードの使用を試してみてください。</p>
+<p>もしキーボードクラッシュを実施できない環境の場合は、[Sysinternals ユーティリティのインストール] でダウンロードした SysinternalsSuite に含まれる notmyfault.exe を使用することでも、意図的にシステムクラッシュを再現することが可能です。</p>
+<h2 id="windbg-にフルメモリダンプをロードする">WinDbg にフルメモリダンプをロードする</h2>
+<p>解析用のダンプファイルを取得できたら、さっそく管理者権限で起動した WinDbg にロードしましょう。</p>
+<p>これまでの章と同じく、<code>!analyze -v</code> コマンドを実行してダンプファイルに含まれる Bugcheck の情報を参照すると、以下のように <code>MANUALLY_INITIATED_CRASH (e2)</code><sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref="" aria-describedby="footnote-label">1</a></sup> と表示されました。</p>
+<pre><code>0: kd&gt; !analyze -v
+
+MANUALLY_INITIATED_CRASH (e2)
+The user manually initiated this crash dump.
+Arguments:
+Arg1: 0000000000000000
+Arg2: 0000000000000000
+Arg3: 0000000000000000
+Arg4: 0000000000000000
+</code></pre>
+<p>これは、ユーザがカーネルデバッガやキーボード操作によって意図的にシステムクラッシュを引き起こした場合に記録される値です。</p>
+<p>つまり、6 章で手動生成したプロセスダンプと同じく、フルメモリダンプに含まれる例外発生時のコンテキストがメモリリーク事象の解析には役に立たないものであることがわかります。</p>
+<p>そのため、フルメモリダンプからクラッシュ以外の問題の調査を行う場合は、まず適切な解析対象を絞り込み、デバッガのコンテキストを合わせる必要があります。</p>
+<p>そこで、ここからの項では、適切な解析対象を特定するために、フルメモリダンプからシステム内の情報を網羅的に収集していきます。</p>
+<p>フルメモリダンプにはシステムの物理メモリ上に保持されているすべてのページの情報が含まれており、高機能なデバッガである WinDbg の機能をフルに使用することで、システム内のあらゆる情報をフルメモリダンプから取得できます。</p>
+<p>実行するコマンドによっては出力結果が膨大になる場合があるので、必要に応じて <code>.logopen</code> コマンドで出力結果をファイルに書き出すようにしておくと良いでしょう。</p>
+<h2 id="端末のハードウェア情報を収集する">端末のハードウェア情報を収集する</h2>
+<p>はじめに、<code>!sysinfo</code> 拡張機能<sup><a href="#user-content-fn-2" id="user-content-fnref-2" data-footnote-ref="" aria-describedby="footnote-label">2</a></sup>を使用してダンプファイルに記録されているハードウェアの情報を収集してみます。</p>
+<p><code>!sysinfo</code> 拡張機能にはいくつかのオプションがありますが、本書では CPU の情報を表示する <code>!sysinfo cpuinfo</code> コマンドと端末情報を表示する <code>!sysinfo machineid</code> コマンドを使用してみました。</p>
+<pre><code># CPU の情報を表示
+0: kd&gt; !sysinfo cpuinfo
+[CPU Information]
+~MHz = REG_DWORD 1992
+Component Information = REG_BINARY 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+Configuration Data = REG_FULL_RESOURCE_DESCRIPTOR ff,ff,ff,ff,ff,ff,ff,ff,0,0,0,0,0,0,0,0
+Identifier = REG_SZ Intel64 Family 6 Model 142 Stepping 10
+ProcessorNameString = REG_SZ Intel(R) Core(TM) i7-8550U CPU @ 1.80GHz
+Update Status = REG_DWORD 7
+VendorIdentifier = REG_SZ GenuineIntel
+MSR8B = REG_QWORD ea00000000
+
+# 端末情報を表示する
+0: kd&gt; !sysinfo machineid
+Machine ID Information [From Smbios 3.0, DMIVersion 0, Size=3046]
+BiosMajorRelease = 1
+BiosMinorRelease = 43
+FirmwareMajorRelease = 1
+FirmwareMinorRelease = 10
+BiosVendor = LENOVO
+BiosVersion = N20ET58W (1.43 )
+BiosReleaseDate = 07/26/2021
+SystemManufacturer = LENOVO
+SystemProductName = 20KES0KB00
+SystemFamily = ThinkPad X280
+SystemVersion = ThinkPad X280
+SystemSKU = LENOVO_MT_20KE_BU_Think_FM_ThinkPad X280
+BaseBoardManufacturer = LENOVO
+BaseBoardProduct = 20KES0KB00
+BaseBoardVersion = Not Defined
+</code></pre>
+<p>このコマンドを実行することで、上記のようにシステムのクラッシュが発生した端末が Intel i7-8550U を搭載した ThinkPad X280 であることを確認できました。</p>
+<p>CPU についてさらに詳細な情報を表示したい場合、<code>!cpuinfo</code> 拡張機能<sup><a href="#user-content-fn-3" id="user-content-fnref-3" data-footnote-ref="" aria-describedby="footnote-label">3</a></sup>を使用できます。</p>
+<p><code>!cpuinfo</code> コマンドをオプション無しで実行すると、すべてのプロセッサの情報が表示されます。</p>
+<p><img src="/media/MagicalWinDbgv1/system-windbg-001.png" alt="!cpuinfo 拡張機能の実行結果"></p>
+<p>Intel i7-8550U は 4 コア 8 スレッドの CPU ですので、<code>!cpuinfo</code> コマンドの実行結果も 8 行になっています。</p>
+<p>CP 列の 0 から 7 までの値は各プロセッサを表しており、MHz 列は周波数を表しています。</p>
+<h2 id="システム情報を収集する">システム情報を収集する</h2>
+<p>次に、フルメモリダンプからダンプファイルを取得した OS のシステム情報を収集します。</p>
+<p>OS のシステム情報については、ユーザが実行しているプロセスにコンテキストを合わせた状態で <code>!peb</code> コマンドを実行することで、PEB に含まれるユーザの環境変数の情報から参照することが可能です。</p>
+<p>実際に、今回の解析対象のフルメモリダンプからも、以下のようにコンピュータ名や CPU の数、PATH 環境変数やユーザ名などの情報を取得することができました。</p>
+<pre><code>0: kd&gt; !peb
+{{ 省略 }}
+Environment:  000001d5a58027f0
+  ...
+  COMPUTERNAME=THINKPAD-X280
+  ...
+  NUMBER_OF_PROCESSORS=8
+  OS=Windows_NT
+  Path=C:\Program Files\Common Files\Oracle\Java\javapath;C:\WINDOWS\system32;C:\WINDOWS;C:\WINDOWS\System32\Wbem;C:\WINDOWS\System32\WindowsPowerShell\v1.0\;C:\WINDOWS\System32\OpenSSH\;C:\Program Files\Intel\WiFi\bin\;C:\Program Files\Common Files\Intel\WirelessCommon\;C:\WINDOWS\ServiceProfiles\NetworkService\AppData\Local\Microsoft\WindowsApps
+  ...
+  PROCESSOR_ARCHITECTURE=AMD64
+  PROCESSOR_IDENTIFIER=Intel64 Family 6 Model 142 Stepping 10, GenuineIntel
+  ...
+  USERDOMAIN=THINKPAD-X280
+  USERDOMAIN_ROAMINGPROFILE=THINKPAD-X280
+  USERNAME=Win10
+  USERPROFILE=C:\Users\Win10
+</code></pre>
+<p>さらに、本書の「付録 A WinDbg の Tips」で紹介している MEX 拡張機能<sup><a href="#user-content-fn-4" id="user-content-fnref-4" data-footnote-ref="" aria-describedby="footnote-label">4</a></sup>の <code>!mex.ver</code> コマンドや <code>!mex.computername</code> コマンドを使用することでも、システムの OS 情報やコンピュータ名の情報を収集できます。</p>
+<pre><code># MEX 拡張機能による OS のバージョン情報の確認
+0: kd&gt; !mex.ver
+Platform ID: 2
+Major Version: 10
+Minor Version: 0
+WinXP: False
+Win2K3: False
+Win2k3SP1OrNewer: True
+Vista: False
+VistaOrNewer: True
+Win7: False
+Win8: False
+Blue: False
+19041.1.amd64fre.vb_release.191206-1406
+Build Number: 19041
+Kernel Start Address: ffff800000000000
+System Version Build String: 19041.1.amd64fre.vb_release.191206-1406
+
+# MEX 拡張機能によるコンピュータ名の確認
+0: kd&gt; !mex.computername
+Computer Name: THINKPAD-X280
+</code></pre>
+<h2 id="システムのレジストリ情報を探索する">システムのレジストリ情報を探索する</h2>
+<p>Windows システムの場合、OS やアプリケーションの設定や、その他の様々な情報はレジストリに保存されています。</p>
+<p>そのため、フルメモリダンプを解析してレジストリハイブを探索することで、システムや設定に関するほとんどの情報にアクセスできます。</p>
+<p>WinDbg でフルメモリダンプからレジストリの検索を行うためには <code>!reg</code> 拡張機能<sup><a href="#user-content-fn-4" id="user-content-fnref-4-2" data-footnote-ref="" aria-describedby="footnote-label">4</a></sup>を使用します。</p>
+<p>例えば、以下のステップでコマンドを実行することで <code>!reg</code> 拡張機能を使用してフルメモリダンプから指定のレジストリ値を探索できます。</p>
+<ol>
+<li><code>!reg hivelist</code> コマンドを使用して、システム内のレジストリハイブのアドレスを取得する</li>
+<li><code>!reg openkeys &lt;ハイブのアドレス&gt;</code> コマンドを使用して、正確なハイブ名やキー制御ブロック(KCB)のアドレスを取得する</li>
+<li><code>!reg querykey &lt;ハイブ名&gt;</code> コマンドを使用して、サブキーのアドレス情報を取得する</li>
+<li><code>!reg keyinfo &lt;ハイブのアドレス&gt; &lt;サブキーのアドレス&gt;</code> コマンドを使用してサブキー内のキーとレジストリ値を取得する</li>
+</ol>
+<p>このコマンドを使用して、実際に今回の解析対象のフルメモリダンプから適当なレジストリの情報を取得してみます。</p>
+<p>まずは、<code>!reg hivelist</code> コマンドでシステム内のレジストリハイブの情報を列挙します。</p>
+<p><img src="/media/MagicalWinDbgv1/system-reg-001.png" alt="レジストリハイブの列挙"></p>
+<p>画像の縮尺だと読みづらいかとは思いますが、出力結果の 7 行目に FileName が <code>emRoot\System32\Config\SOFTWARE</code> となっているハイブの情報が表示されています。(FileName の列は字数制限でパスの末尾 32 文字しか表示されません。)</p>
+<p>これは、既定の SOFTWARE ハイブのパスである <code>%SystemRoot%\System32\Config\SOFTWARE</code> と一致します。<sup><a href="#user-content-fn-5" id="user-content-fnref-5" data-footnote-ref="" aria-describedby="footnote-label">5</a></sup></p>
+<p>つまり、<code>HKEY_LOCAL_MACHINE\SOFTWARE</code> と対応するレジストリを探索する場合は、7 行目の HiveAddr に表示されているアドレス 0xffffa58428b62000 を使用すればよいことがわかります。</p>
+<p>次に、取得した SOFTWARE ハイブの HiveAddr を使用して <code>!reg openkeys ffffa58428b62000</code> コマンドを実行します。</p>
+<p><code>!reg openkeys</code> コマンドは引数無しでも実行できますが、出力結果が非常に多くなるため解析対象のハイブアドレスを指定しています。</p>
+<pre><code>0: kd&gt; !reg openkeys ffffa58428b62000
+
+Hive: \REGISTRY\MACHINE\SOFTWARE
+===========================================================================================
+Index 0: 	 00000000 kcb=ffffa5842b2d1d50 cell=00000020 f=002c0000 \REGISTRY\MACHINE\SOFTWARE
+Index 1: 	 f386608f kcb=ffffa584316e1d00 cell=017c4288 f=00200000 \REGISTRY\MACHINE\SOFTWARE\SYNAPTICS\SYNTPENH\ZONECONFIG\DEFAULTS\PALMCHECK GROUP\2FVSCROLL ZONE
+		 8a10ced9 kcb=ffffa5842d346350 cell=80008f90 f=00200000 \REGISTRY\MACHINE\SOFTWARE\MICROSOFT\WINDOWS\CURRENTVERSION\APPMODEL\STATEREPOSITORY\CACHE\PACKAGEEXTERNALLOCATION
+Index 2: 	 5c8055db kcb=ffffa58433820390 cell=002a8cf8 f=00200000 \REGISTRY\MACHINE\SOFTWARE\CLASSES\CLSID\{896664F7-12E1-490F-8782-C0835AFD98FC}\INSTANCE
+{{ 省略 }}
+</code></pre>
+<p>実際にこのコマンドを実行してみると、上記のように出力結果の最初の行に <code>Hive: \REGISTRY\MACHINE\SOFTWARE</code> と表示されることを確認できます。</p>
+<p>そのため、この結果を使用して <code>!reg querykey \REGISTRY\MACHINE\SOFTWARE</code> コマンドを実行します。(ある程度解析に慣れている場合は、初めからこのコマンドを実行しても問題ありません。)</p>
+<p>このコマンドの出力結果は以下のようになりました。</p>
+<p>ここまでで特定したハイブアドレスの 0xffffa58428b62000 や、キー制御ブロック(KCB)のアドレス、さらにサブキーの一覧とともに SubKeyAddr が表示されていることがわかります。</p>
+<pre><code>0: kd&gt; !reg querykey \REGISTRY\MACHINE\SOFTWARE
+
+Found KCB = ffffa5842b2d1d50 :: \REGISTRY\MACHINE\SOFTWARE
+
+Hive         ffffa58428b62000
+KeyNode      0000022eaab61024
+
+[SubKeyAddr]         [SubKeyName]
+22eaab61174          Classes
+22eab25daec          Clients
+22eab5b2184          CVSM
+22eab5b244c          DefaultUserEnvironment
+22eab5b2624          Dolby
+22eab5b297c          Fortemedia
+22eab5b2b0c          Google
+22eab5b2dec          InstalledOptions
+22eab5b2e4c          Intel
+22eab5b7af4          JavaSoft
+22eab5b7b4c          Lenovo
+22eab5b8524          Microsoft
+22eac3103ac          Mozilla
+22eac310614          Nuance
+22eac31066c          ODBC
+22eac3106c4          OEM
+22eac310894          OpenSSH
+22eac31097c          Oracle
+22eac3109d4          Partner
+22eac310a2c          Policies
+22eac313854          Realtek
+22eac313d34          RegisteredApplications
+22eac3144bc          SRS Labs
+22eac31467c          Synaptics
+22eac32d2c4          Windows
+22eac32d31c          WOW6432Node
+
+ Use '!reg keyinfo ffffa58428b62000 &lt;SubKeyAddr&gt;' to dump the subkey details
+
+[ValueType]         [ValueName]                   [ValueData]
+ Key has no Values
+</code></pre>
+<p>これで必要な情報を得ることができたので、最後に、<code>!reg keyinfo &lt;ハイブのアドレス&gt; &lt;サブキーのアドレス&gt;</code> コマンドを使用してサブキー内のキーとレジストリ値を取得します。</p>
+<p>例えば、SOFTWARE ハイブ内で SubKeyAddr が 0x22eab5b8524 であるサブキー Microsoft の探索を行う場合のコマンドは <code>!reg keyinfo ffffa58428b62000 22eab5b8524</code> になります。</p>
+<p>このコマンドを実行してみると、以下のように <code>HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft</code> 内のサブキーの一覧と SubKeyAddr が表示されます。</p>
+<pre><code>0: kd&gt; !reg keyinfo ffffa58428b62000 22eab5b8524
+
+KeyPath 	\REGISTRY\MACHINE\SOFTWARE\Microsoft
+
+[SubKeyAddr]         [SubKeyName]
+22eab5b8694          .NETFramework
+22eab5fc13c          AccountsControl
+22eab5fc19c          Active Setup
+22eab5ff7dc          ActiveSync
+22eab6009ac          ADs
+22eab600a04          Advanced INF Setup
+22eab600a6c          ALG
+22eab600ce4          AllUserInstallAgent
+22eab600e94          AMSI
+・・・
+22eab79a0ec          Windows
+22eac107024          Windows Advanced Threat Protection
+22eac1073ac          Windows Defender
+22eac10bcf4          Windows Defender Security Center
+・・・
+</code></pre>
+<p>さらに深い階層のレジストリ情報を探索したい場合は、上記で取得した SubKeyAddr を指定して再度 <code>!reg keyinfo</code> コマンドを発行します。</p>
+<p>例えば、SubKeyAddr が 0x22eac1073ac であるサブキー <code>Windows Defender</code> の情報を取得する場合、実行するコマンドは <code>!reg keyinfo ffffa58428b62000 22eac1073ac</code> になります。</p>
+<p>実際にこのコマンドを実行してみると、出力結果の上部に <code>HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows Defender</code> 内のサブキーの一覧が表示され、下部にこのレジストリキー内に存在する値の一覧が表示されます。</p>
+<p><img src="/media/MagicalWinDbgv1/system-reg-002.png" alt="HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows Defender のレジストリ情報"></p>
+<p>これで、フルメモリダンプからシステム内のレジストリ情報を探索することができました。</p>
+<h2 id="メモリリソース使用情報を調査する">メモリリソース使用情報を調査する</h2>
+<p>ここまでの項では、ハードウェアや OS の構成情報を収集しました。</p>
+<p>続いては、フルメモリダンプ取得時(システムクラッシュ発生時)のメモリリソースの使用状況を調査します。</p>
+<p>このような情報は特に、今回のようなメモリリーク事象などのパフォーマンス系の問題を調査する際に役に立ちます。</p>
+<p>まずは、システム内の仮想メモリの使用状況を調査可能な <code>!vm</code> 拡張機能<sup><a href="#user-content-fn-6" id="user-content-fnref-6" data-footnote-ref="" aria-describedby="footnote-label">6</a></sup>を使用します。</p>
+<p><code>!vm</code> コマンドをオプション引数無しで実行すると、システム全体の仮想メモリ使用量に関する統計情報とプロセスごとのコミットサイズに関する情報を取得できます。</p>
+<p>今回の解析対象のフルメモリダンプをロードして <code>!vm</code> コマンドを実行することで、D4C.exe のプロセスがシステム内で最も仮想メモリ領域を消費しており、ユーザモードメモリリークが発生している可能性が高いことを特定できます。</p>
+<p><img src="/media/MagicalWinDbgv1/system-resource-001.png" alt="プロセスごとの仮想メモリ使用量"></p>
+<p>仮想メモリのリソース消費状況を確認できたので、次は物理メモリのリソース消費量を調査してみます。</p>
+<p>物理メモリのリソース消費量を調査するには <code>!memusage</code> 拡張機能<sup><a href="#user-content-fn-7" id="user-content-fnref-7" data-footnote-ref="" aria-describedby="footnote-label">7</a></sup>を使用できます。</p>
+<p><code>!memusage</code> 拡張機能は、Windows システムが物理メモリの管理に使用するページフレーム番号(PFN)データベースの情報を使用することで物理メモリの統計情報を出力します。</p>
+<p><code>!memusage</code> コマンドの出力結果は非常に膨大になるので、今回は概要情報のみを表示する <code>!memusage 0x08</code> コマンドを実行します。</p>
+<pre><code>0: kd&gt; !memusage 0x08
+loading PFN database
+loading (100% complete)
+Compiling memory usage data (99% Complete).
+          Zeroed:   319761 ( 1279044 kb)
+            Free:      460 (    1840 kb)
+         Standby:  1669387 ( 6677548 kb)
+        Modified:    50530 (  202120 kb)
+ ModifiedNoWrite:        7 (      28 kb)
+    Active/Valid:  1118305 ( 4473220 kb)
+      Transition:  1002519 ( 4010076 kb)
+      SLIST/Temp:     6687 (   26748 kb)
+             Bad:        0 (       0 kb)
+         Unknown:        0 (       0 kb)
+           TOTAL:  4167656 (16670624 kb)
+
+Dangling Yes Commit:      169 (     676 kb)
+ Dangling No Commit:    50768 (  203072 kb)
+</code></pre>
+<p>このコマンドを実行すると、上記の通りシステムの物理メモリ使用量に関する統計情報を取得できます。</p>
+<p>出力結果の各項目は PFN データベースに含まれる物理ページの状態に関する情報と対応しています。</p>
+<p>よく参照する一部の項目の概要について以下に記載します。<sup><a href="#user-content-fn-8" id="user-content-fnref-8" data-footnote-ref="" aria-describedby="footnote-label">8</a></sup></p>
+<ul>
+<li>Zeroed：ゼロで初期化されているか、既にゼロであることが明らかな空きページ</li>
+<li>Free：空きページだが、ゼロで初期化されていないページ</li>
+<li>Standby：過去にワーキングセットに登録されていたが、現在はスタンバイページリストに追加されているページ</li>
+<li>Active または Valid：ワーキングセットの一部であるページや、非ページカーネルページ</li>
+<li>Transition：ワーキングセットや他のページリストにも存在しない一時的なページ(そのページに対して I/O 処理が行われている場合などに発生)</li>
+<li>Bad：ハードウェアエラーにより読み取り不可となったページ</li>
+</ul>
+<p>PFN データベースに関してより詳しく知りたい場合は、参考情報に記載している「インサイド Windows 第 7 版 上」がおすすめです。</p>
+<h2 id="稼働中のプロセスの情報を調査する">稼働中のプロセスの情報を調査する</h2>
+<p>次は、システム内で稼働しているプロセスに関する情報を収集します。</p>
+<p>稼働中のプロセスに関する情報は、適切なプロセスコンテキストの設定や CPU 使用率の高騰などの問題の調査など、様々な場面で使用します。</p>
+<p>プロセスの情報収集に使用できる方法は複数ありますが、本書では一部のみ紹介します。</p>
+<p>まずは、<code>!process</code> 拡張機能<sup><a href="#user-content-fn-9" id="user-content-fnref-9" data-footnote-ref="" aria-describedby="footnote-label">9</a></sup>を使用してみます。</p>
+<p>システムのフルメモリダンプなど、EPROCESS 構造体の情報を含むカーネル空間のメモリ情報を WinDbg にロードして <code>!process 0 0</code> コマンドを実行することで、システム内のすべてのプロセスの概要情報を列挙できます。</p>
+<p>このコマンドの出力結果には以下のように EPROCESS 構造体のアドレスとプロセス名が含まれます。</p>
+<p>そのため、このコマンドで取得した EPROCESS 構造体のアドレスを使用してプロセスのコンテキストを変更したり、対象プロセスのより詳細な情報を取得したりできるようになります。</p>
+<pre><code>0: kd&gt; !process 0 0
+
+**** NT ACTIVE PROCESS DUMP ****
+PROCESS ffffcb0c8a6bf080
+    SessionId: none  Cid: 0004    Peb: 00000000  ParentCid: 0000
+    DirBase: 001ad002  ObjectTable: ffffa58427e2e600  HandleCount: 3952.
+    Image: System
+
+PROCESS ffffcb0c8a71f080
+    SessionId: none  Cid: 007c    Peb: 00000000  ParentCid: 0004
+    DirBase: 007dc002  ObjectTable: ffffa58427e5c5c0  HandleCount:   0.
+    Image: Registry
+
+{{ 省略 }}
+</code></pre>
+<p>また、すでに調査対象のプロセス名を特定できている場合は、<code>!process 0 0 &lt;プロセス名&gt;</code> とすることで、特定のプロセスのプロセスオブジェクト(EPROCESS)のアドレスを検索することも可能です。</p>
+<p>実際に D4C.exe を指定して <code>!process 0 0 D4C.exe</code> コマンドを実行してみると、D4C.exe のプロセスオブジェクトがアドレス 0xffffcb0c950ea0c0 に存在することを特定できました。(このアドレスは後ほど使用します。)</p>
+<pre><code>0: kd&gt; !process 0 0 D4C.exe
+
+PROCESS ffffcb0c950ea0c0
+    SessionId: 3  Cid: 0d40    Peb: 13c75e4000  ParentCid: 3758
+    DirBase: 27cd1f002  ObjectTable: ffffa5843cdd8c00  HandleCount:  51.
+    Image: D4C.exe
+</code></pre>
+<p>ちなみに、<code>!process</code> コマンドの 1 つ目の引数にプロセスオブジェクトのアドレスを与えることでも、特定のプロセスの情報を出力させることが可能です。(0 が指定されている場合はすべてのアクティブなプロセスの情報が表示されます)</p>
+<p>そして、2 つ目の引数は表示する情報に関する Flag を意味しており、0 が指定された場合は最小限の情報のみが出力されます。</p>
+<p>一方で、2 つ目の引数に 7 を指定した場合は、プロセスに関連するスレッドやスタックバックトレースを含む詳細情報を表示できます。</p>
+<p>そのため、解析対象のプロセス名が特定できている場合には、<code>!process 0 7 D4C.exe</code> のようなコマンドを実行することでより詳細な情報を収集できます。</p>
+<p><img src="/media/MagicalWinDbgv1/system-process-001.png" alt="D4C.exe プロセスの詳細情報の出力"></p>
+<p><code>!for_each_process</code> 拡張機能<sup><a href="#user-content-fn-10" id="user-content-fnref-10" data-footnote-ref="" aria-describedby="footnote-label">10</a></sup>も、オプション引数なしで実行した場合には <code>!process 0 0</code> と同等の情報を出力します。</p>
+<p>ただし、システム内でアクティブなすべてのプロセスに対して任意のデバッガコマンドを発行できる点が <code>!process</code> 拡張機能との違いです。</p>
+<p>例えば、<code>!for_each_process ".echo @#Process"</code> コマンドを実行すると、すべてのプロセスのプロセスオブジェクトのアドレスを出力できます。(<code>!for_each_process</code> のコマンド文字列内では、<code>@#Process</code> が自動的にプロセスオブジェクトのアドレスに置換されます。)</p>
+<p>そのため、<code>!for_each_process ".process /r /p @#Process; lm"</code> のようなコマンドを実行すると、すべてのアクティブなプロセスにプロセスコンテキストを変更して <code>lm</code> コマンドを実行する、といった操作が可能になります。</p>
+<p>さらに高度な応用として <code>!for_each_process ".process @#Process; dt ntdll!_EPROCESS @#Process Peb-&gt;ProcessParameters-&gt;CommandLine"</code> のようなコマンドを使用できます。</p>
+<p>これは、<code>!for_each_process</code> で取得したすべてのプロセスの EPROCESS 構造体から PEB の情報を取得し、コマンドラインの情報を列挙しています。</p>
+<p>このように、<code>!for_each_process</code> はプロセスの列挙を行う際に非常に柔軟なコマンドを発行できます。</p>
+<p>また、システム内のプロセスを列挙する場合には、MEX 拡張機能に含まれる <code>!mex.tlist</code> なども非常に便利です。</p>
+<p><code>!mex.tlist</code> コマンドを実行すると、以下のように PID やプロセスオブジェクトのアドレス、そしてプロセス名をフォーマットして出力できます。</p>
+<p><img src="/media/MagicalWinDbgv1/system-process-002.png" alt="!mex.tlist によるプロセス一覧の取得"></p>
+<p>他にも、MEX 拡張機能に含まれる非常に便利なコマンドとして <code>!mex.commandline -a</code> があります。</p>
+<p>これは、システム内でアクティブなすべてのプロセスのコマンドラインを列挙できるコマンドです。</p>
+<p>このコマンドを実行することで、以下のようにすべてのプロセスのアドレスと実行時のコマンドラインの情報を出力できます。</p>
+<p><img src="/media/MagicalWinDbgv1/system-process-004.png" alt="プロセスのコマンドライン情報の列挙"></p>
+<p>WinDbg でプロセスの一覧を取得する方法は他にもありますが、基本的には上記のいずれかを使用しておけば困ることはないでしょう。</p>
+<p>次に、特定のプロセスにプロセスコンテキストを変更した上でより詳細な情報を参照していきます。</p>
+<p>プロセスコンテキストの変更は <code>.process /r /p &lt;プロセスオブジェクトのアドレス&gt;</code> で行うことが可能です。</p>
+<p>先ほど特定した D4C.exe のプロセスにコンテキストを変更する場合は <code>.process /r /p 0xffffcb0c950ea0c0</code> コマンドを実行します。</p>
+<p>プロセスコンテキストの変更に成功したかどうかを確認するには、<code>!peb</code> や <code>lm</code> などのコマンドを実行してみるとよいでしょう。</p>
+<p>これらのコマンドはデバッガのプロセスコンテキストに基づいて情報を出力するため、D4C.exe に関する情報が出力された場合には、プロセスのコンテキストを正常に変更できたと判断できます。</p>
+<p><img src="/media/MagicalWinDbgv1/system-process-003.png" alt="プロセスコンテキストの変更"></p>
+<p>前述の通りプロセスのコマンドを変更することで、ユーザモードプロセスダンプを解析した際と同じように <code>!peb</code> や <code>lm</code> コマンドなどによってプロセスの詳細情報を調査することができるようになります。</p>
+<h2 id="特定のプロセスのスタックバックトレースを調査する">特定のプロセスのスタックバックトレースを調査する</h2>
+<p>システムのプロセス情報を列挙してデバッガのプロセスコンテキストを変更することができたので、次は特定のプロセスのスタックバックトレースの情報を取得します。</p>
+<p>すでに <code>!process 0 7 D4C.exe</code> コマンドでプロセスのすべてのスレッドのスタックバックトレースを出力可能であることは前項で確認済みですが、ここではあえて <code>k</code> コマンドによる情報取得を実施します。</p>
+<p>しかし、前項までの手順でデバッガのプロセスコンテキストを D4C.exe に設定しても、実行スレッドのスタックバックトレースを出力する <code>k</code> コマンドは D4C.exe の情報を出力しません。</p>
+<p>これは、<code>k</code> コマンドはデバッガのレジスタコンテキストに依存しているためです。<sup><a href="#user-content-fn-11" id="user-content-fnref-11" data-footnote-ref="" aria-describedby="footnote-label">11</a></sup></p>
+<p>そのため、まずは <code>.thread</code> コマンド<sup><a href="#user-content-fn-12" id="user-content-fnref-12" data-footnote-ref="" aria-describedby="footnote-label">12</a></sup>を使用してデバッガのレジスタコンテキストを変更します。</p>
+<p><code>.thread</code> コマンドでレジスタコンテキストを変更するためには、変更対象のスレッドのアドレスを指定する必要があります。</p>
+<p>システムのフルメモリダンプからプロセスのスレッドを探索する方法はいくつかありますが、前項で紹介した <code>!process</code> 拡張機能を使用する方法が簡単です。</p>
+<p><code>!process</code> 拡張機能でプロセスのスレッド情報を表示するには、オプション引数の Flag に 2 を指定します。(すべての情報を出力できる 7 を使用することも可能です)</p>
+<p><code>!process</code> 拡張機能で D4C.exe のプロセスのスレッド情報を取得する場合、<code>!process 0 2 D4C.exe</code> コマンドを実行します。</p>
+<p><img src="/media/MagicalWinDbgv1/system-thread-001.png" alt="D4C.exe のスレッド情報を表示"></p>
+<p>これによって、D4C.exe のプロセスと紐づく 3 つのスレッドのアドレスがそれぞれ 0xffffcb0c93f24080 と 0xffffcb0c93d17080、そして 0xffffcb0c95645080 であることを特定できました。</p>
+<p>これで、特定した 3 つのアドレスを使用してスレッドコンテキストを設定することで、<code>k</code> コマンドにより D4C.exe のスレッドのスタックバックトレースの情報を参照できるようになります。</p>
+<pre><code># 1 つめのスレッドコンテキストを設定してスタックバックトレースを出力
+0: kd&gt; .thread 0xffffcb0c93f24080; k
+Implicit thread is now ffffcb0c`93f24080
+  *** Stack trace for last set context - .thread/.cxr resets it
+ # Child-SP          RetAddr               Call Site
+00 ffffef81`2c6ef5e0 fffff806`72e1bca0     nt!KiSwapContext+0x76
+01 ffffef81`2c6ef720 fffff806`72e1b1cf     nt!KiSwapThread+0x500
+02 ffffef81`2c6ef7d0 fffff806`72e1aa73     nt!KiCommitThreadWait+0x14f
+03 ffffef81`2c6ef870 fffff806`73201b11     nt!KeWaitForSingleObject+0x233
+04 ffffef81`2c6ef960 fffff806`73201a6a     nt!ObWaitForSingleObject+0x91
+{{ 省略 }}
+
+# 2 つめのスレッドコンテキストを設定してスタックバックトレースを出力
+0: kd&gt; .thread 0xffffcb0c93d17080; k
+Implicit thread is now ffffcb0c`93d17080
+  *** Stack trace for last set context - .thread/.cxr resets it
+ # Child-SP          RetAddr               Call Site
+00 ffffef81`2c7476e0 fffff806`72e1bca0     nt!KiSwapContext+0x76
+01 ffffef81`2c747820 fffff806`72e1b1cf     nt!KiSwapThread+0x500
+02 ffffef81`2c7478d0 fffff806`72ef51a4     nt!KiCommitThreadWait+0x14f
+03 ffffef81`2c747970 fffff806`732b1d20     nt!KeWaitForAlertByThreadId+0xc4
+04 ffffef81`2c7479d0 fffff806`730105f5     nt!NtWaitForAlertByThreadId+0x30
+{{ 省略 }}
+
+# 3 つめのスレッドコンテキストを設定してスタックバックトレースを出力
+0: kd&gt; .thread 0xffffcb0c95645080; k
+Implicit thread is now ffffcb0c`95645080
+  *** Stack trace for last set context - .thread/.cxr resets it
+ # Child-SP          RetAddr               Call Site
+00 ffffef81`2c847310 fffff806`72e1bca0     nt!KiSwapContext+0x76
+01 ffffef81`2c847450 fffff806`72e1b1cf     nt!KiSwapThread+0x500
+02 ffffef81`2c847500 fffff806`72e1aa73     nt!KiCommitThreadWait+0x14f
+03 ffffef81`2c8475a0 fffff806`72ff1494     nt!KeWaitForSingleObject+0x233
+04 ffffef81`2c847690 fffff806`732011ab     nt!IopWaitForSynchronousIoEvent+0x50
+{{ 省略 }}
+</code></pre>
+<p>さらに、スレッドオブジェクトのアドレスを <code>!thread</code> 拡張機能<sup><a href="#user-content-fn-13" id="user-content-fnref-13" data-footnote-ref="" aria-describedby="footnote-label">13</a></sup>の引数として与えることで、スレッドコンテキストを変更しなくても対象スレッドの実行時間やスタックバックトレースをまとめて表示できます。</p>
+<p>以下は、<code>!thread 0xffffcb0c93d17080</code> コマンドを実行した場合の出力結果です。</p>
+<p><img src="/media/MagicalWinDbgv1/system-thread-002.png" alt="!thread 拡張機能の出力結果"></p>
+<p>ちなみに、3 章で触れた通り、Windows のスレッドは ETHREAD 構造体として表現されており、その最初のメンバである KTHREAD 構造体の中に TEB(スレッド環境ブロック) が含まれています。</p>
+<p>つまり、ここで取得したスレッドオブジェクトのアドレスを使用して <code>dt ntdll!_ETHREAD &lt;スレッドオブジェクトのアドレス&gt; Tcb-&gt;Teb</code> コマンドを実行することで特定のスレッドオブジェクトの TEB のアドレスを簡単に参照できます。</p>
+<p>取得した TEB のアドレスを <code>!teb</code> 拡張機能の引数として与えることで、対象の TEB の情報をデバッガで出力することが可能になります。</p>
+<pre><code>0: kd&gt; dt ntdll!_ETHREAD 0xffffcb0c93f24080 Tcb-&gt;Teb
+   +0x000 Tcb      : 
+      +0x0f0 Teb      : 0x00000013`c75e5000 Void
+
+0: kd&gt; !teb 0x00000013c75e5000
+TEB at 00000013c75e5000
+  ExceptionList:        0000000000000000
+  StackBase:            00000013c7360000
+  StackLimit:           00000013c735c000
+  SubSystemTib:         0000000000000000
+  FiberData:            0000000000001e00
+  ArbitraryUserPointer: 0000000000000000
+  Self:                 00000013c75e5000
+  EnvironmentPointer:   0000000000000000
+  ClientId:             0000000000000d40 . 00000000000029c8
+  RpcHandle:            0000000000000000
+  Tls Storage:          000001244e6d33c0
+  PEB Address:          00000013c75e4000
+  LastErrorValue:       0
+  LastStatusValue:      c0000034
+  Count Owned Locks:    0
+  HardErrorMode:        0
+</code></pre>
+<h2 id="ユーザモードプロセスのヒープ情報を調査する">ユーザモードプロセスのヒープ情報を調査する</h2>
+<p>解析対象がシステムのフルメモリダンプの場合でも、デバッガのプロセスコンテキストを適切に設定することで、<code>!heap</code> 拡張機能によるプロセスヒープの情報を参照できるようになります。</p>
+<pre><code>0: kd&gt; .process /r /p 0xffffcb0c950ea0c0
+
+0: kd&gt; !heap
+Heap Address      NT/Segment Heap
+ 1244e6d0000       NT Heap
+ 1244e500000       NT Heap
+ 1244e950000       NT Heap
+
+0: kd&gt; !heap -a
+HEAPEXT: Unable to get address of ntdll!RtlpHeapInvalidBadAddress.
+Index   Address  Name      Debugging options enabled
+  1:   1244e6d0000 
+    Segment at 000001244e6d0000 to 000001244e7cf000 (000ef000 bytes committed)
+    Segment at 000001244e810000 to 000001244e90f000 (000f8000 bytes committed)
+    Segment at 000001244e960000 to 000001244eb5f000 (001f8000 bytes committed)
+    Segment at 000001244eb60000 to 000001244ef5f000 (003f7000 bytes committed)
+{{ 省略 }}
+</code></pre>
+<p><code>!heap</code> コマンドによるユーザモードヒープの調査方法は 6 章と同じですので、ここでは割愛します。</p>
+<p>6 章と同じように適当なヒープセグメント内のヒープエントリをいくつかダンプしてみると、以下のように <code>==&gt; Allocated addr:</code> から始まる文字列が書き込まれていることを確認できました。</p>
+<p><img src="/media/MagicalWinDbgv1/system-heap-001.png" alt="ヒープ領域のメモリ情報をダンプ"></p>
+<p>ここから、6 章と同じ手順で Ghidra デコンパイラを使用してヒープへの書き込みを行っている処理を調べることで、ユーザモードメモリリークの原因箇所を特定できます。</p>
+<p>ちなみに、本書では使用しませんが、ユーザモードではなくカーネルモードのメモリリーク事象を調査する場合は、<code>!pool</code> 拡張機能<sup><a href="#user-content-fn-14" id="user-content-fnref-14" data-footnote-ref="" aria-describedby="footnote-label">14</a></sup>や <code>!poolused</code> 拡張機能<sup><a href="#user-content-fn-15" id="user-content-fnref-15" data-footnote-ref="" aria-describedby="footnote-label">15</a></sup>などを使用してページプールや非ページプールの情報を確認します。</p>
+<h2 id="7-章のまとめ">7 章のまとめ</h2>
+<p>6 章と 7 章では、クラッシュを伴わない問題の原因をダンプファイルから調査する例として、ユーザモードアプリケーションのメモリリーク事象の解析を行いました。</p>
+<p>プロセスダンプの解析とは異なり、システムのフルメモリダンプから特定のプロセスのトラブルシューティングを行う場合には、適切なプロセスコンテキストやレジスタコンテキストをデバッガに設定する必要があります。</p>
+<p>この点は、はじめてダンプファイルを解析する方にとって一つのハードルになりやすい点かと思いますので、6 章の解析と比較しながらお読みいただければと思います。</p>
+<p>なお、本書ではクラッシュを伴わない問題としてユーザアプリケーションのメモリリーク事象を扱いましたが、このような問題は他にいくつもあります。</p>
+<p>例えば、CPU 使用率の高騰やプロセスのハングアップ、他にもアプリケーションのデッドロックやハンドルリーク、さらにはシステムのメモリプールの枯渇といった問題も、ダンプファイルを解析することで原因調査が可能です。</p>
+<p>これらの問題を調査する場合には、クラッシュやメモリリークとはまた違ったアプローチでのダンプファイルの解析を楽しむことができます。</p>
+<p>Vol.1 では残念ながらこれらの解析手法を紹介することができませんが、Windows のダンプファイル解析をさらに深く学びたい方は、「Welcome to WinDbg.info」の Crash Me や、NotMyFault などを使用して様々なトラブルを再現し、ダンプファイルを取得して解析を行うことをおすすめします。</p>
+<br>
+<p>Crash Me：</p>
+<p><a href="http://windbg.info/">http://windbg.info/</a></p>
+<br>
+<h2 id="各章へのリンク">各章へのリンク</h2>
+<ul>
+<li><a href="/magical-windbg-vol1-00">まえがき</a></li>
+<li><a href="/magical-windbg-vol1-01">1 章 環境構築</a></li>
+<li><a href="/magical-windbg-vol1-02">2 章 WinDbg の基本操作</a></li>
+<li><a href="/magical-windbg-vol1-03">3 章 解析に必要な前提知識</a></li>
+<li><a href="/magical-windbg-vol1-04">4 章 アプリケーションのクラッシュダンプを解析する</a></li>
+<li><a href="/magical-windbg-vol1-05">5 章 システムクラッシュ時のフルメモリダンプを解析する</a></li>
+<li><a href="/magical-windbg-vol1-06">6 章 プロセスダンプからユーザモードアプリケーションのメモリリーク事象を調査する</a></li>
+<li><a href="/magical-windbg-vol1-07">7 章 フルメモリダンプからユーザモードメモリリーク事象を調査する</a></li>
+<li><a href="/magical-windbg-vol1-50">付録 A WinDbg の Tips</a></li>
+<li><a href="/magical-windbg-vol1-51">付録 B Volatility 3 でクラッシュダンプを解析する</a></li>
+</ul>
+<section data-footnotes="" class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2>
+<ol>
+<li id="user-content-fn-1">
+<p>バグチェック <code>0xE2:MANUALLY_INITIATED_CRASH</code> <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/bug-check-0xe2--manually-initiated-crash">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/bug-check-0xe2--manually-initiated-crash</a> <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-2">
+<p>!sysinfo 拡張機能 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-sysinfo">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-sysinfo</a> <a href="#user-content-fnref-2" data-footnote-backref="" aria-label="Back to reference 2" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-3">
+<p>!cpuinfo 拡張機能 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-cpuinfo">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-cpuinfo</a> <a href="#user-content-fnref-3" data-footnote-backref="" aria-label="Back to reference 3" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-4">
+<p>MEX 拡張機能 <a href="https://www.microsoft.com/en-us/download/details.aspx?id=53304">https://www.microsoft.com/en-us/download/details.aspx?id=53304</a> <a href="#user-content-fnref-4" data-footnote-backref="" aria-label="Back to reference 4" class="data-footnote-backref">↩</a> <a href="#user-content-fnref-4-2" data-footnote-backref="" aria-label="Back to reference 4-2" class="data-footnote-backref">↩<sup>2</sup></a></p>
+</li>
+<li id="user-content-fn-5">
+<p>上級ユーザー向けの Windows レジストリ情報 <a href="https://learn.microsoft.com/ja-jp/troubleshoot/windows-server/performance/windows-registry-advanced-users">https://learn.microsoft.com/ja-jp/troubleshoot/windows-server/performance/windows-registry-advanced-users</a> <a href="#user-content-fnref-5" data-footnote-backref="" aria-label="Back to reference 5" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-6">
+<p>!vm 拡張機能 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-vm">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-vm</a> <a href="#user-content-fnref-6" data-footnote-backref="" aria-label="Back to reference 6" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-7">
+<p>!memusage 拡張機能 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-memusage">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-memusage</a> <a href="#user-content-fnref-7" data-footnote-backref="" aria-label="Back to reference 7" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-8">
+<p>インサイド Windows 第 7 版 上 P.471 (Pavel Yosifovich, Alex Ionescu, Mark E. Russinovich, David A. Solomon 著 / 山内 和朗 訳 / 日系 BP 社 / 2018 年) <a href="#user-content-fnref-8" data-footnote-backref="" aria-label="Back to reference 8" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-9">
+<p>!process 拡張機能 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-process">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-process</a> <a href="#user-content-fnref-9" data-footnote-backref="" aria-label="Back to reference 9" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-10">
+<p>!for_each_process 拡張機能 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-for-each-process">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-for-each-process</a> <a href="#user-content-fnref-10" data-footnote-backref="" aria-label="Back to reference 10" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-11">
+<p>k、kb、kc、kd、kp、kP、kv スタック バックトレースの表示 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/k--kb--kc--kd--kp--kp--kv--display-stack-backtrace-">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/k--kb--kc--kd--kp--kp--kv--display-stack-backtrace-</a> <a href="#user-content-fnref-11" data-footnote-backref="" aria-label="Back to reference 11" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-12">
+<p>.thread レジスタコンテキストの設定 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-thread--set-register-context-">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-thread--set-register-context-</a> <a href="#user-content-fnref-12" data-footnote-backref="" aria-label="Back to reference 12" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-13">
+<p>!thread 拡張機能 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-thread">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-thread</a> <a href="#user-content-fnref-13" data-footnote-backref="" aria-label="Back to reference 13" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-14">
+<p>!pool 拡張機能 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-pool">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-pool</a> <a href="#user-content-fnref-14" data-footnote-backref="" aria-label="Back to reference 14" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-15">
+<p>!poolused 拡張機能 <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-poolused">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-poolused</a> <a href="#user-content-fnref-15" data-footnote-backref="" aria-label="Back to reference 15" class="data-footnote-backref">↩</a></p>
+</li>
+</ol>
+</section>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>コメント</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>コメントの投稿には GitHub へのログインが必要です。</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="magical-windbg-vol1-07" data-strict="1" data-lang="ja" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="著者プロフィール" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>リバースエンジニアは廃業しローカル LLM 屋を目指しています。WinDbg と AntiVirus が好き。</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="記事を検索" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="キーワード" placeholder="記事タイトル・概要・タグを検索"><form method="dialog"><button class="icon-button" aria-label="閉じる"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>

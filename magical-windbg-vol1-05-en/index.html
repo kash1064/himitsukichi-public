@@ -1,0 +1,357 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Magical WinDbg VOL.1 [Chapter 5: Analyzing a Full Memory Dump from a System Crash] | かえるのひみつきち</title><meta name="description" content="This is the web edition of Magical WinDbg - Enjoying Windows Dump Analysis and Troubleshooting by Feel - VOL.1, distributed at Tech Book Fest 15."><link rel="canonical" href="https://kashiwaba-yuki.com/magical-windbg-vol1-05-en/"><meta name="giscus:backlink" content="https://kashiwaba-yuki.com/magical-windbg-vol1-05-en/"><link rel="icon" type="image/png" href="/icon.png"><link rel="apple-touch-icon" href="/icon.png"><link rel="alternate" type="application/rss+xml" title="かえるのひみつきち" href="/rss.xml"><meta property="og:title" content="Magical WinDbg VOL.1 [Chapter 5: Analyzing a Full Memory Dump from a System Crash] | かえるのひみつきち"><meta property="og:description" content="This is the web edition of Magical WinDbg - Enjoying Windows Dump Analysis and Troubleshooting by Feel - VOL.1, distributed at Tech Book Fest 15."><meta property="og:site_name" content="かえるのひみつきち"><meta property="og:url" content="https://kashiwaba-yuki.com/magical-windbg-vol1-05-en/"><meta property="og:image" content="https://kashiwaba-yuki.com/media/cards/magical-windbg-vol1.png"><meta property="og:type" content="article"><script>
+      try {
+        if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+      } catch {}
+    </script><link rel="stylesheet" href="/_astro/_..DrhQLvix.css"><link rel="stylesheet" href="/_astro/Layout.GfBs9s8v.css"></head><body><a class="skip" href="#main">Skip to content</a><header class="site-header" id="top"><div class="wrap topbar"><a href="/" class="brand" aria-label="かえるのひみつきち"><img class="site-icon" src="/icon.png" width="50" height="50" alt=""></a><nav id="navigation" aria-label="Main"><a lang="en" href="/">Home</a><a lang="en" href="/tags/">Tags</a><a lang="en" href="/archive/">Archive</a><a lang="en" href="/about/">Profile</a></nav><div class="tools"><button class="search-opener" aria-label="Search articles" aria-haspopup="dialog"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><span>Search articles</span><kbd>/</kbd></button><a class="language" href="/"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-globe" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path><path d="M2 12h20"></path></svg>日本語</a><button class="icon-button theme" aria-label="Dark mode"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-moon moon" aria-hidden="true"><path d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"></path></svg><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-sun sun" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2"></path><path d="M12 20v2"></path><path d="m4.93 4.93 1.41 1.41"></path><path d="m17.66 17.66 1.41 1.41"></path><path d="M2 12h2"></path><path d="M20 12h2"></path><path d="m6.34 17.66-1.41 1.41"></path><path d="m19.07 4.93-1.41 1.41"></path></svg></button><button class="icon-button nav-toggle" aria-label="Menu" aria-expanded="false" aria-controls="navigation"><svg xmlns="http://www.w3.org/2000/svg" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-menu" aria-hidden="true"><path d="M4 5h16"></path><path d="M4 12h16"></path><path d="M4 19h16"></path></svg></button></div></div></header><main id="main"><article class="reading"><a class="back" href="/tag/english/"><svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-left" aria-hidden="true"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg> All articles</a><header><h1>Magical WinDbg VOL.1 [Chapter 5: Analyzing a Full Memory Dump from a System Crash]</h1><time datetime="2023-11-15T00:00:00.000Z"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-calendar-days" aria-hidden="true"><path d="M8 2v3"></path><path d="M16 2v3"></path><rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18"></path><path d="M8 13h.01"></path><path d="M12 13h.01"></path><path d="M16 13h.01"></path><path d="M8 17h.01"></path><path d="M12 17h.01"></path><path d="M16 17h.01"></path></svg> 2023.11.15</time><div class="chips"><a href="/tag/magical-win-dbg-en/">Magical WinDbg (en)</a><a href="/tag/windows-en/">Windows (en)</a><a href="/tag/win-dbg-en/">WinDbg (en)</a><a href="/tag/english/">English</a></div></header><details class="toc" open><summary>Contents</summary><a href="#table-of-contents">Table of Contents</a><a href="#triggering-a-system-crash-and-creating-a-full-memory-dump">Triggering a system crash and creating a full memory dump</a><a href="#loading-the-full-memory-dump-in-windbg">Loading the full memory dump in WinDbg</a><a href="#analyzing-the-crash-dump-with-the-analyze-extension">Analyzing the crash dump with the !analyze extension</a><a href="#identifying-the-process-that-caused-the-crash">Identifying the process that caused the crash</a><a href="#reading-the-instructions-before-and-after-the-crash">Reading the instructions before and after the crash</a><a href="#analyzing-the-iat-import-address-table-in-windbg">Analyzing the IAT (Import Address Table) in WinDbg</a><a href="#chapter-5-summary">Chapter 5 summary</a><a href="#chapter-links">Chapter links</a><a href="#footnote-label">Footnotes</a></details><div class="prose"><blockquote>
+<p>This page has been machine-translated from the <a href="/magical-windbg-vol1-05">original page</a>.</p>
+</blockquote>
+<p>In Chapter 4, we analyzed a simple application crash dump.</p>
+<p>In Chapter 5, which follows, we will analyze a full memory dump collected when a simple system crash occurred.</p>
+<!-- omit in toc -->
+<h2 id="table-of-contents">Table of Contents</h2>
+<ul>
+<li><a href="#triggering-a-system-crash-and-creating-a-full-memory-dump">Triggering a system crash and creating a full memory dump</a></li>
+<li><a href="#loading-the-full-memory-dump-in-windbg">Loading the full memory dump in WinDbg</a></li>
+<li><a href="#analyzing-the-crash-dump-with-the-analyze-extension">Analyzing the crash dump with the <code>!analyze</code> extension</a></li>
+<li><a href="#identifying-the-process-that-caused-the-crash">Identifying the process that caused the crash</a></li>
+<li><a href="#reading-the-instructions-before-and-after-the-crash">Reading the instructions before and after the crash</a></li>
+<li><a href="#analyzing-the-iat-import-address-table-in-windbg">Analyzing the IAT (Import Address Table) in WinDbg</a></li>
+<li><a href="#chapter-5-summary">Chapter 5 summary</a></li>
+<li><a href="#chapter-links">Chapter links</a></li>
+</ul>
+<h2 id="triggering-a-system-crash-and-creating-a-full-memory-dump">Triggering a system crash and creating a full memory dump</h2>
+<p>As we saw in Chapter 4, when an exception occurs in the processing of an application running in user mode, the application crashes and an application crash dump is generated.</p>
+<p>Similarly, if an exception occurs inside a system process running in kernel mode, a system crash called a BSOD (Blue Screen of Death) occurs, and a system crash dump is generated.</p>
+<p><img src="/media/MagicalWinDbgv1/fulldump-003.png" alt="A typical BSOD screen"></p>
+<p>There are several kinds of system crash dumps, but the full memory dump we will capture this time contains all page information from all physical memory accessible to the Windows system running on that machine.</p>
+<p>A full memory dump is not generated under Windows default settings, but if your environment has been configured to collect dump files according to the procedure in Chapter 1, the setting to capture a full memory dump is already in place.</p>
+<p>Therefore, we will use D4C.exe to obtain a full memory dump for analysis.</p>
+<p>First, run the D4C.exe downloaded in Chapter 1, enter <code>3</code> in the menu shown at the prompt, and press Enter.</p>
+<p><img src="/media/MagicalWinDbgv1/system-crash-001.png" alt="Trigger a system crash with D4C.exe"></p>
+<p>When you execute option 3 in D4C.exe, a system crash occurs and the machine automatically reboots.</p>
+<p>After the system restarts, if a file named <code>FULL_MEMORY.DMP</code> has been created directly under the <code>C:\Windows</code> folder, the full memory dump has been successfully captured.</p>
+<h2 id="loading-the-full-memory-dump-in-windbg">Loading the full memory dump in WinDbg</h2>
+<p>When analyzing a full memory dump, just as with an application crash dump, launch the 64-bit version of WinDbg as administrator and use the [Ctrl + D] shortcut to load the dump file you captured from that folder.</p>
+<p>Once loading finishes and the message <code>For analysis of this file, run !analyze -v</code> appears, the dump is ready. (Depending on the full memory dump file size, loading may take a little time.)</p>
+<p><img src="/media/MagicalWinDbgv1/system-crash-002.png" alt="Load the full memory dump into WinDbg"></p>
+<h2 id="analyzing-the-crash-dump-with-the-analyze-extension">Analyzing the crash dump with the <code>!analyze</code> extension</h2>
+<p>As with application crash dump investigations, the <code>!analyze -v</code> command is extremely useful when investigating a system crash.</p>
+<p>So let's go through the output you get by running <code>!analyze -v</code> in the Command window, section by section.</p>
+<p>The first section shows the analysis result of the bug check data<sup><a href="#user-content-fn-1" id="user-content-fnref-1" data-footnote-ref="" aria-describedby="footnote-label">1</a></sup> that can be obtained with the <code>.bugcheck</code> command, as shown below.</p>
+<pre><code>CRITICAL_PROCESS_DIED (ef)
+        A critical system process died
+Arguments:
+Arg1: ffffc18f36303080, Process object or thread object
+Arg2: 0000000000000000, If this is 0, a process died. If this is 1, a thread died.
+Arg3: 0000000000000000, The process object that initiated the termination.
+Arg4: 0000000000000000
+</code></pre>
+<p>By referring to the output above, we can see that the cause of the system crash is <code>CRITICAL_PROCESS_DIED</code>.</p>
+<p>If you actually run the <code>.bugcheck</code> command in WinDbg, you get the following output.</p>
+<pre><code>6: kd&gt; .bugcheck
+Bugcheck code 000000EF
+Arguments ffffc18f`36303080 00000000`00000000 00000000`00000000 00000000`00000000
+</code></pre>
+<p>Windows bug check codes are published in the official documentation below.</p>
+<p>If you look up the value <code>000000EF</code> in that reference, you can see that it matches the bug check code for <code>CRITICAL_PROCESS_DIED</code> shown by <code>!analyze -v</code>.</p>
+<p>Also, the output of <code>!analyze -v</code> is equivalent to analyzing the bug check with the <code>!analyze -show &lt;bug check code&gt; &lt;Arg1&gt;</code> command.</p>
+<br>
+<p>Bug check codes:</p>
+<p><a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/bug-check-code-reference2#bug-check-codes">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/bug-check-code-reference2#bug-check-codes</a></p>
+<br>
+<p>From the output of these commands, we can see that the system crash was <code>CRITICAL_PROCESS_DIED (0xef)</code>, caused by the termination of a critical Windows system process.</p>
+<p>So what exactly is meant by a critical Windows system process?</p>
+<p>Critical Windows system processes include built-in system processes such as <code>csrss.exe</code>, <code>wininit.exe</code>, <code>logonui.exe</code>, <code>smss.exe</code>, <code>services.exe</code>, <code>conhost.exe</code>, and <code>winlogon.exe</code>.</p>
+<br>
+<p>Bug Check 0xEF: <code>CRITICAL_PROCESS_DIED</code></p>
+<p><a href="https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/bug-check-0xef--critical-process-died">https://learn.microsoft.com/en-us/windows-hardware/drivers/debugger/bug-check-0xef--critical-process-died</a></p>
+<br>
+<p>In addition, because the value of <code>Arg2</code> is <code>0</code>, we can tell that the cause was the termination of a process rather than a thread, and that the actual stopped process object exists at <code>0xffffc18f36303080</code>.</p>
+<p>If we inspect the information managed by the <code>EPROCESS</code> structure at that address, we can identify the stopped system process as <code>svchost.exe</code> with PID <code>0x3bc</code>.</p>
+<pre><code>6: kd&gt; !process ffffc18f`36303080 0
+PROCESS ffffc18f36303080
+    SessionId: 0  Cid: 02dc    Peb: 27dedd6000  ParentCid: 03bc
+    DirBase: 7fbd5002  ObjectTable: ffffe50cc9052800  HandleCount: 1465.
+    Image: svchost.exe
+
+6: kd&gt; dt nt!_EPROCESS 0xffffc18f`36303080
+   {{ omitted }}
+   +0x440 UniqueProcessId  : 0x00000000`000002dc Void
+   +0x5a8 ImageFileName    : [15]  "svchost.exe"
+   {{ omitted }}
+</code></pre>
+<p>As you can see, just by analyzing the bug check based on the initial output of <code>!analyze -v</code>, we were already able to get very close to the cause of the system crash.</p>
+<p>Let's continue to the next section.</p>
+<p>The section after the bug check analysis also contains very interesting information. From <code>CriticalProcessDied.Process</code>, we can again see that the crashed process was <code>svchost.exe</code>.</p>
+<pre><code>Debugging Details:
+------------------
+
+KEY_VALUES_STRING: 1
+
+    Key  : Analysis.CPU.mSec
+    Value: 3765
+
+    Key  : Analysis.DebugAnalysisManager
+    Value: Create
+
+    Key  : Analysis.Elapsed.mSec
+    Value: 4092
+
+    Key  : Analysis.Init.CPU.mSec
+    Value: 78343
+
+    Key  : Analysis.Init.Elapsed.mSec
+    Value: 78474127
+
+    Key  : Analysis.Memory.CommitPeak.Mb
+    Value: 128
+
+    Key  : CriticalProcessDied.ExceptionCode
+    Value: 42bd7080
+
+    Key  : CriticalProcessDied.Process
+    Value: svchost.exe
+
+    Key  : WER.OS.Branch
+    Value: vb_release
+
+    Key  : WER.OS.Timestamp
+    Value: 2019-12-06T14:06:00Z
+
+    Key  : WER.OS.Version
+    Value: 10.0.19041.1
+</code></pre>
+<p>The following section outputs the information below.</p>
+<pre><code>FILE_IN_CAB:  FULL_MEMORY.DMP
+
+BUGCHECK_CODE:  ef
+
+BUGCHECK_P1: ffffc18f36303080
+
+BUGCHECK_P2: 0
+
+BUGCHECK_P3: 0
+
+BUGCHECK_P4: 0
+
+PROCESS_NAME:  svchost.exe
+
+CRITICAL_PROCESS:  svchost.exe
+
+ERROR_CODE: (NTSTATUS) 0x42bd7080 - &lt;Unable to get error code text&gt;
+
+BLACKBOXBSD: 1 (!blackboxbsd)
+
+BLACKBOXNTFS: 1 (!blackboxntfs)
+
+BLACKBOXPNP: 1 (!blackboxpnp)
+
+BLACKBOXWINLOGON: 1
+</code></pre>
+<p>The information from <code>BUGCHECK_CODE</code> through <code>BUGCHECK_P4</code> matches the bug check information we saw in the first section.</p>
+<p>Also, <code>CRITICAL_PROCESS</code> tells us that the stopped process that caused the system crash was <code>svchost.exe</code>.</p>
+<p>The next section is the stack backtrace.</p>
+<p>Here, the output is equivalent to running the <code>.cxr; .ecxr ; kb</code> command.</p>
+<pre><code>STACK_TEXT:  
+ffffa209`4982f838 fffff801`2d70e592 : {{ omitted }} : nt!KeBugCheckEx
+ffffa209`4982f840 fffff801`2d616045 : {{ omitted }} : nt!PspCatchCriticalBreak+0x10e
+ffffa209`4982f8e0 fffff801`2d4819b0 : {{ omitted }} : nt!PspTerminateAllThreads+0x15e655
+ffffa209`4982f950 fffff801`2d4817ac : {{ omitted }} : nt!PspTerminateProcess+0xe0
+ffffa209`4982f990 fffff801`2d2105f5 : {{ omitted }} : nt!NtTerminateProcess+0x9c
+ffffa209`4982fa00 00007ff8`7accd3d4 : {{ omitted }} : nt!KiSystemServiceCopyEnd+0x25
+00000087`d59ef568 00000000`00000000 : {{ omitted }} : ntdll!NtTerminateProcess+0x14
+</code></pre>
+<p>The <code>KeBugCheckEx</code> function at the top of the stack backtrace is the function that directly triggers a system crash.<sup><a href="#user-content-fn-2" id="user-content-fnref-2" data-footnote-ref="" aria-describedby="footnote-label">2</a></sup></p>
+<p>The <code>KeBugCheckEx</code> function receives a stop code and four parameters whose meanings depend on that stop code.</p>
+<p>That corresponds to the bug check information we just examined with the <code>.bugcheck</code> command and similar output.</p>
+<p>Conversely, the <code>NtTerminateProcess</code> function at the bottom of the stack backtrace is, as documented below, a function normally used when a user-mode application calls an API to terminate a process.</p>
+<br>
+<p>ZwTerminateProcess function (ntddk.h):</p>
+<p><a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/ntddk/nf-ntddk-zwterminateprocess">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/ddi/ntddk/nf-ntddk-zwterminateprocess</a></p>
+<br>
+<p>Considering the stack backtrace output together with the bug check information, we can conclude that it is highly likely that some user-mode application terminated <code>svchost.exe</code>, which is a critical system process, and that this caused the system crash.</p>
+<p>In the following output, which appears in the last section of <code>!analyze -v</code>, <code>FAILURE_BUCKET_ID</code> is also shown as <code>0xEF_svchost.exe_BUGCHECK_CRITICAL_PROCESS_42bd7080_ntdll!NtTerminateProcess</code>, so we can judge that this system crash occurred because <code>svchost.exe</code> was terminated by the <code>NtTerminateProcess</code> function.</p>
+<pre><code>SYMBOL_NAME:  ntdll!NtTerminateProcess+14
+
+MODULE_NAME: ntdll
+
+IMAGE_NAME:  ntdll.dll
+
+STACK_COMMAND:  .cxr; .ecxr ; kb
+
+BUCKET_ID_FUNC_OFFSET:  14
+
+FAILURE_BUCKET_ID:  0xEF_svchost.exe_BUGCHECK_CRITICAL_PROCESS_42bd7080_ntdll!NtTerminateProcess
+
+OS_VERSION:  10.0.19041.1
+
+BUILDLAB_STR:  vb_release
+
+OSPLATFORM_TYPE:  x64
+
+OSNAME:  Windows 10
+
+FAILURE_ID_HASH:  {f6ece2b4-3d35-e4e4-9739-fdbc46a086b0}
+
+Followup:     MachineOwner
+</code></pre>
+<h2 id="identifying-the-process-that-caused-the-crash">Identifying the process that caused the crash</h2>
+<p>From the output of <code>!analyze -v</code>, we were able to identify the exception that directly caused the crash.</p>
+<p>However, the stack backtrace shown by <code>!analyze -v</code> did not include any information earlier than <code>ntdll!NtTerminateProcess+0x14</code>, so we still could not determine exactly what caused the exception.</p>
+<p>This is because the context associated with this exception is the process context of the terminated <code>svchost.exe</code>.</p>
+<p>You can check the current process context associated with the exception by running <code>.ecxr; !peb</code>. (The <code>!peb</code> extension<sup><a href="#user-content-fn-3" id="user-content-fnref-3" data-footnote-ref="" aria-describedby="footnote-label">3</a></sup> displays the PEB (Process Environment Block) corresponding to the current process context.)</p>
+<p>Because it was difficult to investigate further from the exception-related context selected by <code>.ecxr</code>, we need to switch the context to the process that may have caused the crash in order to proceed with a more detailed investigation.</p>
+<p>In this case, that process is <code>D4C.exe</code>.</p>
+<p>If you display thread information for the exception-related context with the <code>.ecxr; !thread</code> command, you can see that <code>Owning Process</code> is <code>D4C.exe</code>, and the address of the process object is shown as <code>0xffffc18f45284080</code>.</p>
+<p><img src="/media/MagicalWinDbgv1/system-crash-003.png" alt="Investigating the thread where the crash occurred"></p>
+<p>So, use the <code>.process /r /P 0xffffc18f45284080</code> command to change the debugger's process context to the <code>D4C.exe</code> process.</p>
+<p>If you run the <code>!peb</code> command again after changing the process context, you can confirm that the displayed information changes from the PEB for <code>svchost.exe</code> to the PEB for <code>D4C.exe</code>.</p>
+<p>This process-context switch with <code>.process /r /P &lt;process object (EPROCESS) address&gt;</code> is a command that appears frequently when analyzing full memory dumps, so it is worth remembering.</p>
+<p>Finally, with the process context changed to <code>D4C.exe</code>, run the <code>k</code> command again to output the stack backtrace. You can now inspect frames from before <code>ntdll!NtTerminateProcess+0x14</code> was called.</p>
+<pre><code>6: kd&gt; k
+ # Child-SP          RetAddr               Call Site
+00 ffffa209`4982f838 fffff801`2d70e592     nt!KeBugCheckEx
+01 ffffa209`4982f840 fffff801`2d616045     nt!PspCatchCriticalBreak+0x10e
+02 ffffa209`4982f8e0 fffff801`2d4819b0     nt!PspTerminateAllThreads+0x15e655
+03 ffffa209`4982f950 fffff801`2d4817ac     nt!PspTerminateProcess+0xe0
+04 ffffa209`4982f990 fffff801`2d2105f5     nt!NtTerminateProcess+0x9c
+05 ffffa209`4982fa00 00007ff8`7accd3d4     nt!KiSystemServiceCopyEnd+0x25
+06 00000087`d59ef568 00007ff8`789643d0     ntdll!NtTerminateProcess+0x14
+07 00000087`d59ef570 00007ff6`e99012d3     KERNELBASE!TerminateProcess+0x30
+08 00000087`d59ef5a0 00007ff6`e9901a40     D4C+0x12d3
+09 00000087`d59ef860 00007ff8`7a497344     D4C+0x1a40
+0a 00000087`d59ef8a0 00007ff8`7ac826b1     KERNEL32!BaseThreadInitThunk+0x14
+0b 00000087`d59ef8d0 00000000`00000000     ntdll!RtlUserThreadStart+0x21
+</code></pre>
+<p>From this result, we can infer that the instruction immediately before offset <code>0x12d3</code> in <code>D4C.exe</code> likely called the <code>TerminateProcess</code> API and terminated <code>svchost.exe</code>.</p>
+<h2 id="reading-the-instructions-before-and-after-the-crash">Reading the instructions before and after the crash</h2>
+<p>From the analysis so far, we have confirmed that the instruction immediately before offset <code>0x12d3</code> in <code>D4C.exe</code> most likely called the <code>TerminateProcess</code> API and caused the system crash.</p>
+<p>Next, we will investigate what the instructions before and after offset <code>0x12d3</code> actually looked like.</p>
+<p>As in Chapter 4, we used the <code>u</code> command and the Disassembly window to retrieve the instructions around offset <code>0x12d3</code>.</p>
+<pre><code>00007ff6`e99012b0 448b442448      mov     r8d,dword ptr [rsp+48h]
+00007ff6`e99012b5 8d48f5          lea     ecx,[rax-0Bh]
+00007ff6`e99012b8 33d2            xor     edx,edx
+00007ff6`e99012ba ff15781d0000    call    qword ptr [D4C+0x3038 (00007ff6`e9903038)]
+00007ff6`e99012c0 488bd8          mov     rbx,rax
+00007ff6`e99012c3 4885c0          test    rax,rax
+00007ff6`e99012c6 7416            je      D4C+0x12de (00007ff6`e99012de)
+00007ff6`e99012c8 33d2            xor     edx,edx
+00007ff6`e99012ca 488bc8          mov     rcx,rax
+00007ff6`e99012cd ff155d1d0000    call    qword ptr [D4C+0x3030 (00007ff6`e9903030)]
+00007ff6`e99012d3 488bcb          mov     rcx,rbx
+00007ff6`e99012d6 ff158c1d0000    call    qword ptr [D4C+0x3068 (00007ff6`e9903068)]
+00007ff6`e99012dc eb11            jmp     D4C+0x12ef (00007ff6`e99012ef)
+00007ff6`e99012de 488d54246c      lea     rdx,[rsp+6Ch]
+00007ff6`e99012e3 488d0d26410000  lea     rcx,[D4C+0x5410 (00007ff6`e9905410)]
+00007ff6`e99012ea e821fdffff      call    D4C+0x1010 (00007ff6`e9901010)
+00007ff6`e99012ef 488d542440      lea     rdx,[rsp+40h]
+00007ff6`e99012f4 488bcf          mov     rcx,rdi
+00007ff6`e99012f7 ff15431d0000    call    qword ptr [D4C+0x3040 (00007ff6`e9903040)]
+00007ff6`e99012fd 85c0            test    eax,eax
+</code></pre>
+<p>In the dump file I captured, the image base address of <code>D4C.exe</code> is <code>0x00007ff6e9900000</code>, so the virtual address of offset (RVA) <code>0x12d3</code> is <code>0x00007ff6e99012d3</code>.</p>
+<p>As an aside, calculations such as address arithmetic can also be performed with expression evaluation using the <code>?</code> command, as shown below.</p>
+<pre><code># Identify the image base address of D4C.exe
+6: kd&gt; ? !D4C
+Evaluate expression: 140698457210880 = 00007ff6`e9900000
+
+# Calculate the address of offset 0x12d3 in D4C.exe
+6: kd&gt; ? !D4C+0x12d3
+Evaluate expression: 140698457215699 = 00007ff6`e99012d3
+</code></pre>
+<p>Looking at the disassembly above, we can see that the instruction immediately before offset <code>0x12d3</code>, which was added to the stack backtrace, is <code>call qword ptr [D4C+0x3030 (00007ff6e9903030)]</code>.</p>
+<p>Also, based on the later stack backtrace information, we can infer that this instruction is probably calling the <code>TerminateProcess</code> API.</p>
+<p>So let's confirm from the dump file whether this function really does call the <code>TerminateProcess</code> function.</p>
+<h2 id="analyzing-the-iat-import-address-table-in-windbg">Analyzing the IAT (Import Address Table) in WinDbg</h2>
+<p>As briefly introduced in Chapter 3 of this book, programs (<code>.exe</code> files) executed on Windows systems are generally created in PE file format.</p>
+<p>When a program is executed on Windows, the system loads various pieces of information from the PE file header and expands them into the process's allocated memory space.</p>
+<p>One of those pieces of information is called the IAT (Import Address Table).</p>
+<p>To determine whether the function called at <code>D4C+0x3030</code> is <code>TerminateProcess</code>, let's inspect this IAT information.</p>
+<p>First, use WinDbg to collect the header information of <code>D4C.exe</code> as it was expanded in memory from this dump file.</p>
+<p>In WinDbg, the <code>!dh</code> extension<sup><a href="#user-content-fn-4" id="user-content-fnref-4" data-footnote-ref="" aria-describedby="footnote-label">4</a></sup> lets you inspect the header information of a specific image.</p>
+<p>However, when using the <code>!dh</code> extension to inspect the header information of a specific PE file from a full memory dump, you need to switch the context beforehand to the execution process of that PE file with the <code>.process /r /P &lt;process object (EPROCESS) address&gt;</code> command.</p>
+<p>After changing the process context to <code>D4C.exe</code>, run the <code>!dh -f !D4C</code> command to retrieve the information.</p>
+<pre><code>6: kd&gt; !dh -f !D4C
+
+{{ omitted }}
+
+   0 [       0] address [size] of Export Directory
+5B40 [      C8] address [size] of Import Directory
+9000 [     1E8] address [size] of Resource Directory
+8000 [     1D4] address [size] of Exception Directory
+   0 [       0] address [size] of Security Directory
+A000 [      3C] address [size] of Base Relocation Directory
+5610 [      70] address [size] of Debug Directory
+   0 [       0] address [size] of Description Directory
+   0 [       0] address [size] of Special Directory
+   0 [       0] address [size] of Thread Storage Directory
+54D0 [     140] address [size] of Load Configuration Directory
+   0 [       0] address [size] of Bound Import Directory
+3000 [     248] address [size] of Import Address Table Directory
+   0 [       0] address [size] of Delay Import Directory
+   0 [       0] address [size] of COR20 Header Directory
+   0 [       0] address [size] of Reserved Directory
+</code></pre>
+<p>Because what we want to inspect here is the IAT, focus on the <code>Import Address Table Directory</code> line in the output above.</p>
+<p>That line tells us that the IAT offset is <code>0x3000</code> and its size is <code>0x248</code>.</p>
+<p>Next, use the <code>dps</code> command<sup><a href="#user-content-fn-5" id="user-content-fnref-5" data-footnote-ref="" aria-describedby="footnote-label">5</a></sup>, which resolves the contents of memory within a specified range as a series of addresses in the symbol table, to resolve the IAT symbols.</p>
+<p>This resolves the symbols in the IAT expanded into process memory, confirming that the function at virtual address <code>0x00007ff6e9903030</code>, in other words <code>D4C+0x3030</code>, is <code>KERNEL32!TerminateProcessStub</code>.</p>
+<pre><code># dps !&lt;module_name&gt;+&lt;IAT address&gt; !&lt;module_name&gt;+&lt;IAT address&gt;+&lt;IAT size&gt;
+
+6: kd&gt; dps !D4C+0x3000 !D4C+0x3000+0x248
+00007ff6`e9903000  00007ff8`7ab57880 ADVAPI32!AdjustTokenPrivilegesStub
+00007ff6`e9903008  00007ff8`7ab56920 ADVAPI32!OpenProcessTokenStub
+00007ff6`e9903010  00007ff8`7ab4f970 ADVAPI32!LookupPrivilegeValueW
+00007ff6`e9903018  00000000`00000000
+00007ff6`e9903020  00007ff8`7a495f00 KERNEL32!GetLastErrorStub
+00007ff6`e9903028  00007ff8`7a4a4ba0 KERNEL32!GetCurrentProcessId
+00007ff6`e9903030  00007ff8`7a4a0a70 KERNEL32!TerminateProcessStub
+00007ff6`e9903038  00007ff8`7a49b0f0 KERNEL32!OpenProcessStub
+00007ff6`e9903040  00007ff8`7a4a2740 KERNEL32!Process32NextW
+00007ff6`e9903048  00007ff8`7a4a29a0 KERNEL32!Process32FirstW
+{{ omitted }}
+</code></pre>
+<p>Also, even without going out of your way to analyze the IAT in WinDbg like this, you can easily identify the function at <code>D4C+0x3030</code> by using the automatic analysis features of a decompiler such as Ghidra.</p>
+<p><img src="/media/MagicalWinDbgv1/ghidra-iat-01.png" alt="Ghidra disassembly result"></p>
+<p>The disassembly at offset <code>0x3030</code> is automatically analyzed as well, making it easy to investigate that the function called here is <code>TerminateProcess</code>.</p>
+<p><img src="/media/MagicalWinDbgv1/ghidra-iat-02.png" alt="Ghidra disassembly result"></p>
+<p>In this way, rather than analyzing only with WinDbg, there are cases where analysis proceeds more efficiently by using multiple powerful tools such as decompilers and approaching the problem from different angles.</p>
+<p>This completes the identification, through dump file analysis, that the system crash was caused by <code>svchost.exe</code> being terminated by the <code>TerminateProcess</code> API called from <code>D4C.exe</code>.</p>
+<h2 id="chapter-5-summary">Chapter 5 summary</h2>
+<p>That concludes the analysis of this simple system crash dump.</p>
+<p>As with the application crash dump analyzed in Chapter 4, the direct cause (exception) of the BSOD itself can be identified relatively easily from the dump file.</p>
+<p>Of course, if you want to investigate the program behavior that caused that exception, it will rarely be identified as easily as it was in this chapter.</p>
+<p>In such cases, not only analyzing the dump file with WinDbg but also tracing the environment while reproducing the problem with tools such as Process Monitor or packet capture, using source code or decompiled results for offline debugging, and even live debugging may help you investigate the cause more efficiently.</p>
+<h2 id="chapter-links">Chapter links</h2>
+<ul>
+<li><a href="/magical-windbg-vol1-00-en">Preface</a></li>
+<li><a href="/magical-windbg-vol1-01-en">Chapter 1: Environment Setup</a></li>
+<li><a href="/magical-windbg-vol1-02-en">Chapter 2: Basic WinDbg Operations</a></li>
+<li><a href="/magical-windbg-vol1-03-en">Chapter 3: Prerequisites for Analysis</a></li>
+<li><a href="/magical-windbg-vol1-04-en">Chapter 4: Analyzing an Application Crash Dump</a></li>
+<li><a href="/magical-windbg-vol1-05-en">Chapter 5: Analyzing a Full Memory Dump from a System Crash</a></li>
+<li><a href="/magical-windbg-vol1-06-en">Chapter 6: Investigating a User-Mode Application Memory Leak from a Process Dump</a></li>
+<li><a href="/magical-windbg-vol1-07-en">Chapter 7: Investigating a User-Mode Memory Leak from a Full Memory Dump</a></li>
+<li><a href="/magical-windbg-vol1-50-en">Appendix A: WinDbg Tips</a></li>
+<li><a href="/magical-windbg-vol1-51-en">Appendix B: Analyzing Crash Dumps with Volatility 3</a></li>
+</ul>
+<section data-footnotes="" class="footnotes"><h2 class="sr-only" id="footnote-label">Footnotes</h2>
+<ol>
+<li id="user-content-fn-1">
+<p>Blue Screen Data <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/blue-screen-data">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/blue-screen-data</a> <a href="#user-content-fnref-1" data-footnote-backref="" aria-label="Back to reference 1" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-2">
+<p>Windows Internals, 6th Edition, Vol. 2, p.606 (Mark E. Russinovich・David A. Solomon・Alex Ionescu / translated by 株式会社クイープ / 日経 BP / 2013) <a href="#user-content-fnref-2" data-footnote-backref="" aria-label="Back to reference 2" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-3">
+<p><code>!peb</code> extension <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-peb">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-peb</a> <a href="#user-content-fnref-3" data-footnote-backref="" aria-label="Back to reference 3" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-4">
+<p><code>!dh</code> <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-dh">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/-dh</a> <a href="#user-content-fnref-4" data-footnote-backref="" aria-label="Back to reference 4" class="data-footnote-backref">↩</a></p>
+</li>
+<li id="user-content-fn-5">
+<p><code>dps</code> <a href="https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/dds--dps--dqs--display-words-and-symbols-">https://learn.microsoft.com/ja-jp/windows-hardware/drivers/debugger/dds--dps--dqs--display-words-and-symbols-</a> <a href="#user-content-fnref-5" data-footnote-backref="" aria-label="Back to reference 5" class="data-footnote-backref">↩</a></p>
+</li>
+</ol>
+</section>
+</div><section class="comments" aria-labelledby="comments-title" data-astro-cid-nuen6n26><div class="comments-heading" data-astro-cid-nuen6n26><h2 id="comments-title" data-astro-cid-nuen6n26><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-message-square" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z"></path></svg>Comments</h2><a href="https://github.com/kash1064/Kaeru-no-Himitsukichi-Public/discussions" lang="en" data-astro-cid-nuen6n26>GitHub Discussions <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nuen6n26="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></div><p data-astro-cid-nuen6n26>Sign in with GitHub to comment.</p><div id="comments" class="giscus" data-repo="kash1064/Kaeru-no-Himitsukichi-Public" data-repo-id="R_kgDOIVBBDA" data-category="Announcements" data-category-id="DIC_kwDOIVBBDM4C7HMf" data-mapping="specific" data-term="magical-windbg-vol1-05-en" data-strict="1" data-lang="en" data-reactions-enabled="1" data-emit-metadata="0" data-input-position="top" data-loading="lazy" data-astro-cid-nuen6n26></div></section><script type="module">var e=document.documentElement,t=`https://giscus.app`,n=()=>e.dataset.theme===`dark`?`dark_dimmed`:`light`;document.querySelectorAll(`.comments .giscus`).forEach(r=>{function i(){r.querySelector(`iframe`)?.contentWindow?.postMessage({giscus:{setConfig:{theme:n()}}},t)}function a(n){n.origin===t&&n.data?.giscus?.resizeHeight&&n.source===r.querySelector(`iframe`)?.contentWindow&&(window.removeEventListener(`message`,a),i(),new MutationObserver(i).observe(e,{attributeFilter:[`data-theme`]}))}window.addEventListener(`message`,a);let o=document.createElement(`script`);o.src=t+`/client.js`,o.async=!0,o.crossOrigin=`anonymous`,Object.assign(o.dataset,r.dataset,{theme:n()}),o.onerror=()=>{window.removeEventListener(`message`,a),r.textContent=e.lang===`en`?`Could not load comments.`:`コメントを読み込めませんでした。`},r.after(o)});</script></article></main><footer class="site-footer" data-astro-cid-nns7i3if><div class="wrap" data-astro-cid-nns7i3if><section class="footer-profile" aria-label="About the author" data-astro-cid-nns7i3if><img class="site-icon" src="/icon.png" width="88" height="88" alt="" loading="lazy" data-astro-cid-nns7i3if><div class="identity" data-astro-cid-nns7i3if><h2 lang="ja" data-astro-cid-nns7i3if>かしわば</h2><span data-astro-cid-nns7i3if>@kash1064</span></div><p data-astro-cid-nns7i3if>I used to work in reverse engineering. Now I’m exploring local LLMs. I’m a fan of WinDbg and antivirus software.</p><a class="more" href="/about/" lang="en" data-astro-cid-nns7i3if>Profile <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg></a></section><nav class="footer-links" aria-label="Links" lang="en" data-astro-cid-nns7i3if><h2 data-astro-cid-nns7i3if>Links</h2><a href="https://github.com/kash1064" rel="me" data-astro-cid-nns7i3if>GitHub <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://x.com/kash1064" rel="me" data-astro-cid-nns7i3if>X <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="/rss.xml" data-astro-cid-nns7i3if>RSS <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-rss" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="M4 11a9 9 0 0 1 9 9"></path><path d="M4 4a16 16 0 0 1 16 16"></path><circle cx="5" cy="19" r="1"></circle></svg></a></nav><div class="footer-base" data-astro-cid-nns7i3if><a href="/" class="copyright" lang="ja" data-astro-cid-nns7i3if>© 2026 かえるのひみつきち</a><a href="#top" lang="en" data-astro-cid-nns7i3if>Back to top <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up" aria-hidden="true" data-astro-cid-nns7i3if="true"><path d="m5 12 7-7 7 7"></path><path d="M12 19V5"></path></svg></a></div></div></footer><dialog id="search" aria-label="Search articles" data-index="/search.json"><div class="search-box"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-search" aria-hidden="true"><path d="m21 21-4.34-4.34"></path><circle cx="11" cy="11" r="8"></circle></svg><input autofocus type="search" aria-label="Keyword" placeholder="Title, description or tag"><form method="dialog"><button class="icon-button" aria-label="Close"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x" aria-hidden="true"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></form></div><p class="search-status" role="status"></p><div class="results"></div></dialog><script type="module">var e=document.documentElement,t=document.querySelector(`.theme`);t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`)),t.onclick=()=>{e.dataset.theme=e.dataset.theme===`dark`?`light`:`dark`,t.setAttribute(`aria-pressed`,String(e.dataset.theme===`dark`));try{localStorage.setItem(`theme`,e.dataset.theme)}catch{}};var n=document.querySelector(`.nav-toggle`),r=document.querySelector(`nav`);function i(e){r.classList.toggle(`open`,e),n.setAttribute(`aria-expanded`,String(e))}n.onclick=()=>i(!r.classList.contains(`open`)),document.addEventListener(`click`,e=>{e.target instanceof Node&&!n.contains(e.target)&&i(!1)});var a=document.querySelector(`#search`),o=a.querySelector(`input`),s=a.querySelector(`.results`),c=a.querySelector(`.search-status`),l=e.lang===`en`,u,d=e=>e.normalize(`NFKC`).toLowerCase();function f(){if(!u)return;let e=d(o.value).trim().split(/\s+/),t=u.filter(t=>{let n=d([t.title,t.description,...t.tags].join(` `));return e.every(e=>n.includes(e))});c.textContent=l?`${t.length} results`:`${t.length} 件の記事`,s.replaceChildren(...t.map(e=>{let t=document.createElement(`a`);t.href=e.url,t.textContent=e.title;let n=document.createElement(`small`);return n.textContent=[e.date,...e.tags].join(` · `),t.append(n),t})),s.scrollTop=0}async function p(){if(i(!1),a.showModal(),o.focus(),!u){c.textContent=l?`Loading…`:`読み込み中…`;try{let e=await fetch(a.dataset.index);if(!e.ok)throw Error();u=await e.json(),f()}catch{c.textContent=l?`Could not load the article index.`:`記事を読み込めませんでした。`}}}document.querySelector(`.search-opener`).onclick=p,a.addEventListener(`click`,e=>{e.target===a&&a.close()}),o.oninput=f,o.onkeydown=e=>{e.key===`Enter`&&!e.isComposing&&s.querySelector(`a`)?.click()},document.addEventListener(`keydown`,e=>{e.key===`Escape`&&i(!1),e.key!==`/`||a.open||e.ctrlKey||e.metaKey||e.target instanceof HTMLElement&&e.target.closest(`input, textarea, select, [contenteditable]`)||(e.preventDefault(),p())});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`),n=document.documentElement.lang===`en`,r=n?`Copy`:`コピー`;t.textContent=r,t.onclick=async()=>{try{await navigator.clipboard.writeText(e.querySelector(`code`)?.textContent||``),t.textContent=n?`Copied`:`コピーしました`}catch{t.textContent=n?`Copy failed`:`コピーできませんでした`}setTimeout(()=>t.textContent=r,1800)};let i=document.createElement(`div`);i.className=`code-block`,e.replaceWith(i),i.append(t,e)});</script>
